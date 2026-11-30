@@ -1,5 +1,3 @@
-**`docs/hooks/use-manage-offer.md`**
-```markdown
 # useManageOffer
 
 A signing hook for creating, updating, and cancelling SDEX offers.
@@ -49,3 +47,4 @@ function OfferManager() {
     </div>
   )
 }
+```
