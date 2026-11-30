@@ -82,7 +82,6 @@ export {
   SOROBAN_WRITE_POLL_INTERVAL,
 } from "./actions/sorobanWrite"
 export type { SorobanWriteRuntime, SorobanWriteResult } from "./actions/sorobanWrite"
-export { offlineError, onlineManager } from "./runtime/onlineManager"
 export { fetchTradesPage, assetToKey, normalizeTrade } from "./queries/trades"
 export type { FetchTradesPageParams, TradesPageResult, TradeRecord } from "./queries/trades"
 
