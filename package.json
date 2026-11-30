@@ -11,6 +11,8 @@
     "dev": "pnpm build:lib && pnpm --filter @use-stellar/demo dev",
     "dev:vue": "pnpm --filter use-stellar build && pnpm --filter @use-stellar/vue build && pnpm --filter @use-stellar/vue-demo dev",
     "build": "pnpm build:lib && pnpm --filter @use-stellar/demo build",
+    "dev:landing": "pnpm --filter @use-stellar/landing dev",
+    "build:landing": "pnpm --filter @use-stellar/landing build",
     "build:vue-demo": "pnpm --filter @use-stellar/vue-demo... build",
     "build:lib": "pnpm --filter use-stellar build && pnpm --filter @use-stellar/react-native build && pnpm --filter @use-stellar/vue build && pnpm --filter @use-stellar/svelte build",
     "size": "pnpm --filter use-stellar size",

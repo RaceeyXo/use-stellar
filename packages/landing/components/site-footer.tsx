@@ -1,0 +1,62 @@
+import Link from "next/link"
+import { frameworks } from "@/content"
+import { routes, site } from "@/lib/site"
+import { Logo } from "./logo"
+
+const columns = [
+  {
+    title: "Docs",
+    links: [
+      { label: "Introduction", href: routes.docs },
+      { label: "Quickstart", href: routes.quickstart },
+      { label: "Guides", href: routes.guides },
+      { label: "Hooks", href: routes.hooks },
+    ],
+  },
+  {
+    title: "Packages",
+    links: frameworks.map((f) => ({ label: f.pkg, href: `https://www.npmjs.com/package/${f.pkg}` })),
+  },
+  {
+    title: "Project",
+    links: [
+      { label: "GitHub", href: site.repo },
+      { label: "Issues", href: `${site.repo}/issues` },
+      { label: "Changelog", href: site.changelog },
+    ],
+  },
+]
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 sm:grid-cols-3 md:grid-cols-[1.4fr_repeat(3,1fr)] md:px-8">
+        <div className="max-w-xs sm:col-span-3 md:col-span-1">
+          <Logo />
+          <p className="mt-4 text-sm leading-relaxed text-muted">
+            React hooks for the Stellar network. Open source under Apache-2.0.
+          </p>
+        </div>
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <h2 className="text-sm font-medium">{col.title}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              {col.links.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className="transition hover:text-ink">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="mx-auto max-w-[1200px] overflow-hidden px-5 md:px-8" aria-hidden>
+        <p className="translate-y-[20%] text-center text-[clamp(4rem,17vw,13.5rem)] leading-none font-semibold tracking-[-0.06em] text-wash select-none">
+          use-stellar
+        </p>
+      </div>
+    </footer>
+  )
+}

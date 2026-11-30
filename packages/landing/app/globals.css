@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Design tokens. One light theme, one accent.
+ * Shape rule: controls (buttons, chips, inputs) are rounded-lg, panels are rounded-xl.
+ */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-ink: #0c0c10;
+  --color-ink-soft: #3f3f46;
+  --color-muted: #6b6b76;
+  --color-line: #e6e6ea;
+  --color-wash: #f7f7f9;
+  --color-accent: #2a46e0;
+  --color-accent-strong: #1f37c0;
+  --color-accent-wash: #eef1fd;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Typed-word caret. */
+  --animate-caret: caret 1s steps(1) infinite;
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Hero blueprint: the grid opens out from the headline. */
+  --animate-grid-reveal: grid-reveal 1.4s var(--ease-out-expo) both;
+  @keyframes grid-reveal {
+    from {
+      clip-path: circle(0% at 50% 28%);
+    }
+    to {
+      clip-path: circle(85% at 50% 28%);
+    }
+  }
+
+  /* Grid nodes: switch on once, then breathe slowly. Two animations, two delays. */
+  --animate-node: node-in 0.5s ease-out forwards, node-pulse 5s ease-in-out infinite;
+  @keyframes node-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes node-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 7rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    @apply bg-accent-wash text-accent-strong;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  /* Faint blueprint grid behind the hero, fading out toward the edges. */
+  .bg-blueprint {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+
+  /* Shiki output inside a code panel. Shiki sets colours; layout lives here. */
+  .code-panel pre {
+    @apply m-0 overflow-x-auto bg-transparent! p-5 font-mono text-[13px] leading-[1.7];
+  }
+
+  .code-panel code {
+    @apply font-mono;
+  }
+}
+
+/* Markdown pages. Typography plugin defaults, tuned to the site's type and accent. */
+.docs-prose {
+  --tw-prose-body: var(--color-ink-soft);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-bullets: var(--color-line);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quote-borders: var(--color-accent);
+  --tw-prose-code: var(--color-ink);
+
+  & :where(h2, h3, h4) {
+    @apply scroll-mt-32 font-semibold tracking-[-0.02em];
+  }
+
+  & :where(h2) {
+    @apply mt-14 border-t border-line pt-10 text-2xl;
+  }
+
+  & :where(a) {
+    @apply font-normal underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent;
+  }
+
+  & :where(:not(pre) > code) {
+    @apply rounded-md bg-wash px-1.5 py-0.5 text-[0.85em] font-normal wrap-anywhere ring-1 ring-line;
+  }
+
+  & :where(:not(pre) > code)::before,
+  & :where(:not(pre) > code)::after {
+    content: none;
+  }
+
+  & :where(blockquote) {
+    @apply rounded-r-lg bg-accent-wash/60 py-1 font-normal not-italic;
+  }
+
+  & :where(blockquote p)::before,
+  & :where(blockquote p)::after {
+    content: none;
+  }
+}
+
+.docs-table {
+  & th {
+    @apply border-b border-line bg-wash px-4 py-2.5 font-medium text-ink;
+  }
+
+  & td {
+    @apply border-b border-line px-4 py-2.5 align-top text-ink-soft;
+  }
+
+  & tr:last-child td {
+    @apply border-b-0;
+  }
+
+  & code {
+    @apply font-mono text-[0.9em] text-ink;
+  }
+}
+
+/* Sections ease in as they scroll into view. Pure CSS, skipped where unsupported or unwanted. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Key words in the hero lede get an underline that draws in from the left. */
+.draw-underline {
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  padding-bottom: 2px;
+  animation: underline-draw 0.7s var(--ease-out-expo) var(--underline-delay, 0ms) both;
+}
+
+@keyframes underline-draw {
+  from {
+    background-size: 0% 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-caret,
+  .animate-grid-reveal,
+  .draw-underline {
+    animation: none;
+  }
+
+  .animate-node {
+    animation: none;
+    opacity: 1;
+  }
+}
