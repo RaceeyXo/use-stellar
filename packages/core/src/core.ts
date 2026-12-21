@@ -110,8 +110,9 @@ export {
   registerWalletAdapter,
 } from "./wallets/registry"
 export type { RegisterWalletAdapterOptions } from "./wallets/registry"
-export { readWalletSession } from "./runtime/walletSession"
+export { readWalletSession, getWalletSessionStorage } from "./runtime/walletSession"
 export type { PersistedWalletSession, WalletSessionStorage } from "./runtime/walletSession"
+export type { SessionStorageAdapter } from "./types"
 export { WalletAdapterError } from "./wallets/types"
 export type {
   SignTransactionOptions,

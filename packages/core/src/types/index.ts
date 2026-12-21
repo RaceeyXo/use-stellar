@@ -28,6 +28,7 @@ export interface NetworkConfig {
   horizonUrl: string
   sorobanUrl?: string
   networkPassphrase: string
+  friendbotUrl?: string
 }
 
 export interface SorobanInvokeOptions {
@@ -67,6 +68,8 @@ export interface CustomNetworkConfig {
   horizonUrl: string
   sorobanUrl: string
   networkPassphrase?: string
+  /** Friendbot endpoint for local and custom test networks. */
+  friendbotUrl?: string
 }
 
 export interface UseSep10AuthOptions {
@@ -91,6 +94,8 @@ export interface UseSep10AuthOptions {
    * NOTE: This exposes the credential to XSS attacks. Default is `false`.
    */
   persist?: boolean
+  /** Persistence backend. Defaults to localStorage when persistence is enabled. */
+  storage?: "local" | "session" | SessionStorageAdapter
 }
 
 export interface UseSep10AuthReturn {
@@ -238,6 +243,7 @@ export const NETWORK_CONFIGS: Record<Exclude<StellarNetwork, "custom">, NetworkC
     horizonUrl: "https://horizon-testnet.stellar.org",
     sorobanUrl: "https://soroban-testnet.stellar.org",
     networkPassphrase: NETWORK_PASSPHRASES.testnet,
+    friendbotUrl: "https://friendbot.stellar.org",
   },
   mainnet: {
     network: "mainnet",
@@ -249,6 +255,7 @@ export const NETWORK_CONFIGS: Record<Exclude<StellarNetwork, "custom">, NetworkC
     horizonUrl: "https://horizon-futurenet.stellar.org",
     sorobanUrl: "https://rpc-futurenet.stellar.org",
     networkPassphrase: NETWORK_PASSPHRASES.futurenet,
+    friendbotUrl: "https://friendbot-futurenet.stellar.org",
   },
 }
 
