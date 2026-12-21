@@ -90,7 +90,11 @@ describe("useOffers on React Native", () => {
 
     it("pages forward with fetchNext", async () => {
       const limit = 1
-      builder.call.mockResolvedValue({ records: [offerRecord(100)], next, prev })
+      builder.call.mockResolvedValue({
+        records: [offerRecord(100), offerRecord(150)],
+        next,
+        prev,
+      })
       next.mockResolvedValue({ records: [offerRecord(101, "5")], next, prev })
       const { result, unmount } = renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit })
@@ -234,7 +238,11 @@ describe("useOffers on React Native", () => {
     })
 
     it("surfaces a failed page request as an error and clears the page", async () => {
-      builder.call.mockResolvedValue({ records: [offerRecord(100)], next, prev })
+      builder.call.mockResolvedValue({
+        records: [offerRecord(100), offerRecord(101)],
+        next,
+        prev,
+      })
       next.mockRejectedValue({ response: { status: 404, data: {} } })
       const { result, unmount } = renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit: 1 })

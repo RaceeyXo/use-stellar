@@ -310,3 +310,96 @@ test("respects maxRetries option", async () => {
   harness.dispose()
   harness.runtime.queryStore.clear()
 })
+
+test("hasNext is false when exactly limit trades are returned", async () => {
+  fetchTradesPage.mockImplementation(async () => ({
+    records: [mockTrade()],
+    nextCursor: null,
+    prevCursor: null,
+    hasNext: false,
+    hasPrev: false,
+  }))
+
+  const harness = createStellarTestHarness()
+  const result = harness.run(() => useTrades({ address: TESTNET_ADDR, limit: 1 }))
+  await flush()
+
+  expect(result.trades.value).toHaveLength(1)
+  expect(result.hasNext.value).toBe(false)
+  expect(result.hasPrev.value).toBe(false)
+
+  harness.dispose()
+  harness.runtime.queryStore.clear()
+})
+
+test("hasNext is true and only limit trades are visible when limit+1 are returned", async () => {
+  fetchTradesPage.mockImplementation(async () => ({
+    records: [mockTrade()],
+    nextCursor: jest.fn(),
+    prevCursor: null,
+    hasNext: true,
+    hasPrev: false,
+  }))
+
+  const harness = createStellarTestHarness()
+  const result = harness.run(() => useTrades({ address: TESTNET_ADDR, limit: 1 }))
+  await flush()
+
+  expect(fetchTradesPage).toHaveBeenCalledWith(
+    harness.runtime.networkConfig,
+    expect.objectContaining({ limit: 1 })
+  )
+  expect(result.trades.value).toHaveLength(1)
+  expect(result.hasNext.value).toBe(true)
+  expect(result.hasPrev.value).toBe(false)
+
+  harness.dispose()
+  harness.runtime.queryStore.clear()
+})
+
+test("fetchNext and fetchPrev split overfetched pages to the requested limit", async () => {
+  const prevPage = jest.fn()
+  const secondPage = {
+    records: [
+      { ...mockTrade(), id: "next-visible" },
+      { ...mockTrade(), id: "next-extra" },
+    ],
+    next: jest.fn(),
+    prev: prevPage,
+  }
+  const nextCursor = jest.fn(async () => secondPage)
+  const previousPage = {
+    records: [
+      { ...mockTrade(), id: "prev-visible" },
+      { ...mockTrade(), id: "prev-extra" },
+    ],
+    next: jest.fn(),
+    prev: jest.fn(),
+  }
+  prevPage.mockResolvedValue(previousPage)
+
+  fetchTradesPage.mockImplementation(async () => ({
+    records: [mockTrade()],
+    nextCursor: nextCursor as unknown as core.TradesPageResult["nextCursor"],
+    prevCursor: null,
+    hasNext: true,
+    hasPrev: false,
+  }))
+
+  const harness = createStellarTestHarness()
+  const result = harness.run(() => useTrades({ address: TESTNET_ADDR, limit: 1 }))
+  await flush()
+
+  await result.fetchNext()
+  expect(result.trades.value.map(trade => trade.id)).toEqual(["next-visible"])
+  expect(result.hasNext.value).toBe(true)
+  expect(result.hasPrev.value).toBe(true)
+
+  await result.fetchPrev()
+  expect(result.trades.value.map(trade => trade.id)).toEqual(["prev-visible"])
+  expect(result.hasNext.value).toBe(true)
+  expect(result.hasPrev.value).toBe(true)
+
+  harness.dispose()
+  harness.runtime.queryStore.clear()
+})

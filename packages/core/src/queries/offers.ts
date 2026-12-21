@@ -2,6 +2,7 @@ import type { Horizon } from "@stellar/stellar-sdk"
 import { getHorizonServer } from "../utils"
 import { toStellarError } from "../errors"
 import type { Asset, NetworkConfig, NormalizedOffer } from "../types"
+import { splitOverfetchedPage } from "./pagination"
 
 type OfferRecord = Horizon.ServerApi.OfferRecord
 
@@ -51,16 +52,17 @@ export async function fetchOffersPage(
     let request = getHorizonServer(networkConfig)
       .offers()
       .forAccount(params.address)
-      .limit(limit)
+      .limit(limit + 1)
       .order(params.order ?? "desc")
     if (params.cursor) request = request.cursor(params.cursor)
     const page = await request.call()
+    const { records, hasNext, hasPrev } = splitOverfetchedPage(page.records, limit, !!params.cursor)
     return {
-      offers: page.records.map(normalizeOffer),
+      offers: records.map(normalizeOffer),
       next: () => page.next(),
       prev: () => page.prev(),
-      hasNext: page.records.length >= limit,
-      hasPrev: Boolean(params.cursor),
+      hasNext,
+      hasPrev,
     }
   } catch (cause) {
     throw toStellarError(cause) ?? cause

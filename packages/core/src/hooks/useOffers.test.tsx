@@ -46,6 +46,15 @@ describe("useOffers", () => {
           selling: { asset_type: "native" },
           buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
         },
+        {
+          id: 1001,
+          seller: TESTNET_ACCOUNT,
+          amount: "3",
+          price: "2",
+          price_r: { n: 2, d: 1 },
+          selling: { asset_type: "native" },
+          buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+        },
       ],
       next: mockNext,
       prev: mockPrev,
@@ -53,6 +62,88 @@ describe("useOffers", () => {
 
     mockNext.mockResolvedValueOnce({
       records: [
+        {
+          id: 101,
+          seller: TESTNET_ACCOUNT,
+          amount: "5",
+          price: "1",
+          price_r: { n: 1, d: 1 },
+          selling: { asset_type: "native" },
+          buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+        },
+        {
+          id: 102,
+          seller: TESTNET_ACCOUNT,
+          amount: "4",
+          price: "1",
+          price_r: { n: 1, d: 1 },
+          selling: { asset_type: "native" },
+          buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+        },
+      ],
+      next: mockNext,
+      prev: mockPrev,
+    })
+
+    const { result } = renderHook(() => useOffers({ address: TESTNET_ACCOUNT, limit: 1 }), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.offers.length).toBe(1)
+    expect(result.current.offers[0].id).toBe("100")
+    expect(result.current.hasNext).toBe(true)
+    expect(result.current.hasPrev).toBe(false)
+
+    await act(async () => {
+      await result.current.fetchNext()
+    })
+
+    expect(result.current.offers).toHaveLength(1)
+    expect(result.current.offers[0].id).toBe("101")
+    expect(result.current.hasNext).toBe(true)
+    expect(result.current.hasPrev).toBe(true)
+    expect(mockNext).toHaveBeenCalled()
+  })
+
+  it("sets hasNext=false when exactly limit records are returned", async () => {
+    mockCall.mockResolvedValueOnce({
+      records: [
+        {
+          id: 100,
+          seller: TESTNET_ACCOUNT,
+          amount: "10",
+          price: "2",
+          price_r: { n: 2, d: 1 },
+          selling: { asset_type: "native" },
+          buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+        },
+      ],
+      next: mockNext,
+      prev: mockPrev,
+    })
+
+    const { result } = renderHook(() => useOffers({ address: TESTNET_ACCOUNT, limit: 1 }), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.offers).toHaveLength(1)
+    expect(result.current.hasNext).toBe(false)
+    expect(result.current.hasPrev).toBe(false)
+  })
+
+  it("sets hasNext=true and exposes only limit records when limit+1 are returned", async () => {
+    mockCall.mockResolvedValueOnce({
+      records: [
+        {
+          id: 100,
+          seller: TESTNET_ACCOUNT,
+          amount: "10",
+          price: "2",
+          price_r: { n: 2, d: 1 },
+          selling: { asset_type: "native" },
+          buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+        },
         {
           id: 101,
           seller: TESTNET_ACCOUNT,
@@ -71,16 +162,11 @@ describe("useOffers", () => {
       wrapper,
     })
     await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.offers.length).toBe(1)
+
+    expect(result.current.offers).toHaveLength(1)
     expect(result.current.offers[0].id).toBe("100")
     expect(result.current.hasNext).toBe(true)
-
-    await act(async () => {
-      await result.current.fetchNext()
-    })
-
-    expect(result.current.offers[0].id).toBe("101")
-    expect(mockNext).toHaveBeenCalled()
+    expect(result.current.hasPrev).toBe(false)
   })
 
   const offer = (id: number) => ({

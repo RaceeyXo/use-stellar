@@ -309,7 +309,7 @@ describe("useTrades on React Native", () => {
   describe("pagination (FlatList onEndReached)", () => {
     it("moves to the next page", async () => {
       const next = jest.fn().mockResolvedValue(pageOf([makeTrade("3")]))
-      call.mockResolvedValue(pageOf([makeTrade("1"), makeTrade("2")], { next }))
+      call.mockResolvedValue(pageOf([makeTrade("1"), makeTrade("2"), makeTrade("extra")], { next }))
 
       const { result, unmount } = renderHookWithStellar(() =>
         useTrades({ address: ACCOUNT, limit: 2 })

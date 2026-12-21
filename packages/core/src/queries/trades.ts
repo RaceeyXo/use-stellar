@@ -3,6 +3,7 @@ import { getHorizonServer, isNativeAsset, isIssuedAsset } from "../utils"
 import { createStellarError, toStellarError } from "../errors"
 import type { Asset, NetworkConfig, NormalizedTrade } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
+import { splitOverfetchedPage } from "./pagination"
 
 export type TradeRecord = Horizon.ServerApi.TradeRecord
 
@@ -28,12 +29,6 @@ export interface TradesPageResult {
  *
  * Framework-neutral: no React/Vue imports, no cache access. Errors are mapped
  * through `toStellarError` so both frameworks surface identical codes.
- *
- * Note: unlike `fetchPaymentsPage`/`fetchTransactionHistoryPage`, Horizon's
- * `/trades` endpoint has no natural "ask for one more" over-fetch signal in
- * this hook's existing behavior, so `hasNext` is derived from
- * `records.length >= limit` (preserving the current, imperfect behavior
- * rather than changing pagination semantics in this extraction).
  */
 export async function fetchTradesPage(
   networkConfig: NetworkConfig,
@@ -43,7 +38,10 @@ export async function fetchTradesPage(
   const { address, baseAsset, counterAsset, limit, order } = params
   try {
     const server = getHorizonServer(networkConfig)
-    let query = server.trades().limit(limit).order(order)
+    let query = server
+      .trades()
+      .limit(limit + 1)
+      .order(order)
 
     if (address) {
       query = query.forAccount(address)
@@ -56,16 +54,15 @@ export async function fetchTradesPage(
     }
 
     const res = await query.call()
-    const normalized = res.records.map(rec =>
-      normalizeTrade(rec, address ?? null, baseAsset ?? null)
-    )
+    const { records, hasNext, hasPrev } = splitOverfetchedPage(res.records, limit, false)
+    const normalized = records.map(rec => normalizeTrade(rec, address ?? null, baseAsset ?? null))
 
     return {
       records: normalized,
       nextCursor: res.records.length > 0 ? () => res.next() : null,
       prevCursor: res.records.length > 0 ? () => res.prev() : null,
-      hasNext: res.records.length >= limit,
-      hasPrev: false,
+      hasNext,
+      hasPrev,
     }
   } catch (err) {
     if (options.signal?.aborted) throw err

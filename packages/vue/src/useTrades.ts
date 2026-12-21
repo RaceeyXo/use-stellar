@@ -144,10 +144,11 @@ export function useTrades(options: UseTradesOptions = {}): UseTradesReturn {
     const cursor = direction === "next" ? current.value?.nextCursor : current.value?.prevCursor
     if (!cursor) return
     const res = await cursor()
-    const normalized = res.records.map(rec =>
+    const hasMore = res.records.length > limit.value
+    const records = hasMore ? res.records.slice(0, limit.value) : res.records
+    const normalized = records.map(rec =>
       normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
     )
-    const hasMore = res.records.length >= limit.value
     pageOverride.value = {
       trades: normalized,
       hasNext: direction === "next" ? hasMore : true,

@@ -7,6 +7,7 @@ import {
   offersKey,
   type OffersPageResult,
 } from "../queries/offers"
+import { splitOverfetchedPage } from "../queries/pagination"
 import { toStellarError } from "../errors"
 import type { NormalizedOffer, StellarError, UseOffersOptions, UseOffersReturn } from "../types"
 
@@ -42,14 +43,19 @@ export function useOffers({
       setPageLoading(true)
       try {
         const response = await page[direction]()
-        const nextOffers = response.records.map(normalizeOffer)
+        const { records, hasNext: hasMore } = splitOverfetchedPage(
+          response.records,
+          limit,
+          direction === "next"
+        )
+        const nextOffers = records.map(normalizeOffer)
         setOffers(nextOffers)
         setPage({
           offers: nextOffers,
           next: () => response.next(),
           prev: () => response.prev(),
-          hasNext: direction === "next" ? response.records.length >= limit : true,
-          hasPrev: direction === "prev" ? response.records.length >= limit : true,
+          hasNext: direction === "next" ? hasMore : true,
+          hasPrev: direction === "prev" ? hasMore : true,
         })
         setPageError(null)
       } catch (cause) {
