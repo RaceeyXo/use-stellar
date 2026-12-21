@@ -1,5 +1,6 @@
 import { ref } from "vue"
 import * as core from "use-stellar/core"
+import type { UsePaymentPathsOptions } from "use-stellar/core"
 import { createStellarTestHarness } from "./test-utils"
 import { usePaymentPaths } from "./usePaymentPaths"
 
@@ -12,7 +13,10 @@ const fetchPaymentPaths = core.fetchPaymentPaths as jest.MockedFunction<
   typeof core.fetchPaymentPaths
 >
 
-const TESTNET_USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
+const TESTNET_USDC = {
+  code: "USDC",
+  issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+}
 
 const PATH_RESULT: core.PaymentPath = {
   path: [],
@@ -56,7 +60,6 @@ test.each([
     {
       mode: "strictReceive",
       sourceAsset: "XLM",
-      sourceAmount: undefined as any,
       destinationAsset: TESTNET_USDC,
       destinationAmount: "95",
     },
@@ -81,7 +84,9 @@ test.each([
   ],
 ])("resolves %s options and returns normalized fields", async (_kind, options) => {
   const harness = createStellarTestHarness()
-  const result = harness.run(() => usePaymentPaths(options as any))
+  const result = harness.run(() =>
+    usePaymentPaths(options as Parameters<typeof usePaymentPaths>[0])
+  )
   await flush()
 
   expect(result.paths.value).toHaveLength(2)
@@ -117,14 +122,14 @@ test("shares cache between two composables with the same arguments", async () =>
 
 test("refetch on options change", async () => {
   const harness = createStellarTestHarness()
-  const options = ref({
+  const options = ref<UsePaymentPathsOptions>({
     mode: "strictSend",
     sourceAsset: "XLM",
     sourceAmount: "100",
     destinationAsset: TESTNET_USDC,
-  } as const)
+  })
 
-  const result = harness.run(() => usePaymentPaths(options))
+  harness.run(() => usePaymentPaths(options))
   await flush()
   expect(fetchPaymentPaths).toHaveBeenCalledTimes(1)
 
@@ -143,13 +148,13 @@ test("refetch on options change", async () => {
 
 test("disables query when enabled is false", async () => {
   const harness = createStellarTestHarness()
-  const options = ref({
+  const options = ref<UsePaymentPathsOptions>({
     mode: "strictSend",
     sourceAsset: "XLM",
     sourceAmount: "100",
     destinationAsset: TESTNET_USDC,
     enabled: false,
-  } as const)
+  })
 
   const result = harness.run(() => usePaymentPaths(options))
   await flush()
@@ -167,10 +172,7 @@ test("disables query when enabled is false", async () => {
 
 test("returns proper error types", async () => {
   const harness = createStellarTestHarness()
-  const testError = new core.StellarError({
-    code: "NOT_FOUND",
-    message: "No path found",
-  })
+  const testError = new core.StellarError("ACCOUNT_NOT_FOUND", "No path found")
 
   fetchPaymentPaths.mockRejectedValueOnce(testError)
 
@@ -185,7 +187,7 @@ test("returns proper error types", async () => {
   await flush()
 
   expect(result.error.value).toBeDefined()
-  expect(result.error.value?.code).toBe("NOT_FOUND")
+  expect(result.error.value?.code).toBe("ACCOUNT_NOT_FOUND")
   harness.dispose()
   harness.runtime.queryStore.clear()
 })

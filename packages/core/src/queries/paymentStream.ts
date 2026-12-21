@@ -27,7 +27,12 @@ export function createPaymentStream(options: {
   bufferSize?: number
 }): PaymentStreamController {
   const listeners = new Set<(snapshot: PaymentStreamSnapshot) => void>()
-  let snapshot: PaymentStreamSnapshot = { payments: [], connected: false, error: null, cursor: null }
+  let snapshot: PaymentStreamSnapshot = {
+    payments: [],
+    connected: false,
+    error: null,
+    cursor: null,
+  }
   let cursor = options.cursor ?? "now"
   let closeSource: (() => void) | null = null
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -50,19 +55,36 @@ export function createPaymentStream(options: {
     close()
     const activeGeneration = generation
     const source = getHorizonServer(options.networkConfig)
-      .payments().forAccount(options.address).cursor(cursor).stream({
+      .payments()
+      .forAccount(options.address)
+      .cursor(cursor)
+      .stream({
         onmessage: record => {
           if (activeGeneration !== generation) return
           const token = (record as { paging_token?: string }).paging_token
           if (token) cursor = token
           attempts = 0
-          emit({ connected: true, error: null, cursor, payments: [normalizePayment(record as PaymentRecord, options.address), ...snapshot.payments].slice(0, options.bufferSize ?? 50) })
+          emit({
+            connected: true,
+            error: null,
+            cursor,
+            payments: [
+              normalizePayment(record as unknown as PaymentRecord, options.address),
+              ...snapshot.payments,
+            ].slice(0, options.bufferSize ?? 50),
+          })
         },
         onerror: () => {
           if (activeGeneration !== generation) return
           closeSource?.()
           closeSource = null
-          emit({ connected: false, error: createStellarError("NETWORK_ERROR", "Payment stream connection lost. Reconnecting...") })
+          emit({
+            connected: false,
+            error: createStellarError(
+              "NETWORK_ERROR",
+              "Payment stream connection lost. Reconnecting..."
+            ),
+          })
           reconnectTimer = setTimeout(start, computeBackoffDelay(attempts++))
         },
       })
@@ -72,9 +94,16 @@ export function createPaymentStream(options: {
   return {
     start,
     close,
-    reconnect: () => { attempts = 0; start() },
+    reconnect: () => {
+      attempts = 0
+      start()
+    },
     clear: () => emit({ payments: [] }),
     getSnapshot: () => snapshot,
-    subscribe(listener) { listeners.add(listener); listener(snapshot); return () => listeners.delete(listener) },
+    subscribe(listener) {
+      listeners.add(listener)
+      listener(snapshot)
+      return () => listeners.delete(listener)
+    },
   }
 }

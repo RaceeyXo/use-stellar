@@ -19,7 +19,10 @@ const mockTrade = (): core.NormalizedTrade => ({
   tradeType: "orderbook",
   baseAsset: "XLM",
   baseAmount: "100.0000000",
-  counterAsset: { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" },
+  counterAsset: {
+    code: "USDC",
+    issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  },
   counterAmount: "99.0000000",
   priceR: { n: 99, d: 100 },
   price: "0.99",
@@ -29,11 +32,13 @@ const mockTrade = (): core.NormalizedTrade => ({
 
 const mockTradesPageResult = (): core.TradesPageResult => ({
   records: [mockTrade()],
+  // The page mock carries normalized records; Horizon's raw page type is not
+  // needed for what these tests assert.
   nextCursor: jest.fn(async () => ({
     records: [mockTrade()],
     next: jest.fn(),
     prev: jest.fn(),
-  })),
+  })) as unknown as core.TradesPageResult["nextCursor"],
   prevCursor: null,
   hasNext: true,
   hasPrev: false,
@@ -91,7 +96,7 @@ test("defaults address to wallet address when not provided", async () => {
   const harness = createStellarTestHarness()
   harness.runtime.walletAddress.value = TESTNET_ADDR
 
-  const result = harness.run(() => useTrades({ baseAsset: "XLM" }))
+  harness.run(() => useTrades({ baseAsset: "XLM" }))
   await flush()
 
   expect(fetchTradesPage).toHaveBeenCalledWith(
@@ -124,7 +129,7 @@ test("reactive options refetch when changed", async () => {
   const address = ref(TESTNET_ADDR)
   const limit = ref(10)
 
-  const result = harness.run(() => useTrades({ address, limit }))
+  harness.run(() => useTrades({ address, limit }))
   await flush()
 
   expect(fetchTradesPage).toHaveBeenCalledTimes(1)
@@ -184,7 +189,7 @@ test("shares an in-flight request and releases subscriptions on disposal", async
   )
 
   expect(fetchTradesPage).toHaveBeenCalledTimes(1)
-  expect(harness.runtime.queryStore.getSnapshot(core.serializeKey(key))?.subscribers).toBe(2)
+  expect(harness.runtime.queryStore.getSnapshot(key)?.subscribers).toBe(2)
 
   resolve(mockTradesPageResult())
   await flush()
@@ -193,7 +198,7 @@ test("shares an in-flight request and releases subscriptions on disposal", async
   expect(second.trades.value.length).toBe(1)
 
   harness.dispose()
-  expect(harness.runtime.queryStore.getSnapshot(core.serializeKey(key))?.subscribers).toBe(0)
+  expect(harness.runtime.queryStore.getSnapshot(key)?.subscribers).toBe(0)
 
   harness.runtime.queryStore.clear()
 })
@@ -202,7 +207,7 @@ test("watchers stop when the effect scope is disposed", async () => {
   const harness = createStellarTestHarness()
   const address = ref(TESTNET_ADDR)
 
-  const result = harness.run(() => useTrades({ address }))
+  harness.run(() => useTrades({ address }))
   await flush()
 
   expect(fetchTradesPage).toHaveBeenCalledTimes(1)
@@ -226,13 +231,16 @@ test("fetchNext paginate to the next page", async () => {
     prev: jest.fn(),
   }))
 
-  fetchTradesPage.mockImplementation(async () => ({
-    records: [mockTrade()],
-    nextCursor,
-    prevCursor: null,
-    hasNext: true,
-    hasPrev: false,
-  }))
+  fetchTradesPage.mockImplementation(
+    async () =>
+      ({
+        records: [mockTrade()],
+        nextCursor,
+        prevCursor: null,
+        hasNext: true,
+        hasPrev: false,
+      }) as unknown as core.TradesPageResult
+  )
 
   const harness = createStellarTestHarness()
   const result = harness.run(() => useTrades({ address: TESTNET_ADDR }))
@@ -280,9 +288,7 @@ test("pagination error does not break the composable", async () => {
 test("does not fetch during server rendering", async () => {
   // This test verifies SSR behavior - no fetch should occur until component mounts
   const harness = createStellarTestHarness()
-  const result = harness.run(() =>
-    useTrades({ address: TESTNET_ADDR, limit: 20, order: "asc" })
-  )
+  const result = harness.run(() => useTrades({ address: TESTNET_ADDR, limit: 20, order: "asc" }))
   // The fetch happens immediately in the test harness (no component lifecycle)
   // but the internal logic should respect SSR constraints
   await flush()
@@ -295,9 +301,7 @@ test("does not fetch during server rendering", async () => {
 
 test("respects maxRetries option", async () => {
   const harness = createStellarTestHarness()
-  const result = harness.run(() =>
-    useTrades({ address: TESTNET_ADDR, maxRetries: 5 })
-  )
+  harness.run(() => useTrades({ address: TESTNET_ADDR, maxRetries: 5 }))
   await flush()
 
   expect(fetchTradesPage).toHaveBeenCalled()

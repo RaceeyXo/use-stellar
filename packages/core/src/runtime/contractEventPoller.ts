@@ -269,7 +269,7 @@ export function createContractEventPoller(
     if (running) return
     running = true
     void poll()
-    
+
     // Set up polling interval, respecting focus state
     const startTimer = () => {
       if (!focusManager.isFocused()) return
@@ -278,14 +278,14 @@ export function createContractEventPoller(
         void poll()
       }, intervalMs)
     }
-    
+
     startTimer()
-    
+
     // Catch up once on reconnect rather than waiting out the interval.
     onlineUnsubscribe = onlineManager.subscribe(online => {
       if (online) void poll()
     })
-    
+
     // Pause polling when backgrounded, resume on foreground with one immediate poll
     focusUnsubscribe = focusManager.subscribe(focused => {
       if (timer !== null) {

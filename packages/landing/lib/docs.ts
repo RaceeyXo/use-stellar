@@ -11,7 +11,8 @@ import { site } from "./site"
 
 const DOCS_DIR = path.join(process.cwd(), "..", "..", "docs")
 
-export type SectionId = "getting-started" | "guides" | "hooks" | "vue" | "react-native" | "svelte" | "reference"
+export type SectionId =
+  "getting-started" | "guides" | "hooks" | "vue" | "react-native" | "svelte" | "reference"
 
 type SectionConfig = {
   id: SectionId
@@ -21,14 +22,30 @@ type SectionConfig = {
 }
 
 export const SECTIONS: SectionConfig[] = [
-  { id: "getting-started", title: "Getting started", order: ["introduction", "installation", "quickstart", "stellar-provider"] },
-  { id: "guides", title: "Guides", order: ["wallets", "networks", "caching", "error-handling", "ssr", "typescript", "vue"] },
+  {
+    id: "getting-started",
+    title: "Getting started",
+    order: ["introduction", "installation", "quickstart", "stellar-provider"],
+  },
+  {
+    id: "guides",
+    title: "Guides",
+    order: ["wallets", "networks", "caching", "error-handling", "ssr", "typescript", "vue"],
+  },
   { id: "hooks", title: "Hooks" },
   { id: "vue", title: "Vue" },
   {
     id: "react-native",
     title: "React Native",
-    order: ["installation", "provider-props", "mobile-wallets", "deep-links", "storage", "testing", "troubleshooting"],
+    order: [
+      "installation",
+      "provider-props",
+      "mobile-wallets",
+      "deep-links",
+      "storage",
+      "testing",
+      "troubleshooting",
+    ],
   },
   { id: "svelte", title: "Svelte" },
   { id: "reference", title: "Reference" },
@@ -50,7 +67,11 @@ export type Doc = {
   lastModified: Date
 }
 
-export type NavSection = { id: SectionId; title: string; pages: { title: string; href: string; code: boolean }[] }
+export type NavSection = {
+  id: SectionId
+  title: string
+  pages: { title: string; href: string; code: boolean }[]
+}
 
 let cache: Doc[] | undefined
 
@@ -64,8 +85,8 @@ export function getAllDocs(): Doc[] {
 
     const names = fs
       .readdirSync(dir)
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => f.slice(0, -3))
+      .filter(f => f.endsWith(".md"))
+      .map(f => f.slice(0, -3))
       .sort((a, b) => rank(section, a) - rank(section, b) || a.localeCompare(b))
 
     for (const name of names) {
@@ -94,28 +115,28 @@ export function getAllDocs(): Doc[] {
 }
 
 export function getDoc({ section, page }: { section: string; page: string }): Doc | undefined {
-  return getAllDocs().find((d) => d.section === section && d.name === page)
+  return getAllDocs().find(d => d.section === section && d.name === page)
 }
 
 export function getNav(): NavSection[] {
   const docs = getAllDocs()
-  return SECTIONS.map((s) => ({
+  return SECTIONS.map(s => ({
     id: s.id,
     title: s.title,
     pages: docs
-      .filter((d) => d.section === s.id)
-      .map((d) => ({ title: d.title, href: d.href, code: /^use[A-Z]/.test(d.title) })),
-  })).filter((s) => s.pages.length > 0)
+      .filter(d => d.section === s.id)
+      .map(d => ({ title: d.title, href: d.href, code: /^use[A-Z]/.test(d.title) })),
+  })).filter(s => s.pages.length > 0)
 }
 
 export function getSiblings(doc: Doc) {
   const docs = getAllDocs()
-  const i = docs.findIndex((d) => d.href === doc.href)
+  const i = docs.findIndex(d => d.href === doc.href)
   return { prev: docs[i - 1], next: docs[i + 1] }
 }
 
 export function sectionTitle(id: SectionId) {
-  return SECTIONS.find((s) => s.id === id)?.title ?? id
+  return SECTIONS.find(s => s.id === id)?.title ?? id
 }
 
 /**
@@ -126,12 +147,14 @@ export function resolveDocLink(href: string, fromFile: string): string {
   if (/^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith("#") || href.startsWith("/")) return href
 
   const [target, hash] = href.split("#")
-  const repoPath = path.posix.normalize(path.posix.join("docs", path.posix.dirname(fromFile), target))
+  const repoPath = path.posix.normalize(
+    path.posix.join("docs", path.posix.dirname(fromFile), target)
+  )
   const suffix = hash ? `#${hash}` : ""
 
   if (repoPath.startsWith("docs/") && repoPath.endsWith(".md")) {
     const route = `/${repoPath.slice(0, -3)}`
-    if (getAllDocs().some((d) => d.href === route)) return route + suffix
+    if (getAllDocs().some(d => d.href === route)) return route + suffix
   }
   return site.blobUrl(repoPath) + suffix
 }
@@ -144,9 +167,9 @@ function rank(section: SectionConfig, name: string) {
 }
 
 function parseDoc(source: string) {
-  const text = source.replace(/^﻿/, "").replace(/\r\n/g, "\n")
+  const text = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n")
   const lines = text.split("\n")
-  const first = lines.findIndex((l) => l.trim() !== "")
+  const first = lines.findIndex(l => l.trim() !== "")
   const h1 = lines[first]?.match(/^#\s+(.+?)\s*#*$/)
   if (!h1) return undefined
 
@@ -203,13 +226,15 @@ function collectHeadings(lines: string[], title: string): Heading[] {
 }
 
 function plainText(md: string) {
-  return md
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/`/g, "")
-    // Emphasis markers only: underscores inside words (asset_type) stay.
-    .replace(/\*\*|__|~~/g, "")
-    .replace(/(^|\W)[*_](?=\S)|(?<=\S)[*_](?=\W|$)/g, "$1")
-    .replace(/<[^>]+>/g, "")
-    .trim()
+  return (
+    md
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/`/g, "")
+      // Emphasis markers only: underscores inside words (asset_type) stay.
+      .replace(/\*\*|__|~~/g, "")
+      .replace(/(^|\W)[*_](?=\S)|(?<=\S)[*_](?=\W|$)/g, "$1")
+      .replace(/<[^>]+>/g, "")
+      .trim()
+  )
 }

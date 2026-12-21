@@ -23,7 +23,7 @@ export function CountUp({ value }: { value: string }) {
     const controls = animate(0, target, {
       duration: 1.2,
       ease: [0.16, 1, 0.3, 1],
-      onUpdate: (n) => (el.textContent = `${Math.round(n)}${rest}`),
+      onUpdate: n => (el.textContent = `${Math.round(n)}${rest}`),
     })
     return () => controls.stop()
   }, [digits, rest, reduce, inView])

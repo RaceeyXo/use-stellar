@@ -25,7 +25,10 @@ interface LiquidityPool {
 }
 
 const { useLiquidityPool } = jest.requireActual("../../../core/src/hooks/useLiquidityPool") as {
-  useLiquidityPool: (poolId: string) => {
+  useLiquidityPool: (
+    poolId: string,
+    options?: { maxRetries?: number }
+  ) => {
     pool: LiquidityPool | null
     loading: boolean
     error: StellarError | null
@@ -145,26 +148,29 @@ describe("useLiquidityPool on React Native", () => {
   })
 
   describe("offline", () => {
-    it("surfaces a NETWORK_ERROR, keeps the last pool, and recovers once back online", async () => {
+    it("keeps the last pool without requesting while offline, and refetches once back online", async () => {
       const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
       await waitFor(() => expect(result.current.pool).not.toBeNull())
+      expect(call).toHaveBeenCalledTimes(1)
 
+      // Offline, no request starts and the cached pool stays visible without
+      // an error (see the core query observer's offline contract).
       act(() => {
         setOnline(false)
       })
-      call.mockRejectedValue(new Error("Network Error"))
       await act(async () => {
         await result.current.refetch()
       })
 
-      expect(result.current.error?.code).toBe("NETWORK_ERROR")
+      expect(call).toHaveBeenCalledTimes(1)
+      expect(result.current.error).toBeNull()
       expect(result.current.pool).toEqual(POOL)
       expect(result.current.loading).toBe(false)
 
+      call.mockResolvedValue({ ...POOL, total_trustlines: "13" })
       act(() => {
         setOnline(true)
       })
-      call.mockResolvedValue({ ...POOL, total_trustlines: "13" })
       await act(async () => {
         await result.current.refetch()
       })
@@ -190,7 +196,9 @@ describe("useLiquidityPool on React Native", () => {
 
     it("maps a rate limit (429) to RATE_LIMITED", async () => {
       call.mockRejectedValue({ response: { status: 429, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = renderHookWithStellar(() =>
+        useLiquidityPool(POOL_ID, { maxRetries: 0 })
+      )
 
       await waitFor(() => expect(result.current.error?.code).toBe("RATE_LIMITED"))
       unmount()

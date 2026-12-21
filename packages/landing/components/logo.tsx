@@ -15,7 +15,11 @@ export function LogoMark({ className = "size-6" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="use-stellar home">
+    <Link
+      href="/"
+      className="flex items-center gap-2 font-semibold tracking-tight"
+      aria-label="use-stellar home"
+    >
       <LogoMark />
       use-stellar
     </Link>

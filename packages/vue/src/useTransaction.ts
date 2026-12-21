@@ -48,9 +48,14 @@ export function useTransaction(options: UseTransactionOptions): UseTransactionRe
     store: runtime.queryStore,
     queryKey: () =>
       hash.value
-        ? transactionKey(runtime.networkConfig.horizonUrl, runtime.networkConfig.network, hash.value)
+        ? transactionKey(
+            runtime.networkConfig.horizonUrl,
+            runtime.networkConfig.network,
+            hash.value
+          )
         : (["transaction", "disabled"] as const),
-    queryFn: () => fetchTransaction(runtime.networkConfig, { hash: hash.value!, watch: watchMode.value }),
+    queryFn: () =>
+      fetchTransaction(runtime.networkConfig, { hash: hash.value!, watch: watchMode.value }),
     enabled: () => hash.value !== null,
     staleTime: options.staleTime,
     maxRetries: options.maxRetries,

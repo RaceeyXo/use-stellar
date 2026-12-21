@@ -16,6 +16,8 @@ describe("useFriendbot", () => {
     jest.clearAllMocks()
     ;(useStellarContext as jest.Mock).mockReturnValue({
       network: "testnet",
+      networkConfig: { horizonUrl: "https://horizon-testnet.stellar.org" },
+      queryStore: { invalidate: jest.fn() },
       wallet: { address: TESTNET_ACCOUNT },
     })
   })

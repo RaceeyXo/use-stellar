@@ -82,4 +82,53 @@ describe("useOffers", () => {
     expect(result.current.offers[0].id).toBe("101")
     expect(mockNext).toHaveBeenCalled()
   })
+
+  const offer = (id: number) => ({
+    id,
+    seller: TESTNET_ACCOUNT,
+    amount: "1",
+    price: "1",
+    price_r: { n: 1, d: 1 },
+    selling: { asset_type: "native" },
+    buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GABC" },
+  })
+
+  it("goes back a page with fetchPrev", async () => {
+    mockCall.mockResolvedValueOnce({ records: [offer(100)], next: mockNext, prev: mockPrev })
+    mockNext.mockResolvedValueOnce({ records: [offer(101)], next: mockNext, prev: mockPrev })
+    mockPrev.mockResolvedValueOnce({ records: [offer(100)], next: mockNext, prev: mockPrev })
+
+    const { result } = renderHook(() => useOffers({ address: TESTNET_ACCOUNT, limit: 1 }), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    await act(async () => {
+      await result.current.fetchNext()
+    })
+    expect(result.current.offers[0].id).toBe("101")
+    expect(result.current.hasPrev).toBe(true)
+
+    await act(async () => {
+      await result.current.fetchPrev()
+    })
+    expect(result.current.offers[0].id).toBe("100")
+    expect(mockPrev).toHaveBeenCalledTimes(1)
+  })
+
+  it("clears the page and surfaces the error when a page request fails", async () => {
+    mockCall.mockResolvedValueOnce({ records: [offer(100)], next: mockNext, prev: mockPrev })
+    mockNext.mockRejectedValueOnce({ response: { status: 404, data: {} } })
+
+    const { result } = renderHook(() => useOffers({ address: TESTNET_ACCOUNT, limit: 1 }), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.offers).toHaveLength(1))
+    await act(async () => {
+      await result.current.fetchNext()
+    })
+
+    expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
+    expect(result.current.offers).toEqual([])
+    expect(result.current.loading).toBe(false)
+  })
 })

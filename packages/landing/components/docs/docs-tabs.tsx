@@ -9,8 +9,11 @@ export function DocsTabs({ nav }: { nav: NavSection[] }) {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Docs sections" className="mx-auto flex h-12 max-w-[1400px] gap-1 overflow-x-auto px-3 md:px-5">
-      {nav.map((section) => {
+    <nav
+      aria-label="Docs sections"
+      className="mx-auto flex h-12 max-w-[1400px] gap-1 overflow-x-auto px-3 md:px-5"
+    >
+      {nav.map(section => {
         const active = pathname.startsWith(`/docs/${section.id}/`)
         return (
           <Link

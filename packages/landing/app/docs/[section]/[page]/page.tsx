@@ -15,7 +15,9 @@ export function generateStaticParams() {
   return getAllDocs().map(({ section, name }) => ({ section, page: name }))
 }
 
-export async function generateMetadata({ params }: PageProps<"/docs/[section]/[page]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/docs/[section]/[page]">): Promise<Metadata> {
   const doc = getDoc(await params)
   if (!doc) return {}
   const title = `${doc.title} (${sectionTitle(doc.section)})`
@@ -23,7 +25,13 @@ export async function generateMetadata({ params }: PageProps<"/docs/[section]/[p
     title,
     description: doc.description,
     alternates: { canonical: doc.href },
-    openGraph: { type: "article", title, description: doc.description, url: doc.href, siteName: site.name },
+    openGraph: {
+      type: "article",
+      title,
+      description: doc.description,
+      url: doc.href,
+      siteName: site.name,
+    },
     twitter: { card: "summary_large_image", title, description: doc.description },
   }
 }
@@ -49,7 +57,9 @@ export default async function DocPage({ params }: PageProps<"/docs/[section]/[pa
           </ol>
         </nav>
 
-        <h1 className={`mt-4 text-4xl leading-tight font-semibold tracking-[-0.035em] ${/^use[A-Z]/.test(doc.title) ? "font-mono tracking-[-0.03em]" : ""}`}>
+        <h1
+          className={`mt-4 text-4xl leading-tight font-semibold tracking-[-0.035em] ${/^use[A-Z]/.test(doc.title) ? "font-mono tracking-[-0.03em]" : ""}`}
+        >
           {doc.title}
         </h1>
 
@@ -105,7 +115,10 @@ function Pager({ prev, next }: { prev?: Doc; next?: Doc }) {
   return (
     <nav aria-label="Previous and next page" className="mt-8 grid gap-3 sm:grid-cols-2">
       {prev ? (
-        <Link href={prev.href} className="group rounded-xl border border-line p-4 transition hover:border-accent">
+        <Link
+          href={prev.href}
+          className="group rounded-xl border border-line p-4 transition hover:border-accent"
+        >
           <span className="flex items-center gap-1.5 text-xs text-muted">
             <ArrowLeft size={12} /> Previous
           </span>
@@ -115,7 +128,10 @@ function Pager({ prev, next }: { prev?: Doc; next?: Doc }) {
         <span />
       )}
       {next && (
-        <Link href={next.href} className="group rounded-xl border border-line p-4 text-right transition hover:border-accent">
+        <Link
+          href={next.href}
+          className="group rounded-xl border border-line p-4 text-right transition hover:border-accent"
+        >
           <span className="flex items-center justify-end gap-1.5 text-xs text-muted">
             Next <ArrowRight size={12} />
           </span>

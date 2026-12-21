@@ -5,5 +5,8 @@ export const size = ogSize
 export const contentType = "image/png"
 
 export default function Image() {
-  return ogImage({ kicker: "React hooks for the Stellar network", title: "The simplest way to build on Stellar" })
+  return ogImage({
+    kicker: "React hooks for the Stellar network",
+    title: "The simplest way to build on Stellar",
+  })
 }

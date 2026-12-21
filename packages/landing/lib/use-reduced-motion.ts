@@ -20,6 +20,6 @@ export function usePrefersReducedMotion() {
   return useSyncExternalStore(
     subscribe,
     () => window.matchMedia(query).matches,
-    () => false,
+    () => false
   )
 }

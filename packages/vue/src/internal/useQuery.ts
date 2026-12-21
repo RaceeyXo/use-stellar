@@ -20,13 +20,23 @@ import {
   type QueryStore,
 } from "use-stellar/core"
 
-interface LifecycleConfig { refetchOnFocus: boolean; refetchOnReconnect: boolean }
-interface LifecycleState { observers: Set<QueryObserver<unknown>>; cleanup: Array<() => void>; config: LifecycleConfig }
+interface LifecycleConfig {
+  refetchOnFocus: boolean
+  refetchOnReconnect: boolean
+}
+interface LifecycleState {
+  observers: Set<QueryObserver<unknown>>
+  cleanup: Array<() => void>
+  config: LifecycleConfig
+}
 const lifecycles = new WeakMap<QueryStore, LifecycleState>()
 
 export function configureQueryLifecycle(store: QueryStore, config: Partial<LifecycleConfig>): void {
   const current = lifecycles.get(store)
-  const resolved = { refetchOnFocus: config.refetchOnFocus ?? true, refetchOnReconnect: config.refetchOnReconnect ?? true }
+  const resolved = {
+    refetchOnFocus: config.refetchOnFocus ?? true,
+    refetchOnReconnect: config.refetchOnReconnect ?? true,
+  }
   if (current) current.config = resolved
   else lifecycles.set(store, { observers: new Set(), cleanup: [], config: resolved })
 }
@@ -34,19 +44,32 @@ export function configureQueryLifecycle(store: QueryStore, config: Partial<Lifec
 function registerActiveObserver(store: QueryStore, observer: QueryObserver<unknown>): () => void {
   let state = lifecycles.get(store)
   if (!state) {
-    state = { observers: new Set(), cleanup: [], config: { refetchOnFocus: true, refetchOnReconnect: true } }
+    state = {
+      observers: new Set(),
+      cleanup: [],
+      config: { refetchOnFocus: true, refetchOnReconnect: true },
+    }
     lifecycles.set(store, state)
   }
   state.observers.add(observer)
   if (state.cleanup.length === 0 && typeof window !== "undefined") {
     state.cleanup.push(
-      focusManager.subscribe(focused => { if (focused && state!.config.refetchOnFocus) state!.observers.forEach(item => void item.fetch()) }),
-      onlineManager.subscribe(online => { if (online && state!.config.refetchOnReconnect) state!.observers.forEach(item => void item.fetch()) })
+      focusManager.subscribe(focused => {
+        if (focused && state!.config.refetchOnFocus)
+          state!.observers.forEach(item => void item.fetch())
+      }),
+      onlineManager.subscribe(online => {
+        if (online && state!.config.refetchOnReconnect)
+          state!.observers.forEach(item => void item.fetch())
+      })
     )
   }
   return () => {
     state!.observers.delete(observer)
-    if (state!.observers.size === 0) { state!.cleanup.forEach(cleanup => cleanup()); state!.cleanup = [] }
+    if (state!.observers.size === 0) {
+      state!.cleanup.forEach(cleanup => cleanup())
+      state!.cleanup = []
+    }
   }
 }
 

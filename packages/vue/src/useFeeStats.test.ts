@@ -9,74 +9,7 @@ jest.mock("use-stellar/core", () => ({
 
 const fetchFeeStats = core.fetchFeeStats as jest.MockedFunction<typeof core.fetchFeeStats>
 
-function distribution(
-  overrides: Partial<{
-    max: string
-    min: string
-    mode: string
-    p10: string
-    p20: string
-    p30: string
-    p40: string
-    p50: string
-    p60: string
-    p70: string
-    p80: string
-    p90: string
-    p95: string
-    p99: string
-  }> = {}
-) {
-  return {
-    max: "100",
-    min: "100",
-    mode: "100",
-    p10: "100",
-    p20: "100",
-    p30: "100",
-    p40: "100",
-    p50: "100",
-    p60: "100",
-    p70: "100",
-    p80: "100",
-    p90: "100",
-    p95: "100",
-    p99: "100",
-    ...overrides,
-  }
-}
-
-function payload(charged: ReturnType<typeof distribution>, baseFee = "100") {
-  return {
-    last_ledger: "4367577",
-    last_ledger_base_fee: baseFee,
-    ledger_capacity_usage: "0.08",
-    fee_charged: charged,
-    max_fee: distribution({
-      mode: "10000000",
-      p50: "1000000",
-      p90: "10026816",
-      p99: "10158435",
-    }),
-  }
-}
-
-const quietCharged = distribution({
-  p50: "13613",
-  p90: "74042",
-  p95: "211468",
-  p99: "228438",
-})
-
-const surgeCharged = distribution({
-  min: "100",
-  mode: "5000",
-  p10: "100",
-  p50: "5001",
-  p90: "5500",
-  p95: "5500",
-  p99: "5500",
-})
+type Stats = Awaited<ReturnType<typeof core.fetchFeeStats>>
 
 async function flush(): Promise<void> {
   await Promise.resolve()
@@ -95,7 +28,7 @@ beforeEach(() => {
       p95: "211468",
       p99: "228438",
     },
-  } as any)
+  } as Stats)
 })
 
 test("fetches fee stats through the core query", async () => {
@@ -146,7 +79,7 @@ test("suggested floors at baseFee", async () => {
       p95: "50",
       p99: "50",
     },
-  } as any)
+  } as Stats)
 
   const harness = createStellarTestHarness()
   const result = harness.run(() => useFeeStats())
@@ -169,7 +102,7 @@ test("isSurging is true when mode > baseFee", async () => {
       p95: "5500",
       p99: "5500",
     },
-  } as any)
+  } as Stats)
 
   const harness = createStellarTestHarness()
   const result = harness.run(() => useFeeStats())
@@ -182,11 +115,11 @@ test("isSurging is true when mode > baseFee", async () => {
 })
 
 test("shares an in-flight request and releases subscriptions on disposal", async () => {
-  let resolve!: () => void
+  let resolve!: (value: Stats) => void
   fetchFeeStats.mockReturnValueOnce(
     new Promise(done => {
       resolve = done
-    }) as any
+    }) as Promise<Stats>
   )
 
   const harness = createStellarTestHarness()
@@ -200,7 +133,11 @@ test("shares an in-flight request and releases subscriptions on disposal", async
   expect(fetchFeeStats).toHaveBeenCalledTimes(1)
   expect(harness.runtime.queryStore.getSnapshot(key)?.subscribers).toBe(2)
 
-  resolve()
+  resolve({
+    baseFee: "100",
+    mode: "100",
+    percentiles: { p10: "100", p50: "100", p90: "100", p95: "100", p99: "100" },
+  })
   await flush()
   expect(first.baseFee.value).toBe("100")
   expect(second.baseFee.value).toBe("100")
@@ -233,9 +170,7 @@ test("suggested throws when stats have not loaded", async () => {
   const result = harness.run(() => useFeeStats())
   await flush()
 
-  expect(() => result.suggested("normal")).toThrow(
-    "Fee stats have not loaded yet"
-  )
+  expect(() => result.suggested("normal")).toThrow("Fee stats have not loaded yet")
 
   harness.dispose()
   harness.runtime.queryStore.clear()
@@ -253,7 +188,7 @@ test("preserves large stroop values", async () => {
       p95: huge,
       p99: huge,
     },
-  } as any)
+  } as Stats)
 
   const harness = createStellarTestHarness()
   const result = harness.run(() => useFeeStats())
@@ -268,7 +203,7 @@ test("preserves large stroop values", async () => {
 
 test("refetch bypasses cache freshness", async () => {
   const harness = createStellarTestHarness()
-  const result = harness.run(() => useFeeStats({ staleTime: 60_000 } as any))
+  const result = harness.run(() => useFeeStats())
   await flush()
 
   expect(fetchFeeStats).toHaveBeenCalledTimes(1)
@@ -278,4 +213,27 @@ test("refetch bypasses cache freshness", async () => {
 
   harness.dispose()
   harness.runtime.queryStore.clear()
+})
+
+test("watch polls on the interval and stops when the scope is disposed", async () => {
+  jest.useFakeTimers()
+  // Polling is browser-only; this suite runs in node, so stand in for a window.
+  Object.assign(globalThis, { window: globalThis })
+  try {
+    const harness = createStellarTestHarness()
+    harness.run(() => useFeeStats({ watch: true, interval: 1_000 }))
+    await flush()
+    expect(fetchFeeStats).toHaveBeenCalledTimes(1)
+
+    await jest.advanceTimersByTimeAsync(1_000)
+    expect(fetchFeeStats).toHaveBeenCalledTimes(2)
+
+    harness.dispose()
+    await jest.advanceTimersByTimeAsync(5_000)
+    expect(fetchFeeStats).toHaveBeenCalledTimes(2)
+    harness.runtime.queryStore.clear()
+  } finally {
+    Reflect.deleteProperty(globalThis, "window")
+    jest.useRealTimers()
+  }
 })

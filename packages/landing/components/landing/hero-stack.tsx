@@ -58,9 +58,10 @@ export function HeroStack() {
   // Cycle through layers while the stack is on screen and the tab is visible.
   useEffect(() => {
     if (reduce || !inView || animatedPhase !== "split") return
-    const first = setTimeout(() => setActive((a) => a ?? 0), 700)
+    const first = setTimeout(() => setActive(a => a ?? 0), 700)
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") setActive((a) => ((a ?? -1) + 1) % stackLayers.length)
+      if (document.visibilityState === "visible")
+        setActive(a => ((a ?? -1) + 1) % stackLayers.length)
     }, CYCLE_MS)
     return () => {
       clearTimeout(first)
@@ -73,13 +74,16 @@ export function HeroStack() {
   const current = active === null ? undefined : stackLayers[active]
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[960px] overflow-x-clip lg:overflow-visible">
+    <div
+      ref={ref}
+      className="relative mx-auto w-full max-w-[960px] overflow-x-clip lg:overflow-visible"
+    >
       <motion.svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         // Below lg the side labels are hidden, so the drawing is widened to let the stack itself fill the column.
         className="relative left-1/2 w-[230%] max-w-none -translate-x-1/2 overflow-visible sm:w-[170%] lg:left-0 lg:w-full lg:translate-x-0"
         role="img"
-        aria-label={`use-stellar, layer by layer: ${stackLayers.map((l) => l.hook).join(", ")}.`}
+        aria-label={`use-stellar, layer by layer: ${stackLayers.map(l => l.hook).join(", ")}.`}
         initial={{ opacity: 0, y: 24 }}
         animate={inView || reduce ? { opacity: 1, y: 0 } : undefined}
         transition={reduce ? { duration: 0 } : { duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -96,7 +100,9 @@ export function HeroStack() {
         {stackLayers.map((layer, i) => {
           const y = slabY(i) + THICK / 2
           const left = i % 2 === 0
-          const [x1, x2] = left ? [CX - HALF_W - 190, CX - HALF_W - 14] : [CX + HALF_W + 14, CX + HALF_W + 190]
+          const [x1, x2] = left
+            ? [CX - HALF_W - 190, CX - HALF_W - 14]
+            : [CX + HALF_W + 14, CX + HALF_W + 190]
           const on = active === i
           return (
             <motion.line
@@ -127,7 +133,9 @@ export function HeroStack() {
             <Slab
               key={layer.hook}
               y={slabY(i) - (active === i ? LIFT : 0)}
-              state={active === null ? "idle" : i === active ? "active" : i < active ? "ghost" : "idle"}
+              state={
+                active === null ? "idle" : i === active ? "active" : i < active ? "ghost" : "idle"
+              }
               seam={!split && i < stackLayers.length - 1}
               icon={icons[layer.icon]}
             />

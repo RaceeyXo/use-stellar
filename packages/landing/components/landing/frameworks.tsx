@@ -12,7 +12,7 @@ export function Frameworks() {
       </SectionHeading>
 
       <ul className="reveal mt-14 divide-y divide-line border-y border-line">
-        {frameworks.map((f) => (
+        {frameworks.map(f => (
           <li key={f.name}>
             <Link
               href={f.href}

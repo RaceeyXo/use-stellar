@@ -29,7 +29,11 @@ export function CopyButton({ text, label, className = "" }: Props) {
     }
   }
 
-  const icon = copied ? <Check size={15} weight="bold" className="text-accent" /> : <Copy size={15} />
+  const icon = copied ? (
+    <Check size={15} weight="bold" className="text-accent" />
+  ) : (
+    <Copy size={15} />
+  )
 
   if (!label) {
     return (

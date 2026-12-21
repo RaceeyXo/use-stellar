@@ -4,7 +4,13 @@ import { Asset as StellarAsset, Memo, Operation, TransactionBuilder } from "@ste
 // `use-stellar/core` entry.
 import { accountKey } from "../cache/keys"
 import { createStellarError, toStellarError } from "../errors"
-import { getHorizonServer, canSignTransactions, isIssuedAsset, isNativeAsset } from "../utils"
+import {
+  DEFAULT_TRANSACTION_TIMEOUT,
+  getHorizonServer,
+  canSignTransactions,
+  isIssuedAsset,
+  isNativeAsset,
+} from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import type {
@@ -25,6 +31,8 @@ export interface PathPaymentRuntime {
   networkConfig: NetworkConfig
   wallet: WalletState
   queryStore: { invalidate: (key: readonly unknown[]) => void }
+  /** Seconds the built transaction stays valid. Defaults to 30. */
+  transactionTimeout?: number
   /** Optional callback to track the submission phase. */
   onPhase?: (phase: SubmissionPhase) => void
 }
@@ -227,7 +235,9 @@ export async function pathPayment(
       operation
     )
     if (options.memo) builder.addMemo(Memo.text(options.memo))
-    const transaction = builder.setTimeout(30).build()
+    const transaction = builder
+      .setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
+      .build()
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)

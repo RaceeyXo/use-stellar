@@ -64,7 +64,7 @@ test("an empty hash stays idle", async () => {
 test("404, 429 and network failures use the React error codes", async () => {
   const harness = createStellarTestHarness({ network: "testnet" })
   fetchTransaction.mockResolvedValueOnce({ hash: HASH, status: "not_found" })
-  const result = harness.run(() => useTransaction({ hash: HASH }))
+  const result = harness.run(() => useTransaction({ hash: HASH, maxRetries: 0 }))
   await flush()
   expect(result.transaction.value?.status).toBe("not_found")
   expect(result.error.value).toBeNull()

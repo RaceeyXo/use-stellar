@@ -55,7 +55,11 @@ export async function Markdown({ source, file }: Props) {
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[
         rehypeSlug,
-        [rehypeShikiFromHighlighter, highlighter, { theme: CODE_THEME, addLanguageClass: true, fallbackLanguage: "text" }],
+        [
+          rehypeShikiFromHighlighter,
+          highlighter,
+          { theme: CODE_THEME, addLanguageClass: true, fallbackLanguage: "text" },
+        ],
       ]}
       components={components}
     >
@@ -69,7 +73,7 @@ function languageOf(pre: Element) {
   // Shiki writes `class` as a string; remark writes `className` as an array.
   const raw = code?.properties.className ?? code?.properties.class
   const list = Array.isArray(raw) ? raw.map(String) : String(raw ?? "").split(/\s+/)
-  return list.find((c) => c.startsWith("language-"))?.slice("language-".length)
+  return list.find(c => c.startsWith("language-"))?.slice("language-".length)
 }
 
 function textOf(node: ElementContent | Element): string {

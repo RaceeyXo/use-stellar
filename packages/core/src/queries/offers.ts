@@ -30,7 +30,11 @@ export function normalizeOffer(record: OfferRecord): NormalizedOffer {
   return {
     id: String(record.id),
     seller: record.seller,
-    selling: asset(record.selling.asset_type, record.selling.asset_code, record.selling.asset_issuer),
+    selling: asset(
+      record.selling.asset_type,
+      record.selling.asset_code,
+      record.selling.asset_issuer
+    ),
     buying: asset(record.buying.asset_type, record.buying.asset_code, record.buying.asset_issuer),
     amount: record.amount,
     priceR: { n: record.price_r.n, d: record.price_r.d },

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { fetchFeeStats } from "../queries/feeStats"
-import { createStellarError } from "../errors"
+import { createStellarError, toStellarError } from "../errors"
 import type { FeeUrgency, StellarError, UseFeeStatsOptions, UseFeeStatsReturn } from "../types"
 import type { ParsedFeeStats } from "../queries/feeStats"
 
@@ -75,7 +75,7 @@ export function useFeeStats({
     } catch (err) {
       if (!aliveRef.current || id !== generationRef.current) return
       setStats(null)
-      setError((err as any) ?? createStellarError("UNKNOWN", "Fee stats request failed."))
+      setError(toStellarError(err) ?? createStellarError("UNKNOWN", "Fee stats request failed."))
     } finally {
       if (aliveRef.current && id === generationRef.current) {
         setLoading(false)

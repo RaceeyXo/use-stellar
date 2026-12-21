@@ -16,7 +16,9 @@ type Props = {
 export async function CodePanel({ code, lang = "tsx", title, aside, className = "" }: Props) {
   const html = await highlightCode(code, lang)
   return (
-    <figure className={`code-panel overflow-hidden rounded-xl border border-line bg-white ${className}`}>
+    <figure
+      className={`code-panel overflow-hidden rounded-xl border border-line bg-white ${className}`}
+    >
       {title && (
         <figcaption className="flex h-10 items-center justify-between border-b border-line bg-wash pr-1.5 pl-4 font-mono text-xs text-muted">
           <span>{title}</span>

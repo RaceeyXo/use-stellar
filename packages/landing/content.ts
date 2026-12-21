@@ -62,7 +62,13 @@ useEffect(() => {
 
 export type FeatureKey = "wallet" | "cache" | "payments" | "soroban" | "ssr" | "types"
 
-export const features: { key: FeatureKey; hook: string; title: string; body: string; href: string }[] = [
+export const features: {
+  key: FeatureKey
+  hook: string
+  title: string
+  body: string
+  href: string
+}[] = [
   {
     key: "wallet",
     hook: "useWallet",
@@ -206,19 +212,47 @@ export const frameworks = [
 export const hookGroups: { name: string; slugs: string[] }[] = [
   {
     name: "Accounts",
-    slugs: ["use-account", "use-account-exists", "use-balance", "use-create-account", "use-federation-lookup"],
+    slugs: [
+      "use-account",
+      "use-account-exists",
+      "use-balance",
+      "use-create-account",
+      "use-federation-lookup",
+    ],
   },
   {
     name: "Payments",
-    slugs: ["use-send-payment", "use-path-payment", "use-payment-paths", "use-payments", "use-payment-history", "use-stream-payments"],
+    slugs: [
+      "use-send-payment",
+      "use-path-payment",
+      "use-payment-paths",
+      "use-payments",
+      "use-payment-history",
+      "use-stream-payments",
+    ],
   },
   {
     name: "Assets and DEX",
-    slugs: ["use-asset", "use-add-trustline", "use-offers", "use-manage-offers", "use-orderbook", "use-trades", "use-claimable-balance"],
+    slugs: [
+      "use-asset",
+      "use-add-trustline",
+      "use-offers",
+      "use-manage-offers",
+      "use-orderbook",
+      "use-trades",
+      "use-claimable-balance",
+    ],
   },
   {
     name: "Soroban and network",
-    slugs: ["use-soroban-contract", "use-soroban-write", "use-contract-events", "use-network", "use-fee-stats", "use-transaction"],
+    slugs: [
+      "use-soroban-contract",
+      "use-soroban-write",
+      "use-contract-events",
+      "use-network",
+      "use-fee-stats",
+      "use-transaction",
+    ],
   },
   {
     name: "Wallets and anchors",

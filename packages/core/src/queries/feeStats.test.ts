@@ -1,5 +1,4 @@
 import { fetchFeeStats, feeStatsKey } from "./feeStats"
-import { createStellarError } from "../errors"
 
 jest.mock("../utils", () => ({
   getHorizonServer: jest.fn(),
@@ -151,17 +150,13 @@ test("rejects missing fee_charged", async () => {
 })
 
 test("rejects non-stroop strings", async () => {
-  mockFeeStats.mockResolvedValue(
-    payload(distribution({ p50: "not_a_number" }))
-  )
+  mockFeeStats.mockResolvedValue(payload(distribution({ p50: "not_a_number" })))
 
   await expect(fetchFeeStats(NETWORK_CONFIGS.testnet)).rejects.toThrow()
 })
 
 test("rejects stroop values exceeding int64 range", async () => {
-  mockFeeStats.mockResolvedValue(
-    payload(distribution({ p50: "9223372036854775808" }))
-  )
+  mockFeeStats.mockResolvedValue(payload(distribution({ p50: "9223372036854775808" })))
 
   await expect(fetchFeeStats(NETWORK_CONFIGS.testnet)).rejects.toThrow()
 })

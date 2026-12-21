@@ -23,8 +23,11 @@ export function Comparison() {
             className="ring-4 ring-accent-wash"
           />
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Included with every hook">
-            {problem.includes.map((item) => (
-              <li key={item} className="rounded-lg border border-line px-2.5 py-1 font-mono text-xs text-ink-soft">
+            {problem.includes.map(item => (
+              <li
+                key={item}
+                className="rounded-lg border border-line px-2.5 py-1 font-mono text-xs text-ink-soft"
+              >
                 {item}
               </li>
             ))}

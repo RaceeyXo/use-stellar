@@ -11,7 +11,8 @@
     "types": [],
     "paths": {
       "@use-stellar/react-native": ["../../packages/react-native/src/index.ts"],
-      "use-stellar": ["../../packages/core/src/index.ts"]
+      "use-stellar": ["../../packages/core/src/index.ts"],
+      "@stellar/stellar-sdk": ["../../packages/core/node_modules/@stellar/stellar-sdk"]
     }
   },
   "include": ["App.tsx", "src/**/*.tsx", "src/**/*.ts"]

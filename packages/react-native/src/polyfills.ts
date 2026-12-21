@@ -99,7 +99,10 @@ if (typeof global.EventSource === "undefined") {
       private listeners = new Map<string, Set<Listener>>()
       private appStateSubscription?: { remove?: () => void }
 
-      constructor(url: string | URL, private readonly options?: unknown) {
+      constructor(
+        url: string | URL,
+        private readonly options?: unknown
+      ) {
         this.url = String(url)
         this.open()
         this.appStateSubscription = AppState?.addEventListener?.("change", (state: string) => {
@@ -141,7 +144,9 @@ if (typeof global.EventSource === "undefined") {
         this.source?.removeEventListener?.(type, listener)
       }
 
-      dispatchEvent(): boolean { return false }
+      dispatchEvent(): boolean {
+        return false
+      }
 
       close() {
         this.closed = true

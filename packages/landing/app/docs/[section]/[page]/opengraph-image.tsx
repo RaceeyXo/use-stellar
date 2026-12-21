@@ -9,7 +9,11 @@ export function generateStaticParams() {
   return getAllDocs().map(({ section, name }) => ({ section, page: name }))
 }
 
-export default async function Image({ params }: { params: Promise<{ section: string; page: string }> }) {
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ section: string; page: string }>
+}) {
   const doc = getDoc(await params)
   return ogImage({
     kicker: doc ? `Docs / ${sectionTitle(doc.section)}` : "Docs",

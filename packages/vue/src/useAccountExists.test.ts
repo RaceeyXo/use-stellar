@@ -74,7 +74,7 @@ test("an unfunded account is exists false without an error", async () => {
 test("429 and network failures keep the React error codes", async () => {
   const harness = createStellarTestHarness({ network: "testnet" })
   fetchAccountExists.mockRejectedValueOnce({ response: { status: 429 } })
-  const limited = harness.run(() => useAccountExists({ address: ADDR }))
+  const limited = harness.run(() => useAccountExists({ address: ADDR, maxRetries: 0 }))
   await flush()
   expect(limited.error.value?.code).toBe("RATE_LIMITED")
 
