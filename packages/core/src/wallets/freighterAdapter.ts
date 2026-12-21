@@ -59,6 +59,9 @@ async function loadFreighter(): Promise<FreighterApi> {
         freighterResolved = mod
         return mod
       } catch {
+        // Drop the rejected promise so a later call retries the import
+        // instead of replaying this failure until the page is reloaded.
+        freighterPromise = null
         throw new WalletAdapterError(
           "wallet_unavailable",
           'Package "@stellar/freighter-api" is not installed. ' +

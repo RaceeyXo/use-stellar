@@ -222,3 +222,58 @@ describe("freighterAdapter — native runtime", () => {
     })
   })
 })
+
+describe("freighterAdapter — failed import recovery", () => {
+  const freighterApi = () => ({
+    isConnected: jest.fn().mockResolvedValue({ isConnected: true }),
+    requestAccess: jest.fn().mockResolvedValue({ address: "GABC" }),
+    getNetworkDetails: jest.fn().mockResolvedValue({
+      network: "TESTNET",
+      networkUrl: "https://horizon-testnet.stellar.org",
+      networkPassphrase: NETWORK_PASSPHRASES.testnet,
+    }),
+  })
+
+  beforeEach(() => {
+    jest.resetModules()
+  })
+
+  it("connects on a later call after the first import failed", async () => {
+    let attempts = 0
+    jest.doMock("@stellar/freighter-api", () => {
+      attempts += 1
+      if (attempts === 1) throw new Error("Failed to fetch dynamically imported module")
+      return freighterApi()
+    })
+
+    const { freighterAdapter: freshAdapter } = await import("./freighterAdapter")
+
+    await expect(freshAdapter.connect("testnet")).rejects.toMatchObject({
+      code: "wallet_unavailable",
+    })
+    await expect(freshAdapter.connect("testnet")).resolves.toMatchObject({
+      address: "GABC",
+      network: "testnet",
+    })
+    expect(attempts).toBe(2)
+  })
+
+  it("shares one import between calls made at the same time", async () => {
+    let attempts = 0
+    jest.doMock("@stellar/freighter-api", () => {
+      attempts += 1
+      if (attempts === 1) throw new Error("Failed to fetch dynamically imported module")
+      return freighterApi()
+    })
+
+    const { freighterAdapter: freshAdapter } = await import("./freighterAdapter")
+
+    const results = await Promise.allSettled([
+      freshAdapter.connect("testnet"),
+      freshAdapter.connect("testnet"),
+    ])
+
+    expect(results.map(result => result.status)).toEqual(["rejected", "rejected"])
+    expect(attempts).toBe(1)
+  })
+})
