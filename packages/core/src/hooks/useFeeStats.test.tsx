@@ -3,6 +3,7 @@ import { renderHook, act } from "@testing-library/react"
 import { StellarProvider } from "../context/StellarProvider"
 import { StellarError } from "../errors"
 import { useFeeStats } from "./useFeeStats"
+import { focusManager } from "../runtime/focusManager"
 
 jest.mock("../utils", () => ({
   getHorizonServer: jest.fn(),
@@ -311,5 +312,73 @@ test("does not apply a late response after unmount", async () => {
   await act(async () => {
     resolveLate(payload(surgeCharged))
     await Promise.resolve()
+  })
+})
+
+describe("shared cache, focus and stale data (#555)", () => {
+  afterEach(() => act(() => focusManager.setFocused(true)))
+
+  test("two components under one provider make one request", async () => {
+    const { result } = renderHook(() => [useFeeStats(), useFeeStats()] as const, { wrapper })
+    await flush()
+
+    expect(feeStats).toHaveBeenCalledTimes(1)
+    expect(result.current[0].baseFee).toBe("100")
+    expect(result.current[1].baseFee).toBe("100")
+  })
+
+  test("does not poll while the tab is hidden, and resumes on focus", async () => {
+    renderHook(() => useFeeStats({ watch: true, interval: 5_000 }), { wrapper })
+    await flush()
+    expect(feeStats).toHaveBeenCalledTimes(1)
+
+    act(() => focusManager.setFocused(false))
+    await act(async () => {
+      jest.advanceTimersByTime(30_000)
+    })
+    await flush()
+    expect(feeStats).toHaveBeenCalledTimes(1)
+
+    act(() => focusManager.setFocused(true))
+    await flush()
+    expect(feeStats).toHaveBeenCalledTimes(2) // refetch on focus
+
+    await act(async () => {
+      jest.advanceTimersByTime(5_000)
+    })
+    await flush()
+    expect(feeStats).toHaveBeenCalledTimes(3) // polling again
+  })
+
+  test("a failed poll keeps the last values, sets error and isStale, and suggested() still works", async () => {
+    feeStats.mockResolvedValueOnce(payload(surgeCharged))
+    const { result } = renderHook(() => useFeeStats(), { wrapper })
+    await flush()
+    const before = result.current.percentiles
+    expect(result.current.isStale).toBe(false)
+
+    feeStats.mockRejectedValueOnce(new Error("horizon unreachable"))
+    await act(async () => {
+      await result.current.refetch()
+    })
+
+    expect(result.current.error).toBeInstanceOf(StellarError)
+    expect(result.current.isStale).toBe(true)
+    expect(result.current.percentiles).toEqual(before)
+    expect(result.current.baseFee).toBe("100")
+    expect(() => result.current.suggested("high")).not.toThrow()
+    expect(result.current.suggested("high")).toBe(before.p99)
+  })
+
+  test("refetch resolves after the request settles", async () => {
+    const { result } = renderHook(() => useFeeStats(), { wrapper })
+    await flush()
+
+    feeStats.mockResolvedValueOnce(payload(surgeCharged))
+    await act(async () => {
+      await result.current.refetch()
+    })
+
+    expect(result.current.isSurging).toBe(true)
   })
 })

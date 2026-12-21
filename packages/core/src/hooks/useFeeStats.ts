@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { fetchFeeStats } from "../queries/feeStats"
+import { useQuery } from "../cache"
+import { feeStatsKey, fetchFeeStats, type ParsedFeeStats } from "../queries/feeStats"
 import { createStellarError, toStellarError } from "../errors"
-import type { FeeUrgency, StellarError, UseFeeStatsOptions, UseFeeStatsReturn } from "../types"
-import type { ParsedFeeStats } from "../queries/feeStats"
+import { focusManager } from "../runtime/focusManager"
+import type { FeeUrgency, UseFeeStatsOptions, UseFeeStatsReturn } from "../types"
 
 const DEFAULT_WATCH_INTERVAL = 10_000
 const MAX_INTERVAL_MS = 2_147_483_647
-
 const EMPTY_PERCENTILES: UseFeeStatsReturn["percentiles"] = {
   p10: "",
   p50: "",
@@ -17,95 +17,63 @@ const EMPTY_PERCENTILES: UseFeeStatsReturn["percentiles"] = {
 }
 
 function resolveInterval(interval: number | undefined): number {
-  if (
-    typeof interval !== "number" ||
-    !Number.isFinite(interval) ||
-    interval <= 0 ||
-    interval > MAX_INTERVAL_MS
-  ) {
-    return DEFAULT_WATCH_INTERVAL
-  }
-  return interval
+  return typeof interval === "number" &&
+    Number.isFinite(interval) &&
+    interval > 0 &&
+    interval <= MAX_INTERVAL_MS
+    ? interval
+    : DEFAULT_WATCH_INTERVAL
 }
 
 function maxStroop(left: string, right: string): string {
   return BigInt(left) >= BigInt(right) ? left : right
 }
 
-/**
- * Loads Horizon fee statistics for the active network.
- *
- * `isSurging` is true when `fee_charged.mode` is strictly greater than
- * `last_ledger_base_fee` (a 1-stroop gap). Quiet ledgers keep those equal.
- *
- * `suggested(urgency)` returns a **maximum bid** in stroops, not a charge.
- * The network only takes what the ledger needs, so a high bid does not
- * overpay on a quiet ledger. Mapping: low → p50, normal → p90, high → p99
- * of `fee_charged`.
- *
- * These numbers are Horizon inclusion fees. Soroban resource fees come from
- * simulation, not this endpoint.
- *
- * @example
- * const { isSurging, suggested, loading } = useFeeStats({ watch: true })
- */
+/** Loads and shares Horizon fee statistics through the provider query cache. */
 export function useFeeStats({
   watch = false,
   interval = DEFAULT_WATCH_INTERVAL,
 }: UseFeeStatsOptions = {}): UseFeeStatsReturn {
-  const { networkConfig } = useStellarContext()
-  const [stats, setStats] = useState<ParsedFeeStats | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<StellarError | null>(null)
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const { network, networkConfig, queryStore } = useStellarContext()
+  const queryKey = feeStatsKey(networkConfig.horizonUrl, network)
+  const {
+    data: stats,
+    loading,
+    error: rawError,
+    updatedAt,
+    refetch: queryRefetch,
+  } = useQuery<ParsedFeeStats>({
+    queryKey,
+    queryFn: () => fetchFeeStats(networkConfig),
+    store: queryStore,
+  })
 
-  const generationRef = useRef(0)
-  const aliveRef = useRef(true)
-  const loadRef = useRef<() => Promise<void>>(async () => {})
-
-  const load = useCallback(async () => {
-    const id = ++generationRef.current
-    setLoading(true)
-    try {
-      const parsed = await fetchFeeStats(networkConfig)
-      if (!aliveRef.current || id !== generationRef.current) return
-      setStats(parsed)
-      setError(null)
-      setLastUpdated(new Date())
-    } catch (err) {
-      if (!aliveRef.current || id !== generationRef.current) return
-      setStats(null)
-      setError(toStellarError(err) ?? createStellarError("UNKNOWN", "Fee stats request failed."))
-    } finally {
-      if (aliveRef.current && id === generationRef.current) {
-        setLoading(false)
-      }
-    }
-  }, [networkConfig])
-
-  loadRef.current = load
-
-  useEffect(() => {
-    aliveRef.current = true
-    void load()
-    return () => {
-      aliveRef.current = false
-      generationRef.current += 1
-    }
-  }, [load])
-
+  const refetchRef = useRef(queryRefetch)
+  refetchRef.current = queryRefetch
   useEffect(() => {
     if (!watch) return
-    const ms = resolveInterval(interval)
-    const timer = setInterval(() => {
-      void loadRef.current()
-    }, ms)
-    return () => clearInterval(timer)
+    let timer: ReturnType<typeof setInterval> | undefined
+    const start = () => {
+      if (timer) clearInterval(timer)
+      if (!focusManager.isFocused()) return
+      timer = setInterval(() => {
+        if (focusManager.isFocused()) refetchRef.current()
+      }, resolveInterval(interval))
+    }
+    start()
+    const unsubscribe = focusManager.subscribe(focused => {
+      if (timer) clearInterval(timer)
+      timer = undefined
+      if (focused) {
+        refetchRef.current()
+        start()
+      }
+    })
+    return () => {
+      if (timer) clearInterval(timer)
+      unsubscribe()
+    }
   }, [watch, interval, networkConfig.horizonUrl])
-
-  const refetch = useCallback(async () => {
-    await load()
-  }, [load])
 
   const suggested = useCallback(
     (urgency: FeeUrgency = "normal"): string => {
@@ -132,16 +100,28 @@ export function useFeeStats({
     [stats]
   )
 
-  const isSurging = stats !== null && BigInt(stats.mode) > BigInt(stats.baseFee)
+  // Resolves once the request settles, as it did before the cache. The forced
+  // fetch registers its promise in the store synchronously, so it can be
+  // awaited here; its error is already reported through `error`.
+  const refetch = useCallback(async () => {
+    queryRefetch()
+    await queryStore.getInflightPromise(queryKey)?.catch(() => undefined)
+    // queryKey is rebuilt each render; its parts are the real dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  }, [queryRefetch, queryStore, networkConfig.horizonUrl, network])
 
+  const error = rawError
+    ? (toStellarError(rawError) ?? createStellarError("UNKNOWN", "Fee stats request failed."))
+    : null
   return {
     baseFee: stats?.baseFee ?? "",
     percentiles: stats?.percentiles ?? EMPTY_PERCENTILES,
-    isSurging,
+    isSurging: stats !== null && BigInt(stats.mode) > BigInt(stats.baseFee),
     suggested,
     loading,
     error,
-    lastUpdated,
+    lastUpdated: updatedAt ? new Date(updatedAt) : null,
+    isStale: Boolean(error && stats),
     refetch,
   }
 }

@@ -420,6 +420,27 @@ describe("createQueryObserver — concurrent / key-change edge cases", () => {
   beforeEach(() => jest.useFakeTimers())
   afterEach(() => jest.useRealTimers())
 
+  it("a slower request overtaken by a forced refetch does not overwrite newer data", async () => {
+    const store = new QueryStore()
+    let resolveFirst: (v: string) => void = () => {}
+    const queryFn = jest
+      .fn()
+      .mockImplementationOnce(() => new Promise<string>(resolve => (resolveFirst = resolve)))
+      .mockResolvedValueOnce("newer")
+
+    const observer = createQueryObserver({ store, queryKey: ["race"], queryFn })
+    await Promise.resolve()
+    await observer.fetch({ force: true })
+    expect(observer.getSnapshot().data).toBe("newer")
+
+    resolveFirst("older")
+    await jest.runAllTimersAsync()
+
+    expect(observer.getSnapshot().data).toBe("newer")
+    expect(store.getSnapshot(["race"])?.data).toBe("newer")
+    observer.destroy()
+  })
+
   it("a late result for the old key does not corrupt the new key's snapshot", async () => {
     const store = new QueryStore()
     let resolveOld: (v: string) => void = () => {}

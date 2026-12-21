@@ -39,7 +39,7 @@ function FeeBanner() {
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `watch` | `boolean` | No | `false` | When true, re-fetches fee stats on an interval. |
+| `watch` | `boolean` | No | `false` | When true, re-fetches fee stats on an interval. Polling pauses while the tab is hidden (or the app is in the background) and resumes, with an immediate refetch, when it is focused again. |
 | `interval` | `number` | No | `10000` | Polling interval in milliseconds when `watch` is true. Values that are not finite, `<= 0`, or larger than `2^31 - 1` fall back to `10000`. |
 
 ## Return values
@@ -53,6 +53,7 @@ function FeeBanner() {
 | `loading` | `boolean` | `true` while a request is in flight. |
 | `error` | `StellarError \| null` | Set when the Horizon request or payload validation fails. |
 | `lastUpdated` | `Date \| null` | Timestamp of the last successful fetch. |
+| `isStale` | `boolean` | `true` when the latest refresh failed but the values shown come from an earlier successful fetch. |
 | `refetch` | `() => Promise<void>` | Re-runs the Horizon request immediately. |
 
 ### isSurging
@@ -77,7 +78,11 @@ The result is floored at `last_ledger_base_fee`. It is always a stroop **string*
 
 **A fee is a maximum bid, not a charge.** Stellar only takes what the ledger needs to include the transaction. On a quiet ledger a `suggested("high")` bid still costs the network minimum. That is why a high bid is safe to use as a default when you care about landing.
 
-Call `suggested()` only after `loading` is `false` and `error` is `null`. Before that it throws a `VALIDATION_ERROR`.
+Call `suggested()` once fee stats have loaded. Before the first successful fetch it throws a `VALIDATION_ERROR`. After a failed refresh it keeps working on the last good values (`isStale` is `true`).
+
+### Shared requests and failed refreshes
+
+Fee stats go through the provider's query cache, like `useBalance`. Every `useFeeStats()` under one `StellarProvider` shares one request per network. A failed refresh does not blank the fee picker: `baseFee`, `percentiles` and `suggested()` keep the last good values, `error` is set, and `isStale` is `true` until a refresh succeeds.
 
 ## Examples
 
@@ -176,6 +181,7 @@ interface UseFeeStatsReturn {
   loading: boolean
   error: StellarError | null
   lastUpdated: Date | null
+  isStale: boolean
   refetch: () => Promise<void>
 }
 ```

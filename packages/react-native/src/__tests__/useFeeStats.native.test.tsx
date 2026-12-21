@@ -108,9 +108,9 @@ describe("useFeeStats on React Native", () => {
     unmount()
   })
 
-  // Likewise `useFeeStats` does not consult `onlineManager`, so a watch tick while
-  // NetInfo reports offline still calls Horizon.
-  it.failing("starts no request while NetInfo reports offline", async () => {
+  // Fee stats now go through the shared query cache (#555), which starts no
+  // request while NetInfo reports offline.
+  it("starts no request while NetInfo reports offline", async () => {
     const { result, unmount } = renderHookWithStellar(() =>
       useFeeStats({ watch: true, interval: 5_000 })
     )
