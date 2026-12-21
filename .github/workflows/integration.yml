@@ -5,7 +5,6 @@ name: Integration Tests (Testnet)
 # the unit suite. Run them before a release, or when changing anything that
 # touches Horizon's response shapes.
 on:
-  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *' # Nightly run at midnight UTC
   workflow_dispatch: # Allows manual triggering from the GitHub Actions UI

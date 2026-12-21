@@ -16,7 +16,7 @@ import { getNav } from "@/lib/docs"
 import { site } from "@/lib/site"
 
 export default function HomePage() {
-  const hooks = getNav().find((s) => s.id === "hooks")?.pages ?? []
+  const hooks = getNav().find(s => s.id === "hooks")?.pages ?? []
 
   return (
     <>
@@ -54,7 +54,7 @@ export default function HomePage() {
             },
             {
               "@type": "FAQPage",
-              mainEntity: faq.map((item) => ({
+              mainEntity: faq.map(item => ({
                 "@type": "Question",
                 name: item.q,
                 acceptedAnswer: { "@type": "Answer", text: item.a },

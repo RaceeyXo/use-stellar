@@ -43,11 +43,7 @@ export function useAccountExists(options: UseAccountExistsOptions = {}): UseAcco
     store: runtime.queryStore,
     queryKey: () =>
       address.value && formatValid.value
-        ? accountKey(
-            runtime.networkConfig.horizonUrl,
-            runtime.networkConfig.network,
-            address.value
-          )
+        ? accountKey(runtime.networkConfig.horizonUrl, runtime.networkConfig.network, address.value)
         : (["accountExists", "disabled"] as const),
     queryFn: () => fetchAccountExists(runtime.networkConfig, { address: address.value! }),
     enabled: () => address.value !== null && formatValid.value,

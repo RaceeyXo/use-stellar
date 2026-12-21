@@ -95,13 +95,23 @@ export function useAddTrustline(): UseAddTrustlineReturn {
           throw err
         }
 
-        const stellarError = err as StellarError
+        const stellarError = err as StellarError & {
+          hash?: string
+          isSubmissionFailure?: boolean
+        }
 
-        // On TX_TIMEOUT (504), we have the hash but don't know the outcome yet.
+        // On TX_TIMEOUT (504), we have the hash but don't know the outcome yet:
+        // record it as pending so the caller can poll instead of resubmitting.
         if (stellarError.code === "TX_TIMEOUT") {
+          setResult({ hash: stellarError.hash ?? "", status: "pending" })
           setPhase("idle")
           setError(stellarError)
           throw stellarError
+        }
+
+        // Horizon accepted and rejected the transaction: record the failed hash.
+        if (stellarError.isSubmissionFailure) {
+          setResult({ hash: stellarError.hash ?? "", status: "failed" })
         }
 
         setError(stellarError)

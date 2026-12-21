@@ -15,7 +15,7 @@ const columns = [
   },
   {
     title: "Packages",
-    links: frameworks.map((f) => ({ label: f.pkg, href: `https://www.npmjs.com/package/${f.pkg}` })),
+    links: frameworks.map(f => ({ label: f.pkg, href: `https://www.npmjs.com/package/${f.pkg}` })),
   },
   {
     title: "Project",
@@ -37,11 +37,11 @@ export function SiteFooter() {
             React hooks for the Stellar network. Open source under Apache-2.0.
           </p>
         </div>
-        {columns.map((col) => (
+        {columns.map(col => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-sm font-medium">{col.title}</h2>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              {col.links.map((link) => (
+              {col.links.map(link => (
                 <li key={link.label}>
                   <Link href={link.href} className="transition hover:text-ink">
                     {link.label}

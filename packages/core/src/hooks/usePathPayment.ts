@@ -64,7 +64,11 @@ function toPathPaymentError(error: unknown, mode: PathPaymentOptions["mode"]): S
   }
 
   // If the error is a thrown StellarError, use it; otherwise wrap as UNKNOWN
-  if (error instanceof Error && "code" in error && typeof (error as any).code === "string") {
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    typeof (error as { code?: unknown }).code === "string"
+  ) {
     return error as StellarError
   }
 
@@ -161,7 +165,7 @@ function assertValidOptions(options: PathPaymentOptions): void {
  * })
  */
 export function usePathPayment(): UsePathPaymentReturn {
-  const { network, networkConfig, wallet, queryStore } = useStellarContext()
+  const { network, networkConfig, wallet, queryStore, transactionTimeout } = useStellarContext()
 
   const [loading, setLoading] = useState(false)
   const [phase, setPhase] = useState<SubmissionPhase>("idle")
@@ -216,6 +220,7 @@ export function usePathPayment(): UsePathPaymentReturn {
             networkConfig,
             wallet,
             queryStore,
+            transactionTimeout,
             onPhase: setPhase,
           },
           options
@@ -231,7 +236,7 @@ export function usePathPayment(): UsePathPaymentReturn {
         setLoading(false)
       }
     },
-    [network, networkConfig, wallet, queryStore]
+    [network, networkConfig, wallet, queryStore, transactionTimeout]
   )
 
   const reset = useCallback(() => {

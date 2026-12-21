@@ -1,4 +1,13 @@
-import { computed, onScopeDispose, shallowRef, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref } from "vue"
+import {
+  computed,
+  onScopeDispose,
+  shallowRef,
+  toValue,
+  watch,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue"
 import {
   tradesKey,
   fetchTradesPage,
@@ -7,6 +16,7 @@ import {
   type Asset,
   type NormalizedTrade,
   type StellarError,
+  type TradesPageResult,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -79,18 +89,18 @@ export function useTrades(options: UseTradesOptions = {}): UseTradesReturn {
     () => address.value !== null || (options.baseAsset !== null && options.baseAsset !== undefined)
   )
 
-  // Track pagination state separately from cache
-  const pageState: Ref<PageState> = shallowRef({
-    trades: [],
-    hasNext: false,
-    hasPrev: false,
-  })
+  type Cursor = TradesPageResult["nextCursor"]
+  interface Page extends PageState {
+    nextCursor: Cursor
+    prevCursor: Cursor
+  }
 
-  // Use shallow refs for pagination cursors (don't need deep reactivity)
-  const nextCursorRef: Ref<(() => Promise<any>) | null> = shallowRef(null)
-  const prevCursorRef: Ref<(() => Promise<any>) | null> = shallowRef(null)
+  // The first page comes from the shared query cache, so every composable on
+  // the same key sees it. A page reached with fetchNext/fetchPrev overrides it
+  // until the query parameters change.
+  const pageOverride: Ref<Page | null> = shallowRef(null)
 
-  const query = useQuery({
+  const query = useQuery<Page>({
     store: runtime.queryStore,
     queryKey: () => {
       if (!enabled.value) {
@@ -114,107 +124,68 @@ export function useTrades(options: UseTradesOptions = {}): UseTradesReturn {
         limit: limit.value,
         order: order.value,
       })
-
-      // Store cursor refs for pagination
-      nextCursorRef.value = page.nextCursor
-      prevCursorRef.value = page.prevCursor
-
-      // Update page state when query changes
-      pageState.value = {
-        trades: page.records,
-        hasNext: page.hasNext,
-        hasPrev: page.hasPrev,
-      }
-
       return {
         trades: page.records,
         hasNext: page.hasNext,
         hasPrev: page.hasPrev,
+        nextCursor: page.nextCursor,
+        prevCursor: page.prevCursor,
       }
     },
     enabled: () => enabled.value,
     maxRetries: options.maxRetries,
   })
 
-  const fetchNext = async () => {
-    if (!nextCursorRef.value) return
-    try {
-      const res = await nextCursorRef.value()
-      const normalized = res.records.map((rec: any) =>
-        normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
-      )
+  const current = computed<Page | null>(() =>
+    enabled.value ? (pageOverride.value ?? query.data.value ?? null) : null
+  )
 
-      nextCursorRef.value = res.records.length > 0 ? () => res.next() : null
-      prevCursorRef.value = res.records.length > 0 ? () => res.prev() : null
-
-      // Update page state with new page
-      pageState.value = {
-        trades: normalized,
-        hasNext: res.records.length >= limit.value,
-        hasPrev: true,
-      }
-    } catch (err) {
-      throw err
+  const navigate = async (direction: "next" | "prev") => {
+    const cursor = direction === "next" ? current.value?.nextCursor : current.value?.prevCursor
+    if (!cursor) return
+    const res = await cursor()
+    const normalized = res.records.map(rec =>
+      normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
+    )
+    const hasMore = res.records.length >= limit.value
+    pageOverride.value = {
+      trades: normalized,
+      hasNext: direction === "next" ? hasMore : true,
+      hasPrev: direction === "prev" ? hasMore : true,
+      nextCursor: res.records.length > 0 ? () => res.next() : null,
+      prevCursor: res.records.length > 0 ? () => res.prev() : null,
     }
   }
+  const fetchNext = () => navigate("next")
+  const fetchPrev = () => navigate("prev")
 
-  const fetchPrev = async () => {
-    if (!prevCursorRef.value) return
-    try {
-      const res = await prevCursorRef.value()
-      const normalized = res.records.map((rec: any) =>
-        normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
-      )
-
-      nextCursorRef.value = res.records.length > 0 ? () => res.next() : null
-      prevCursorRef.value = res.records.length > 0 ? () => res.prev() : null
-
-      // Update page state with new page
-      pageState.value = {
-        trades: normalized,
-        hasNext: true,
-        hasPrev: res.records.length >= limit.value,
-      }
-    } catch (err) {
-      throw err
+  // Back to the first page whenever the query parameters change.
+  const stopWatch = watch(
+    () => [
+      address.value,
+      baseAssetKey.value,
+      counterAssetKey.value,
+      limit.value,
+      order.value,
+      enabled.value,
+    ],
+    () => {
+      pageOverride.value = null
     }
-  }
+  )
 
-  // Clear pagination state when query parameters change
-  const watchers = computed(() => [
-    address.value,
-    baseAssetKey.value,
-    counterAssetKey.value,
-    limit.value,
-    order.value,
-    enabled.value,
-  ])
-
-  let lastWatchedValue: unknown = null
-  const queryKeyComputed = computed(() => {
-    const currentValue = JSON.stringify(watchers.value)
-    if (lastWatchedValue !== currentValue) {
-      lastWatchedValue = currentValue
-      nextCursorRef.value = null
-      prevCursorRef.value = null
-      pageState.value = { trades: [], hasNext: false, hasPrev: false }
-    }
-    return currentValue
-  })
-
-  // Ensure cleanup happens when scope is disposed
   onScopeDispose(() => {
-    nextCursorRef.value = null
-    prevCursorRef.value = null
+    stopWatch()
+    pageOverride.value = null
   })
 
   return {
-    trades: computed(() => pageState.value.trades),
+    trades: computed(() => current.value?.trades ?? []),
     loading: computed(() => query.loading.value),
     error: computed(() => query.error.value as StellarError | null),
     refetch: query.refetch,
-    hasNext: computed(() => pageState.value.hasNext),
-    hasPrev: computed(() => pageState.value.hasPrev),
+    hasNext: computed(() => current.value?.hasNext ?? false),
+    hasPrev: computed(() => current.value?.hasPrev ?? false),
     fetchNext,
     fetchPrev,
   }

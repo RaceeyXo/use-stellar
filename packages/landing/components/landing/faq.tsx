@@ -26,7 +26,11 @@ export function Faq() {
             <details key={item.q} open={i === 0} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-medium [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <Plus size={16} className="shrink-0 text-muted transition group-open:rotate-45" aria-hidden />
+                <Plus
+                  size={16}
+                  className="shrink-0 text-muted transition group-open:rotate-45"
+                  aria-hidden
+                />
               </summary>
               <p className="-mt-1 max-w-[62ch] pb-6 leading-relaxed text-ink-soft">{item.a}</p>
             </details>

@@ -18,16 +18,23 @@ export function Features() {
   return (
     <Section id="features" label="Features">
       <SectionHeading eyebrow="Everything included" title="It starts with a hook.">
-        State, caching and wallet plumbing are handled for you, so every component reads like the feature it ships.
+        State, caching and wallet plumbing are handled for you, so every component reads like the
+        feature it ships.
       </SectionHeading>
 
       <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-6">
-        {features.map((f) => (
-          <article key={f.key} className={`reveal flex flex-col gap-8 bg-white p-6 md:p-8 ${span[f.key]}`}>
+        {features.map(f => (
+          <article
+            key={f.key}
+            className={`reveal flex flex-col gap-8 bg-white p-6 md:p-8 ${span[f.key]}`}
+          >
             <div>
               <p className="font-mono text-xs text-muted">{f.hook}</p>
               <h3 className="mt-2 text-xl font-semibold tracking-tight">
-                <Link href={f.href} className="group inline-flex items-center gap-2 hover:text-accent">
+                <Link
+                  href={f.href}
+                  className="group inline-flex items-center gap-2 hover:text-accent"
+                >
                   {f.title}
                   <ArrowRight
                     size={16}
@@ -51,7 +58,10 @@ function FeatureVisual({ k }: { k: FeatureKey }) {
   switch (k) {
     case "wallet":
       return (
-        <ul className="flex flex-wrap gap-2 rounded-xl bg-accent-wash p-5" aria-label="Supported wallets">
+        <ul
+          className="flex flex-wrap gap-2 rounded-xl bg-accent-wash p-5"
+          aria-label="Supported wallets"
+        >
           {wallets.map((w, i) => (
             <li
               key={w}
@@ -69,7 +79,7 @@ function FeatureVisual({ k }: { k: FeatureKey }) {
       return (
         <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl bg-wash p-5">
           <ul className="space-y-2 font-mono text-xs">
-            {["useBalance()", "useAccount()", "usePayments()"].map((h) => (
+            {["useBalance()", "useAccount()", "usePayments()"].map(h => (
               <li key={h} className="rounded-md border border-line bg-white px-2 py-1">
                 {h}
               </li>
@@ -89,12 +99,18 @@ function FeatureVisual({ k }: { k: FeatureKey }) {
             { label: "Build", state: "done" },
             { label: "Sign", state: "done" },
             { label: "Submit", state: "loading" },
-          ].map((step) => (
-            <li key={step.label} className="flex items-center gap-2.5 rounded-lg border border-line bg-white px-3 py-2">
+          ].map(step => (
+            <li
+              key={step.label}
+              className="flex items-center gap-2.5 rounded-lg border border-line bg-white px-3 py-2"
+            >
               {step.state === "done" ? (
                 <CheckCircle size={18} weight="fill" className="text-accent" />
               ) : (
-                <CircleNotch size={18} className="animate-spin text-muted motion-reduce:animate-none" />
+                <CircleNotch
+                  size={18}
+                  className="animate-spin text-muted motion-reduce:animate-none"
+                />
               )}
               {step.label}
               <span className="ml-auto font-mono text-xs text-muted">{step.state}</span>

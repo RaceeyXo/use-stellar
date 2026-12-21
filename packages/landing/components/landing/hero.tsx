@@ -8,7 +8,17 @@ import { TypedWord } from "./typed-word"
 
 // Grid intersections (column, row on the 56px blueprint) that light up after the grid draws in.
 const nodes: [number, number][] = [
-  [2, 2], [19, 1], [4, 7], [17, 6], [1, 11], [20, 10], [7, 1], [14, 12], [10, 14], [3, 15], [18, 15],
+  [2, 2],
+  [19, 1],
+  [4, 7],
+  [17, 6],
+  [1, 11],
+  [20, 10],
+  [7, 1],
+  [14, 12],
+  [10, 14],
+  [3, 15],
+  [18, 15],
 ]
 
 export function Hero() {
@@ -20,7 +30,11 @@ export function Hero() {
           <span
             key={`${col}-${row}`}
             className="absolute size-[6px] animate-node bg-accent opacity-0"
-            style={{ left: col * 56 - 3, top: row * 56 - 3, animationDelay: `${900 + i * 140}ms, ${2200 + i * 380}ms` }}
+            style={{
+              left: col * 56 - 3,
+              top: row * 56 - 3,
+              animationDelay: `${900 + i * 140}ms, ${2200 + i * 380}ms`,
+            }}
           />
         ))}
       </div>
@@ -64,11 +78,15 @@ function Underlined({ text, words }: { text: string; words: string[] }) {
   let n = 0
   return text.split(pattern).map((part, i) =>
     words.includes(part) ? (
-      <span key={i} className="draw-underline" style={{ "--underline-delay": `${700 + n++ * 220}ms` } as React.CSSProperties}>
+      <span
+        key={i}
+        className="draw-underline"
+        style={{ "--underline-delay": `${700 + n++ * 220}ms` } as React.CSSProperties}
+      >
         {part}
       </span>
     ) : (
       part
-    ),
+    )
   )
 }

@@ -15,10 +15,15 @@ const nav = [
 export function SiteHeader({ wide = false }: { wide?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md">
-      <div className={`mx-auto flex h-16 items-center gap-8 px-5 md:px-8 ${wide ? "max-w-[1400px]" : "max-w-[1200px]"}`}>
+      <div
+        className={`mx-auto flex h-16 items-center gap-8 px-5 md:px-8 ${wide ? "max-w-[1400px]" : "max-w-[1200px]"}`}
+      >
         <Logo />
-        <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-ink-soft md:flex">
-          {nav.map((item) => (
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-6 text-sm text-ink-soft md:flex"
+        >
+          {nav.map(item => (
             <Link key={item.label} href={item.href} className="transition hover:text-ink">
               {item.label}
             </Link>

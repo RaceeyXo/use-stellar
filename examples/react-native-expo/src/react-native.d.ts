@@ -20,8 +20,14 @@ declare module "react-native" {
     keyboardType?: string
     value?: string
     onChangeText?: (value: string) => void
+    editable?: boolean
   }) => ReactNode
-  export const ScrollView: (props: { children?: ReactNode; style?: ViewStyle }) => ReactNode
+  export const ScrollView: (props: {
+    children?: ReactNode
+    style?: ViewStyle
+    horizontal?: boolean
+    showsHorizontalScrollIndicator?: boolean
+  }) => ReactNode
   export const SafeAreaView: (props: { children?: ReactNode; style?: ViewStyle }) => ReactNode
   export const ActivityIndicator: (props?: { style?: ViewStyle }) => ReactNode
   export const FlatList: <T>(props: {

@@ -28,8 +28,8 @@ export function TypedWord({ words }: { words: string[] }) {
       if (!deleting && length === word.length) setDeleting(true)
       else if (deleting && length === 0) {
         setDeleting(false)
-        setIndex((i) => (i + 1) % words.length)
-      } else setLength((n) => n + (deleting ? -1 : 1))
+        setIndex(i => (i + 1) % words.length)
+      } else setLength(n => n + (deleting ? -1 : 1))
     }, delay)
     return () => clearTimeout(t)
   }, [reduce, words, index, length, deleting])

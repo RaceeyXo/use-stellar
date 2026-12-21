@@ -146,28 +146,31 @@ describe("useOrderbook on React Native", () => {
   })
 
   describe("offline", () => {
-    it("surfaces a NETWORK_ERROR, keeps the last book, and recovers once back online", async () => {
+    it("keeps the last book without requesting while offline, and refetches once back online", async () => {
       const { result, unmount } = renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
       await waitFor(() => expect(result.current.bids).toHaveLength(1))
+      expect(call).toHaveBeenCalledTimes(1)
 
+      // Offline, no request starts and the cached book stays visible without
+      // an error (see the core query observer's offline contract).
       act(() => {
         setOnline(false)
       })
-      call.mockRejectedValue(new Error("Network Error"))
       await act(async () => {
         await result.current.refetch()
       })
 
-      expect(result.current.error?.code).toBe("NETWORK_ERROR")
+      expect(call).toHaveBeenCalledTimes(1)
+      expect(result.current.error).toBeNull()
       expect(result.current.spread).toBe("0.25")
       expect(result.current.loading).toBe(false)
 
+      call.mockResolvedValue(MOVED_BOOK)
       act(() => {
         setOnline(true)
       })
-      call.mockResolvedValue(MOVED_BOOK)
       await act(async () => {
         await result.current.refetch()
       })
@@ -193,12 +196,16 @@ describe("useOrderbook on React Native", () => {
       unmount()
     })
 
-    it("maps a rate limit (429) to RATE_LIMITED", async () => {
+    it("maps a rate limit (429) to RATE_LIMITED once retries are exhausted", async () => {
       call.mockRejectedValue({ response: { status: 429, data: {} } })
       const { result, unmount } = renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
 
+      // The hook has no maxRetries option, so it backs off three times first.
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(120_000)
+      })
       await waitFor(() => expect(result.current.error?.code).toBe("RATE_LIMITED"))
       unmount()
     })

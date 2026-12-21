@@ -30,7 +30,7 @@ export interface StellarPluginOptions {
   /** Seconds a built transaction remains valid. Defaults to 30. */
   transactionTimeout?: number
   /** Silently restore a saved session in the browser. Disabled by default. */
-  autoConnect?: boolean | { enabled: boolean; storage?: "local" | "session" }
+  autoConnect?: boolean | { enabled?: boolean; storage?: "local" | "session" }
 }
 
 export interface StellarRuntime {
@@ -99,11 +99,8 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
   const runtime: StellarRuntime = {
     network,
     networkConfig: resolveNetworkConfig(network, options.networkConfig),
-    queryStore: new QueryStore(options.queryConfig),
-    transactionTimeout,
     queryStore,
-    wallet: { ...DISCONNECTED_WALLET, address: options.walletAddress ?? null },
-    queryStore: new QueryStore(options.queryConfig),
+    transactionTimeout,
     get wallet() {
       return wallet.value
     },
@@ -133,8 +130,6 @@ export function actionRuntime(runtime: StellarRuntime) {
   }
 }
 
-/** Restores a persisted wallet without ever prompting during server rendering. */
-export async function restoreWalletSession(
 const restorations = new WeakMap<StellarRuntime, Promise<void>>()
 
 /** Restore only in a browser, and only when the adapter permits silent reconnect. */

@@ -8,6 +8,7 @@ describe("checkStellarRuntime", () => {
   const originalCrypto = global.crypto
   const originalURL = global.URL
   const originalTextEncoder = global.TextEncoder
+  const originalEventSource = (global as any).EventSource
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv
@@ -15,6 +16,7 @@ describe("checkStellarRuntime", () => {
     global.crypto = originalCrypto
     global.URL = originalURL
     global.TextEncoder = originalTextEncoder
+    ;(global as any).EventSource = originalEventSource
   })
 
   describe("when all globals are present", () => {
@@ -24,6 +26,7 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const result = checkStellarRuntime()
 
@@ -38,6 +41,7 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const result = checkStellarRuntime()
 
@@ -55,6 +59,7 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = undefined
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const result = checkStellarRuntime()
 
@@ -70,6 +75,7 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = {}
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const result = checkStellarRuntime()
 
@@ -85,6 +91,7 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = undefined
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const result = checkStellarRuntime()
 
@@ -119,16 +126,18 @@ describe("checkStellarRuntime", () => {
       ;(global as any).crypto = undefined
       ;(global as any).URL = undefined
       ;(global as any).TextEncoder = undefined
+      ;(global as any).EventSource = undefined
 
       const result = checkStellarRuntime()
 
       expect(result.passed).toBe(false)
-      expect(result.missing).toHaveLength(4)
+      expect(result.missing).toHaveLength(5)
       expect(result.missing.map(m => m.global)).toEqual([
         "Buffer",
         "crypto.getRandomValues",
         "URL",
         "TextEncoder",
+        "EventSource",
       ])
     })
   })
@@ -180,6 +189,7 @@ describe("assertStellarRuntime", () => {
   const originalCrypto = global.crypto
   const originalURL = global.URL
   const originalTextEncoder = global.TextEncoder
+  const originalEventSource = (global as any).EventSource
 
   beforeEach(() => {
     process.env.NODE_ENV = "development"
@@ -191,6 +201,7 @@ describe("assertStellarRuntime", () => {
     global.crypto = originalCrypto
     global.URL = originalURL
     global.TextEncoder = originalTextEncoder
+    ;(global as any).EventSource = originalEventSource
   })
 
   describe("when all globals are present", () => {
@@ -199,6 +210,7 @@ describe("assertStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       expect(() => assertStellarRuntime()).not.toThrow()
     })
@@ -211,6 +223,7 @@ describe("assertStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       expect(() => assertStellarRuntime()).toThrow(Error)
     })
@@ -220,6 +233,7 @@ describe("assertStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       expect(() => assertStellarRuntime()).toThrow(/@use-stellar\/react-native\/polyfills/)
     })
@@ -229,6 +243,7 @@ describe("assertStellarRuntime", () => {
       ;(global as any).crypto = { getRandomValues: () => {} }
       ;(global as any).URL = URL
       ;(global as any).TextEncoder = TextEncoder
+      ;(global as any).EventSource = class {}
 
       const errorMessage = expect(() => assertStellarRuntime()).toThrow()
       try {

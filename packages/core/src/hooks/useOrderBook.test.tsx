@@ -133,4 +133,30 @@ describe("useOrderbook", () => {
     // Interval was cleared, should still be 2
     expect(mockCall).toHaveBeenCalledTimes(2)
   })
+
+  it("refetch returns a promise that resolves once the book is reloaded", async () => {
+    mockCall.mockResolvedValueOnce({
+      bids: [{ price: "0.5000000", amount: "100", price_r: { n: 1, d: 2 } }],
+      asks: [{ price: "0.7500000", amount: "100", price_r: { n: 3, d: 4 } }],
+    })
+    const { result } = renderHook(
+      () => useOrderbook({ selling: "XLM", buying: { code: "USDC", issuer: USDC_ISSUER } }),
+      { wrapper }
+    )
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    mockCall.mockResolvedValueOnce({
+      bids: [{ price: "0.6000000", amount: "100", price_r: { n: 3, d: 5 } }],
+      asks: [{ price: "0.8000000", amount: "100", price_r: { n: 4, d: 5 } }],
+    })
+    let returned: unknown
+    await act(async () => {
+      returned = result.current.refetch()
+      await returned
+    })
+
+    expect(returned).toBeInstanceOf(Promise)
+    expect(mockCall).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(result.current.spread).toBe("0.2"))
+  })
 })

@@ -17,7 +17,8 @@ export const orderBookKey = (
   selling: Asset,
   buying: Asset,
   limit: number
-) => ["orderbook", horizonUrl, network, assetIdentity(selling), assetIdentity(buying), limit] as const
+) =>
+  ["orderbook", horizonUrl, network, assetIdentity(selling), assetIdentity(buying), limit] as const
 
 function assetIdentity(asset: Asset): string {
   return isIssuedAsset(asset) ? `${asset.code}:${asset.issuer}` : asset
@@ -61,7 +62,10 @@ export async function fetchOrderBook(
     if (bids[0] && asks[0]) {
       const bid = bids[0].priceR
       const ask = asks[0].priceR
-      const bn = BigInt(bid.n), bd = BigInt(bid.d), an = BigInt(ask.n), ad = BigInt(ask.d)
+      const bn = BigInt(bid.n),
+        bd = BigInt(bid.d),
+        an = BigInt(ask.n),
+        ad = BigInt(ask.d)
       spread = decimal(an * bd - bn * ad, ad * bd)
       midPrice = decimal(bn * ad + an * bd, 2n * bd * ad)
     }

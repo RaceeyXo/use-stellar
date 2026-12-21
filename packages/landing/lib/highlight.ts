@@ -5,7 +5,15 @@ import { createHighlighter, type BundledLanguage, type Highlighter } from "shiki
 
 export const CODE_THEME = "github-light"
 
-export const CODE_LANGS: BundledLanguage[] = ["ts", "tsx", "typescript", "bash", "vue", "json", "markdown"]
+export const CODE_LANGS: BundledLanguage[] = [
+  "ts",
+  "tsx",
+  "typescript",
+  "bash",
+  "vue",
+  "json",
+  "markdown",
+]
 
 let highlighter: Promise<Highlighter> | undefined
 

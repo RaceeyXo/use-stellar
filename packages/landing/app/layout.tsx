@@ -9,7 +9,17 @@ export const metadata: Metadata = {
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
-  keywords: ["Stellar", "React hooks", "Soroban", "Freighter", "dApp", "Web3", "Vue", "React Native", "Horizon"],
+  keywords: [
+    "Stellar",
+    "React hooks",
+    "Soroban",
+    "Freighter",
+    "dApp",
+    "Web3",
+    "Vue",
+    "React Native",
+    "Horizon",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

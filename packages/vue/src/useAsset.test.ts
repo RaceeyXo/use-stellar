@@ -67,7 +67,7 @@ test("empty code or issuer disables the query", async () => {
 test("404, 429 and network failures use the React error codes", async () => {
   const harness = createStellarTestHarness({ network: "testnet" })
   fetchAsset.mockRejectedValueOnce({ response: { status: 404 } })
-  const result = harness.run(() => useAsset({ code: "USDC", issuer: ISSUER }))
+  const result = harness.run(() => useAsset({ code: "USDC", issuer: ISSUER, maxRetries: 0 }))
   await flush()
   expect(result.error.value?.code).toBe("ACCOUNT_NOT_FOUND")
   fetchAsset.mockRejectedValueOnce({ response: { status: 429 } })

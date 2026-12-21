@@ -1,4 +1,4 @@
-import { computed, ref, type ComputedRef } from "vue"
+import { computed, onScopeDispose, type ComputedRef } from "vue"
 import {
   feeStatsKey,
   fetchFeeStats,
@@ -59,47 +59,49 @@ const EMPTY_PERCENTILES: {
  * @example
  * const { isSurging, suggested, loading } = useFeeStats({ watch: true })
  */
+const DEFAULT_WATCH_INTERVAL = 10_000
+
 export function useFeeStats(options: UseFeeStatsOptions = {}): UseFeeStatsReturn {
   const runtime = useStellarRuntime()
 
   const query = useQuery({
     store: runtime.queryStore,
-    queryKey: () =>
-      feeStatsKey(runtime.networkConfig.horizonUrl, runtime.networkConfig.network),
+    queryKey: () => feeStatsKey(runtime.networkConfig.horizonUrl, runtime.networkConfig.network),
     queryFn: () => fetchFeeStats(runtime.networkConfig),
   })
 
   const stats = computed(() => query.data.value)
-  const suggestedRef = ref<(urgency?: FeeUrgency) => string>(() => {
-    throw new Error("Fee stats not loaded")
-  })
 
-  // Update suggested function whenever stats change
-  computed(() => {
-    if (!stats.value) {
-      suggestedRef.value = (urgency?: FeeUrgency) => {
-        throw new Error(
-          "Fee stats have not loaded yet. Wait until loading is false before calling suggested()."
-        )
-      }
-    } else {
-      const parsedStats = stats.value
-      suggestedRef.value = (urgency: FeeUrgency = "normal") => {
-        if (urgency !== "low" && urgency !== "normal" && urgency !== "high") {
-          throw new Error(
-            `Unknown fee urgency ${JSON.stringify(urgency)}. Use "low", "normal", or "high".`
-          )
-        }
-        const percentile =
-          urgency === "low"
-            ? parsedStats.percentiles.p50
-            : urgency === "high"
-              ? parsedStats.percentiles.p99
-              : parsedStats.percentiles.p90
-        return BigInt(percentile) >= BigInt(parsedStats.baseFee) ? percentile : parsedStats.baseFee
-      }
+  // Same polling contract as the React hook: off by default, every 10s when on,
+  // and only in a browser so server rendering never starts a timer.
+  if (options.watch && typeof window !== "undefined") {
+    const timer = setInterval(() => {
+      void query.refetch()
+    }, options.interval ?? DEFAULT_WATCH_INTERVAL)
+    onScopeDispose(() => clearInterval(timer))
+  }
+  // Reads the current stats on every call. (A side-effecting `computed` that
+  // nothing reads never runs, which left this throwing after the data loaded.)
+  const suggested = (urgency: FeeUrgency = "normal"): string => {
+    const parsedStats = stats.value
+    if (!parsedStats) {
+      throw new Error(
+        "Fee stats have not loaded yet. Wait until loading is false before calling suggested()."
+      )
     }
-  })
+    if (urgency !== "low" && urgency !== "normal" && urgency !== "high") {
+      throw new Error(
+        `Unknown fee urgency ${JSON.stringify(urgency)}. Use "low", "normal", or "high".`
+      )
+    }
+    const percentile =
+      urgency === "low"
+        ? parsedStats.percentiles.p50
+        : urgency === "high"
+          ? parsedStats.percentiles.p99
+          : parsedStats.percentiles.p90
+    return BigInt(percentile) >= BigInt(parsedStats.baseFee) ? percentile : parsedStats.baseFee
+  }
 
   return {
     baseFee: computed(() => stats.value?.baseFee ?? ""),
@@ -108,7 +110,7 @@ export function useFeeStats(options: UseFeeStatsOptions = {}): UseFeeStatsReturn
       if (!stats.value) return false
       return BigInt(stats.value.mode) > BigInt(stats.value.baseFee)
     }),
-    suggested: (urgency?: FeeUrgency) => suggestedRef.value(urgency),
+    suggested,
     loading: computed(() => query.loading.value),
     error: computed(() => query.error.value as StellarError | null),
     lastUpdated: computed(() => {

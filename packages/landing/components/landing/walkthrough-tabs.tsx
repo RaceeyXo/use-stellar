@@ -38,7 +38,11 @@ export function WalkthroughTabs({ steps }: { steps: Step[] }) {
     <div className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_24px_64px_-40px_rgb(42_70_224/0.45)]">
       {/* Window bar with the view switch. */}
       <div className="flex h-14 items-center justify-center border-b border-line bg-wash">
-        <div role="tablist" aria-label="Window view" className="relative flex rounded-lg border border-line bg-white p-1">
+        <div
+          role="tablist"
+          aria-label="Window view"
+          className="relative flex rounded-lg border border-line bg-white p-1"
+        >
           {views.map(({ id, label, icon: Icon }) => {
             const selected = view === id
             return (
@@ -56,7 +60,9 @@ export function WalkthroughTabs({ steps }: { steps: Step[] }) {
                   <motion.span
                     layoutId="window-view"
                     className="absolute inset-0 rounded-md bg-ink"
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                    transition={
+                      reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }
+                    }
                   />
                 )}
                 <Icon size={15} className="relative" />
@@ -90,7 +96,11 @@ export function WalkthroughTabs({ steps }: { steps: Step[] }) {
                       selected ? "bg-accent-wash" : "hover:bg-wash"
                     }`}
                   >
-                    <span className={`block text-sm font-medium ${selected ? "text-accent-strong" : ""}`}>{s.title}</span>
+                    <span
+                      className={`block text-sm font-medium ${selected ? "text-accent-strong" : ""}`}
+                    >
+                      {s.title}
+                    </span>
                     <span className="mt-0.5 block font-mono text-xs text-muted">{s.caption}</span>
                   </button>
                 )
@@ -109,7 +119,11 @@ export function WalkthroughTabs({ steps }: { steps: Step[] }) {
               </figcaption>
               <AnimatePresence mode="wait" initial={false}>
                 {/* Shiki output, highlighted on the server from content.ts. */}
-                <motion.div key={step.file} {...fade} dangerouslySetInnerHTML={{ __html: step.html }} />
+                <motion.div
+                  key={step.file}
+                  {...fade}
+                  dangerouslySetInnerHTML={{ __html: step.html }}
+                />
               </AnimatePresence>
             </figure>
           </motion.div>

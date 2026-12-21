@@ -19,7 +19,6 @@ jest.mock("@stellar/stellar-sdk", () => {
   }
 })
 
-import { Horizon } from "@stellar/stellar-sdk"
 import { toStellarError } from "use-stellar/core"
 // The React hooks read their context from StellarProvider; the parity suite hands
 // them the same runtime values the Vue harness has, with a connected wallet.
@@ -40,6 +39,7 @@ import {
   ACCOUNT_RECORD,
   PARITY_TABLE,
   PARITY_WALLET_ADDRESS,
+  PARITY_PENDING,
   VUE_ONLY,
   missingParityRows,
   type AnyFn,
@@ -47,7 +47,6 @@ import {
   type ParityRow,
   type ParitySnapshot,
 } from "./parity.table"
-import { normalizeAdapterError } from "../horizon"
 
 interface ContractFile {
   balance: BalanceContract[]
@@ -456,6 +455,14 @@ describe("React and Vue parity for every composable pair (#502)", () => {
 
   test("exemptions name real exports", () => {
     for (const name of Object.keys(VUE_ONLY)) expect(vueExports).toHaveProperty(name)
+  })
+
+  test("pending parity entries name real exports that still lack a row", () => {
+    const covered = new Set(PARITY_TABLE.map(row => row.vue))
+    for (const name of Object.keys(PARITY_PENDING)) {
+      expect(vueExports).toHaveProperty(name)
+      expect(covered.has(name)).toBe(false)
+    }
   })
 
   describe.each(PARITY_TABLE.map(row => [`${row.vue} ↔ React ${row.react}`, row] as const))(

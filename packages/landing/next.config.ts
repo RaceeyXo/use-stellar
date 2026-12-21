@@ -6,7 +6,9 @@ const nextConfig: NextConfig = {
   // The monorepo root holds the lockfile and the docs/ folder this site reads.
   turbopack: { root: path.join(__dirname, "../..") },
   async redirects() {
-    return [{ source: "/docs", destination: "/docs/getting-started/introduction", permanent: false }]
+    return [
+      { source: "/docs", destination: "/docs/getting-started/introduction", permanent: false },
+    ]
   },
 }
 

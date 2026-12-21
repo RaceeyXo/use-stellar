@@ -66,7 +66,6 @@ export type { UsePaymentsOptions, UsePaymentsReturn } from "./usePayments"
 export { usePaymentHistory } from "./usePaymentHistory"
 export type { UsePaymentHistoryOptions, UsePaymentHistoryReturn } from "./usePaymentHistory"
 
-export { accountKey, claimableBalanceKey, paymentsKey } from "./keys"
 export { useAnchor } from "./useAnchor"
 export type { UseAnchorOptions, UseAnchorReturn } from "./useAnchor"
 export { useOffers } from "./useOffers"
@@ -89,9 +88,6 @@ export type {
   UseTransactionHistoryOptions,
   UseTransactionHistoryReturn,
 } from "./useTransactionHistory"
-
-export { VueQueryStore } from "./store"
-export type { QueryStoreConfig, QueryEntry, RunOptions } from "./store"
 
 export { accountKey, claimableBalanceKey, paymentsKey, tradesKey, feeStatsKey } from "./keys"
 

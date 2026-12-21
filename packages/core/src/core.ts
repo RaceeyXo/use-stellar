@@ -28,7 +28,6 @@ export {
   federationKey,
   sorobanContractKey,
   tradesKey,
-  feeStatsKey,
   liquidityPoolKey,
   serializeKey,
 } from "./cache/keys"
@@ -198,6 +197,10 @@ export type {
   UseContractEventsOptions,
   AddTrustlineOptions,
   PathPaymentOptions,
+  PaymentPath,
+  UsePaymentPathsOptions,
+  UseFeeStatsOptions,
+  NormalizedTrade,
   LiquidityPool,
   SorobanInvokeOptions,
 } from "./types"
