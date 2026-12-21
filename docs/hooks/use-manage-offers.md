@@ -7,6 +7,17 @@ A signing hook for creating, updating, and cancelling SDEX offers.
 ## Cancelling an Offer
 In Stellar, there is no discrete `delete` operation. Cancelling an offer is simply updating it with an `amount` of `"0"`. `useManageOffer` abstracts this into a first-class `cancelOffer` function so you never have to pass `"0"` directly, but consumers reviewing their transaction histories will see a "Manage Offer" operation instead of a delete.
 
+## Transaction fees
+
+`createOffer`, `updateOffer` and `cancelOffer` all accept the shared `FeeOptions`: pass `fee` for an explicit bid in stroops, or `feeMultiplier` to scale Horizon's current base fee. Without either, the default multiplier applies. `cancelOffer` takes them as an optional second argument.
+
+```tsx
+const asset = { code: "USDC", issuer: "GB...TESTNET" }
+await createOffer({ selling: "XLM", buying: asset, amount: "10", price: "0.25", feeMultiplier: 20 })
+await updateOffer("12345", { selling: "XLM", buying: asset, amount: "5", price: "0.3", fee: "10000" })
+await cancelOffer("12345", { fee: "10000" })
+```
+
 ## Usage
 
 ```tsx

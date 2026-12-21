@@ -7,6 +7,7 @@ import {
   onlineManager,
   toStellarError,
   type ManageOfferParams,
+  type FeeOptions,
   type TransactionResult,
   type StellarError,
   type SubmissionPhase,
@@ -16,7 +17,7 @@ import { useStellarRuntime } from "./plugin"
 export interface UseManageOfferReturn {
   createOffer: (params: ManageOfferParams) => Promise<TransactionResult | null>
   updateOffer: (offerId: string, params: ManageOfferParams) => Promise<TransactionResult | null>
-  cancelOffer: (offerId: string) => Promise<TransactionResult | null>
+  cancelOffer: (offerId: string, feeOptions?: FeeOptions) => Promise<TransactionResult | null>
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<TransactionResult | null>
@@ -72,8 +73,12 @@ export function useManageOffer(): UseManageOfferReturn {
     perform(onPhase => createOfferAction({ ...runtime, onPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
     perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
-  const cancelOffer = (offerId: string) =>
-    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId))
+  const cancelOffer = (offerId: string, feeOptions?: FeeOptions) =>
+    perform(onPhase =>
+      feeOptions === undefined
+        ? cancelOfferAction({ ...runtime, onPhase }, offerId)
+        : cancelOfferAction({ ...runtime, onPhase }, offerId, feeOptions)
+    )
   function reset(): void {
     operationId += 1
     loading.value = false
