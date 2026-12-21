@@ -1,15 +1,16 @@
-import { createStellarError, toStellarError } from "../errors"
+import { toStellarError } from "../errors"
 import { useStellarContext } from "../context/StellarProvider"
 import { useQuery } from "../cache"
-import { fetchFederationLookup, federationKey } from "../queries/federation"
+import {
+  fetchFederationLookup,
+  federationKey,
+  validateFederationAddress,
+} from "../queries/federation"
 import type {
   FederationRecord,
   UseFederationLookupOptions,
   UseFederationLookupReturn,
-  StellarError,
 } from "../types"
-
-const FEDERATION_ADDRESS_RE = /^[^*]+\*[^*]+$/
 
 /**
  * Resolves a federation address (e.g., "alice*stellar.org") to an account ID.
@@ -26,10 +27,10 @@ export function useFederationLookup({
   const { queryStore } = useStellarContext()
 
   const normalizedAddress = typeof address === "string" ? address.trim() : null
-  const formatValid = normalizedAddress ? FEDERATION_ADDRESS_RE.test(normalizedAddress) : false
+  const validationError = normalizedAddress ? validateFederationAddress(normalizedAddress) : null
 
   const queryKey =
-    normalizedAddress && formatValid
+    normalizedAddress && !validationError
       ? federationKey(normalizedAddress)
       : (["federation", "disabled"] as const)
 
@@ -43,7 +44,7 @@ export function useFederationLookup({
     queryFn: async () => fetchFederationLookup({ address: normalizedAddress! }),
     store: queryStore,
     staleTime,
-    enabled: Boolean(normalizedAddress) && formatValid,
+    enabled: Boolean(normalizedAddress) && !validationError,
   })
 
   // The declared contract is `() => Promise<void>`; useQuery's refetch is
@@ -53,11 +54,7 @@ export function useFederationLookup({
   }
 
   // Invalid format → immediate validation error, no network request.
-  if (normalizedAddress && !formatValid) {
-    const validationError: StellarError = createStellarError(
-      "VALIDATION_ERROR",
-      "Federated address must be in the form name*domain."
-    )
+  if (validationError) {
     return {
       record: null,
       loading: false,
