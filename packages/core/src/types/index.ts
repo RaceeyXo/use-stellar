@@ -47,6 +47,7 @@ export interface UseSorobanWriteReturn<T = unknown> {
   loading: boolean
   error: StellarError | null
   result: { hash: string; result: T } | null
+  phase: SubmissionPhase
   reset: () => void
 }
 
@@ -167,6 +168,7 @@ export interface UseCreateAccountReturn {
   loading: boolean
   error: StellarError | null
   result: TransactionResult | null
+  phase: SubmissionPhase
   reset: () => void
 }
 
@@ -559,8 +561,16 @@ export interface ContractCallOptions {
 
 export interface ClaimableBalanceClaimant {
   destination: string
-  predicate: object
+  predicate: ClaimPredicate
 }
+
+export type ClaimPredicate =
+  | { unconditional: true }
+  | { and: ClaimPredicate[] }
+  | { or: ClaimPredicate[] }
+  | { not: ClaimPredicate }
+  | { abs_before: string }
+  | { rel_before: string | number }
 
 export interface ClaimableBalance {
   id: string
@@ -568,6 +578,8 @@ export interface ClaimableBalance {
   amount: string
   claimants: ClaimableBalanceClaimant[]
   sponsor?: string
+  /** Ledger close time used as the origin for relative-time predicates. */
+  lastModifiedTime?: string
 }
 
 /**
@@ -822,6 +834,7 @@ export interface UseManageOfferReturn {
   loading: boolean
   error: StellarError | null
   result: TransactionResult | null
+  phase: SubmissionPhase
   reset: () => void
 }
 

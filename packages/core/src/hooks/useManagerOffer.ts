@@ -6,13 +6,14 @@ import {
   cancelOffer as cancelOfferAction,
 } from "../actions/manageOffer"
 import { toStellarError, type StellarError } from "../errors"
-import type { TransactionResult, ManageOfferParams, UseManageOfferReturn } from "../types"
+import type { TransactionResult, ManageOfferParams, UseManageOfferReturn, SubmissionPhase } from "../types"
 
 export function useManageOffer(): UseManageOfferReturn {
   const runtime = useStellarContext()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<TransactionResult | null>(null)
+  const [phase, setPhase] = useState<SubmissionPhase>("idle")
   async function perform(
     action: () => Promise<TransactionResult>
   ): Promise<TransactionResult | null> {
@@ -29,17 +30,20 @@ export function useManageOffer(): UseManageOfferReturn {
       return null
     } finally {
       setLoading(false)
+      setPhase("idle")
     }
   }
   const createOffer = (params: ManageOfferParams) =>
-    perform(() => createOfferAction(runtime, params))
+    perform(() => createOfferAction({ ...runtime, onPhase: setPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
-    perform(() => updateOfferAction(runtime, offerId, params))
-  const cancelOffer = (offerId: string) => perform(() => cancelOfferAction(runtime, offerId))
+    perform(() => updateOfferAction({ ...runtime, onPhase: setPhase }, offerId, params))
+  const cancelOffer = (offerId: string) =>
+    perform(() => cancelOfferAction({ ...runtime, onPhase: setPhase }, offerId))
   const reset = () => {
     setError(null)
     setResult(null)
     setLoading(false)
+    setPhase("idle")
   }
-  return { createOffer, updateOffer, cancelOffer, loading, error, result, reset }
+  return { createOffer, updateOffer, cancelOffer, loading, error, result, phase, reset }
 }

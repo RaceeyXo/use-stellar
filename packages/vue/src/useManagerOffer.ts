@@ -9,6 +9,7 @@ import {
   type ManageOfferParams,
   type TransactionResult,
   type StellarError,
+  type SubmissionPhase,
 } from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
@@ -19,6 +20,7 @@ export interface UseManageOfferReturn {
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<TransactionResult | null>
+  phase: Ref<SubmissionPhase>
   reset: () => void
 }
 export function useManageOffer(): UseManageOfferReturn {
@@ -26,6 +28,7 @@ export function useManageOffer(): UseManageOfferReturn {
   const loading = ref(false)
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<TransactionResult | null>(null)
+  const phase = ref<SubmissionPhase>("idle")
   let operationId = 0
   let disposed = false
   const isCurrent = (id: number) => !disposed && id === operationId
@@ -55,25 +58,26 @@ export function useManageOffer(): UseManageOfferReturn {
       }
       return null
     } finally {
-      if (isCurrent(id)) loading.value = false
+      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
     }
   }
   const createOffer = (params: ManageOfferParams) =>
-    perform(() => createOfferAction(runtime, params))
+    perform(() => createOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
-    perform(() => updateOfferAction(runtime, offerId, params))
-  const cancelOffer = (offerId: string) => perform(() => cancelOfferAction(runtime, offerId))
+    perform(() => updateOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, offerId, params))
+  const cancelOffer = (offerId: string) => perform(() => cancelOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, offerId))
   function reset(): void {
     operationId += 1
     loading.value = false
     error.value = null
     result.value = null
+    phase.value = "idle"
   }
   onScopeDispose(() => {
     disposed = true
     operationId += 1
   })
-  return { createOffer, updateOffer, cancelOffer, loading, error, result, reset }
+  return { createOffer, updateOffer, cancelOffer, loading, error, result, phase, reset }
 }
 /** Compatibility spelling retained for the original issue/API name. */
 export const useManagerOffer = useManageOffer

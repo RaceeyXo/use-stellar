@@ -8,7 +8,7 @@ import {
   type LiquidityPoolDepositOptions,
   type LiquidityPoolWithdrawOptions,
 } from "../actions/liquidityPool"
-import type { StellarError, TransactionResult } from "../types"
+import type { StellarError, TransactionResult, SubmissionPhase } from "../types"
 
 export type { LiquidityPoolDepositOptions, LiquidityPoolWithdrawOptions }
 
@@ -27,6 +27,7 @@ export function useLiquidityPoolActions() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<TransactionResult | null>(null)
+  const [phase, setPhase] = useState<SubmissionPhase>("idle")
 
   async function run(action: () => Promise<TransactionResult>): Promise<TransactionResult | null> {
     setLoading(true)
@@ -43,22 +44,24 @@ export function useLiquidityPoolActions() {
       return null
     } finally {
       setLoading(false)
+      setPhase("idle")
     }
   }
 
   const deposit = (options: LiquidityPoolDepositOptions) =>
-    run(() => depositLiquidity(context, options))
+    run(() => depositLiquidity({ ...context, onPhase: setPhase }, options))
 
   const withdraw = (options: LiquidityPoolWithdrawOptions) =>
-    run(() => withdrawLiquidity(context, options))
+    run(() => withdrawLiquidity({ ...context, onPhase: setPhase }, options))
 
   const reset = () => {
     setError(null)
     setResult(null)
     setLoading(false)
+    setPhase("idle")
   }
 
-  return { deposit, withdraw, loading, error, result, reset }
+  return { deposit, withdraw, loading, error, result, phase, reset }
 }
 
 /** What {@link useLiquidityPoolActions} returns. */

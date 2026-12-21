@@ -3,13 +3,14 @@ import { useStellarContext } from "../context/StellarProvider"
 import { isBrowser } from "../utils"
 import { createAccount as createAccountAction } from "../actions/createAccount"
 import { toStellarError, type StellarError } from "../errors"
-import type { UseCreateAccountReturn, CreateAccountOptions, TransactionResult } from "../types"
+import type { UseCreateAccountReturn, CreateAccountOptions, TransactionResult, SubmissionPhase } from "../types"
 
 export function useCreateAccount(): UseCreateAccountReturn {
   const { network, networkConfig, wallet, queryStore, transactionTimeout } = useStellarContext()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<TransactionResult | null>(null)
+  const [phase, setPhase] = useState<SubmissionPhase>("idle")
 
   const createAccount = useCallback(
     async (options: CreateAccountOptions) => {
@@ -19,7 +20,7 @@ export function useCreateAccount(): UseCreateAccountReturn {
       setResult(null)
       try {
         const outcome = await createAccountAction(
-          { network, networkConfig, wallet, queryStore, transactionTimeout },
+          { network, networkConfig, wallet, queryStore, transactionTimeout, onPhase: setPhase },
           options
         )
         setResult(outcome)
@@ -32,6 +33,7 @@ export function useCreateAccount(): UseCreateAccountReturn {
         throw stellarError
       } finally {
         setLoading(false)
+        setPhase("idle")
       }
     },
     [network, networkConfig, wallet, queryStore, transactionTimeout]
@@ -41,6 +43,7 @@ export function useCreateAccount(): UseCreateAccountReturn {
     setLoading(false)
     setError(null)
     setResult(null)
+    setPhase("idle")
   }, [])
-  return { createAccount, loading, error, result, reset }
+  return { createAccount, loading, error, result, phase, reset }
 }

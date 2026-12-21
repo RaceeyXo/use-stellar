@@ -21,6 +21,7 @@ import {
   type LiquidityPoolWithdrawOptions,
   type StellarError,
   type TransactionResult,
+  type SubmissionPhase,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -83,6 +84,7 @@ export interface UseLiquidityPoolActionsReturn {
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<TransactionResult | null>
+  phase: Ref<SubmissionPhase>
   reset: () => void
 }
 
@@ -101,6 +103,7 @@ export function useLiquidityPoolActions(): UseLiquidityPoolActionsReturn {
   const loading = ref(false)
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<TransactionResult | null>(null)
+  const phase = ref<SubmissionPhase>("idle")
   let operationId = 0
   let disposed = false
 
@@ -124,21 +127,22 @@ export function useLiquidityPoolActions(): UseLiquidityPoolActionsReturn {
       }
       return null
     } finally {
-      if (isCurrent(id)) loading.value = false
+      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
     }
   }
 
   const deposit = (options: LiquidityPoolDepositOptions) =>
-    run(() => depositLiquidity(runtime, options))
+    run(() => depositLiquidity({ ...runtime, onPhase: next => { phase.value = next } }, options))
 
   const withdraw = (options: LiquidityPoolWithdrawOptions) =>
-    run(() => withdrawLiquidity(runtime, options))
+    run(() => withdrawLiquidity({ ...runtime, onPhase: next => { phase.value = next } }, options))
 
   function reset(): void {
     operationId += 1
     loading.value = false
     error.value = null
     result.value = null
+    phase.value = "idle"
   }
 
   onScopeDispose(() => {
@@ -146,5 +150,5 @@ export function useLiquidityPoolActions(): UseLiquidityPoolActionsReturn {
     operationId += 1
   })
 
-  return { deposit, withdraw, loading, error, result, reset }
+  return { deposit, withdraw, loading, error, result, phase, reset }
 }

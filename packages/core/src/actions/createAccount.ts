@@ -4,21 +4,23 @@ import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, isStellarError, toStellarError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
-import { accountKey } from "../cache/keys"
+import { invalidateAccountData } from "../cache/invalidation"
 import type {
   CreateAccountOptions,
   TransactionResult,
   NetworkConfig,
   StellarNetwork,
   WalletState,
+  SubmissionPhase,
 } from "../types"
 
 export interface CreateAccountRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore?: { invalidate: (key: readonly unknown[]) => void }
+  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
   transactionTimeout?: number
+  onPhase?: (phase: SubmissionPhase) => void
 }
 
 /** Build, sign and submit an account-creation transaction without a UI framework. */
@@ -26,10 +28,11 @@ export async function createAccount(
   runtime: CreateAccountRuntime,
   options: CreateAccountOptions
 ): Promise<TransactionResult> {
-  const { network, networkConfig, wallet, queryStore, transactionTimeout } = runtime
+  const { network, networkConfig, wallet, queryStore, transactionTimeout, onPhase } = runtime
   const DEFAULT_FEE_MULTIPLIER = 1
   let txHash = ""
   try {
+    onPhase?.("building")
     if (!wallet.connected || !wallet.address || !wallet.wallet) {
       throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected")
     }
@@ -113,6 +116,7 @@ export async function createAccount(
 
     txHash = tx.hash().toString("hex")
 
+    onPhase?.("signing")
     const signedXdr = await adapter.signTransaction(tx.toXDR(), {
       address: wallet.address,
       network: networkConfig.network,
@@ -120,6 +124,7 @@ export async function createAccount(
     })
     const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
 
+    onPhase?.("submitting")
     const res = await server.submitTransaction(signedTx)
 
     const txResult: TransactionResult = {
@@ -129,8 +134,7 @@ export async function createAccount(
     }
 
     if (res.successful) {
-      queryStore?.invalidate(accountKey(networkConfig.horizonUrl, network, wallet.address))
-      queryStore?.invalidate(accountKey(networkConfig.horizonUrl, network, destination))
+      invalidateAccountData(queryStore, networkConfig, network, [wallet.address, destination])
     }
     return txResult
   } catch (caught) {

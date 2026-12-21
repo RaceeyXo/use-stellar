@@ -1,10 +1,11 @@
-import { computed, onScopeDispose, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue"
+import { computed, onScopeDispose, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from "vue"
 import {
   fetchOrderBook,
   orderBookKey,
   type Asset,
   type OrderBookResult,
   type StellarError,
+  focusManager,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -50,10 +51,34 @@ export function useOrderBook(options: UseOrderBookOptions): UseOrderBookReturn {
     enabled: () => toValue(options.enabled) ?? true,
   })
   let timer: ReturnType<typeof setInterval> | null = null
-  if (typeof window !== "undefined" && (toValue(options.watch) ?? false))
-    timer = setInterval(query.refetch, toValue(options.interval) ?? 5000)
+  const start = () => {
+    if (timer) clearInterval(timer)
+    timer = null
+    if (!(toValue(options.watch) ?? false) || !(toValue(options.enabled) ?? true)) return
+    if (!focusManager.isFocused()) return
+    const requested = toValue(options.interval)
+    const delay = typeof requested === "number" && Number.isFinite(requested) && requested > 0 ? requested : 5000
+    timer = setInterval(() => {
+      const blockedUntil = query.rateLimitedUntil.value
+      if (focusManager.isFocused() && (!blockedUntil || Date.now() >= blockedUntil)) void query.refetch()
+    }, delay)
+  }
+  const stopWatch = watch(
+    () => [toValue(options.watch), toValue(options.enabled), toValue(options.interval)],
+    start,
+    { immediate: true }
+  )
+  const stopFocus = focusManager.subscribe(focused => {
+    if (focused && (toValue(options.watch) ?? false)) {
+      const blockedUntil = query.rateLimitedUntil.value
+      if (!blockedUntil || Date.now() >= blockedUntil) void query.refetch()
+    }
+    start()
+  })
   onScopeDispose(() => {
     if (timer) clearInterval(timer)
+    stopWatch()
+    stopFocus()
   })
   return {
     data: computed(() => query.data.value),

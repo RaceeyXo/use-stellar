@@ -205,6 +205,8 @@ export type {
   NormalizedTrade,
   LiquidityPool,
   SorobanInvokeOptions,
+  SubmissionPhase,
+  ClaimPredicate,
 } from "./types"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
 export * from "./queries/account"
