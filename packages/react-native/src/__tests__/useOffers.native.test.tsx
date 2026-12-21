@@ -19,6 +19,7 @@ import { assertNoDomGlobals } from "../test-utils/platform"
 function offerRecord(id: number, amount = "10") {
   return {
     id,
+    paging_token: String(id),
     seller: TESTNET_ADDRESS_A,
     amount,
     price: "2.0000000",
@@ -90,8 +91,9 @@ describe("useOffers on React Native", () => {
 
     it("pages forward with fetchNext", async () => {
       const limit = 1
-      builder.call.mockResolvedValue({ records: [offerRecord(100)], next, prev })
-      next.mockResolvedValue({ records: [offerRecord(101, "5")], next, prev })
+      builder.call
+        .mockResolvedValueOnce({ records: [offerRecord(100), offerRecord(150)], next, prev })
+        .mockResolvedValueOnce({ records: [offerRecord(150, "5")], next, prev })
       const { result, unmount } = renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit })
       )
@@ -101,9 +103,12 @@ describe("useOffers on React Native", () => {
         await result.current.fetchNext()
       })
 
-      expect(result.current.offers.map(offer => offer.id)).toEqual(["101"])
+      // The next page starts after offer 100, the last one shown, so the
+      // over-fetched offer 150 is shown instead of skipped.
+      expect(result.current.offers.map(offer => offer.id)).toEqual(["150"])
       expect(result.current.hasPrev).toBe(true)
-      expect(next).toHaveBeenCalledTimes(1)
+      expect(builder.cursor).toHaveBeenCalledWith("100")
+      expect(next).not.toHaveBeenCalled()
       unmount()
     })
   })
@@ -234,8 +239,9 @@ describe("useOffers on React Native", () => {
     })
 
     it("surfaces a failed page request as an error and clears the page", async () => {
-      builder.call.mockResolvedValue({ records: [offerRecord(100)], next, prev })
-      next.mockRejectedValue({ response: { status: 404, data: {} } })
+      builder.call
+        .mockResolvedValueOnce({ records: [offerRecord(100), offerRecord(101)], next, prev })
+        .mockRejectedValueOnce({ response: { status: 404, data: {} } })
       const { result, unmount } = renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit: 1 })
       )

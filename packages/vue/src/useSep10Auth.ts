@@ -22,6 +22,8 @@ export interface UseSep10AuthOptions {
   account?: MaybeRefOrGetter<string | null | undefined>
   memo?: MaybeRefOrGetter<string | undefined>
   clientDomain?: MaybeRefOrGetter<string | undefined>
+  /** Required with `clientDomain`. See `signClientDomain` in the core options. */
+  signClientDomain?: (xdr: string, networkPassphrase: string) => Promise<string>
 }
 export interface UseSep10AuthReturn {
   token: ComputedRef<string | null>
@@ -52,6 +54,7 @@ export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
         account: toValue(options.account) ?? undefined,
         memo: toValue(options.memo),
         clientDomain: toValue(options.clientDomain),
+        signClientDomain: options.signClientDomain,
       })
       if (!disposed && id === operation) token.value = result
       return result

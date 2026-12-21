@@ -23,6 +23,7 @@ const mockOrder = jest.fn()
 const mockLimit = jest.fn()
 const mockForAccount = jest.fn()
 const mockForAssetPair = jest.fn()
+const mockCursor = jest.fn()
 const mockTrades = jest.fn()
 
 function wireQueryBuilder() {
@@ -31,9 +32,11 @@ function wireQueryBuilder() {
     forAssetPair: mockForAssetPair,
     limit: mockLimit,
     order: mockOrder,
+    cursor: mockCursor,
     call: mockCall,
   }
   mockTrades.mockReturnValue(builder)
+  mockCursor.mockReturnValue(builder)
   mockForAccount.mockReturnValue(builder)
   mockForAssetPair.mockReturnValue(builder)
   mockLimit.mockReturnValue(builder)
@@ -180,7 +183,7 @@ describe("useTrades — filter by account", () => {
 
     expect(mockTrades).toHaveBeenCalledTimes(1)
     expect(mockForAccount).toHaveBeenCalledWith(ACCOUNT_A)
-    expect(mockLimit).toHaveBeenCalledWith(5)
+    expect(mockLimit).toHaveBeenCalledWith(6)
     expect(mockOrder).toHaveBeenCalledWith("asc")
     expect(mockForAssetPair).not.toHaveBeenCalled()
   })
@@ -465,22 +468,45 @@ describe("useTrades — error handling", () => {
 // ── Pagination ────────────────────────────────────────────────────────────
 
 describe("useTrades — pagination", () => {
-  it("sets hasNext=true when a full page is returned", async () => {
+  it("sets hasNext=false when exactly limit records are returned", async () => {
     mockCall.mockResolvedValue(pageOf([MOCK_TRADE_A_SELLS, MOCK_TRADE_A_BUYS]))
 
     const { result } = renderHook(() => useTrades({ address: ACCOUNT_A, limit: 2 }), { wrapper })
 
     await waitFor(() => expect(result.current.loading).toBe(false))
 
+    expect(result.current.trades).toHaveLength(2)
+    expect(result.current.hasNext).toBe(false)
+    expect(result.current.hasPrev).toBe(false)
+  })
+
+  it("sets hasNext=true and exposes limit records when limit+1 are returned", async () => {
+    mockCall.mockResolvedValue(
+      pageOf([MOCK_TRADE_A_SELLS, MOCK_TRADE_A_BUYS, { ...MOCK_TRADE_A_SELLS, id: "trade-extra" }])
+    )
+
+    const { result } = renderHook(() => useTrades({ address: ACCOUNT_A, limit: 2 }), { wrapper })
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.trades).toHaveLength(2)
+    expect(result.current.trades.map(trade => trade.id)).toEqual(["trade-001", "trade-002"])
     expect(result.current.hasNext).toBe(true)
     expect(result.current.hasPrev).toBe(false)
   })
 
   it("fetchNext loads the next page and sets hasPrev=true", async () => {
-    const firstPage = pageOf([MOCK_TRADE_A_SELLS, MOCK_TRADE_A_BUYS])
-    const secondPage = pageOf([{ ...MOCK_TRADE_A_SELLS, id: "trade-010" }])
-    firstPage.next.mockResolvedValue(secondPage)
-    mockCall.mockResolvedValue(firstPage)
+    const firstPage = pageOf([
+      MOCK_TRADE_A_SELLS,
+      MOCK_TRADE_A_BUYS,
+      { ...MOCK_TRADE_A_SELLS, id: "trade-extra" },
+    ])
+    const secondPage = pageOf([
+      { ...MOCK_TRADE_A_SELLS, id: "trade-010" },
+      { ...MOCK_TRADE_A_BUYS, id: "trade-011" },
+      { ...MOCK_TRADE_A_SELLS, id: "trade-012" },
+    ])
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(secondPage)
 
     const { result } = renderHook(() => useTrades({ address: ACCOUNT_A, limit: 2 }), { wrapper })
 
@@ -491,14 +517,22 @@ describe("useTrades — pagination", () => {
       await result.current.fetchNext()
     })
 
-    expect(firstPage.next).toHaveBeenCalledTimes(1)
-    expect(result.current.trades).toHaveLength(1)
-    expect(result.current.trades[0].id).toBe("trade-010")
+    // Horizon's own next link would start after the hidden "trade-extra" and
+    // skip it, so the next page starts after the last visible trade instead.
+    expect(firstPage.next).not.toHaveBeenCalled()
+    expect(mockCursor).toHaveBeenCalledWith(MOCK_TRADE_A_BUYS.paging_token)
+    expect(result.current.trades).toHaveLength(2)
+    expect(result.current.trades.map(trade => trade.id)).toEqual(["trade-010", "trade-011"])
+    expect(result.current.hasNext).toBe(true)
     expect(result.current.hasPrev).toBe(true)
   })
 
   it("fetchPrev loads the previous page and sets hasNext=true", async () => {
-    const firstPage = pageOf([MOCK_TRADE_A_SELLS, MOCK_TRADE_A_BUYS])
+    const firstPage = pageOf([
+      MOCK_TRADE_A_SELLS,
+      MOCK_TRADE_A_BUYS,
+      { ...MOCK_TRADE_A_SELLS, id: "trade-extra" },
+    ])
     const prevPage = pageOf([{ ...MOCK_TRADE_A_SELLS, id: "trade-prev" }])
     firstPage.prev.mockResolvedValue(prevPage)
     mockCall.mockResolvedValue(firstPage)
@@ -515,6 +549,7 @@ describe("useTrades — pagination", () => {
     expect(result.current.trades).toHaveLength(1)
     expect(result.current.trades[0].id).toBe("trade-prev")
     expect(result.current.hasNext).toBe(true)
+    expect(result.current.hasPrev).toBe(false)
   })
 
   it("fetchNext is a no-op when there is no next page", async () => {

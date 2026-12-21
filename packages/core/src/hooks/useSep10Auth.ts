@@ -13,6 +13,7 @@ export function useSep10Auth({
   account,
   memo,
   clientDomain,
+  signClientDomain,
   persist = false,
 }: UseSep10AuthOptions): UseSep10AuthReturn {
   const runtime = useStellarContext()
@@ -52,6 +53,7 @@ export function useSep10Auth({
         account: resolvedAccount ?? undefined,
         memo,
         clientDomain,
+        signClientDomain,
         anchor,
       })
       if (id === operation.current) {
@@ -74,6 +76,7 @@ export function useSep10Auth({
     resolvedAccount,
     memo,
     clientDomain,
+    signClientDomain,
     persist,
     storageKey,
   ])

@@ -88,14 +88,16 @@ export function useOffers(options: UseOffersOptions = {}): UseOffersReturn {
     pageLoading.value = true
     try {
       const response = await page.value[direction]()
-      const offers = response.records.map(normalizeOffer)
+      const hasMore = response.records.length > limit.value
+      const records = hasMore ? response.records.slice(0, limit.value) : response.records
+      const offers = records.map(normalizeOffer)
       displayed.value = offers
       page.value = {
         offers,
         next: () => response.next(),
         prev: () => response.prev(),
-        hasNext: direction === "next" ? response.records.length >= limit.value : true,
-        hasPrev: direction === "prev" ? response.records.length >= limit.value : true,
+        hasNext: direction === "next" ? hasMore : true,
+        hasPrev: direction === "prev" ? hasMore : true,
       }
     } catch (cause) {
       pageError.value = toStellarError(cause)

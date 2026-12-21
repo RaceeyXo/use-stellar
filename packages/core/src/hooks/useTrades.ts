@@ -3,6 +3,7 @@ import { useStellarContext } from "../context/StellarProvider"
 import { useQuery } from "../cache"
 import { tradesKey } from "../cache/keys"
 import { fetchTradesPage, assetToKey, normalizeTrade } from "../queries/trades"
+import { splitOverfetchedPage } from "../queries/pagination"
 import type { StellarError } from "../types"
 import type { NormalizedTrade, UseTradesOptions, UseTradesReturn } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
@@ -152,7 +153,8 @@ export function useTrades({
     setPageError(null)
     try {
       const res = await nextRef.current()
-      const normalized = res.records.map(rec =>
+      const { records, hasNext } = splitOverfetchedPage(res.records, limit, true)
+      const normalized = records.map(rec =>
         normalizeTrade(rec, resolvedAddress ?? null, baseAsset ?? null)
       )
       setPageTrades(normalized)
@@ -160,7 +162,7 @@ export function useTrades({
       nextRef.current = res.records.length > 0 ? () => res.next() : null
       prevRef.current = res.records.length > 0 ? () => res.prev() : null
 
-      setPageHasNext(res.records.length >= limit)
+      setPageHasNext(hasNext)
       setPageHasPrev(true)
     } catch (err) {
       setPageTrades([])
@@ -177,7 +179,10 @@ export function useTrades({
     setPageError(null)
     try {
       const res = await prevRef.current()
-      const normalized = res.records.map(rec =>
+      // The over-fetch signal points backward on a prev page: an extra record
+      // means there is another earlier page.
+      const { records, hasNext: hasPrev } = splitOverfetchedPage(res.records, limit, true)
+      const normalized = records.map(rec =>
         normalizeTrade(rec, resolvedAddress ?? null, baseAsset ?? null)
       )
       setPageTrades(normalized)
@@ -186,7 +191,7 @@ export function useTrades({
       prevRef.current = res.records.length > 0 ? () => res.prev() : null
 
       setPageHasNext(true)
-      setPageHasPrev(res.records.length >= limit)
+      setPageHasPrev(hasPrev)
     } catch (err) {
       setPageTrades([])
       setPageError(toStellarError(err))

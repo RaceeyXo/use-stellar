@@ -58,7 +58,7 @@ describe("useTrades on React Native", () => {
   // A fresh query builder per test: Horizon.Server is mocked to return the
   // shared mockHorizonServer, so nothing here reaches the network.
   let call: jest.Mock
-  let builder: Record<"forAccount" | "forAssetPair" | "limit" | "order", jest.Mock>
+  let builder: Record<"forAccount" | "forAssetPair" | "limit" | "order" | "cursor", jest.Mock>
 
   beforeEach(() => {
     call = jest.fn()
@@ -67,6 +67,7 @@ describe("useTrades on React Native", () => {
       forAssetPair: jest.fn(),
       limit: jest.fn(),
       order: jest.fn(),
+      cursor: jest.fn(),
     }
     const chain = { ...builder, call }
     for (const method of Object.values(builder)) method.mockReturnValue(chain)
@@ -308,8 +309,12 @@ describe("useTrades on React Native", () => {
 
   describe("pagination (FlatList onEndReached)", () => {
     it("moves to the next page", async () => {
-      const next = jest.fn().mockResolvedValue(pageOf([makeTrade("3")]))
-      call.mockResolvedValue(pageOf([makeTrade("1"), makeTrade("2")], { next }))
+      const next = jest.fn()
+      call
+        .mockResolvedValueOnce(
+          pageOf([makeTrade("1"), makeTrade("2"), makeTrade("extra")], { next })
+        )
+        .mockResolvedValueOnce(pageOf([makeTrade("extra")]))
 
       const { result, unmount } = renderHookWithStellar(() =>
         useTrades({ address: ACCOUNT, limit: 2 })
@@ -321,8 +326,11 @@ describe("useTrades on React Native", () => {
         await result.current.fetchNext()
       })
 
-      expect(next).toHaveBeenCalledTimes(1)
-      expect(ids(result.current.trades)).toEqual(["3"])
+      // The next page starts after the last trade shown, so the over-fetched
+      // "extra" trade is shown instead of skipped.
+      expect(next).not.toHaveBeenCalled()
+      expect(builder.cursor).toHaveBeenCalledWith("paging-2")
+      expect(ids(result.current.trades)).toEqual(["extra"])
       expect(result.current.hasNext).toBe(false)
       expect(result.current.hasPrev).toBe(true)
       unmount()
