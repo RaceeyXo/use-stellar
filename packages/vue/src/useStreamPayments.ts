@@ -74,6 +74,8 @@ export function useStreamPayments(options: UseStreamPaymentsOptions = {}): UseSt
       () => toValue(options.cursor),
       () => toValue(options.bufferSize),
       () => toValue(options.enabled),
+      // switchNetwork: reconnect to the new network's Horizon.
+      () => runtime.networkConfig,
     ],
     start
   )

@@ -338,6 +338,8 @@ export const PARITY_TABLE: ParityRow[] = [
 export const VUE_ONLY: Record<string, string> = {
   useStellarRuntime:
     "Vue's injection accessor for the plugin runtime; React reads context through StellarProvider.",
+  useNetwork:
+    "React has useNetwork too, but neither makes a Horizon or RPC request, so a parity row would have nothing to compare. The Vue API also differs on purpose (switchNetwork, isMismatch); see docs/vue/use-network.md and useNetwork.test.ts.",
 }
 
 const PENDING = "Merged before its parity row was written; needs a PARITY_TABLE row."

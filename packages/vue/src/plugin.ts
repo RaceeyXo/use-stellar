@@ -34,8 +34,20 @@ export interface StellarPluginOptions {
 }
 
 export interface StellarRuntime {
-  network: StellarNetwork
-  networkConfig: NetworkConfig
+  /**
+   * The active network. Reactive: a `computed`, `watch` or query key that
+   * reads it re-runs after {@link StellarRuntime.switchNetwork}.
+   */
+  readonly network: StellarNetwork
+  /** The resolved endpoints and passphrase for `network`. Reactive, like `network`. */
+  readonly networkConfig: NetworkConfig
+  /**
+   * Moves the running app to another network. Read composables refetch from
+   * the new endpoints, write composables sign for it from their next call,
+   * and the wallet stays connected: compare passphrases (see `useNetwork`)
+   * to warn about a wallet left on the old network.
+   */
+  switchNetwork: (network: StellarNetwork, config?: StellarPluginOptions["networkConfig"]) => void
   /** One query cache per app, shared by every composable. */
   queryStore: QueryStore
   transactionTimeout: number
@@ -83,7 +95,9 @@ function resolveNetworkConfig(
  * `use-stellar/vue/test-utils` to provide a runtime without a real app.
  */
 export function createStellarRuntime(options: StellarPluginOptions = {}): StellarRuntime {
-  const network = options.network ?? "testnet"
+  const initialNetwork = options.network ?? "testnet"
+  const network = shallowRef<StellarNetwork>(initialNetwork)
+  const networkConfig = shallowRef(resolveNetworkConfig(initialNetwork, options.networkConfig))
   const walletAddress = shallowRef(options.walletAddress ?? null)
   const transactionTimeout = options.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT
   if (!Number.isInteger(transactionTimeout) || transactionTimeout <= 0) {
@@ -97,8 +111,23 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
   })
 
   const runtime: StellarRuntime = {
-    network,
-    networkConfig: resolveNetworkConfig(network, options.networkConfig),
+    // Read-only: switchNetwork is the one way to change them, so the two
+    // always describe the same network.
+    get network() {
+      return network.value
+    },
+    get networkConfig() {
+      return networkConfig.value
+    },
+    switchNetwork(next, config): void {
+      // Validate and resolve first, so a bad call leaves the runtime untouched.
+      if (!Object.prototype.hasOwnProperty.call(NETWORK_CONFIGS, next)) {
+        throw new Error(`@use-stellar/vue: unsupported network "${String(next)}"`)
+      }
+      const resolved = resolveNetworkConfig(next, config)
+      network.value = next
+      networkConfig.value = resolved
+    },
     queryStore,
     transactionTimeout,
     get wallet() {

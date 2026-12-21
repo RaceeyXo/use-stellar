@@ -46,32 +46,32 @@ async function increment() {
 
 ## Options
 
-| Option       | Type          | Required | Default   | Description                                                             |
-| ------------ | ------------- | -------- | --------- | ----------------------------------------------------------------------- |
-| `contractId` | `string`      | Yes      | -         | A C-prefixed contract id.                                               |
-| `method`     | `string`      | Yes      | -         | The contract function to call.                                          |
-| `args`       | `xdr.ScVal[]` | No       | `[]`      | Explicit XDR arguments.                                                 |
-| `fee`        | `string`      | No       | `"100"`   | Inclusion fee in stroops; the resource fee comes from simulation.       |
-| `timeout`    | `number`      | No       | `30000`   | Milliseconds to poll before giving up with `TX_TIMEOUT`.                |
+| Option       | Type          | Required | Default | Description                                                       |
+| ------------ | ------------- | -------- | ------- | ----------------------------------------------------------------- |
+| `contractId` | `string`      | Yes      | -       | A C-prefixed contract id.                                         |
+| `method`     | `string`      | Yes      | -       | The contract function to call.                                    |
+| `args`       | `xdr.ScVal[]` | No       | `[]`    | Explicit XDR arguments.                                           |
+| `fee`        | `string`      | No       | `"100"` | Inclusion fee in stroops; the resource fee comes from simulation. |
+| `timeout`    | `number`      | No       | `30000` | Milliseconds to poll before giving up with `TX_TIMEOUT`.          |
 
 ## Return values
 
-| Property | Type                                        | Description                                                                 |
-| -------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| `invoke` | `(options) => Promise<{ hash, result }>`    | Resolves like the React hook and throws the `StellarError` on failure.      |
-| `loading`| `Ref<boolean>`                              | `true` while the latest call is running.                                    |
-| `error`  | `ShallowRef<StellarError \| null>`          | The latest failure, or `null`.                                              |
-| `result` | `ShallowRef<SorobanWriteState<T> \| null>`  | `{ hash, status, result }` for the latest call, see below.                  |
-| `reset`  | `() => void`                                | Clears state and ignores any in-flight call.                                |
+| Property  | Type                                       | Description                                                            |
+| --------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| `invoke`  | `(options) => Promise<{ hash, result }>`   | Resolves like the React hook and throws the `StellarError` on failure. |
+| `loading` | `Ref<boolean>`                             | `true` while the latest call is running.                               |
+| `error`   | `ShallowRef<StellarError \| null>`         | The latest failure, or `null`.                                         |
+| `result`  | `ShallowRef<SorobanWriteState<T> \| null>` | `{ hash, status, result }` for the latest call, see below.             |
+| `reset`   | `() => void`                               | Clears state and ignores any in-flight call.                           |
 
 ## State after each outcome
 
-| Outcome                                          | `result`                                       | `error`              |
-| ------------------------------------------------ | ---------------------------------------------- | -------------------- |
-| Success                                          | `{ hash, status: "success", result }`          | `null`               |
-| Rejected signature, guard or simulation failure  | `null`                                         | the `StellarError`   |
-| Polling timed out                                | `{ hash, status: "pending", result: null }`    | `TX_TIMEOUT`         |
-| Submission rejected or failed on-chain           | `{ hash, status: "failed", result: null }`     | `TRANSACTION_FAILED` |
+| Outcome                                         | `result`                                    | `error`              |
+| ----------------------------------------------- | ------------------------------------------- | -------------------- |
+| Success                                         | `{ hash, status: "success", result }`       | `null`               |
+| Rejected signature, guard or simulation failure | `null`                                      | the `StellarError`   |
+| Polling timed out                               | `{ hash, status: "pending", result: null }` | `TX_TIMEOUT`         |
+| Submission rejected or failed on-chain          | `{ hash, status: "failed", result: null }`  | `TRANSACTION_FAILED` |
 
 `pending` means the outcome is unknown, not failed: the transaction may still land. Poll the hash to find out.
 
@@ -79,16 +79,16 @@ Each call gets an operation id. Only the latest call writes the refs, so a slow 
 
 ## Common errors
 
-| Code                        | Cause                                                         |
-| --------------------------- | ------------------------------------------------------------- |
-| `WALLET_NOT_CONNECTED`      | No connected wallet.                                          |
-| `WRONG_NETWORK`             | The wallet is on a different network than the plugin.         |
-| `VALIDATION_ERROR`          | Called during server rendering, or an invalid contract id.    |
-| `NETWORK_ERROR`             | Offline. Nothing was signed.                                  |
-| `SIMULATION_FAILED`         | The call fails in simulation.                                 |
-| `RESTORE_PREAMBLE_REQUIRED` | Contract state is archived and must be restored first.        |
-| `TRANSACTION_FAILED`        | Submission rejected, or the transaction failed on-chain.      |
-| `TX_TIMEOUT`                | Polling gave up; the transaction may still succeed.           |
+| Code                        | Cause                                                      |
+| --------------------------- | ---------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`      | No connected wallet.                                       |
+| `WRONG_NETWORK`             | The wallet is on a different network than the plugin.      |
+| `VALIDATION_ERROR`          | Called during server rendering, or an invalid contract id. |
+| `NETWORK_ERROR`             | Offline. Nothing was signed.                               |
+| `SIMULATION_FAILED`         | The call fails in simulation.                              |
+| `RESTORE_PREAMBLE_REQUIRED` | Contract state is archived and must be restored first.     |
+| `TRANSACTION_FAILED`        | Submission rejected, or the transaction failed on-chain.   |
+| `TX_TIMEOUT`                | Polling gave up; the transaction may still succeed.        |
 
 ## Notes
 

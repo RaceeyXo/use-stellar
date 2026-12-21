@@ -40,20 +40,20 @@ const { pool, loading, error } = useLiquidityPool({
 
 ## Parameters
 
-| Parameter    | Type                                            | Required | Default        | Description                                                          |
-| ------------ | ----------------------------------------------- | -------- | -------------- | -------------------------------------------------------------------- |
-| `poolId`     | `MaybeRefOrGetter<string \| null \| undefined>` | Yes      | -              | A static pool id, Vue ref, or getter. Empty values keep it idle.     |
-| `staleTime`  | `number`                                        | No       | Plugin setting | Milliseconds before cached pool data becomes stale.                  |
-| `maxRetries` | `number`                                        | No       | `3`            | Retries after a rate limit (429), honouring `Retry-After`.           |
+| Parameter    | Type                                            | Required | Default        | Description                                                      |
+| ------------ | ----------------------------------------------- | -------- | -------------- | ---------------------------------------------------------------- |
+| `poolId`     | `MaybeRefOrGetter<string \| null \| undefined>` | Yes      | -              | A static pool id, Vue ref, or getter. Empty values keep it idle. |
+| `staleTime`  | `number`                                        | No       | Plugin setting | Milliseconds before cached pool data becomes stale.              |
+| `maxRetries` | `number`                                        | No       | `3`            | Retries after a rate limit (429), honouring `Retry-After`.       |
 
 ## Return values
 
-| Property  | Type                                 | Description                                  |
-| --------- | ------------------------------------ | -------------------------------------------- |
-| `pool`    | `ComputedRef<LiquidityPool \| null>` | The pool, or `null` before it loads.         |
-| `loading` | `ComputedRef<boolean>`               | `true` while the pool request is running.    |
-| `error`   | `ComputedRef<StellarError \| null>`  | The request failure, or `null`.              |
-| `refetch` | `() => Promise<void>`                | Forces a fresh pool request.                 |
+| Property  | Type                                 | Description                               |
+| --------- | ------------------------------------ | ----------------------------------------- |
+| `pool`    | `ComputedRef<LiquidityPool \| null>` | The pool, or `null` before it loads.      |
+| `loading` | `ComputedRef<boolean>`               | `true` while the pool request is running. |
+| `error`   | `ComputedRef<StellarError \| null>`  | The request failure, or `null`.           |
+| `refetch` | `() => Promise<void>`                | Forces a fresh pool request.              |
 
 ## Deposits and withdrawals
 
@@ -79,26 +79,26 @@ const remove = () => withdraw({ poolId, amount: "5", minAmountA: "1", minAmountB
 </template>
 ```
 
-| Property   | Type                                                                  | Description                                                   |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `deposit`  | `(options: LiquidityPoolDepositOptions) => Promise<TransactionResult \| null>`  | Deposits up to `maxAmountA`/`maxAmountB` within the price band. |
-| `withdraw` | `(options: LiquidityPoolWithdrawOptions) => Promise<TransactionResult \| null>` | Redeems `amount` pool shares for at least the minimums.       |
-| `loading`  | `Ref<boolean>`                                                        | `true` while the latest call is running.                      |
-| `error`    | `ShallowRef<StellarError \| null>`                                    | The latest failure, or `null`.                                |
-| `result`   | `ShallowRef<TransactionResult \| null>`                               | `{ hash, status: "success" }`, or `status: "failed"` with the hash when Horizon rejected the transaction. |
-| `reset`    | `() => void`                                                          | Clears state and ignores any in-flight call.                  |
+| Property   | Type                                                                            | Description                                                                                               |
+| ---------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `deposit`  | `(options: LiquidityPoolDepositOptions) => Promise<TransactionResult \| null>`  | Deposits up to `maxAmountA`/`maxAmountB` within the price band.                                           |
+| `withdraw` | `(options: LiquidityPoolWithdrawOptions) => Promise<TransactionResult \| null>` | Redeems `amount` pool shares for at least the minimums.                                                   |
+| `loading`  | `Ref<boolean>`                                                                  | `true` while the latest call is running.                                                                  |
+| `error`    | `ShallowRef<StellarError \| null>`                                              | The latest failure, or `null`.                                                                            |
+| `result`   | `ShallowRef<TransactionResult \| null>`                                         | `{ hash, status: "success" }`, or `status: "failed"` with the hash when Horizon rejected the transaction. |
+| `reset`    | `() => void`                                                                    | Clears state and ignores any in-flight call.                                                              |
 
 A successful call invalidates the signer's account and the pool in the shared store, so mounted `useBalance` and `useLiquidityPool` composables refetch.
 
 ## Common errors
 
-| Code                   | Cause                                                     | Fix                                                |
-| ---------------------- | --------------------------------------------------------- | -------------------------------------------------- |
-| `ACCOUNT_NOT_FOUND`    | No pool with this id on the network (Horizon 404).        | Check the id and the network.                      |
-| `RATE_LIMITED`         | Horizon returned 429.                                     | Retried automatically up to `maxRetries`.          |
-| `WALLET_NOT_CONNECTED` | `deposit`/`withdraw` called without a connected wallet.   | Connect a wallet first.                            |
-| `VALIDATION_ERROR`     | `deposit`/`withdraw` called during server rendering.      | Call them from a client-side event handler.        |
-| `NETWORK_ERROR`        | Offline, or Horizon is unreachable.                       | Reconnect and retry. Nothing was signed offline.   |
+| Code                   | Cause                                                   | Fix                                              |
+| ---------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| `ACCOUNT_NOT_FOUND`    | No pool with this id on the network (Horizon 404).      | Check the id and the network.                    |
+| `RATE_LIMITED`         | Horizon returned 429.                                   | Retried automatically up to `maxRetries`.        |
+| `WALLET_NOT_CONNECTED` | `deposit`/`withdraw` called without a connected wallet. | Connect a wallet first.                          |
+| `VALIDATION_ERROR`     | `deposit`/`withdraw` called during server rendering.    | Call them from a client-side event handler.      |
+| `NETWORK_ERROR`        | Offline, or Horizon is unreachable.                     | Reconnect and retry. Nothing was signed offline. |
 
 ## Notes
 

@@ -50,15 +50,16 @@ Install the plugin before mounting. Every composable in the package throws if no
 
 `createStellarPlugin` returns a Vue plugin: an object with an `install(app)` method. Installing it provides a `StellarRuntime`, which `useStellarRuntime()` returns:
 
-| Property           | Type                                | Description                                                          |
-| ------------------ | ----------------------------------- | -------------------------------------------------------------------- |
-| `network`          | `StellarNetwork`                    | The configured network.                                              |
-| `networkConfig`    | `NetworkConfig`                     | The resolved `horizonUrl`, `sorobanUrl` and `networkPassphrase`.     |
-| `queryStore`       | `QueryStore`                        | The one cache per app, shared by every composable.                   |
-| `wallet`           | `WalletState`                       | The wallet connection the write composables sign with.               |
-| `setWallet`        | `(wallet: WalletState) => void`     | Replaces the wallet state and keeps `walletAddress` in step with it. |
-| `walletAddress`    | `Ref<string \| null>`               | The address read composables use when given none.                    |
-| `setWalletAddress` | `(address: string \| null) => void` | Sets only the read address.                                          |
+| Property           | Type                                | Description                                                                              |
+| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `network`          | `StellarNetwork`                    | The active network. Read-only and reactive.                                              |
+| `networkConfig`    | `NetworkConfig`                     | The resolved `horizonUrl`, `sorobanUrl` and `networkPassphrase`. Read-only and reactive. |
+| `switchNetwork`    | `(network, config?) => void`        | Moves the running app to another network. See [`useNetwork`](./use-network.md).          |
+| `queryStore`       | `QueryStore`                        | The one cache per app, shared by every composable.                                       |
+| `wallet`           | `WalletState`                       | The wallet connection the write composables sign with.                                   |
+| `setWallet`        | `(wallet: WalletState) => void`     | Replaces the wallet state and keeps `walletAddress` in step with it.                     |
+| `walletAddress`    | `Ref<string \| null>`               | The address read composables use when given none.                                        |
+| `setWalletAddress` | `(address: string \| null) => void` | Sets only the read address.                                                              |
 
 ## Examples
 
@@ -116,8 +117,12 @@ interface StellarPluginOptions {
 }
 
 interface StellarRuntime {
-  network: StellarNetwork
-  networkConfig: NetworkConfig
+  readonly network: StellarNetwork
+  readonly networkConfig: NetworkConfig
+  switchNetwork: (
+    network: StellarNetwork,
+    config?: Partial<Pick<NetworkConfig, "horizonUrl" | "sorobanUrl" | "networkPassphrase">>
+  ) => void
   queryStore: QueryStore
   wallet: WalletState
   setWallet: (wallet: WalletState) => void

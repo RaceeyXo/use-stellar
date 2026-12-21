@@ -276,18 +276,19 @@ test("connecting state is reactive and clears when no session is found", async (
   expect(states).toEqual([false, true, false])
 })
 
-test.each(["replace", "passphrase"])(
-  "a %s configuration change cancels a pending silent restore",
+test.each(["network", "endpoint", "passphrase"])(
+  "a switch that changes the %s cancels a pending silent restore",
   async change => {
     const permission = deferred<boolean>()
     adapter.canAutoConnect!.mockReturnValue(permission.promise)
     const value = runtime()
-    value.networkConfig = { ...value.networkConfig }
     const ready = restoreWalletSession(value)
     for (let i = 0; i < 5; i++) await Promise.resolve()
     expect(adapter.canAutoConnect).toHaveBeenCalledWith("testnet")
-    if (change === "replace") value.networkConfig = { ...value.networkConfig }
-    else value.networkConfig.networkPassphrase = "Test-only changed passphrase"
+    if (change === "network") value.switchNetwork("futurenet")
+    else if (change === "endpoint")
+      value.switchNetwork("testnet", { horizonUrl: "https://horizon.example.test" })
+    else value.switchNetwork("testnet", { networkPassphrase: "Test-only changed passphrase" })
     permission.resolve(true)
     await ready
     expect(adapter.connect).not.toHaveBeenCalled()

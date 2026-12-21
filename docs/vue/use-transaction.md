@@ -6,21 +6,21 @@ A missing hash is `not_found` with `error: null` when Horizon returns 404. A 429
 
 ## Options
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `hash` | `MaybeRefOrGetter<string \| null \| undefined>` | — | Transaction hash. Empty disables the query. |
-| `watch` | `MaybeRefOrGetter<boolean \| undefined>` | `false` | Poll until the transaction is final. |
-| `staleTime` | `MaybeRefOrGetter<number \| undefined>` | Plugin setting | Milliseconds before the cached result is stale. |
-| `maxRetries` | `MaybeRefOrGetter<number \| undefined>` | `3` | Retries after a 429. |
+| Option       | Type                                            | Default        | Description                                     |
+| ------------ | ----------------------------------------------- | -------------- | ----------------------------------------------- |
+| `hash`       | `MaybeRefOrGetter<string \| null \| undefined>` | —              | Transaction hash. Empty disables the query.     |
+| `watch`      | `MaybeRefOrGetter<boolean \| undefined>`        | `false`        | Poll until the transaction is final.            |
+| `staleTime`  | `MaybeRefOrGetter<number \| undefined>`         | Plugin setting | Milliseconds before the cached result is stale. |
+| `maxRetries` | `MaybeRefOrGetter<number \| undefined>`         | `3`            | Retries after a 429.                            |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
+| Property      | Type                                     | Description                                           |
+| ------------- | ---------------------------------------- | ----------------------------------------------------- |
 | `transaction` | `ComputedRef<TransactionResult \| null>` | Status and, once included, ledger, fee, and envelope. |
-| `loading` | `ComputedRef<boolean>` | `true` while a request is in flight. |
-| `error` | `ComputedRef<StellarError \| null>` | Typed failure, or `null`. |
-| `refetch` | `() => Promise<void>` | Forces a new request. |
+| `loading`     | `ComputedRef<boolean>`                   | `true` while a request is in flight.                  |
+| `error`       | `ComputedRef<StellarError \| null>`      | Typed failure, or `null`.                             |
+| `refetch`     | `() => Promise<void>`                    | Forces a new request.                                 |
 
 ## Example
 

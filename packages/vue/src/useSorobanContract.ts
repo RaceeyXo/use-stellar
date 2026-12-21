@@ -59,7 +59,9 @@ function unwrapArgs(value: readonly unknown[] | null | undefined): unknown[] {
 export function useSorobanContract<T = unknown>(
   options: UseSorobanContractOptions
 ): UseSorobanContractReturn<T> {
-  const { networkConfig, queryStore } = useStellarRuntime()
+  // Read the network inside the key and fetcher, not once: switchNetwork
+  // replaces it, and the key change is what refetches from the new RPC.
+  const runtime = useStellarRuntime()
 
   // The call the inputs currently describe, or null while contract or method
   // is missing. Unwrapped from Vue proxies, so the SDK sees plain values.
@@ -83,13 +85,13 @@ export function useSorobanContract<T = unknown>(
   })
 
   const query = useQuery<T>({
-    store: queryStore,
+    store: runtime.queryStore,
     queryKey: () => {
       const current = call.value
       if (!current) return ["soroban", "disabled"]
       return sorobanContractKey(
-        networkConfig.sorobanUrl,
-        networkConfig.network,
+        runtime.networkConfig.sorobanUrl,
+        runtime.networkConfig.network,
         current.contractId,
         current.method,
         argsKey(current.args),
@@ -97,7 +99,7 @@ export function useSorobanContract<T = unknown>(
         current.spec ? "spec" : "raw"
       )
     },
-    queryFn: () => simulateContractCall<T>(networkConfig, call.value!),
+    queryFn: () => simulateContractCall<T>(runtime.networkConfig, call.value!),
     enabled: () => call.value !== null,
     staleTime: options.staleTime,
     maxRetries: options.maxRetries,

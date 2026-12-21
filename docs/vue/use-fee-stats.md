@@ -38,28 +38,28 @@ const { suggested, isSurging, loading, error } = useFeeStats()
 
 ## Parameters
 
-| Parameter | Type                      | Required | Default | Description                                                   |
-| --------- | ------------------------- | -------- | ------- | ------------------------------------------------------------- |
-| `options` | `UseFeeStatsOptions`      | No       | `{}`    | Optional configuration; see details below.                    |
+| Parameter | Type                 | Required | Default | Description                                |
+| --------- | -------------------- | -------- | ------- | ------------------------------------------ |
+| `options` | `UseFeeStatsOptions` | No       | `{}`    | Optional configuration; see details below. |
 
 The options object accepts:
 
-| Property  | Type    | Default | Description                                                  |
-| --------- | ------- | ------- | ------------------------------------------------------------ |
-| (unused)  | -       | -       | Currently no Vue-specific options; options are reserved for future use. |
+| Property | Type | Default | Description                                                             |
+| -------- | ---- | ------- | ----------------------------------------------------------------------- |
+| (unused) | -    | -       | Currently no Vue-specific options; options are reserved for future use. |
 
 ## Return values
 
-| Property      | Type                                                      | Description                                                                      |
-| ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `baseFee`     | `ComputedRef<string>`                                     | The network's current base fee in stroops.                                       |
-| `percentiles` | `ComputedRef<Record<"p10"\|"p50"\|"p90"\|"p95"\|"p99", string>>` | Charged-fee percentiles from the last 5 ledgers, in stroops.            |
-| `isSurging`   | `ComputedRef<boolean>`                                    | `true` when the network is experiencing congestion.                              |
-| `suggested`   | `(urgency?: "low" \| "normal" \| "high") => string`      | Returns a max-fee bid: low → p50, normal → p90, high → p99 of `fee_charged`.   |
-| `loading`     | `ComputedRef<boolean>`                                    | `true` while the request is running.                                             |
-| `error`       | `ComputedRef<StellarError \| null>`                       | The request failure, or `null`.                                                  |
-| `lastUpdated` | `ComputedRef<Date \| null>`                               | Timestamp of the last successful fetch, or `null`.                               |
-| `refetch`     | `() => Promise<void>`                                     | Forces a fresh fee-stats request.                                                |
+| Property      | Type                                                             | Description                                                                  |
+| ------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `baseFee`     | `ComputedRef<string>`                                            | The network's current base fee in stroops.                                   |
+| `percentiles` | `ComputedRef<Record<"p10"\|"p50"\|"p90"\|"p95"\|"p99", string>>` | Charged-fee percentiles from the last 5 ledgers, in stroops.                 |
+| `isSurging`   | `ComputedRef<boolean>`                                           | `true` when the network is experiencing congestion.                          |
+| `suggested`   | `(urgency?: "low" \| "normal" \| "high") => string`              | Returns a max-fee bid: low → p50, normal → p90, high → p99 of `fee_charged`. |
+| `loading`     | `ComputedRef<boolean>`                                           | `true` while the request is running.                                         |
+| `error`       | `ComputedRef<StellarError \| null>`                              | The request failure, or `null`.                                              |
+| `lastUpdated` | `ComputedRef<Date \| null>`                                      | Timestamp of the last successful fetch, or `null`.                           |
+| `refetch`     | `() => Promise<void>`                                            | Forces a fresh fee-stats request.                                            |
 
 ## Examples
 
@@ -79,9 +79,7 @@ const { suggested, loading, error } = useFeeStats()
   <div v-else-if="error">Could not fetch fee estimates.</div>
   <div v-else>
     <p>
-      <label>
-        <input type="radio" value="low" /> Low: {{ suggested("low") }} stroops
-      </label>
+      <label> <input type="radio" value="low" /> Low: {{ suggested("low") }} stroops </label>
     </p>
     <p>
       <label>
@@ -89,9 +87,7 @@ const { suggested, loading, error } = useFeeStats()
       </label>
     </p>
     <p>
-      <label>
-        <input type="radio" value="high" /> High: {{ suggested("high") }} stroops
-      </label>
+      <label> <input type="radio" value="high" /> High: {{ suggested("high") }} stroops </label>
     </p>
   </div>
 </template>
@@ -162,11 +158,11 @@ interface UseFeeStatsReturn {
 
 ## Common errors
 
-| Error                            | Cause                                 | Fix                                                    |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------ |
-| Network error                    | Horizon is unavailable or blocked.    | Check the configured Horizon URL and retry.            |
-| `suggested()` throws an error    | Fee stats have not loaded yet.        | Wait until `loading.value` is `false`.                 |
-| `lastUpdated` is `null`          | No successful fetch has completed yet. | Wait for the first request or retry with `refetch()`. |
+| Error                         | Cause                                  | Fix                                                   |
+| ----------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| Network error                 | Horizon is unavailable or blocked.     | Check the configured Horizon URL and retry.           |
+| `suggested()` throws an error | Fee stats have not loaded yet.         | Wait until `loading.value` is `false`.                |
+| `lastUpdated` is `null`       | No successful fetch has completed yet. | Wait for the first request or retry with `refetch()`. |
 
 ## Notes
 
