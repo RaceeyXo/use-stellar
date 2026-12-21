@@ -16,7 +16,12 @@ import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
-import { invalidateAccountData } from "../cache/invalidation"
+import {
+  invalidateAccountData,
+  invalidateOrderBooks,
+  TRADING_ACCOUNT_DATA_KINDS,
+  type InvalidatableStore,
+} from "../cache/invalidation"
 import type {
   TransactionResult,
   Asset,
@@ -31,7 +36,7 @@ export interface ManageOfferRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   transactionTimeout?: number
   onPhase?: (phase: SubmissionPhase) => void
 }
@@ -145,14 +150,24 @@ export async function manageOffer(
     const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
+    // Same point as sendPayment: Horizon has answered with the ledger result.
+    onPhase?.("confirming")
     const txResult: TransactionResult = {
       hash: res.hash,
       status: res.successful ? "success" : "failed",
       ledger: res.ledger,
     }
 
-    if (res.successful)
-      invalidateAccountData(queryStore, networkConfig, network, [publicKey], ["account", "offers", "transactionHistory"])
+    if (res.successful) {
+      invalidateAccountData(
+        queryStore,
+        networkConfig,
+        network,
+        [publicKey],
+        TRADING_ACCOUNT_DATA_KINDS
+      )
+      invalidateOrderBooks(queryStore, networkConfig, network)
+    }
     return txResult
   } catch (caught) {
     const error = toStellarError(caught)

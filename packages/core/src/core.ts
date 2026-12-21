@@ -66,6 +66,19 @@ export type { Sep10AuthRuntime, Sep10AuthOptions } from "./actions/sep10Auth"
 export { offlineError, onlineManager } from "./runtime/onlineManager"
 export { focusManager } from "./runtime/focusManager"
 export {
+  invalidateAccountData,
+  invalidateOrderBooks,
+  DEFAULT_ACCOUNT_DATA_KINDS,
+  TRADING_ACCOUNT_DATA_KINDS,
+  type AccountDataKind,
+  type InvalidatableStore,
+} from "./cache/invalidation"
+export {
+  normalizePollInterval,
+  startFocusAwarePoller,
+  type FocusAwarePollerOptions,
+} from "./runtime/poller"
+export {
   depositLiquidity,
   withdrawLiquidity,
   isLiquidityPoolSubmissionFailure,

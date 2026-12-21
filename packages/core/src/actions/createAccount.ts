@@ -4,7 +4,7 @@ import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, isStellarError, toStellarError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
-import { invalidateAccountData } from "../cache/invalidation"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   CreateAccountOptions,
   TransactionResult,
@@ -18,7 +18,7 @@ export interface CreateAccountRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   transactionTimeout?: number
   onPhase?: (phase: SubmissionPhase) => void
 }
@@ -126,6 +126,8 @@ export async function createAccount(
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(signedTx)
+    // Same point as sendPayment: Horizon has answered with the ledger result.
+    onPhase?.("confirming")
 
     const txResult: TransactionResult = {
       hash: res.hash,

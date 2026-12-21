@@ -12,7 +12,7 @@ import { createStellarError, toStellarError, toSubmissionError } from "../errors
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
 import { assertWalletNetwork } from "../runtime/network"
-import { invalidateAccountData } from "../cache/invalidation"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   AddTrustlineOptions,
   TransactionResult,
@@ -27,7 +27,7 @@ export interface AddTrustlineRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore: InvalidatableStore
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
   /** Optional callback to track the submission phase. */

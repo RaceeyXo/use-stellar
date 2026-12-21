@@ -6,21 +6,28 @@ import {
   cancelOffer as cancelOfferAction,
 } from "../actions/manageOffer"
 import { toStellarError, type StellarError } from "../errors"
-import type { TransactionResult, ManageOfferParams, UseManageOfferReturn, SubmissionPhase } from "../types"
+import { useSubmissionPhase } from "./internal/useSubmissionPhase"
+import type {
+  TransactionResult,
+  ManageOfferParams,
+  UseManageOfferReturn,
+  SubmissionPhase,
+} from "../types"
 
 export function useManageOffer(): UseManageOfferReturn {
   const runtime = useStellarContext()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<TransactionResult | null>(null)
-  const [phase, setPhase] = useState<SubmissionPhase>("idle")
+  const { phase, begin, resetPhase } = useSubmissionPhase()
   async function perform(
-    action: () => Promise<TransactionResult>
+    action: (onPhase: (next: SubmissionPhase) => void) => Promise<TransactionResult>
   ): Promise<TransactionResult | null> {
     setLoading(true)
     setError(null)
+    const { onPhase, end } = begin()
     try {
-      const outcome = await action()
+      const outcome = await action(onPhase)
       setResult(outcome)
       return outcome
     } catch (caught) {
@@ -30,20 +37,20 @@ export function useManageOffer(): UseManageOfferReturn {
       return null
     } finally {
       setLoading(false)
-      setPhase("idle")
+      end()
     }
   }
   const createOffer = (params: ManageOfferParams) =>
-    perform(() => createOfferAction({ ...runtime, onPhase: setPhase }, params))
+    perform(onPhase => createOfferAction({ ...runtime, onPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
-    perform(() => updateOfferAction({ ...runtime, onPhase: setPhase }, offerId, params))
+    perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
   const cancelOffer = (offerId: string) =>
-    perform(() => cancelOfferAction({ ...runtime, onPhase: setPhase }, offerId))
+    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId))
   const reset = () => {
     setError(null)
     setResult(null)
     setLoading(false)
-    setPhase("idle")
+    resetPhase()
   }
   return { createOffer, updateOffer, cancelOffer, loading, error, result, phase, reset }
 }

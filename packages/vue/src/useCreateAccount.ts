@@ -43,7 +43,9 @@ export function useCreateAccount(): UseCreateAccountReturn {
           networkConfig: runtime.networkConfig,
           wallet: runtime.wallet,
           queryStore: runtime.queryStore,
-          onPhase: next => { if (isCurrent(id)) phase.value = next },
+          onPhase: next => {
+            if (isCurrent(id)) phase.value = next
+          },
         },
         options
       )
@@ -58,7 +60,10 @@ export function useCreateAccount(): UseCreateAccountReturn {
       }
       throw failure
     } finally {
-      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
   function reset(): void {

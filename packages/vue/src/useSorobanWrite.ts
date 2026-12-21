@@ -68,7 +68,15 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     result.value = null
 
     try {
-      const outcome = await invokeContract<T>({ ...runtime, onPhase: next => { if (isCurrent(id)) phase.value = next } }, options)
+      const outcome = await invokeContract<T>(
+        {
+          ...runtime,
+          onPhase: next => {
+            if (isCurrent(id)) phase.value = next
+          },
+        },
+        options
+      )
       if (isCurrent(id)) {
         result.value = { hash: outcome.hash, status: "success", result: outcome.result }
       }
@@ -87,7 +95,10 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
       }
       throw stellarError
     } finally {
-      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
 

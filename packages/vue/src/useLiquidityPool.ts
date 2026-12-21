@@ -109,13 +109,19 @@ export function useLiquidityPoolActions(): UseLiquidityPoolActionsReturn {
 
   const isCurrent = (id: number): boolean => !disposed && id === operationId
 
-  async function run(action: () => Promise<TransactionResult>): Promise<TransactionResult | null> {
+  async function run(
+    action: (onPhase: (next: SubmissionPhase) => void) => Promise<TransactionResult>
+  ): Promise<TransactionResult | null> {
     const id = ++operationId
+    // A superseded or reset operation must not move the current phase.
+    const onPhase = (next: SubmissionPhase) => {
+      if (isCurrent(id)) phase.value = next
+    }
     loading.value = true
     error.value = null
 
     try {
-      const outcome = await action()
+      const outcome = await action(onPhase)
       if (isCurrent(id)) result.value = outcome
       return outcome
     } catch (caught) {
@@ -127,15 +133,18 @@ export function useLiquidityPoolActions(): UseLiquidityPoolActionsReturn {
       }
       return null
     } finally {
-      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
 
   const deposit = (options: LiquidityPoolDepositOptions) =>
-    run(() => depositLiquidity({ ...runtime, onPhase: next => { phase.value = next } }, options))
+    run(onPhase => depositLiquidity({ ...runtime, onPhase }, options))
 
   const withdraw = (options: LiquidityPoolWithdrawOptions) =>
-    run(() => withdrawLiquidity({ ...runtime, onPhase: next => { phase.value = next } }, options))
+    run(onPhase => withdrawLiquidity({ ...runtime, onPhase }, options))
 
   function reset(): void {
     operationId += 1

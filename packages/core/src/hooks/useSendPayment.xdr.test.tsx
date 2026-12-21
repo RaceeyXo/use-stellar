@@ -188,6 +188,28 @@ describe("useSendPayment — transaction building (real SDK)", () => {
     expect(server.submitTransaction).toHaveBeenCalledTimes(1)
   })
 
+  it("refreshes the sender's and recipient's balance, payments and history, and no other account", async () => {
+    setupMocks()
+    const horizon = "https://horizon-testnet.stellar.org"
+    const OTHER = "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5"
+    const keys = (address: string) => [
+      ["account", horizon, "testnet", address],
+      ["payments", horizon, "testnet", address, 10, "desc", ""],
+      ["transactionHistory", horizon, "testnet", address, 20, "desc", ""],
+    ]
+    for (const key of [...keys(TESTNET_ADDRESS_A), ...keys(TESTNET_ADDRESS_B), ...keys(OTHER)])
+      mockQueryStore.setData(key, "cached")
+
+    const { result } = renderHook(() => useSendPayment(), { wrapper })
+    await act(async () => {
+      await result.current.send({ to: TESTNET_ADDRESS_B, asset: "XLM", amount: "10" })
+    })
+
+    for (const key of [...keys(TESTNET_ADDRESS_A), ...keys(TESTNET_ADDRESS_B)])
+      expect(mockQueryStore.isFresh(key)).toBe(false)
+    for (const key of keys(OTHER)) expect(mockQueryStore.isFresh(key)).toBe(true)
+  })
+
   it("produces XDR that round-trips through TransactionBuilder.fromXDR", async () => {
     const { signTransaction } = setupMocks()
 

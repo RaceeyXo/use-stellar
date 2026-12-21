@@ -6,7 +6,7 @@ import { createStellarError, toStellarError, toSubmissionError } from "../errors
 import { offlineError, onlineManager } from "../runtime/onlineManager"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
 import { liquidityPoolKey } from "../cache/keys"
-import { invalidateAccountData } from "../cache/invalidation"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   FeeOptions,
   NetworkConfig,
@@ -37,7 +37,7 @@ export interface LiquidityPoolRuntime {
   networkConfig: NetworkConfig
   wallet: WalletState
   /** When given, the source account and the pool are invalidated after a successful submission. */
-  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
   onPhase?: (phase: SubmissionPhase) => void
@@ -112,6 +112,8 @@ async function submitPoolOperation(
     const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
+    // Same point as sendPayment: Horizon has answered with the ledger result.
+    onPhase?.("confirming")
 
     if (!res.successful) {
       throw Object.assign(toSubmissionError(res), { isSubmissionFailure: true, hash: res.hash })

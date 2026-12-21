@@ -2,7 +2,12 @@ import { Asset as StellarAsset, Operation, TransactionBuilder } from "@stellar/s
 // From the module itself, not the "../cache" index: that index also re-exports
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
-import { invalidateAccountData } from "../cache/invalidation"
+import {
+  invalidateAccountData,
+  invalidateOrderBooks,
+  TRADING_ACCOUNT_DATA_KINDS,
+  type InvalidatableStore,
+} from "../cache/invalidation"
 import { createStellarError, toStellarError } from "../errors"
 import {
   DEFAULT_TRANSACTION_TIMEOUT,
@@ -32,7 +37,7 @@ export interface PathPaymentRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore: InvalidatableStore
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
   /** Optional callback to track the submission phase. */
@@ -258,7 +263,16 @@ export async function pathPayment(
       envelope: response.envelope_xdr,
     }
 
-    invalidateAccountData(queryStore, networkConfig, network, [wallet.address, options.destination])
+    // A path payment crosses offers, so the order books and both parties'
+    // trades change along with their balances and history.
+    invalidateAccountData(
+      queryStore,
+      networkConfig,
+      network,
+      [wallet.address, options.destination],
+      TRADING_ACCOUNT_DATA_KINDS
+    )
+    invalidateOrderBooks(queryStore, networkConfig, network)
     return outcome
   } catch (error) {
     throw toPathPaymentError(error, options.mode)

@@ -3,58 +3,44 @@ import { useQuery } from "../cache"
 import { useStellarContext } from "../context/StellarProvider"
 import { fetchOrderBook, orderBookKey } from "../queries/orderBook"
 import type { StellarError, UseOrderbookOptions, UseOrderbookReturn } from "../types"
-import { focusManager } from "../runtime/focusManager"
-
-const DEFAULT_POLL_INTERVAL = 5000
+import { DEFAULT_POLL_INTERVAL, startFocusAwarePoller } from "../runtime/poller"
 
 export function useOrderbook({
   selling,
   buying,
   limit = 20,
   watch = false,
-  interval = 5000,
+  interval = DEFAULT_POLL_INTERVAL,
   enabled = true,
 }: UseOrderbookOptions): UseOrderbookReturn {
   const { network, networkConfig, queryStore } = useStellarContext()
+  const queryKey = orderBookKey(networkConfig.horizonUrl, network, selling, buying, limit)
   const query = useQuery({
-    queryKey: orderBookKey(networkConfig.horizonUrl, network, selling, buying, limit),
+    queryKey,
     queryFn: () => fetchOrderBook(networkConfig, { selling, buying, limit }),
     store: queryStore,
     enabled,
   })
   const { refetch: runRefetch } = query
   const refetch = useCallback(async () => runRefetch(), [runRefetch])
-  const refetchRef = useRef(runRefetch)
-  refetchRef.current = runRefetch
+  // Read by the poller on every tick, so it always polls the current book.
+  const latest = useRef({ refetch: runRefetch, queryKey })
+  useEffect(() => {
+    latest.current = { refetch: runRefetch, queryKey }
+  })
+  const { rateLimitedUntilRef } = query
   useEffect(() => {
     if (!watch || !enabled) return
-    const delay = Number.isFinite(interval) && interval > 0 ? interval : DEFAULT_POLL_INTERVAL
-    let timer: ReturnType<typeof setInterval> | undefined
-    const start = () => {
-      if (timer) clearInterval(timer)
-      if (!focusManager.isFocused()) return
-      timer = setInterval(() => {
-        const blockedUntil = query.rateLimitedUntilRef.current
-        if (focusManager.isFocused() && (!blockedUntil || Date.now() >= blockedUntil)) {
-          refetchRef.current()
-        }
-      }, delay)
-    }
-    start()
-    const unsubscribe = focusManager.subscribe(focused => {
-      if (timer) clearInterval(timer)
-      timer = undefined
-      if (focused) {
-        const blockedUntil = query.rateLimitedUntilRef.current
-        if (!blockedUntil || Date.now() >= blockedUntil) refetchRef.current()
-        start()
-      }
+    // Paused while the app is hidden, one refresh on focus, no request while
+    // a Retry-After window from a 429 is open, and no second request while
+    // one (or its retry back-off) is still in flight.
+    return startFocusAwarePoller({
+      interval,
+      poll: () => latest.current.refetch(),
+      blockedUntil: () => rateLimitedUntilRef.current,
+      isBusy: () => queryStore.isLoading(latest.current.queryKey),
     })
-    return () => {
-      if (timer) clearInterval(timer)
-      unsubscribe()
-    }
-  }, [watch, enabled, interval, query.rateLimitedUntilRef])
+  }, [watch, enabled, interval, rateLimitedUntilRef, queryStore])
   return {
     bids: query.data?.bids ?? [],
     asks: query.data?.asks ?? [],

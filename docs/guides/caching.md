@@ -134,29 +134,55 @@ Every **read** hook is cached:
 - `useSendPayment`
 - `useAddTrustline`
 - `usePathPayment`
+- `useCreateAccount`
+- `useManageOffer`
+- `useLiquidityPoolActions`
+- `useSorobanWrite`
 
 These invalidate the cache on success (see below).
 
 ## Cache invalidation
 
-After a successful transaction, the cache for the sender's account is **invalidated** automatically:
+After a **successful** transaction, the cached data the write can have changed is marked stale. A failed or rejected transaction invalidates nothing.
 
 ```tsx
 const { send } = useSendPayment()
-const { balance } = useBalance()  // Cached at 100 XLM
+const { payments } = usePayments()
 
 await send({ to: "G...", asset: "XLM", amount: "10" })
-
-// ✅ `balance` refetches automatically — sees 90 XLM on next render
+// The sender's and the recipient's balances, payments and history are now stale.
 ```
 
-The following writes invalidate the sender's `account` key:
+Each write names the accounts it touched and the kinds of data that can have changed:
 
-- `send()` from `useSendPayment`
-- `addTrustline()` from `useAddTrustline`
-- `pathPayment()` from `usePathPayment`
+| Write | Accounts | Data marked stale |
+| :--- | :--- | :--- |
+| `send()` from `useSendPayment` | Sender and recipient | Account and balances, payments, transaction history, claimable balances |
+| `pathPayment()` from `usePathPayment` | Sender and recipient | The above, plus offers and trades; every order book on the network |
+| `createOffer()` / `updateOffer()` / `cancelOffer()` from `useManageOffer` | Seller | Account and balances, payments, transaction history, claimable balances, offers, trades; every order book on the network |
+| `createAccount()` from `useCreateAccount` | Funder and new account | Account and balances, payments, transaction history, claimable balances |
+| `addTrustline()` from `useAddTrustline` | Sender | Account and balances, payments, transaction history, claimable balances |
+| `deposit()` / `withdraw()` from `useLiquidityPoolActions` | Sender | Account and balances, payments, transaction history, claimable balances; the pool |
+| `invoke()` from `useSorobanWrite` | Signer | Account and balances, payments, transaction history, claimable balances |
 
-Because `useBalance`, `useAccount`, and `useAccountExists` all share the same cache key (they all call `server.loadAccount` under the hood), invalidating one invalidates all three.
+How it works:
+
+- Every account-scoped key starts with `[kind, horizonUrl, network, address]`, so one prefix covers every page, limit, order and cursor of that account's data (`invalidatePrefix`).
+- The prefix ends with the full address and keys are compared in serialised form, so another account is never touched, even one whose address starts with the same characters. Only the given Horizon URL and network are affected.
+- A muxed `M...` recipient is reduced to its base `G...` account, whose balances changed. Federation names and contract IDs are skipped.
+- Order book keys are per asset pair rather than per account, so offer changes and path payments mark every order book on that network stale.
+- Because `useBalance`, `useAccount`, and `useAccountExists` share the account key, invalidating it covers all three.
+
+The helpers are exported from `use-stellar/core` for custom writes:
+
+```ts
+import { invalidateAccountData, TRADING_ACCOUNT_DATA_KINDS } from "use-stellar/core"
+
+invalidateAccountData(queryStore, networkConfig, network, [sender, recipient])
+invalidateAccountData(queryStore, networkConfig, network, [seller], TRADING_ACCOUNT_DATA_KINDS)
+```
+
+Stale data is reloaded the next time a hook for it mounts, the app regains focus or reconnects, a polling hook ticks, or `refetch()` is called. Refetching hooks that are already mounted the moment their data is invalidated is tracked in [#528](https://github.com/RaceeyXo/use-stellar/issues/528).
 
 ## Query keys
 

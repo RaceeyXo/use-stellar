@@ -8,7 +8,8 @@ import {
   type LiquidityPoolDepositOptions,
   type LiquidityPoolWithdrawOptions,
 } from "../actions/liquidityPool"
-import type { StellarError, TransactionResult, SubmissionPhase } from "../types"
+import type { StellarError, SubmissionPhase, TransactionResult } from "../types"
+import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 
 export type { LiquidityPoolDepositOptions, LiquidityPoolWithdrawOptions }
 
@@ -27,13 +28,16 @@ export function useLiquidityPoolActions() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<TransactionResult | null>(null)
-  const [phase, setPhase] = useState<SubmissionPhase>("idle")
+  const { phase, begin, resetPhase } = useSubmissionPhase()
 
-  async function run(action: () => Promise<TransactionResult>): Promise<TransactionResult | null> {
+  async function run(
+    action: (onPhase: (next: SubmissionPhase) => void) => Promise<TransactionResult>
+  ): Promise<TransactionResult | null> {
     setLoading(true)
     setError(null)
+    const { onPhase, end } = begin()
     try {
-      const outcome = await action()
+      const outcome = await action(onPhase)
       setResult(outcome)
       return outcome
     } catch (err) {
@@ -44,21 +48,21 @@ export function useLiquidityPoolActions() {
       return null
     } finally {
       setLoading(false)
-      setPhase("idle")
+      end()
     }
   }
 
   const deposit = (options: LiquidityPoolDepositOptions) =>
-    run(() => depositLiquidity({ ...context, onPhase: setPhase }, options))
+    run(onPhase => depositLiquidity({ ...context, onPhase }, options))
 
   const withdraw = (options: LiquidityPoolWithdrawOptions) =>
-    run(() => withdrawLiquidity({ ...context, onPhase: setPhase }, options))
+    run(onPhase => withdrawLiquidity({ ...context, onPhase }, options))
 
   const reset = () => {
     setError(null)
     setResult(null)
     setLoading(false)
-    setPhase("idle")
+    resetPhase()
   }
 
   return { deposit, withdraw, loading, error, result, phase, reset }

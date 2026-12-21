@@ -33,9 +33,13 @@ export function useManageOffer(): UseManageOfferReturn {
   let disposed = false
   const isCurrent = (id: number) => !disposed && id === operationId
   async function perform(
-    action: () => Promise<TransactionResult>
+    action: (onPhase: (next: SubmissionPhase) => void) => Promise<TransactionResult>
   ): Promise<TransactionResult | null> {
     const id = ++operationId
+    // A superseded or reset operation must not move the current phase.
+    const onPhase = (next: SubmissionPhase) => {
+      if (isCurrent(id)) phase.value = next
+    }
     if (!onlineManager.isOnline()) {
       if (isCurrent(id)) {
         error.value = offlineError()
@@ -46,7 +50,7 @@ export function useManageOffer(): UseManageOfferReturn {
     loading.value = true
     error.value = null
     try {
-      const outcome = await action()
+      const outcome = await action(onPhase)
       if (isCurrent(id)) result.value = outcome
       return outcome
     } catch (caught) {
@@ -58,14 +62,18 @@ export function useManageOffer(): UseManageOfferReturn {
       }
       return null
     } finally {
-      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
   const createOffer = (params: ManageOfferParams) =>
-    perform(() => createOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, params))
+    perform(onPhase => createOfferAction({ ...runtime, onPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
-    perform(() => updateOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, offerId, params))
-  const cancelOffer = (offerId: string) => perform(() => cancelOfferAction({ ...runtime, onPhase: next => { phase.value = next } }, offerId))
+    perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
+  const cancelOffer = (offerId: string) =>
+    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId))
   function reset(): void {
     operationId += 1
     loading.value = false

@@ -2,11 +2,12 @@ import { SorobanRpc, scValToNative, xdr } from "@stellar/stellar-sdk"
 import { createStellarError, toStellarError } from "../errors"
 import { onlineManager } from "./onlineManager"
 import { focusManager } from "./focusManager"
+import { DEFAULT_POLL_INTERVAL } from "./poller"
 import { requireSorobanUrl } from "./network"
 import type { ContractEvent, StellarError, NetworkConfig } from "../types"
 
 /** How often (ms) to poll the RPC when no interval is given. */
-export const DEFAULT_POLL_INTERVAL = 5_000
+export { DEFAULT_POLL_INTERVAL }
 
 /** How many events are kept in memory when no bufferSize is given. */
 export const DEFAULT_BUFFER_SIZE = 200

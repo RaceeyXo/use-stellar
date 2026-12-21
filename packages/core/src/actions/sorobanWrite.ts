@@ -6,8 +6,14 @@ import { isValidContractId } from "../queries/soroban"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
 import { assertWalletNetwork, requireSorobanUrl } from "../runtime/network"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
-import { invalidateAccountData } from "../cache/invalidation"
-import type { NetworkConfig, SorobanInvokeOptions, StellarNetwork, WalletState, SubmissionPhase } from "../types"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
+import type {
+  NetworkConfig,
+  SorobanInvokeOptions,
+  StellarNetwork,
+  WalletState,
+  SubmissionPhase,
+} from "../types"
 
 /** Default poll budget, in milliseconds, before a submitted call surfaces `TX_TIMEOUT`. */
 export const DEFAULT_SOROBAN_WRITE_TIMEOUT = 30000
@@ -20,7 +26,7 @@ export interface SorobanWriteRuntime {
   networkConfig: NetworkConfig
   wallet: WalletState
   /** When given, the signer's account queries are invalidated after a successful call. */
-  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   onPhase?: (phase: SubmissionPhase) => void
 }
 

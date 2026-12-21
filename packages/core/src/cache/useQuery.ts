@@ -85,12 +85,31 @@ export function useQuery<T>({
 
   const observerRef = useRef<QueryObserver<T> | null>(null)
 
+  // Which query (key, enabled, store) a snapshot belongs to. A snapshot is
+  // only shown for the query it was taken from: right after a key switch the
+  // state still holds the previous key's snapshot until the effects below
+  // run, and showing it for one render would leak the previous query's data
+  // (another account's balances, say) into the new one.
+  const identity = `${keyStr}|${enabled}`
+  type Tagged = { identity: string; store: QueryStore; snapshot: QueryObserverSnapshot<T> }
+
   // Render stays pure: the observer subscribes to the store and starts a
   // request as soon as it is constructed, so it is created in an effect, not
   // here. Until then, report what it is about to report.
-  const [snapshot, setSnapshot] = useState<QueryObserverSnapshot<T>>(() =>
-    peekQuerySnapshot<T>({ queryKey, queryFn, store, staleTime, enabled, maxRetries })
-  )
+  const [tagged, setTagged] = useState<Tagged>(() => ({
+    identity,
+    store,
+    snapshot: peekQuerySnapshot<T>({ queryKey, queryFn, store, staleTime, enabled, maxRetries }),
+  }))
+  const snapshot =
+    tagged.identity === identity && tagged.store === store
+      ? tagged.snapshot
+      : peekQuerySnapshot<T>({ queryKey, queryFn, store, staleTime, enabled, maxRetries })
+
+  // The identity the observer is currently configured for; updated only once
+  // `setOptions` has applied a new key, so every snapshot is tagged with the
+  // query it really belongs to.
+  const appliedIdentityRef = useRef(identity)
 
   // rateLimitedUntilRef mirrors the observer's rate-limit window. Stored as a
   // ref (not state) so polling hooks can read it imperatively without
@@ -104,9 +123,10 @@ export function useQuery<T>({
   useEffect(() => {
     const observer = createQueryObserver<T>({ ...optionsRef.current, store })
     observerRef.current = observer
+    appliedIdentityRef.current = `${serializeKey(optionsRef.current.queryKey)}|${optionsRef.current.enabled}`
 
     const sync = (next: QueryObserverSnapshot<T>) => {
-      setSnapshot(next)
+      setTagged({ identity: appliedIdentityRef.current, store, snapshot: next })
       rateLimitedUntilRef.current = observer.getRateLimitedUntil()
     }
     const unsubscribe = observer.subscribe(sync)
@@ -125,6 +145,7 @@ export function useQuery<T>({
   // applied here too — atomically, via the observer's own setOptions.
   useEffect(() => {
     observerRef.current?.setOptions(optionsRef.current)
+    if (observerRef.current) appliedIdentityRef.current = identity
   })
 
   // A key or enabled switch may not produce a store notification (fresh cached
@@ -132,8 +153,9 @@ export function useQuery<T>({
   useEffect(() => {
     const observer = observerRef.current
     if (!observer) return
-    setSnapshot(observer.getSnapshot())
+    setTagged({ identity, store, snapshot: observer.getSnapshot() })
     rateLimitedUntilRef.current = observer.getRateLimitedUntil()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- identity is keyStr + enabled
   }, [keyStr, store, enabled])
 
   const refetch = useCallback(() => {

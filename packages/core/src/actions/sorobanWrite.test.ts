@@ -199,4 +199,26 @@ describe("actions/sorobanWrite", () => {
       invokeContract(runtime(), { contractId: CONTRACT_ID, method: "add" })
     ).rejects.toMatchObject({ code: "TRANSACTION_FAILED", hash: "bad-chain" })
   })
+
+  it("reports simulation as building and polling as confirming, in order", async () => {
+    simulationOk()
+    mockSendTransaction.mockResolvedValue({ status: "PENDING", hash: "tx-hash" })
+    const phases: string[] = []
+    mockGetTransaction.mockImplementation(async () => {
+      phases.push("(poll)")
+      return { status: rpc.Api.GetTransactionStatus.SUCCESS, returnValue: xdr.ScVal.scvI32(1) }
+    })
+    mockSignTransaction.mockImplementation(async () => {
+      phases.push("(sign)")
+      return "signed-xdr"
+    })
+    await invokeContract(
+      { ...runtime(), onPhase: phase => phases.push(phase) },
+      {
+        contractId: CONTRACT_ID,
+        method: "add",
+      }
+    )
+    expect(phases).toEqual(["building", "signing", "(sign)", "submitting", "confirming", "(poll)"])
+  })
 })

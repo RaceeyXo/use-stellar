@@ -48,3 +48,22 @@ function OfferManager() {
   )
 }
 ```
+
+## Submission phase
+
+`useManageOffer` reports which step a submission is on through `phase`, the same field `useSendPayment` returns:
+
+| `phase` | Meaning |
+| :--- | :--- |
+| `"idle"` | Nothing in flight. Also the value after success, failure, and `reset()`. |
+| `"building"` | Loading the account, fees, and building the transaction. |
+| `"signing"` | Waiting for the wallet. Show "Check your wallet" here. |
+| `"submitting"` | Sending the signed transaction. |
+| `"confirming"` | Horizon has answered with the ledger result; the hook settles straight after. |
+
+```tsx
+const { createOffer, phase } = useManageOffer()
+const label = phase === "signing" ? "Check your wallet…" : phase === "idle" ? "Place offer" : "Working…"
+```
+
+A rejected signature returns `phase` to `"idle"`. Only the latest call moves `phase`: a call abandoned by `reset()` or replaced by a newer call is ignored. The Vue composable exposes the same `phase` as a `Ref<SubmissionPhase>`.

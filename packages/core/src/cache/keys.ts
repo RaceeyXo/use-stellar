@@ -102,10 +102,9 @@ export function assetKey(
 export function claimableBalanceKey(
   horizonUrl: string,
   network: string,
-  address: string,
-  limit?: number
+  address: string
 ): readonly unknown[] {
-  return ["claimableBalance", horizonUrl, network, address, limit ?? ""] as const
+  return ["claimableBalance", horizonUrl, network, address] as const
 }
 
 /** useFederationLookup — no Horizon URL, goes through federation server */

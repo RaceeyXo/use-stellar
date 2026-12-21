@@ -33,7 +33,18 @@ function notFoundError() {
 const mockGetHorizonServer = getHorizonServer as jest.Mock
 
 const mockCall = jest.fn()
-const mockClaimant = jest.fn(() => ({ call: mockCall }))
+// The request builder Horizon's SDK returns: limit/order/cursor chain, call() fetches.
+const mockLimit = jest.fn()
+const mockOrder = jest.fn()
+const mockCursor = jest.fn()
+function builder() {
+  const request = { limit: mockLimit, order: mockOrder, cursor: mockCursor, call: mockCall }
+  mockLimit.mockReturnValue(request)
+  mockOrder.mockReturnValue(request)
+  mockCursor.mockReturnValue(request)
+  return request
+}
+const mockClaimant = jest.fn(builder)
 const mockClaimableBalances = jest.fn(() => ({ claimant: mockClaimant }))
 
 // ── Test wrapper ───────────────────────────────────────────────────────────
@@ -63,7 +74,7 @@ const MOCK_RECORD_WITH_SPONSOR = {
 beforeEach(() => {
   jest.clearAllMocks()
   // Re-wire after clearAllMocks resets everything
-  mockClaimant.mockImplementation(() => ({ call: mockCall }))
+  mockClaimant.mockImplementation(builder)
   mockClaimableBalances.mockImplementation(() => ({ claimant: mockClaimant }))
   mockGetHorizonServer.mockReturnValue({
     claimableBalances: mockClaimableBalances,
