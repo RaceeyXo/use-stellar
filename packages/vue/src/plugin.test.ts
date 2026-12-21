@@ -1,5 +1,12 @@
-import { createApp, createSSRApp, watchEffect } from "vue"
-import { getWalletAdapter, readWalletSession, type WalletState } from "use-stellar/core"
+/** @jest-environment jsdom */
+
+import { createApp, createSSRApp, effectScope, h, nextTick, watchEffect } from "vue"
+import {
+  getWalletAdapter,
+  readWalletSession,
+  sendPayment,
+  type WalletState,
+} from "use-stellar/core"
 import {
   createStellarPlugin,
   createStellarRuntime,
@@ -9,11 +16,14 @@ import {
   STELLAR_RUNTIME_KEY,
   type StellarRuntime,
 } from "./plugin"
+import { useSendPayment } from "./useSendPayment"
 
 jest.mock("use-stellar/core", () => ({
   ...jest.requireActual("use-stellar/core"),
   getWalletAdapter: jest.fn(),
   readWalletSession: jest.fn(),
+  sendPayment: jest.fn(),
+  onlineManager: { isOnline: () => true },
 }))
 const read = readWalletSession as jest.Mock
 const getAdapter = getWalletAdapter as jest.Mock
@@ -21,6 +31,7 @@ const address = "GCQXGSYENBXMSLQ6ZEUTKI472VRITITZXTWEQBOOLMBWD347CPC3XLZ5"
 const manualAddress = "GDS3CXXLBJO6MK3W7HQ777S6Y4MNBCBR7BHKV44FS2QC5QKQPZ5EF4OO"
 const passphrase = "Test SDF Network ; September 2015"
 const runtimes: StellarRuntime[] = []
+const browserWindow = Object.getOwnPropertyDescriptor(globalThis, "window")!
 let adapter: {
   metadata: { name: string }
   isAvailable: jest.Mock
@@ -34,7 +45,7 @@ function runtime() {
   return value
 }
 function browser() {
-  Object.defineProperty(globalThis, "window", { configurable: true, value: {} })
+  Object.defineProperty(globalThis, "window", browserWindow)
 }
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -57,7 +68,7 @@ beforeEach(() => {
   getAdapter.mockReturnValue(adapter)
 })
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, "window")
+  browser()
   for (const value of runtimes.splice(0)) value.queryStore.clear()
 })
 
@@ -248,7 +259,7 @@ test("late adapter completion cannot undo a manual disconnect", async () => {
   value.setWallet(disconnected)
   pending.resolve({ wallet: "freighter", address })
   await ready
-  expect(value.wallet).toBe(disconnected)
+  expect(value.wallet).toEqual(disconnected)
   expect(value.walletAddress.value).toBeNull()
   expect(adapter.getNetworkDetails).not.toHaveBeenCalled()
 })
@@ -308,4 +319,79 @@ test("clearing restoration state preserves an address selected while storage was
   expect(adapter.connect).not.toHaveBeenCalled()
   expect(value.walletAddress.value).toBe(manualAddress)
   expect(value.wallet.connecting).toBe(false)
+})
+
+test("a mounted component reacts to connection and disconnection", async () => {
+  const value = runtime()
+  const disconnected = value.wallet
+  const root = document.createElement("div")
+  const app = createApp({
+    setup() {
+      const runtime = useStellarRuntime()
+      return () =>
+        h("span", [runtime.wallet.connected ? runtime.wallet.walletName : "Disconnected"])
+    },
+  })
+  app.provide(STELLAR_RUNTIME_KEY, value)
+  app.mount(root)
+
+  try {
+    expect(root.textContent).toBe("Disconnected")
+    value.setWallet({ ...disconnected, connected: true, address, walletName: "Freighter" })
+    await nextTick()
+    expect(root.textContent).toBe("Freighter")
+    expect(value.walletAddress.value).toBe(address)
+
+    value.setWallet(disconnected)
+    await nextTick()
+    expect(root.textContent).toBe("Disconnected")
+    expect(value.walletAddress.value).toBeNull()
+  } finally {
+    app.unmount()
+  }
+})
+
+test("a watch address leaves the signer unchanged and is reset when the wallet is replaced", () => {
+  const value = runtime()
+  const connected = { ...value.wallet, connected: true, address }
+  value.setWallet(connected)
+  connected.address = manualAddress
+
+  expect(Object.isFrozen(value.wallet)).toBe(true)
+  expect(value.walletAddress.value).toBe(address)
+  value.setWalletAddress(manualAddress)
+  expect(value.walletAddress.value).toBe(manualAddress)
+  expect(value.wallet.address).toBe(address)
+
+  value.setWallet({ ...connected, address: null, connected: false })
+  expect(value.walletAddress.value).toBeNull()
+})
+
+test("a payment composable reads the wallet installed after setup", async () => {
+  const value = runtime()
+  const app = createApp({}).provide(STELLAR_RUNTIME_KEY, value)
+  const scope = effectScope()
+  try {
+    const { send } = app.runWithContext(() => scope.run(useSendPayment)!)
+    value.setWallet({
+      ...value.wallet,
+      connected: true,
+      address,
+      wallet: "freighter",
+      walletName: "Freighter",
+      network: "testnet",
+      walletNetwork: "testnet",
+      walletNetworkPassphrase: passphrase,
+    })
+    const options = { to: manualAddress, asset: "XLM", amount: "1" } as const
+    jest.mocked(sendPayment).mockResolvedValueOnce({ hash: "fixture", status: "success" })
+
+    await send(options)
+    expect(sendPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ wallet: value.wallet, network: "testnet" }),
+      options
+    )
+  } finally {
+    scope.stop()
+  }
 })

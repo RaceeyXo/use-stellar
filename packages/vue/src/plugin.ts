@@ -1,6 +1,6 @@
 // packages/vue/src/plugin.ts
 
-import { inject, shallowRef, type App, type InjectionKey, type Ref } from "vue"
+import { computed, inject, shallowRef, type App, type InjectionKey, type Ref } from "vue"
 import {
   QueryStore,
   getWalletAdapter,
@@ -53,10 +53,13 @@ export interface StellarRuntime {
   /** One query cache per app, shared by every composable. */
   queryStore: QueryStore
   transactionTimeout: number
-  /** The wallet connection the write composables sign with. */
-  wallet: WalletState
-  /** Replaces the wallet state, and keeps `walletAddress` in step with it. */
-  setWallet: (wallet: WalletState) => void
+  /** The current wallet connection. Read it inside a render or computed to track changes. */
+  readonly wallet: Readonly<WalletState>
+  /** Replaces the wallet snapshot and resets the optional watch address by default. */
+  setWallet: (
+    wallet: WalletState,
+    options?: { preserveWatchAddress?: boolean }
+  ) => Readonly<WalletState>
   /** The address read composables default to when given none. */
   walletAddress: Ref<string | null>
   setWalletAddress: (address: string | null) => void
@@ -101,19 +104,28 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
   const initialNetwork = options.network ?? "testnet"
   const network = shallowRef<StellarNetwork>(initialNetwork)
   const networkConfig = shallowRef(resolveNetworkConfig(initialNetwork, options.networkConfig))
-  const walletAddress = shallowRef(options.walletAddress ?? null)
   const transactionTimeout = options.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT
   if (!Number.isInteger(transactionTimeout) || transactionTimeout <= 0) {
     throw new Error("transactionTimeout must be a positive integer")
   }
   const queryStore = new QueryStore(options.queryConfig)
   configureQueryLifecycle(queryStore, options.queryConfig ?? {})
-  const wallet = shallowRef<WalletState>({
-    ...DISCONNECTED_WALLET,
-    address: options.walletAddress ?? null,
+  const connection = shallowRef({
+    wallet: Object.freeze({ ...DISCONNECTED_WALLET, address: options.walletAddress ?? null }),
+    watchAddress: undefined as string | null | undefined,
+  })
+  function setWalletAddress(address: string | null): void {
+    connection.value = { ...connection.value, watchAddress: address }
+  }
+  const walletAddress = computed({
+    get() {
+      const { wallet, watchAddress } = connection.value
+      return watchAddress === undefined ? wallet.address : watchAddress
+    },
+    set: setWalletAddress,
   })
 
-  const runtime: StellarRuntime = {
+  return {
     // Read-only: switchNetwork is the one way to change them, so the two
     // always describe the same network.
     get network() {
@@ -134,21 +146,19 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
     queryStore,
     transactionTimeout,
     get wallet() {
-      return wallet.value
+      return connection.value.wallet
     },
-    set wallet(value: WalletState) {
-      wallet.value = value
-    },
-    setWallet(wallet): void {
-      runtime.wallet = wallet
-      walletAddress.value = wallet.address
+    setWallet(wallet, { preserveWatchAddress = false } = {}) {
+      const snapshot = Object.freeze({ ...wallet })
+      connection.value = {
+        wallet: snapshot,
+        watchAddress: preserveWatchAddress ? connection.value.watchAddress : undefined,
+      }
+      return snapshot
     },
     walletAddress,
-    setWalletAddress(address: string | null): void {
-      walletAddress.value = address
-    },
+    setWalletAddress,
   }
-  return runtime
 }
 
 /** Builds the complete framework-neutral runtime passed to every write action. */
@@ -178,8 +188,10 @@ export function restoreWalletSession(
   const networkConfig = runtime.networkConfig
   const networkPassphrase = networkConfig.networkPassphrase
   const originalAddress = runtime.walletAddress.value
-  const pendingWallet = { ...runtime.wallet, connecting: true }
-  runtime.wallet = pendingWallet
+  const pendingWallet = runtime.setWallet(
+    { ...runtime.wallet, connecting: true },
+    { preserveWatchAddress: true }
+  )
   const isCurrent = () =>
     runtime.network === network &&
     runtime.networkConfig === networkConfig &&
@@ -228,7 +240,7 @@ export function restoreWalletSession(
       // the app usable. AutoConnect must never fall back to prompting.
     } finally {
       if (runtime.wallet === pendingWallet) {
-        runtime.wallet = { ...runtime.wallet, connecting: false }
+        runtime.setWallet({ ...pendingWallet, connecting: false }, { preserveWatchAddress: true })
       }
     }
   })().finally(() => {
