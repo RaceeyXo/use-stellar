@@ -155,6 +155,8 @@ export {
 
 // ── Utilities ──────────────────────────────────────────────────────────────
 export { DEFAULT_FEE_MULTIPLIER } from "./utils/fees"
+export { createPaymentUri, createTransactionUri, parseStellarUri } from "./utils/sep7"
+export type { PaymentUriOptions, TransactionUriOptions, ParsedStellarUri, Sep7Memo } from "./utils/sep7"
 export {
   isBrowser,
   isValidAssetCode,
