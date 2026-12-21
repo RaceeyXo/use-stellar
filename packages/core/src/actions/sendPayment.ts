@@ -18,6 +18,7 @@ import {
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
 import { accountKey } from "../cache/keys"
+import { assertWalletNetwork } from "../runtime/walletConnection"
 import type {
   SendPaymentOptions,
   SendPaymentResult,
@@ -172,15 +173,10 @@ export async function sendPayment(
     )
   }
 
-  // Check for network mismatch
-  if (wallet.walletNetwork && wallet.network !== wallet.walletNetwork) {
-    throw markPreflight(
-      createStellarError(
-        "WRONG_NETWORK",
-        `Network mismatch: Provider is on ${wallet.network} but wallet is on ${wallet.walletNetwork}. ` +
-          `Switch your wallet to ${wallet.network} or call refreshWalletNetwork() to update.`
-      )
-    )
+  try {
+    assertWalletNetwork(network, wallet)
+  } catch (error) {
+    throw markPreflight(error as Error)
   }
 
   let txHash = ""

@@ -13,6 +13,7 @@ import {
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
+import { assertWalletNetwork } from "../runtime/walletConnection"
 import type {
   Asset,
   NetworkConfig,
@@ -191,14 +192,10 @@ export async function pathPayment(
       )
     )
   }
-  if (wallet.walletNetwork && wallet.network !== wallet.walletNetwork) {
-    throw markPreflight(
-      createStellarError(
-        "WRONG_NETWORK",
-        `Network mismatch: Provider is on ${wallet.network} but wallet is on ${wallet.walletNetwork}. ` +
-          `Switch your wallet to ${wallet.network} or call refreshWalletNetwork() to update.`
-      )
-    )
+  try {
+    assertWalletNetwork(network, wallet)
+  } catch (error) {
+    throw markPreflight(error as Error)
   }
   assertValidOptions(options)
 
