@@ -182,13 +182,14 @@ describe("useLiquidityPool on React Native", () => {
   })
 
   describe("error codes", () => {
-    it("maps an unknown pool (404) to ACCOUNT_NOT_FOUND", async () => {
+    it("maps an unknown pool (404) to NOT_FOUND, not ACCOUNT_NOT_FOUND", async () => {
       call.mockRejectedValue({ response: { status: 404, data: {} } })
       const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
 
       await waitFor(() => expect(result.current.error).not.toBeNull())
 
-      expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
+      // A missing pool is not a missing account: no "fund this account" UI.
+      expect(result.current.error?.code).toBe("NOT_FOUND")
       expect(result.current.pool).toBeNull()
       expect(result.current.loading).toBe(false)
       unmount()

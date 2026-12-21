@@ -124,6 +124,60 @@ export const OP_UNDERFUNDED = transactionFailed(
   { transaction: "tx_failed", operations: ["op_underfunded"] }
 )
 
+const FAILED =
+  "The transaction failed when submitted to the stellar network. The `extras.result_codes` field on this response contains further details."
+
+/** The sender holds no trustline for the asset it is sending. */
+export const OP_SRC_NO_TRUST = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_src_no_trust"],
+})
+
+/** The issuer has not authorized the account for the asset. */
+export const OP_NOT_AUTHORIZED = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_not_authorized"],
+})
+
+/** The order book could not fill a path payment within its bounds. */
+export const OP_TOO_FEW_OFFERS = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_too_few_offers"],
+})
+
+/** The offer would have crossed another offer from the same account. */
+export const OP_CROSS_SELF = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_cross_self"],
+})
+
+/** The account being created already exists. */
+export const OP_ALREADY_EXISTS = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_already_exists"],
+})
+
+/** The asset's issuer account does not exist. */
+export const OP_NO_ISSUER = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_no_issuer"],
+})
+
+/** A trustline limit below the current balance. */
+export const OP_INVALID_LIMIT = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_invalid_limit"],
+})
+
+/** Missing or invalid signatures (often signed for another network). */
+export const TX_BAD_AUTH = transactionFailed(FAILED, { transaction: "tx_bad_auth" })
+
+/** An operation code use-stellar does not name. */
+export const OP_UNKNOWN = transactionFailed(FAILED, {
+  transaction: "tx_failed",
+  operations: ["op_some_future_code"],
+})
+
 // ── Infrastructure responses ───────────────────────────────────────────────
 
 /** Horizon rate limiting. */

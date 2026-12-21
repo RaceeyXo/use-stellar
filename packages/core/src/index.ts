@@ -198,6 +198,7 @@ export type {
   TransactionResult,
   TransactionStatus,
   SendPaymentOptions,
+  MemoInput,
   SendPaymentResult,
   UseAddTrustlineReturn,
   AddTrustlineOptions,

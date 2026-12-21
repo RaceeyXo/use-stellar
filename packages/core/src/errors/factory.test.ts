@@ -389,3 +389,69 @@ describe("toStellarError — substring traps", () => {
     expect(err!.code).toBe("SEQUENCE_MISMATCH")
   })
 })
+
+describe("toStellarError — offer, path and authorization failures (#540)", () => {
+  it.each([
+    ["op_src_no_trust", fixtures.OP_SRC_NO_TRUST, "NO_TRUSTLINE"],
+    ["op_not_authorized", fixtures.OP_NOT_AUTHORIZED, "AUTHORIZATION_REQUIRED"],
+    ["op_too_few_offers", fixtures.OP_TOO_FEW_OFFERS, "PATH_NOT_FOUND"],
+    ["op_cross_self", fixtures.OP_CROSS_SELF, "OFFER_INVALID"],
+    ["op_already_exists", fixtures.OP_ALREADY_EXISTS, "ALREADY_EXISTS"],
+    ["op_no_issuer", fixtures.OP_NO_ISSUER, "ASSET_NOT_FOUND"],
+    ["op_invalid_limit", fixtures.OP_INVALID_LIMIT, "TRUSTLINE_LIMIT_EXCEEDED"],
+    ["tx_bad_auth", fixtures.TX_BAD_AUTH, "SIGNING_FAILED"],
+  ])("maps %s → %s and keeps the result codes in raw", (_name, body, code) => {
+    const raw = fixtureError(body)
+    const err = toStellarError(raw)
+    expect(err?.code).toBe(code)
+    expect(err?.raw).toBe(raw)
+    expect(STELLAR_ERROR_CODES).toHaveProperty(code)
+  })
+
+  it("still maps an operation code it does not name to TRANSACTION_FAILED", () => {
+    expect(toStellarError(fixtureError(fixtures.OP_UNKNOWN))?.code).toBe("TRANSACTION_FAILED")
+  })
+})
+
+describe("toStellarError — not found (#541)", () => {
+  it("keeps ACCOUNT_NOT_FOUND for a 404 by default, as account lookups expect", () => {
+    expect(toStellarError(fixtureError(fixtures.NOT_FOUND))?.code).toBe("ACCOUNT_NOT_FOUND")
+  })
+
+  it("uses the code the caller passes for a 404, by problem type or by status", () => {
+    expect(
+      toStellarError(fixtureError(fixtures.NOT_FOUND), { notFoundCode: "NOT_FOUND" })?.code
+    ).toBe("NOT_FOUND")
+    expect(toStellarError(horizonError({ status: 404 }), { notFoundCode: "NOT_FOUND" })?.code).toBe(
+      "NOT_FOUND"
+    )
+  })
+
+  it("does not apply the not-found code to other statuses", () => {
+    expect(toStellarError(horizonError({ status: 429 }), { notFoundCode: "NOT_FOUND" })?.code).toBe(
+      "RATE_LIMITED"
+    )
+  })
+})
+
+describe("toStellarError — aborts are detected by structure, not by message (#538)", () => {
+  it("returns a StellarError whose message mentions an abort unchanged", () => {
+    const typed = createStellarError("NETWORK_ERROR", "Request aborted by the gateway")
+    expect(toStellarError(typed)).toBe(typed)
+  })
+
+  it("does not swallow a plain wallet error that says aborted", () => {
+    const err = toStellarError(new Error("Transaction aborted by device"))
+    expect(err).not.toBeNull()
+    expect(err).toBeInstanceOf(StellarError)
+  })
+
+  it("still returns null for a real AbortError", () => {
+    expect(toStellarError(Object.assign(new Error("x"), { name: "AbortError" }))).toBeNull()
+  })
+
+  it("returns null for an axios cancellation", () => {
+    expect(toStellarError({ name: "CanceledError", message: "canceled" })).toBeNull()
+    expect(toStellarError({ code: "ERR_CANCELED", message: "canceled" })).toBeNull()
+  })
+})

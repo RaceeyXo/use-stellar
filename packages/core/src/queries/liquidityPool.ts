@@ -12,7 +12,7 @@ export { liquidityPoolKey }
  * Framework-neutral: the React `useLiquidityPool` hook and the Vue composable
  * both call this, so the two map the response and the errors identically.
  *
- * @throws {StellarError} mapped by `toStellarError` (e.g. `ACCOUNT_NOT_FOUND`
+ * @throws {StellarError} mapped by `toStellarError` (e.g. `NOT_FOUND`
  *         for a 404, `RATE_LIMITED` for a 429). An abort rethrows the original
  *         error so the caller can ignore it.
  */
@@ -27,7 +27,7 @@ export async function fetchLiquidityPool(
     return toLiquidityPool(res)
   } catch (err) {
     if (options.signal?.aborted) throw err
-    throw toStellarError(err) ?? err
+    throw toStellarError(err, { notFoundCode: "NOT_FOUND" }) ?? err
   }
 }
 

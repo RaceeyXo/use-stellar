@@ -102,10 +102,13 @@ function getProblemType(response: HorizonLikeResponse | undefined): string | und
 }
 
 /** Maps a Horizon problem-details type onto an error code, where one fits. */
-function fromProblemType(problemType: string | undefined): StellarErrorCode | undefined {
+function fromProblemType(
+  problemType: string | undefined,
+  notFoundCode: StellarErrorCode
+): StellarErrorCode | undefined {
   switch (problemType) {
     case "not_found":
-      return "ACCOUNT_NOT_FOUND"
+      return notFoundCode
     case "rate_limit_exceeded":
       return "RATE_LIMITED"
     case "timeout":
@@ -123,6 +126,13 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
 
   // Operation codes are the most specific signal available.
   if (operations.includes("op_no_trust")) return "NO_TRUSTLINE"
+  if (operations.includes("op_src_no_trust")) return "NO_TRUSTLINE"
+  if (operations.includes("op_not_authorized")) return "AUTHORIZATION_REQUIRED"
+  if (operations.includes("op_too_few_offers")) return "PATH_NOT_FOUND"
+  if (operations.includes("op_cross_self")) return "OFFER_INVALID"
+  if (operations.includes("op_already_exists")) return "ALREADY_EXISTS"
+  if (operations.includes("op_no_issuer")) return "ASSET_NOT_FOUND"
+  if (operations.includes("op_invalid_limit")) return "TRUSTLINE_LIMIT_EXCEEDED"
   if (operations.includes("op_no_destination")) return "DESTINATION_NOT_FOUND"
   if (operations.includes("op_line_full")) return "TRUSTLINE_LIMIT_EXCEEDED"
   if (operations.includes("op_underfunded")) return "INSUFFICIENT_BALANCE"
@@ -134,6 +144,8 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
   if (transaction === "tx_insufficient_fee") return "FEE_TOO_LOW"
   if (transaction === "tx_too_late") return "TX_TIMEOUT"
   if (transaction === "tx_no_source_account") return "ACCOUNT_NOT_FOUND"
+  // Missing or invalid signatures, often from signing for another network.
+  if (transaction === "tx_bad_auth") return "SIGNING_FAILED"
 
   // Anything else that is not a success is a failure we cannot name further.
   if (transaction && transaction !== "tx_success") return "TRANSACTION_FAILED"
@@ -149,21 +161,23 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
 export function isAbortError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false
 
-  const e = error as Error
-  return e.name === "AbortError" || e.message?.includes("abort") === true
+  const value = error as { name?: unknown; code?: unknown }
+  return (
+    value.name === "AbortError" || value.name === "CanceledError" || value.code === "ERR_CANCELED"
+  )
 }
 
 /**
  * Normalize any thrown value into a typed {@link StellarError}.
  *
  * Mapping precedence (most specific first):
- *  0. Abort errors → return null (a deliberate abort is not an error).
- *  1. Already a `StellarError` → returned unchanged.
- *  2. Abort error → returns `null` (deliberate cancellation, not an error).
+ *  1. Already a `StellarError` (or a wallet adapter error) → returned typed,
+ *     even when its message mentions an abort.
+ *  2. Abort error, by `name` or cancel code, never by message → `null`.
  *  3. HTTP 504 Gateway Timeout → returns `TX_TIMEOUT` with transaction hash.
  *  4. Horizon `result_codes` — operation codes first, then transaction codes.
  *  5. Horizon problem-details `type` URI (RFC 7807).
- *  6. HTTP status codes (`429` → rate limited, `404` → not found, `5xx`).
+ *  6. HTTP status codes (`429` → rate limited, `404` → `options.notFoundCode`, `5xx`).
  *  7. Wallet message heuristics, anchored to phrases wallets actually emit.
  *  8. Transport/network failure heuristics.
  *  9. Fallback `UNKNOWN`, preserving the original message.
@@ -174,12 +188,19 @@ export function isAbortError(error: unknown): boolean {
  * narrow: classification by substring is guessing, and a consumer branching on
  * `err.code` renders a wrong UI with full confidence when the guess is wrong.
  */
-export function toStellarError(error: unknown): StellarError | null {
-  // 0. Abort errors are not errors — they're deliberate cancellations.
-  if (isAbortError(error)) {
-    return null
-  }
-  // 1. Pass-through anything already typed.
+export function toStellarError(
+  error: unknown,
+  options: {
+    /**
+     * The code for a 404. Defaults to `ACCOUNT_NOT_FOUND`, since most Horizon
+     * lookups are scoped to an account; a query for a pool, an offer or
+     * another resource passes `NOT_FOUND`.
+     */
+    notFoundCode?: StellarErrorCode
+  } = {}
+): StellarError | null {
+  // 1. Pass through typed errors first: a typed error whose message happens
+  //    to mention an abort is still a real failure.
   if (error instanceof StellarError) {
     return error
   }
@@ -229,7 +250,8 @@ export function toStellarError(error: unknown): StellarError | null {
   }
 
   // 5. Problem-details type URI — stable across message rewordings and locales.
-  const problemCode = fromProblemType(getProblemType(response))
+  const notFoundCode = options.notFoundCode ?? "ACCOUNT_NOT_FOUND"
+  const problemCode = fromProblemType(getProblemType(response), notFoundCode)
   if (problemCode) {
     return createStellarError(problemCode, undefined, { raw: error })
   }
@@ -239,7 +261,7 @@ export function toStellarError(error: unknown): StellarError | null {
     return createStellarError("RATE_LIMITED", undefined, { raw: error })
   }
   if (status === 404) {
-    return createStellarError("ACCOUNT_NOT_FOUND", undefined, { raw: error })
+    return createStellarError(notFoundCode, undefined, { raw: error })
   }
   if (typeof status === "number" && status >= 500) {
     // 502/503 are the gateway giving up, not the ledger rejecting anything.

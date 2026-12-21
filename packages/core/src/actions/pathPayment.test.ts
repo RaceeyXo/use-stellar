@@ -9,6 +9,7 @@ let strictReceiveOperations: Record<string, unknown>[] = []
 let submitResponse: Record<string, unknown> = {}
 let submitError: unknown = null
 let signOptions: Record<string, unknown> | null = null
+let memos: unknown[] = []
 
 jest.mock("@stellar/stellar-sdk", () => {
   class MockAsset {
@@ -27,7 +28,8 @@ jest.mock("@stellar/stellar-sdk", () => {
       return this
     }
 
-    addMemo() {
+    addMemo(memo: unknown) {
+      memos.push(memo)
       return this
     }
 
@@ -52,7 +54,12 @@ jest.mock("@stellar/stellar-sdk", () => {
       PUBLIC: "Public Global Stellar Network ; September 2015",
       TESTNET: "Test SDF Network ; September 2015",
     },
-    Memo: { text: (value: string) => ({ value }) },
+    Memo: {
+      text: (value: string) => ({ type: "text", value }),
+      id: (value: string) => ({ type: "id", value }),
+      hash: (value: string) => ({ type: "hash", value }),
+      return: (value: string) => ({ type: "return", value }),
+    },
     Operation: {
       pathPaymentStrictSend: (operation: Record<string, unknown>) => {
         strictSendOperations.push(operation)
@@ -230,5 +237,43 @@ test("preserves Horizon's unsuccessful status", async () => {
     hash: "failed-hash",
     status: "failed",
     ledger: 43,
+  })
+})
+
+describe("pathPayment memos (#535)", () => {
+  const strictReceive: PathPaymentOptions = {
+    mode: "strictReceive",
+    destination,
+    sendAsset: "XLM",
+    sendMax: "101",
+    destAsset: usdc,
+    destAmount: "25",
+    path: [],
+  }
+  const HASH = "a".repeat(64)
+
+  beforeEach(() => {
+    memos = []
+    submitError = null
+    submitResponse = { hash: "abc", successful: true }
+  })
+
+  it.each([
+    ["a plain string", "order-42", { type: "text", value: "order-42" }],
+    ["text", { type: "text", value: "order-42" }, { type: "text", value: "order-42" }],
+    ["id", { type: "id", value: "1234567890" }, { type: "id", value: "1234567890" }],
+    ["hash", { type: "hash", value: HASH }, { type: "hash", value: HASH }],
+    ["return", { type: "return", value: HASH }, { type: "return", value: HASH }],
+  ] as const)("sends %s memo with its type in both modes", async (_name, memo, built) => {
+    for (const options of [strictSend, strictReceive]) {
+      memos = []
+      await pathPayment(createRuntime(), { ...options, memo } as PathPaymentOptions)
+      expect(memos).toEqual([built])
+    }
+  })
+
+  it("adds no memo when none is given", async () => {
+    await pathPayment(createRuntime(), strictSend)
+    expect(memos).toEqual([])
   })
 })

@@ -185,6 +185,7 @@ export type {
   TransactionResult,
   TransactionStatus,
   SendPaymentOptions,
+  MemoInput,
   SendPaymentResult,
   WalletType,
   WalletNetworkId,
