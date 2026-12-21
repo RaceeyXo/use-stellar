@@ -1,4 +1,4 @@
-import { WebAuth } from "@stellar/stellar-sdk"
+import { Keypair, Transaction, WebAuth } from "@stellar/stellar-sdk"
 import { fetchAnchorInfo } from "../queries/anchor"
 import { createStellarError, toStellarError } from "../errors"
 import { getWalletAdapter } from "../wallets"
@@ -14,6 +14,13 @@ export interface Sep10AuthOptions {
   account?: string
   memo?: string
   clientDomain?: string
+  /**
+   * Adds the client domain's signature to the challenge. Required with
+   * `clientDomain`. It receives the challenge already signed by the wallet and
+   * must return it with the client domain signature added. Call your own
+   * server from it: the client domain's secret key must never be in the app.
+   */
+  signClientDomain?: (xdr: string, networkPassphrase: string) => Promise<string>
   anchor?: AnchorInfo
 }
 
@@ -29,6 +36,40 @@ export function decodeSep10Expiry(token: string): Date | null {
   }
 }
 
+/**
+ * Checks that `signed` is the challenge `original` with signatures added and
+ * nothing else changed: the same transaction hash (which covers every field
+ * except the signatures), every original signature kept, and a valid
+ * signature from the client domain's signing key.
+ */
+function checkClientDomainSignature(
+  original: string,
+  signed: string,
+  networkPassphrase: string,
+  clientDomainKey: string
+): void {
+  let originalTx: Transaction
+  let signedTx: Transaction
+  try {
+    originalTx = new Transaction(original, networkPassphrase)
+    signedTx = new Transaction(signed, networkPassphrase)
+  } catch {
+    throw new Error("signClientDomain did not return a valid transaction")
+  }
+  const hash = originalTx.hash()
+  if (!signedTx.hash().equals(hash)) {
+    throw new Error("signClientDomain returned a different transaction")
+  }
+  const kept = new Set(signedTx.signatures.map(sig => sig.signature().toString("base64")))
+  if (originalTx.signatures.some(sig => !kept.has(sig.signature().toString("base64")))) {
+    throw new Error("signClientDomain removed a signature")
+  }
+  const key = Keypair.fromPublicKey(clientDomainKey)
+  if (!signedTx.signatures.some(sig => key.verify(hash, sig.signature()))) {
+    throw new Error("signClientDomain did not add a signature from the client domain's key")
+  }
+}
+
 export async function authenticateSep10(
   runtime: Sep10AuthRuntime,
   options: Sep10AuthOptions
@@ -38,6 +79,11 @@ export async function authenticateSep10(
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected")
   if (wallet.walletNetwork && wallet.walletNetwork !== network)
     throw createStellarError("WRONG_NETWORK", "Network mismatch")
+  if (options.clientDomain && !options.signClientDomain)
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      "signClientDomain is required when clientDomain is set"
+    )
   const anchor = options.anchor ?? (await fetchAnchorInfo(options.homeDomain, network))
   if (!anchor.webAuthEndpoint)
     throw createStellarError("VALIDATION_ERROR", "Anchor does not specify a WEB_AUTH_ENDPOINT")
@@ -88,6 +134,18 @@ export async function authenticateSep10(
         ?.maxTime ?? 0
     )
 
+    // The anchor adds a client_domain operation whose source is the client
+    // domain's signing key; that key must sign the challenge too.
+    const clientDomainKey = options.clientDomain
+      ? validation.tx.operations.find(op => op.type === "manageData" && op.name === "client_domain")
+          ?.source
+      : undefined
+    if (options.clientDomain && !clientDomainKey)
+      throw createStellarError(
+        "SEP10_VALIDATION_FAILED",
+        "The challenge has no client_domain operation, although clientDomain was set"
+      )
+
     let signedXdr: string
     try {
       signedXdr = await getWalletAdapter(wallet.wallet).signTransaction(challengeXdr, {
@@ -106,6 +164,25 @@ export async function authenticateSep10(
         "SEP10_VALIDATION_FAILED",
         "The SEP-10 challenge expired while waiting for the wallet signature. Retry authentication."
       )
+    }
+
+    if (options.signClientDomain && clientDomainKey) {
+      let clientSignedXdr: string
+      try {
+        clientSignedXdr = await options.signClientDomain(signedXdr, networkConfig.networkPassphrase)
+        checkClientDomainSignature(
+          signedXdr,
+          clientSignedXdr,
+          networkConfig.networkPassphrase,
+          clientDomainKey
+        )
+      } catch (cause) {
+        throw createStellarError(
+          "SEP10_VALIDATION_FAILED",
+          `Client domain signing failed: ${cause instanceof Error ? cause.message : String(cause)}`
+        )
+      }
+      signedXdr = clientSignedXdr
     }
 
     const submit = await fetch(anchor.webAuthEndpoint, {

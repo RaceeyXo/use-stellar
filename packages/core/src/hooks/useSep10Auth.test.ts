@@ -71,6 +71,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: mockWallet.address,
+      clientDomainAccountID: null,
     })
 
     mockSignTransaction.mockResolvedValue("mock-signed-xdr")
@@ -138,6 +139,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: "GDIFFERENTACCOUNT...",
+      clientDomainAccountID: null,
     })
 
     const { result } = renderHook(() => useSep10Auth({ homeDomain: "testanchor.stellar.org" }))
@@ -180,6 +182,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: mockWallet.address,
+      clientDomainAccountID: null,
     })
 
     mockSignTransaction.mockRejectedValue(new Error("User rejected"))
@@ -191,5 +194,157 @@ describe("useSep10Auth", () => {
     })
 
     expect(result.current.error?.code).toBe("WALLET_REQUEST_REJECTED")
+  })
+
+  // These tests build real SEP-10 challenges with throwaway testnet keys, so
+  // the signatures checked here are real ones.
+  describe("client domain signing", () => {
+    // The real SDK, by file path: "@stellar/stellar-sdk" is mapped to the
+    // hand-written mock, which has no WebAuth (see that file for why).
+    const sdk = jest.requireActual(
+      "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+    ) as typeof import("@stellar/stellar-sdk")
+    const HOME_DOMAIN = "testanchor.stellar.org"
+    const CLIENT_DOMAIN = "wallet.example.org"
+    const serverKey = sdk.Keypair.random()
+    const clientKey = sdk.Keypair.random()
+    const domainKey = sdk.Keypair.random()
+
+    const challenge = (withClientDomain = true) =>
+      sdk.WebAuth.buildChallengeTx(
+        serverKey,
+        clientKey.publicKey(),
+        HOME_DOMAIN,
+        300,
+        Networks.TESTNET,
+        HOME_DOMAIN,
+        null,
+        withClientDomain ? CLIENT_DOMAIN : undefined,
+        withClientDomain ? domainKey.publicKey() : undefined
+      )
+    const signWith = (xdr: string, key: InstanceType<typeof sdk.Keypair>) => {
+      const tx = new sdk.Transaction(xdr, Networks.TESTNET)
+      tx.sign(key)
+      return tx.toXDR()
+    }
+    const jwt = `header.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.sig`
+
+    function serve(challengeXdr: string) {
+      mockFetch
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ transaction: challengeXdr }) })
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ token: jwt }) })
+    }
+
+    function render(signClientDomain?: (xdr: string, passphrase: string) => Promise<string>) {
+      return renderHook(() =>
+        useSep10Auth({ homeDomain: HOME_DOMAIN, clientDomain: CLIENT_DOMAIN, signClientDomain })
+      )
+    }
+
+    beforeEach(() => {
+      // Tests that fail before submitting leave the token response queued.
+      mockFetch.mockReset()
+      ;(WebAuth.readChallengeTx as jest.Mock).mockImplementation(sdk.WebAuth.readChallengeTx)
+      ;(useStellarContext as jest.Mock).mockReturnValue({
+        network: "testnet",
+        networkConfig: mockNetworkConfig,
+        wallet: { ...mockWallet, address: clientKey.publicKey() },
+      })
+      ;(useAnchor as jest.Mock).mockReturnValue({
+        anchor: {
+          webAuthEndpoint: `https://${HOME_DOMAIN}/auth`,
+          signingKey: serverKey.publicKey(),
+          homeDomain: HOME_DOMAIN,
+        },
+        loading: false,
+        error: null,
+      })
+      mockSignTransaction.mockImplementation(async (xdr: string) => signWith(xdr, clientKey))
+    })
+
+    it("submits a challenge signed by the anchor, the wallet and the client domain", async () => {
+      serve(challenge())
+      const signClientDomain = jest.fn(async (xdr: string, passphrase: string) => {
+        expect(passphrase).toBe(Networks.TESTNET)
+        return signWith(xdr, domainKey)
+      })
+      const { result } = render(signClientDomain)
+
+      let token: string | undefined
+      await act(async () => {
+        token = await result.current.authenticate()
+      })
+
+      expect(token).toBe(jwt)
+      const submitted = JSON.parse(mockFetch.mock.calls[1][1].body).transaction
+      const tx = new sdk.Transaction(submitted, Networks.TESTNET)
+      for (const key of [serverKey, clientKey, domainKey]) {
+        expect(tx.signatures.some(sig => key.verify(tx.hash(), sig.signature()))).toBe(true)
+      }
+      // The callback gets the challenge after the wallet has signed it.
+      const handed = new sdk.Transaction(signClientDomain.mock.calls[0][0], Networks.TESTNET)
+      expect(handed.signatures.some(sig => clientKey.verify(handed.hash(), sig.signature()))).toBe(
+        true
+      )
+    })
+
+    it("fails with VALIDATION_ERROR before any request when the callback is missing", async () => {
+      const { result } = render()
+
+      await act(async () => {
+        await expect(result.current.authenticate()).rejects.toThrow(/signClientDomain is required/)
+      })
+
+      expect(result.current.error?.code).toBe("VALIDATION_ERROR")
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects a callback that returns a different transaction", async () => {
+      serve(challenge())
+      const other = challenge()
+      const { result } = render(async () => signWith(other, domainKey))
+
+      await act(async () => {
+        await expect(result.current.authenticate()).rejects.toThrow(/different transaction/)
+      })
+
+      expect(result.current.error?.code).toBe("SEP10_VALIDATION_FAILED")
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it("rejects a callback that drops the wallet's signature", async () => {
+      const original = challenge()
+      serve(original)
+      const { result } = render(async () => signWith(original, domainKey))
+
+      await act(async () => {
+        await expect(result.current.authenticate()).rejects.toThrow(/removed a signature/)
+      })
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it("rejects a signature from a key other than the client domain's", async () => {
+      serve(challenge())
+      const { result } = render(async xdr => signWith(xdr, sdk.Keypair.random()))
+
+      await act(async () => {
+        await expect(result.current.authenticate()).rejects.toThrow(/client domain's key/)
+      })
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it("refuses a challenge without a client_domain operation", async () => {
+      serve(challenge(false))
+      const signClientDomain = jest.fn()
+      const { result } = render(signClientDomain)
+
+      await act(async () => {
+        await expect(result.current.authenticate()).rejects.toThrow(/no client_domain operation/)
+      })
+
+      expect(result.current.error?.code).toBe("SEP10_VALIDATION_FAILED")
+      expect(signClientDomain).not.toHaveBeenCalled()
+      expect(mockSignTransaction).not.toHaveBeenCalled()
+    })
   })
 })

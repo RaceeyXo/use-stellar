@@ -78,6 +78,14 @@ export interface UseSep10AuthOptions {
   /** Client domain for client attribution. Advanced; omit for most uses. */
   clientDomain?: string
   /**
+   * Adds the client domain's signature to the challenge. Required with
+   * `clientDomain`. It receives the challenge already signed by the wallet and
+   * must return it with the client domain signature added. Call your own
+   * server from it: the client domain's secret key must never be in the app.
+   * See the useSep10Auth docs for a server route that signs only challenges.
+   */
+  signClientDomain?: (xdr: string, networkPassphrase: string) => Promise<string>
+  /**
    * Opt-in persistence. If true, the JWT is saved in localStorage.
    * NOTE: This exposes the credential to XSS attacks. Default is `false`.
    */
