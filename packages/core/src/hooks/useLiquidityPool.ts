@@ -49,3 +49,6 @@ export function useLiquidityPool(poolId: string, options: UseLiquidityPoolOption
   const error: StellarError | null = rawError ? toStellarError(rawError) : null
   return { pool, loading, error, refetch }
 }
+
+/** What {@link useLiquidityPool} returns. */
+export type UseLiquidityPoolReturn = ReturnType<typeof useLiquidityPool>

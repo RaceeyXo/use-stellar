@@ -140,6 +140,22 @@ Keys are namespaced to avoid collisions:
 
 Custom storage implementations should preserve these namespaces.
 
+### SEP-10 tokens
+
+`useSep10Auth` takes the same kind of adapter. React Native has no `localStorage`, so pass AsyncStorage (or your own adapter) to keep an anchor sign-in across app restarts:
+
+```tsx
+import AsyncStorage from "@react-native-async-storage/async-storage"
+
+const auth = useSep10Auth({
+  homeDomain: "testanchor.stellar.org",
+  persist: true,
+  storage: AsyncStorage,
+})
+```
+
+Tokens are stored under `sep10_jwt_<homeDomain>_<account>_<network>`, and `loading` is `true` while the saved token is read. SEP-10 tokens are credentials; prefer a secure store adapter if your app needs one.
+
 ## Fallback Behavior
 
 If `autoConnect` is enabled but no storage is provided:

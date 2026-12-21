@@ -109,6 +109,13 @@ if (!response.ok) {
 Friendbot only works for **testnet**. A Friendbot request funds an account on
 the testnet ledger, not on mainnet.
 
+### Option 3 — `useFriendbot()`
+
+`useFriendbot()` calls the network's Friendbot for you. Testnet and futurenet
+have built-in URLs. A 400 response becomes `ALREADY_FUNDED` only when Friendbot
+says the account already exists; any other failure keeps its real reason.
+Mainnet is always refused, even if a `friendbotUrl` is configured.
+
 ## Switching networks with the `network` prop
 
 Pass `"testnet"` or `"mainnet"` to the `network` prop on `StellarProvider`. This
@@ -234,6 +241,8 @@ export function App() {
         horizonUrl: "http://localhost:8000",
         sorobanUrl: "http://localhost:8000/soroban/rpc",
         networkPassphrase: "Standalone Network ; February 2017",
+        // Optional: lets useFriendbot() fund accounts on this network.
+        friendbotUrl: "http://localhost:8000/friendbot",
       }}
     >
       <YourApplication />
@@ -242,7 +251,11 @@ export function App() {
 }
 ```
 
-All three fields are required for a custom network. Leave out
+All three of `horizonUrl`, `sorobanUrl` and `networkPassphrase` are required for
+a custom network. `friendbotUrl` is optional: without it, `useFriendbot()` fails
+with a `VALIDATION_ERROR` that names `networkConfig.friendbotUrl`. The
+[stellar/quickstart](https://github.com/stellar/quickstart) image serves
+Friendbot at `/friendbot`. Leave out
 `networkPassphrase` and the provider throws when it renders — see below for
 why that is deliberate.
 

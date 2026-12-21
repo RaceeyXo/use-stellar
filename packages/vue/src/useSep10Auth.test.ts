@@ -71,3 +71,81 @@ test("logout clears the token", async () => {
   expect(auth.token.value).toBeNull()
   harness.dispose()
 })
+
+describe("persistence, storage and expiry (#547)", () => {
+  const key = `sep10_jwt_testanchor.stellar.org_${ACCOUNT_A}_testnet`
+  const flush = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+  }
+  const expiringIn = (ms: number) =>
+    `header.${btoa(JSON.stringify({ exp: Math.floor((Date.now() + ms) / 1000) }))}.sig`
+
+  afterEach(() => jest.useRealTimers())
+
+  /** A synchronous in-memory adapter (Vue tests run in Node, without localStorage). */
+  const memory = () => {
+    const data = new Map<string, string>()
+    return {
+      data,
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    }
+  }
+
+  test("restores from an async adapter, loading while it reads", async () => {
+    const token = expiringIn(3_600_000)
+    const storage = {
+      getItem: jest.fn(async () => token),
+      setItem: jest.fn(async () => undefined),
+      removeItem: jest.fn(async () => undefined),
+    }
+    const harness = createStellarTestHarness({ network: "testnet" })
+    connectedAs(harness, ACCOUNT_A)
+    const auth = harness.run(() =>
+      useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true, storage })
+    )
+    expect(auth.loading.value).toBe(true)
+    await flush()
+    expect(auth.token.value).toBe(token)
+    expect(auth.loading.value).toBe(false)
+    expect(storage.getItem).toHaveBeenCalledWith(key)
+    harness.dispose()
+  })
+
+  test("saves on authenticate and removes on logout", async () => {
+    const token = expiringIn(3_600_000)
+    authenticateSep10.mockResolvedValue(token)
+    const harness = createStellarTestHarness({ network: "testnet" })
+    connectedAs(harness, ACCOUNT_A)
+    const storage = memory()
+    const auth = harness.run(() =>
+      useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true, storage })
+    )
+    await auth.authenticate()
+    expect(storage.data.get(key)).toBe(token)
+    auth.logout()
+    await flush()
+    expect(storage.data.has(key)).toBe(false)
+    harness.dispose()
+  })
+
+  test("expires on time and leaves no timer after dispose", async () => {
+    jest.useFakeTimers()
+    authenticateSep10.mockResolvedValue(expiringIn(5_000))
+    const harness = createStellarTestHarness({ network: "testnet" })
+    connectedAs(harness, ACCOUNT_A)
+    const auth = harness.run(() => useSep10Auth({ homeDomain: "testanchor.stellar.org" }))
+    await auth.authenticate()
+    expect(auth.authenticated.value).toBe(true)
+
+    jest.advanceTimersByTime(6_000)
+    expect(auth.authenticated.value).toBe(false)
+
+    authenticateSep10.mockResolvedValue(expiringIn(60_000))
+    await auth.authenticate()
+    expect(jest.getTimerCount()).toBe(1)
+    harness.dispose()
+    expect(jest.getTimerCount()).toBe(0)
+  })
+})

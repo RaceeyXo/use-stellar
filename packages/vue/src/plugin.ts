@@ -22,7 +22,9 @@ export interface StellarPluginOptions {
   /** Defaults to `"testnet"`. */
   network?: StellarNetwork
   /** Override the built-in Horizon/Soroban endpoints for `network`. Any field left out keeps the default. */
-  networkConfig?: Partial<Pick<NetworkConfig, "horizonUrl" | "sorobanUrl" | "networkPassphrase">>
+  networkConfig?: Partial<
+    Pick<NetworkConfig, "horizonUrl" | "sorobanUrl" | "networkPassphrase" | "friendbotUrl">
+  >
   /** Cache configuration shared by every composable. */
   queryConfig?: VueQueryConfig
   /** Initial connected wallet address, primarily for restored client sessions. */
@@ -86,6 +88,7 @@ function resolveNetworkConfig(
     horizonUrl: override.horizonUrl ?? builtIn.horizonUrl,
     sorobanUrl: override.sorobanUrl ?? builtIn.sorobanUrl,
     networkPassphrase: override.networkPassphrase ?? builtIn.networkPassphrase,
+    friendbotUrl: override.friendbotUrl ?? builtIn.friendbotUrl,
   }
 }
 

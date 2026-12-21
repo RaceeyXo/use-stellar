@@ -23,8 +23,13 @@ const { useFriendbot } = require("../../../core/src/hooks/useFriendBot") as {
 const mockFetch = jest.fn()
 const originalFetch = globalThis.fetch
 
-function respond(status: number, statusText = "") {
-  mockFetch.mockResolvedValue({ ok: status >= 200 && status < 300, status, statusText })
+function respond(status: number, statusText = "", body = "") {
+  mockFetch.mockResolvedValue({
+    ok: status >= 200 && status < 300,
+    status,
+    statusText,
+    text: async () => body,
+  })
 }
 
 describe("useFriendbot on React Native", () => {
@@ -138,7 +143,11 @@ describe("useFriendbot on React Native", () => {
   })
 
   it("maps Friendbot 400 to ALREADY_FUNDED", async () => {
-    respond(400, "Bad Request")
+    respond(
+      400,
+      "Bad Request",
+      JSON.stringify({ extras: { result_codes: { operations: ["op_already_exists"] } } })
+    )
     const { result, unmount } = renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
@@ -149,6 +158,19 @@ describe("useFriendbot on React Native", () => {
 
     expect(result.current.error?.code).toBe("ALREADY_FUNDED")
     expect(result.current.funded).toBe(false)
+    unmount()
+  })
+
+  it("does not call any other 400 ALREADY_FUNDED", async () => {
+    respond(400, "Bad Request", JSON.stringify({ detail: "invalid address parameter" }))
+    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+
+    await act(async () => {
+      await result.current.fund(TESTNET_ADDRESS_A).catch(() => undefined)
+    })
+
+    expect(result.current.error?.code).not.toBe("ALREADY_FUNDED")
+    expect(result.current.error?.message).toMatch(/invalid address parameter/)
     unmount()
   })
 

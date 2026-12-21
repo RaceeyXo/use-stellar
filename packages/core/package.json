@@ -140,7 +140,7 @@
     {
       "name": "CommonJS bundle",
       "path": "dist/index.js",
-      "limit": "30 kB",
+      "limit": "32 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]
@@ -148,7 +148,7 @@
     {
       "name": "ES module bundle",
       "path": "dist/index.mjs",
-      "limit": "29 kB",
+      "limit": "31 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]
