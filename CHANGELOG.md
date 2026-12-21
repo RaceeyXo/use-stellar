@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Upgraded `@stellar/stellar-sdk` from v12 to v17.5 and aligned all workspace consumers on one SDK version. The library's hook API remains unchanged; the upgrade picks up current protocol XDR support and the v17 compatibility aliases used by existing transaction code.
+
 All notable changes to use-stellar will be documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 

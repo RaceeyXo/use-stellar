@@ -11,6 +11,12 @@ const hooks: HookCard[] = [
   { name: "useBalance", desc: "Fetch XLM or any asset balance", href: "/demo/balance" },
   { name: "useAccount", desc: "Full account info — balances, signers", href: "/demo/account" },
   { name: "useSendPayment", desc: "Send XLM or USDC with one hook", href: "/demo/send" },
+  { name: "useFriendbot", desc: "Fund a new testnet account", href: "/demo/friendbot" },
+  { name: "useCreateAccount", desc: "Create an on-ledger account", href: "/demo/create-account" },
+  { name: "useAddTrustline", desc: "Authorize an issued asset", href: "/demo/trustline" },
+  { name: "useOrderbook", desc: "Live bids, asks, spread and trades", href: "/demo/orderbook" },
+  { name: "useManageOffer", desc: "List, create and cancel offers", href: "/demo/offers" },
+  { name: "usePathPayment", desc: "Quote and submit a limited swap", href: "/demo/swap" },
   {
     name: "useTransaction",
     desc: "Fetch and watch a transaction by hash",
