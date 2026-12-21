@@ -90,6 +90,15 @@ export type {
 } from "./types"
 export * from "./hooks/useCreateAccount"
 export type { CreateAccountOptions, UseCreateAccountReturn } from "./types"
+export { useFriendbot } from "./hooks/useFriendBot"
+export type { UseFriendbotReturn } from "./types"
+export { useLiquidityPool } from "./hooks/useLiquidityPool"
+export type { UseLiquidityPoolOptions } from "./hooks/useLiquidityPool"
+export { useLiquidityPoolActions } from "./hooks/useLiquidityPoolActions"
+export type {
+  LiquidityPoolDepositOptions,
+  LiquidityPoolWithdrawOptions,
+} from "./hooks/useLiquidityPoolActions"
 
 export * from "./hooks/useOrderBook"
 export type { OrderbookEntry, UseOrderbookOptions, UseOrderbookReturn } from "./types"

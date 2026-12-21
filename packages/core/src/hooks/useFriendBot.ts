@@ -10,12 +10,12 @@ export function useFriendbot(): UseFriendbotReturn {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [funded, setFunded] = useState(false)
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true
+    return () => {
       mounted.current = false
-    },
-    []
-  )
+    }
+  }, [])
   const fund = useCallback(
     async (address?: string) => {
       setLoading(true)

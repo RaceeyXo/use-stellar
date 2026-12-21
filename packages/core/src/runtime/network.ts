@@ -20,7 +20,7 @@ export function resolveNetworkConfig(
     return builtIn
   }
 
-  const { horizonUrl, sorobanUrl, networkPassphrase } = override
+  const { horizonUrl, sorobanUrl, networkPassphrase, friendbotUrl } = override
   if (typeof horizonUrl !== "string" || horizonUrl.trim() === "") {
     throw new Error(
       "use-stellar: Invalid networkConfig — `horizonUrl` is required when providing a custom networkConfig. " +
@@ -48,5 +48,6 @@ export function resolveNetworkConfig(
     horizonUrl: horizonUrl.trim(),
     sorobanUrl: sorobanUrl.trim(),
     networkPassphrase: hasPassphrase ? networkPassphrase.trim() : builtIn!.networkPassphrase,
+    friendbotUrl: friendbotUrl?.trim() || builtIn?.friendbotUrl,
   }
 }

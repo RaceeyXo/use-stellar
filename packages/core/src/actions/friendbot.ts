@@ -27,23 +27,22 @@ export async function fundWithFriendbot(
       "VALIDATION_ERROR",
       "Invalid destination address. Must be a valid Ed25519 public key (starts with G)."
     )
-  const endpoint =
-    runtime.network === "testnet"
-      ? "https://friendbot.stellar.org"
-      : runtime.network === "futurenet"
-        ? "https://friendbot-futurenet.stellar.org"
-        : null
+  const endpoint = runtime.networkConfig.friendbotUrl
   if (!endpoint)
     throw createStellarError(
       "VALIDATION_ERROR",
-      `Friendbot is not supported on the ${runtime.network} network.`
+      `Friendbot is not configured for ${runtime.network}. Set networkConfig.friendbotUrl.`
     )
   try {
     const response = await fetch(`${endpoint}?addr=${encodeURIComponent(target)}`)
     if (!response.ok) {
-      if (response.status === 400)
+      const body = await response.text()
+      if (response.status === 400 && /already\s+(exists|funded)|createaccountalreadyexist/i.test(body)) {
         throw createStellarError("ALREADY_FUNDED", "Account already exists and is funded.")
-      throw new Error(`Friendbot failed with status ${response.status}: ${response.statusText}`)
+      }
+      throw new Error(
+        `Friendbot failed with status ${response.status}: ${body || response.statusText}`
+      )
     }
     runtime.queryStore.invalidate(
       accountKey(runtime.networkConfig.horizonUrl, runtime.network, target)
