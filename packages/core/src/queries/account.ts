@@ -33,7 +33,7 @@ export async function fetchAccount(
     } satisfies AccountInfo
   } catch (err) {
     if (options.signal?.aborted) throw err
-    const stellarError = toStellarError(err)
+    const stellarError = toStellarError(err, { notFoundCode: "ACCOUNT_NOT_FOUND" })
     throw stellarError ?? err
   }
 }
@@ -50,7 +50,7 @@ export async function fetchAccountExists(
     return { exists: true, reason: "exists" as const }
   } catch (err) {
     if (options.signal?.aborted) throw err
-    const stellarError = toStellarError(err)
+    const stellarError = toStellarError(err, { notFoundCode: "ACCOUNT_NOT_FOUND" })
     if (stellarError?.code === "ACCOUNT_NOT_FOUND") {
       return { exists: false, reason: "not_funded" as const }
     }

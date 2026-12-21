@@ -1,4 +1,4 @@
-import { TransactionBuilder, Operation, Asset as StellarAsset, Memo } from "@stellar/stellar-sdk"
+import { TransactionBuilder, Operation, Asset as StellarAsset } from "@stellar/stellar-sdk"
 import {
   getHorizonServer,
   isNativeAsset,
@@ -7,6 +7,7 @@ import {
   DEFAULT_TRANSACTION_TIMEOUT,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { buildMemo } from "../utils/memo"
 import { getWalletAdapter } from "../wallets"
 import {
   createStellarError,
@@ -22,7 +23,6 @@ import type {
   SendPaymentOptions,
   SendPaymentResult,
   Asset,
-  MemoInput,
   NetworkConfig,
   StellarNetwork,
   SubmissionPhase,
@@ -79,33 +79,6 @@ export function isPreflightError(error: unknown): boolean {
   return Boolean(
     error && typeof error === "object" && (error as { isPreflightError?: boolean }).isPreflightError
   )
-}
-
-/**
- * Builds the SDK memo for a {@link MemoInput}.
- *
- * A bare string stays a text memo, which is what it always meant. The tagged
- * forms exist because the type matters on the wire: an exchange that asks for
- * an id memo will not credit a text memo containing the same digits.
- */
-function buildMemo(memo: MemoInput): Memo {
-  if (typeof memo === "string") return Memo.text(memo)
-
-  switch (memo.type) {
-    case "text":
-      return Memo.text(memo.value)
-    case "id":
-      return Memo.id(memo.value)
-    case "hash":
-      return Memo.hash(memo.value)
-    case "return":
-      return Memo.return(memo.value)
-    default: {
-      // Exhaustive: a new MemoInput variant fails to compile here.
-      const unreachable: never = memo
-      throw createStellarError("INVALID_MEMO", `Unsupported memo: ${JSON.stringify(unreachable)}.`)
-    }
-  }
 }
 
 function toStellarAsset(asset: Asset): StellarAsset {

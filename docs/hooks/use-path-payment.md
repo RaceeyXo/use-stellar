@@ -125,6 +125,10 @@ function SwapButton({ destination }: { destination: string }) {
 
 `pathPayment(options)` takes one object. Which fields are required depends on `mode`.
 
+The optional `memo` accepts the same `MemoInput` as `useSendPayment`: a plain
+string (text memo), or a tagged `text`, `id`, `hash`, or `return` memo. Invalid
+values, including text longer than 28 UTF-8 bytes, reject with `INVALID_MEMO`.
+
 **`mode: "strictSend"`**
 
 | Parameter | Type | Required | Description |

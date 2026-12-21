@@ -1,4 +1,4 @@
-import { Asset as StellarAsset, Memo, Operation, TransactionBuilder } from "@stellar/stellar-sdk"
+import { Asset as StellarAsset, Operation, TransactionBuilder } from "@stellar/stellar-sdk"
 // From the module itself, not the "../cache" index: that index also re-exports
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
@@ -12,6 +12,7 @@ import {
   isNativeAsset,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { buildMemo } from "../utils/memo"
 import { getWalletAdapter } from "../wallets"
 import type {
   Asset,
@@ -234,7 +235,7 @@ export async function pathPayment(
     const builder = new TransactionBuilder(sourceAccount, { fee, networkPassphrase }).addOperation(
       operation
     )
-    if (options.memo) builder.addMemo(Memo.text(options.memo))
+    if (options.memo) builder.addMemo(buildMemo(options.memo))
     const transaction = builder
       .setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
       .build()

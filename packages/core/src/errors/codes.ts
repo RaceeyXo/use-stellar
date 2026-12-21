@@ -23,6 +23,7 @@ export const STELLAR_ERROR_CODES = {
   // ── Horizon / transaction ──────────────────────────────────────────────
   /** The requested account or resource does not exist on the ledger (404). */
   ACCOUNT_NOT_FOUND: "ACCOUNT_NOT_FOUND",
+  NOT_FOUND: "NOT_FOUND",
   /** The source account lacks the funds to complete the operation. */
   INSUFFICIENT_BALANCE: "INSUFFICIENT_BALANCE",
   /** The destination does not hold a trustline for the asset. */
@@ -46,6 +47,10 @@ export const STELLAR_ERROR_CODES = {
   LEDGER_OUT_OF_RETENTION: "LEDGER_OUT_OF_RETENTION",
   /** Horizon rate-limited the request (429). */
   RATE_LIMITED: "RATE_LIMITED",
+  AUTHORIZATION_REQUIRED: "AUTHORIZATION_REQUIRED",
+  PATH_NOT_FOUND: "PATH_NOT_FOUND",
+  OFFER_INVALID: "OFFER_INVALID",
+  ALREADY_EXISTS: "ALREADY_EXISTS",
 
   // ── Validation ─────────────────────────────────────────────────────────
   /** Caller-supplied input was invalid or the environment was unsupported. */
@@ -80,6 +85,7 @@ export const DEFAULT_ERROR_MESSAGES: Record<StellarErrorCode, string> = {
   WALLET_UNSUPPORTED: "This wallet is not supported by use-stellar.",
   SIGNING_FAILED: "The wallet could not sign the transaction.",
   ACCOUNT_NOT_FOUND: "The requested account or resource could not be found on the ledger.",
+  NOT_FOUND: "The requested Stellar resource could not be found.",
   INSUFFICIENT_BALANCE: "The account does not have sufficient funds to complete this transaction.",
   NO_TRUSTLINE: "The destination account does not trust the asset you are trying to send.",
   TRANSACTION_FAILED: "The transaction failed on the network.",
@@ -100,6 +106,10 @@ export const DEFAULT_ERROR_MESSAGES: Record<StellarErrorCode, string> = {
   LEDGER_OUT_OF_RETENTION:
     "The requested start ledger is older than this RPC server retains. Use a more recent ledger, or an archival RPC provider.",
   RATE_LIMITED: "Too many requests were sent to Horizon. Please slow down and try again.",
+  AUTHORIZATION_REQUIRED: "The account is not authorized for this operation.",
+  PATH_NOT_FOUND: "No payment path or sufficient offers are currently available.",
+  OFFER_INVALID: "The offer is invalid or would cross another offer from the same account.",
+  ALREADY_EXISTS: "The requested ledger entry already exists.",
   VALIDATION_ERROR: "The provided input is invalid.",
   INVALID_MEMO: "The memo is invalid. Check the memo type and its length/format.",
   MEMO_REQUIRED: "The destination account requires a memo. Add one before sending.",

@@ -1127,7 +1127,7 @@ export type PathPaymentOptions = FeeOptions &
         destMin: string
         /** Intermediate hops from `usePaymentPaths`. Empty means direct. */
         path?: Asset[]
-        memo?: string
+        memo?: MemoInput
         sendMax?: never
         destAmount?: never
       }
@@ -1142,7 +1142,7 @@ export type PathPaymentOptions = FeeOptions &
         destAmount: string
         /** Intermediate hops from `usePaymentPaths`. Empty means direct. */
         path?: Asset[]
-        memo?: string
+        memo?: MemoInput
         sendAmount?: never
         destMin?: never
       }

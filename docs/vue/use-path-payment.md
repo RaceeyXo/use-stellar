@@ -51,6 +51,9 @@ async function swap(): Promise<void> {
 
 `pathPayment(options)` accepts a discriminated union. The selected mode controls which amount and slippage bound are required.
 
+`memo` may be a plain text string or a tagged `text`, `id`, `hash`, or `return`
+memo. Invalid memo values reject with `INVALID_MEMO` before submission.
+
 | Parameter       | Strict send    | Strict receive    | Description                                                                            |
 | --------------- | -------------- | ----------------- | -------------------------------------------------------------------------------------- |
 | `mode`          | `"strictSend"` | `"strictReceive"` | Chooses which side of the conversion is exact.                                         |

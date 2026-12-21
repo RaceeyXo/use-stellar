@@ -230,6 +230,10 @@ not the message, because messages may become more specific.
 | `WALLET_UNSUPPORTED` | The selected wallet adapter is not supported. | Choose a registered wallet adapter such as Freighter. |
 | `SIGNING_FAILED` | The wallet could not sign the transaction. | Check the wallet state and approve the testnet signing request again. |
 | `ACCOUNT_NOT_FOUND` | The account is not funded on testnet or the address is wrong. | Verify the address. Fund new testnet accounts with Friendbot before fetching them. |
+| `NOT_FOUND` | A non-account Horizon resource such as a pool or offer is missing. | Refresh the resource identifier instead of prompting the user to fund an account. |
+| `AUTHORIZATION_REQUIRED` | The account or trustline is not authorized for the operation. | Ask the issuer or account signer to authorize it. |
+| `PATH_NOT_FOUND` | No sufficient offers or payment path is currently available. | Refresh paths or adjust the amount/slippage bound. |
+| `OFFER_INVALID` | An offer crosses itself or is otherwise invalid. | Adjust or cancel the conflicting offer. |
 | `ASSET_NOT_FOUND` | The requested asset does not exist for the issuer on testnet. | Verify the asset code and issuer. |
 | `INSUFFICIENT_BALANCE` | The source account cannot cover the amount, fee, or Stellar base reserve. | Add test XLM, reduce the payment amount, and leave enough balance for the reserve and transaction fee. |
 | `NO_TRUSTLINE` | The destination does not trust the issued asset. | Add the asset trustline to the destination account on testnet before sending the asset. |

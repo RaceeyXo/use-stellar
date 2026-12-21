@@ -27,7 +27,7 @@ export async function fetchClaimableBalance(
     }))
   } catch (err) {
     if (options.signal?.aborted) throw err
-    const stellarError = toStellarError(err)
+    const stellarError = toStellarError(err, { notFoundCode: "ACCOUNT_NOT_FOUND" })
     // A 404 means the account has no claimable balances — treat as empty
     if (stellarError?.code === "ACCOUNT_NOT_FOUND") {
       return []
