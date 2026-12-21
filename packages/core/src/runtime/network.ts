@@ -1,6 +1,17 @@
 import type { CustomNetworkConfig, NetworkConfig, StellarNetwork } from "../types"
 import { NETWORK_CONFIGS } from "../types"
 
+/** Return the configured RPC URL or fail only when a Soroban feature is used. */
+export function requireSorobanUrl(
+  config: Pick<NetworkConfig, "sorobanUrl"> & { network?: string }
+): string {
+  if (config.sorobanUrl) return config.sorobanUrl
+  throw new Error(
+    `use-stellar: ${config.network ?? "this network"} has no default Soroban RPC endpoint. ` +
+      "Pass networkConfig.sorobanUrl to StellarProvider before using Soroban hooks."
+  )
+}
+
 /** Resolve built-in or custom network settings without framework dependencies. */
 export function resolveNetworkConfig(
   network: StellarNetwork,

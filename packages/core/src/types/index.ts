@@ -25,7 +25,7 @@ export type StellarNetwork = "testnet" | "mainnet" | "futurenet" | "custom"
 export interface NetworkConfig {
   network: StellarNetwork
   horizonUrl: string
-  sorobanUrl: string
+  sorobanUrl?: string
   networkPassphrase: string
 }
 
@@ -241,7 +241,6 @@ export const NETWORK_CONFIGS: Record<Exclude<StellarNetwork, "custom">, NetworkC
   mainnet: {
     network: "mainnet",
     horizonUrl: "https://horizon.stellar.org",
-    sorobanUrl: "https://soroban.stellar.org",
     networkPassphrase: NETWORK_PASSPHRASES.mainnet,
   },
   futurenet: {
@@ -597,6 +596,8 @@ export interface StellarContextValue {
   networkConfig: NetworkConfig
   wallet: WalletState
   setWallet: Dispatch<SetStateAction<WalletState>>
+  walletController: import("../runtime/walletConnection").WalletConnectionController
+  restoredWallet: WalletType | null
   /** Fully-resolved autoconnect options. `enabled` is `false` unless opted in. */
   autoConnect: Required<AutoConnectOptions>
   /** Shared query/cache store. All fetching hooks read and write through this. */

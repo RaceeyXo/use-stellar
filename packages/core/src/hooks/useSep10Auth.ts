@@ -26,20 +26,22 @@ export function useSep10Auth({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const operation = useRef(0)
-  const identity = useRef({ address: runtime.wallet.address, network: runtime.network })
-
   useEffect(() => {
-    if (
-      identity.current.address === runtime.wallet.address &&
-      identity.current.network === runtime.network
-    )
-      return
-    identity.current = { address: runtime.wallet.address, network: runtime.network }
-    setToken(null)
     setError(null)
     operation.current += 1
-    if (persist && isBrowser()) localStorage.removeItem(storageKey)
-  }, [runtime.wallet.address, runtime.network, persist, storageKey])
+    if (!persist || !isBrowser() || !resolvedAccount) {
+      setToken(null)
+      return
+    }
+    const saved = localStorage.getItem(storageKey)
+    const expiry = saved ? decodeSep10Expiry(saved) : null
+    if (saved && expiry && expiry <= new Date()) {
+      localStorage.removeItem(storageKey)
+      setToken(null)
+      return
+    }
+    setToken(saved)
+  }, [persist, resolvedAccount, storageKey])
 
   const authenticate = useCallback(async () => {
     const id = ++operation.current
