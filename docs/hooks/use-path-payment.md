@@ -20,10 +20,10 @@ You send USDC, the recipient receives EURC, and the network routes the conversio
 
 There are two modes, and the difference is which side is pinned:
 
-| Mode | You pin | You bound | Operation |
-| :--- | :--- | :--- | :--- |
-| `strictSend` | `sendAmount` — exactly what leaves your account | `destMin` — the least the recipient will accept | `pathPaymentStrictSend` |
-| `strictReceive` | `destAmount` — exactly what arrives | `sendMax` — the most you will spend | `pathPaymentStrictReceive` |
+| Mode            | You pin                                         | You bound                                       | Operation                  |
+| :-------------- | :---------------------------------------------- | :---------------------------------------------- | :------------------------- |
+| `strictSend`    | `sendAmount` — exactly what leaves your account | `destMin` — the least the recipient will accept | `pathPaymentStrictSend`    |
+| `strictReceive` | `destAmount` — exactly what arrives             | `sendMax` — the most you will spend             | `pathPaymentStrictReceive` |
 
 ## Slippage: read this before you ship
 
@@ -131,37 +131,37 @@ values, including text longer than 28 UTF-8 bytes, reject with `INVALID_MEMO`.
 
 **`mode: "strictSend"`**
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `destination` | `string` | Yes | The recipient's Stellar address. |
-| `sendAsset` | `Asset` | Yes | The asset leaving your account. |
-| `sendAmount` | `string` | Yes | Exactly what leaves your account. |
-| `destAsset` | `Asset` | Yes | The asset the recipient receives. |
-| `destMin` | `string` | **Yes** | The least the recipient will accept. Your slippage bound. |
-| `path` | `Asset[]` | No | Intermediate hops from `usePaymentPaths`. Empty means direct. |
-| `memo` | `string` | No | An optional text memo. |
+| Parameter     | Type        | Required | Description                                                                          |
+| :------------ | :---------- | :------- | :----------------------------------------------------------------------------------- |
+| `destination` | `string`    | Yes      | The recipient's Stellar address.                                                     |
+| `sendAsset`   | `Asset`     | Yes      | The asset leaving your account.                                                      |
+| `sendAmount`  | `string`    | Yes      | Exactly what leaves your account.                                                    |
+| `destAsset`   | `Asset`     | Yes      | The asset the recipient receives.                                                    |
+| `destMin`     | `string`    | **Yes**  | The least the recipient will accept. Your slippage bound.                            |
+| `path`        | `Asset[]`   | No       | Intermediate hops from `usePaymentPaths`. Empty means direct.                        |
+| `memo`        | `MemoInput` | No       | An optional memo: a string (text) or a tagged `text`, `id`, `hash` or `return` memo. |
 
 **`mode: "strictReceive"`**
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `destination` | `string` | Yes | The recipient's Stellar address. |
-| `sendAsset` | `Asset` | Yes | The asset leaving your account. |
-| `sendMax` | `string` | **Yes** | The most you will spend. Your slippage bound. |
-| `destAsset` | `Asset` | Yes | The asset the recipient receives. |
-| `destAmount` | `string` | Yes | Exactly what arrives. |
-| `path` | `Asset[]` | No | Intermediate hops from `usePaymentPaths`. Empty means direct. |
-| `memo` | `string` | No | An optional text memo. |
+| Parameter     | Type        | Required | Description                                                                          |
+| :------------ | :---------- | :------- | :----------------------------------------------------------------------------------- |
+| `destination` | `string`    | Yes      | The recipient's Stellar address.                                                     |
+| `sendAsset`   | `Asset`     | Yes      | The asset leaving your account.                                                      |
+| `sendMax`     | `string`    | **Yes**  | The most you will spend. Your slippage bound.                                        |
+| `destAsset`   | `Asset`     | Yes      | The asset the recipient receives.                                                    |
+| `destAmount`  | `string`    | Yes      | Exactly what arrives.                                                                |
+| `path`        | `Asset[]`   | No       | Intermediate hops from `usePaymentPaths`. Empty means direct.                        |
+| `memo`        | `MemoInput` | No       | An optional memo: a string (text) or a tagged `text`, `id`, `hash` or `return` memo. |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `pathPayment` | `(options) => Promise<TransactionResult>` | Builds, signs, and submits the swap. |
-| `loading` | `boolean` | `true` while the transaction is in flight. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `result` | `TransactionResult \| null` | The outcome of the last successful submission. |
-| `reset` | `() => void` | Clears `error` and `result`. |
+| Property      | Type                                      | Description                                    |
+| :------------ | :---------------------------------------- | :--------------------------------------------- |
+| `pathPayment` | `(options) => Promise<TransactionResult>` | Builds, signs, and submits the swap.           |
+| `loading`     | `boolean`                                 | `true` while the transaction is in flight.     |
+| `error`       | `StellarError \| null`                    | The failure, or `null`.                        |
+| `result`      | `TransactionResult \| null`               | The outcome of the last successful submission. |
+| `reset`       | `() => void`                              | Clears `error` and `result`.                   |
 
 ## An empty path means direct
 
@@ -310,7 +310,7 @@ type PathPaymentOptions =
       destAsset: Asset
       destMin: string
       path?: Asset[]
-      memo?: string
+      memo?: MemoInput
     }
   | {
       mode: "strictReceive"
@@ -320,7 +320,7 @@ type PathPaymentOptions =
       destAsset: Asset
       destAmount: string
       path?: Asset[]
-      memo?: string
+      memo?: MemoInput
     }
 
 interface UsePathPaymentReturn {
@@ -334,14 +334,14 @@ interface UsePathPaymentReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `"The rate moved past your slippage bound (op_under_dest_min)."` | The book moved; the recipient would have received less than `destMin`. Nothing was sent. | Re-fetch the path, recompute `destMin`, submit again. |
-| `"The rate moved past your slippage bound (op_over_source_max)."` | The book moved; the swap would have cost more than `sendMax`. Nothing was sent. | Re-fetch the path, recompute `sendMax`, submit again. |
-| `'usePathPayment: "strictSend" requires `destMin` ...'` | The slippage bound was omitted. | Pass a bound derived from a fresh quote. |
-| `"Wallet not connected. Call connect() first."` | No wallet is connected. | Call `connect()` from `useWallet`. |
-| `"Network mismatch: Provider is on testnet but wallet is on mainnet."` | The wallet is on a different network. | Switch networks in the wallet, or call `refreshWalletNetwork()`. |
-| `"The destination account does not trust the asset ..."` | The recipient has no trustline for `destAsset`. | The recipient must add a trustline first. |
+| Error message                                                          | Cause                                                                                    | Fix                                                              |
+| :--------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `"The rate moved past your slippage bound (op_under_dest_min)."`       | The book moved; the recipient would have received less than `destMin`. Nothing was sent. | Re-fetch the path, recompute `destMin`, submit again.            |
+| `"The rate moved past your slippage bound (op_over_source_max)."`      | The book moved; the swap would have cost more than `sendMax`. Nothing was sent.          | Re-fetch the path, recompute `sendMax`, submit again.            |
+| `'usePathPayment: "strictSend" requires `destMin` ...'`                | The slippage bound was omitted.                                                          | Pass a bound derived from a fresh quote.                         |
+| `"Wallet not connected. Call connect() first."`                        | No wallet is connected.                                                                  | Call `connect()` from `useWallet`.                               |
+| `"Network mismatch: Provider is on testnet but wallet is on mainnet."` | The wallet is on a different network.                                                    | Switch networks in the wallet, or call `refreshWalletNetwork()`. |
+| `"The destination account does not trust the asset ..."`               | The recipient has no trustline for `destAsset`.                                          | The recipient must add a trustline first.                        |
 
 ## Notes
 

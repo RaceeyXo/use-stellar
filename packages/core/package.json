@@ -156,7 +156,7 @@
     {
       "name": "React-free core without wallet SDKs",
       "path": "dist/core.mjs",
-      "limit": "20 kB",
+      "limit": "21 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]

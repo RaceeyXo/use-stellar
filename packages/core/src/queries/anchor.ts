@@ -74,7 +74,9 @@ export async function fetchAnchorInfo(
       }, timeout)
       controller.signal.addEventListener("abort", () => {
         clearTimeout(timeoutId)
-        reject(createStellarError("NETWORK_ERROR", "stellar.toml fetch was aborted"))
+        // A real AbortError, so toStellarError treats it as a cancellation.
+        // (The timeout path has already rejected with NETWORK_ERROR.)
+        reject(Object.assign(new Error("stellar.toml fetch was aborted"), { name: "AbortError" }))
       })
     })
 

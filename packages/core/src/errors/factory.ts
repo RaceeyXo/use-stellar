@@ -144,7 +144,8 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
   if (transaction === "tx_insufficient_fee") return "FEE_TOO_LOW"
   if (transaction === "tx_too_late") return "TX_TIMEOUT"
   if (transaction === "tx_no_source_account") return "ACCOUNT_NOT_FOUND"
-  if (transaction === "tx_bad_auth") return "AUTHORIZATION_REQUIRED"
+  // Missing or invalid signatures, often from signing for another network.
+  if (transaction === "tx_bad_auth") return "SIGNING_FAILED"
 
   // Anything else that is not a success is a failure we cannot name further.
   if (transaction && transaction !== "tx_success") return "TRANSACTION_FAILED"
@@ -162,9 +163,7 @@ export function isAbortError(error: unknown): boolean {
 
   const value = error as { name?: unknown; code?: unknown }
   return (
-    value.name === "AbortError" ||
-    value.name === "CanceledError" ||
-    value.code === "ERR_CANCELED"
+    value.name === "AbortError" || value.name === "CanceledError" || value.code === "ERR_CANCELED"
   )
 }
 
@@ -172,13 +171,13 @@ export function isAbortError(error: unknown): boolean {
  * Normalize any thrown value into a typed {@link StellarError}.
  *
  * Mapping precedence (most specific first):
- *  0. Abort errors → return null (a deliberate abort is not an error).
- *  1. Already a `StellarError` → returned unchanged.
- *  2. Abort error → returns `null` (deliberate cancellation, not an error).
+ *  1. Already a `StellarError` (or a wallet adapter error) → returned typed,
+ *     even when its message mentions an abort.
+ *  2. Abort error, by `name` or cancel code, never by message → `null`.
  *  3. HTTP 504 Gateway Timeout → returns `TX_TIMEOUT` with transaction hash.
  *  4. Horizon `result_codes` — operation codes first, then transaction codes.
  *  5. Horizon problem-details `type` URI (RFC 7807).
- *  6. HTTP status codes (`429` → rate limited, `404` → not found, `5xx`).
+ *  6. HTTP status codes (`429` → rate limited, `404` → `options.notFoundCode`, `5xx`).
  *  7. Wallet message heuristics, anchored to phrases wallets actually emit.
  *  8. Transport/network failure heuristics.
  *  9. Fallback `UNKNOWN`, preserving the original message.
@@ -191,10 +190,17 @@ export function isAbortError(error: unknown): boolean {
  */
 export function toStellarError(
   error: unknown,
-  options: { notFoundCode?: StellarErrorCode } = {}
+  options: {
+    /**
+     * The code for a 404. Defaults to `ACCOUNT_NOT_FOUND`, since most Horizon
+     * lookups are scoped to an account; a query for a pool, an offer or
+     * another resource passes `NOT_FOUND`.
+     */
+    notFoundCode?: StellarErrorCode
+  } = {}
 ): StellarError | null {
-  // 0. Abort errors are not errors — they're deliberate cancellations.
-  // Pass through typed errors before testing cancellation markers.
+  // 1. Pass through typed errors first: a typed error whose message happens
+  //    to mention an abort is still a real failure.
   if (error instanceof StellarError) {
     return error
   }
@@ -244,7 +250,7 @@ export function toStellarError(
   }
 
   // 5. Problem-details type URI — stable across message rewordings and locales.
-  const notFoundCode = options.notFoundCode ?? "NOT_FOUND"
+  const notFoundCode = options.notFoundCode ?? "ACCOUNT_NOT_FOUND"
   const problemCode = fromProblemType(getProblemType(response), notFoundCode)
   if (problemCode) {
     return createStellarError(problemCode, undefined, { raw: error })

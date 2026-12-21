@@ -60,7 +60,7 @@ describe("queries/liquidityPool", () => {
   })
 
   it.each([
-    [NOT_FOUND, "ACCOUNT_NOT_FOUND"],
+    [NOT_FOUND, "NOT_FOUND"],
     [RATE_LIMIT_EXCEEDED, "RATE_LIMITED"],
   ])("maps Horizon errors to the same codes as the React hook (%#)", async (body, code) => {
     MOCK_CALL.mockRejectedValueOnce(horizonError(body))

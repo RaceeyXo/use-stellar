@@ -1,4 +1,9 @@
-import { Operation, Asset as SdkAsset, TransactionBuilder } from "@stellar/stellar-sdk"
+import {
+  Operation,
+  Asset as SdkAsset,
+  TransactionBuilder,
+  type Horizon,
+} from "@stellar/stellar-sdk"
 import {
   getHorizonServer,
   DEFAULT_TRANSACTION_TIMEOUT,
@@ -176,7 +181,13 @@ export async function cancelOffer(
   guard(runtime)
   try {
     const server = getHorizonServer(runtime.networkConfig)
-    const offer = await server.offers().offer(offerId).call()
+    let offer: Horizon.ServerApi.OfferRecord
+    try {
+      offer = await server.offers().offer(offerId).call()
+    } catch (lookup) {
+      // A 404 here means the offer is gone, not the account.
+      throw toStellarError(lookup, { notFoundCode: "NOT_FOUND" }) ?? lookup
+    }
     const selling: Asset =
       offer.selling.asset_type === "native"
         ? "XLM"

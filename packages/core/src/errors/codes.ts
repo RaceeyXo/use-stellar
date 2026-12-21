@@ -23,10 +23,11 @@ export const STELLAR_ERROR_CODES = {
   // ── Horizon / transaction ──────────────────────────────────────────────
   /** The requested account or resource does not exist on the ledger (404). */
   ACCOUNT_NOT_FOUND: "ACCOUNT_NOT_FOUND",
+  /** A resource that is not an account, such as a liquidity pool or an offer, does not exist (404). */
   NOT_FOUND: "NOT_FOUND",
   /** The source account lacks the funds to complete the operation. */
   INSUFFICIENT_BALANCE: "INSUFFICIENT_BALANCE",
-  /** The destination does not hold a trustline for the asset. */
+  /** An account in the transaction (usually the destination) does not hold a trustline for the asset. */
   NO_TRUSTLINE: "NO_TRUSTLINE",
   /** The transaction was submitted but failed on the network. */
   TRANSACTION_FAILED: "TRANSACTION_FAILED",
@@ -47,9 +48,13 @@ export const STELLAR_ERROR_CODES = {
   LEDGER_OUT_OF_RETENTION: "LEDGER_OUT_OF_RETENTION",
   /** Horizon rate-limited the request (429). */
   RATE_LIMITED: "RATE_LIMITED",
+  /** The issuer has not authorized the account to hold or send the asset (`op_not_authorized`). */
   AUTHORIZATION_REQUIRED: "AUTHORIZATION_REQUIRED",
+  /** The order book cannot fill the payment within its bounds (`op_too_few_offers`). */
   PATH_NOT_FOUND: "PATH_NOT_FOUND",
+  /** The offer would cross another offer from the same account (`op_cross_self`). */
   OFFER_INVALID: "OFFER_INVALID",
+  /** The ledger entry being created already exists (`op_already_exists`). */
   ALREADY_EXISTS: "ALREADY_EXISTS",
 
   // ── Validation ─────────────────────────────────────────────────────────
@@ -87,7 +92,8 @@ export const DEFAULT_ERROR_MESSAGES: Record<StellarErrorCode, string> = {
   ACCOUNT_NOT_FOUND: "The requested account or resource could not be found on the ledger.",
   NOT_FOUND: "The requested Stellar resource could not be found.",
   INSUFFICIENT_BALANCE: "The account does not have sufficient funds to complete this transaction.",
-  NO_TRUSTLINE: "The destination account does not trust the asset you are trying to send.",
+  NO_TRUSTLINE:
+    "An account in this transaction does not trust the asset. Add a trustline for it first.",
   TRANSACTION_FAILED: "The transaction failed on the network.",
   ALREADY_FUNDED: "This account is already funded on the test network.",
   DESTINATION_NOT_FOUND:
@@ -106,7 +112,7 @@ export const DEFAULT_ERROR_MESSAGES: Record<StellarErrorCode, string> = {
   LEDGER_OUT_OF_RETENTION:
     "The requested start ledger is older than this RPC server retains. Use a more recent ledger, or an archival RPC provider.",
   RATE_LIMITED: "Too many requests were sent to Horizon. Please slow down and try again.",
-  AUTHORIZATION_REQUIRED: "The account is not authorized for this operation.",
+  AUTHORIZATION_REQUIRED: "The asset's issuer has not authorized this account for the asset.",
   PATH_NOT_FOUND: "No payment path or sufficient offers are currently available.",
   OFFER_INVALID: "The offer is invalid or would cross another offer from the same account.",
   ALREADY_EXISTS: "The requested ledger entry already exists.",

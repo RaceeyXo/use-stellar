@@ -65,7 +65,7 @@ memo. Invalid memo values reject with `INVALID_MEMO` before submission.
 | `destMin`       | Required       | Not accepted      | The minimum amount to receive. This is the strict-send slippage bound.                 |
 | `destAmount`    | Not accepted   | Required          | The exact amount the recipient receives.                                               |
 | `path`          | Optional       | Optional          | Intermediate assets from a fresh path quote. An empty array means a direct conversion. |
-| `memo`          | Optional       | Optional          | A text memo.                                                                           |
+| `memo`          | Optional       | Optional          | A `MemoInput`: a text string or a tagged `text`, `id`, `hash` or `return` memo.        |
 | `fee`           | Optional       | Optional          | An exact positive fee in stroops.                                                      |
 | `feeMultiplier` | Optional       | Optional          | Multiplies Horizon's current base fee.                                                 |
 
@@ -181,7 +181,7 @@ type PathPaymentOptions =
       destAsset: Asset
       destMin: string
       path?: Asset[]
-      memo?: string
+      memo?: MemoInput
     }
   | {
       mode: "strictReceive"
@@ -191,7 +191,7 @@ type PathPaymentOptions =
       destAsset: Asset
       destAmount: string
       path?: Asset[]
-      memo?: string
+      memo?: MemoInput
     }
 
 interface UsePathPaymentReturn {

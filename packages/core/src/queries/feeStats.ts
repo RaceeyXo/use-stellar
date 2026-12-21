@@ -94,7 +94,8 @@ export async function fetchFeeStats(
   try {
     const server = getHorizonServer(networkConfig)
     const raw = await server.feeStats()
-    if (options.signal?.aborted) throw new Error("Aborted")
+    if (options.signal?.aborted)
+      throw Object.assign(new Error("Fee stats request was aborted"), { name: "AbortError" })
     return parseFeeStats(raw)
   } catch (err) {
     if (options.signal?.aborted) throw err
