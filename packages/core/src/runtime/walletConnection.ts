@@ -38,15 +38,7 @@ async function resolveWalletNetwork(adapter: WalletAdapter, network: StellarNetw
   return { walletNetwork: state.network, walletNetworkPassphrase: state.networkPassphrase }
 }
 
-export function assertWalletNetwork(network: StellarNetwork, wallet: WalletState): void {
-  if (wallet.walletNetwork && wallet.walletNetwork !== network) {
-    throw createStellarError(
-      "WRONG_NETWORK",
-      `Network mismatch: Provider is on ${network} but wallet is on ${wallet.walletNetwork}. ` +
-        `Switch your wallet to ${network} or call refreshWalletNetwork() to update.`
-    )
-  }
-}
+export { assertWalletNetwork } from "./network"
 
 export function createWalletConnectionController(
   getOptions: () => WalletConnectionOptions,

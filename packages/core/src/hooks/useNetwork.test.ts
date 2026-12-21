@@ -44,7 +44,8 @@ describe("useNetwork", () => {
       const { result } = renderHook(() => useNetwork(), { wrapper: createWrapper("mainnet") })
 
       expect(result.current.networkConfig.horizonUrl).toBe("https://horizon.stellar.org")
-      expect(result.current.networkConfig.sorobanUrl).toBe("https://soroban.stellar.org")
+      // #544: no mainnet RPC default; soroban.stellar.org is not an RPC endpoint.
+      expect(result.current.networkConfig.sorobanUrl).toBeUndefined()
     })
   })
 

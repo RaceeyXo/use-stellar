@@ -1,4 +1,5 @@
 import { TransactionBuilder, Operation, StrKey } from "@stellar/stellar-sdk"
+import { assertWalletNetwork } from "../runtime/network"
 import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, isStellarError, toStellarError } from "../errors"
@@ -32,9 +33,7 @@ export async function createAccount(
     if (!wallet.connected || !wallet.address || !wallet.wallet) {
       throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected")
     }
-    if (wallet.walletNetwork && wallet.walletNetwork !== network) {
-      throw createStellarError("WRONG_NETWORK", "Network mismatch")
-    }
+    assertWalletNetwork(network, wallet)
     // Fail fast offline — a signed transaction is never queued for later.
     if (!onlineManager.isOnline()) throw offlineError()
 

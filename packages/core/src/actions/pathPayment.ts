@@ -14,7 +14,7 @@ import {
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { buildMemo } from "../utils/memo"
 import { getWalletAdapter } from "../wallets"
-import { assertWalletNetwork } from "../runtime/walletConnection"
+import { assertWalletNetwork } from "../runtime/network"
 import type {
   Asset,
   NetworkConfig,

@@ -12,7 +12,7 @@ import { createStellarError, toStellarError, toSubmissionError } from "../errors
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
 import { accountKey } from "../cache/keys"
-import { assertWalletNetwork } from "../runtime/walletConnection"
+import { assertWalletNetwork } from "../runtime/network"
 import type {
   AddTrustlineOptions,
   TransactionResult,

@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react"
+import { assertWalletNetwork } from "../runtime/network"
 import { useStellarContext } from "../context/StellarProvider"
 import { canSignTransactions } from "../utils"
 import { createStellarError } from "../errors"
@@ -69,13 +70,7 @@ export function useSendPayment(): UseSendPaymentReturn {
       }
 
       // Check for network mismatch
-      if (wallet.walletNetwork && wallet.network !== wallet.walletNetwork) {
-        throw createStellarError(
-          "WRONG_NETWORK",
-          `Network mismatch: Provider is on ${wallet.network} but wallet is on ${wallet.walletNetwork}. ` +
-            `Switch your wallet to ${wallet.network} or call refreshWalletNetwork() to update.`
-        )
-      }
+      assertWalletNetwork(network, wallet)
 
       // Fail fast offline — a signed payment is never queued for later.
       if (!onlineManager.isOnline()) throw offlineError()

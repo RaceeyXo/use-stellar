@@ -1,15 +1,50 @@
-import type { CustomNetworkConfig, NetworkConfig, StellarNetwork } from "../types"
+import type { CustomNetworkConfig, NetworkConfig, StellarNetwork, WalletState } from "../types"
 import { NETWORK_CONFIGS } from "../types"
+import { createStellarError } from "../errors"
 
-/** Return the configured RPC URL or fail only when a Soroban feature is used. */
+/** Where to pick an RPC provider for networks with no default. */
+export const RPC_PROVIDERS_URL = "https://developers.stellar.org/docs/data/apis/rpc/providers"
+
+/**
+ * The Soroban RPC URL for this network config.
+ *
+ * Mainnet ships no default RPC URL, so Horizon-only apps need no extra config
+ * and Soroban features fail with an error that says what to set.
+ *
+ * @throws {StellarError} `VALIDATION_ERROR` when no RPC URL is configured.
+ */
 export function requireSorobanUrl(
   config: Pick<NetworkConfig, "sorobanUrl"> & { network?: string }
 ): string {
   if (config.sorobanUrl) return config.sorobanUrl
-  throw new Error(
-    `use-stellar: ${config.network ?? "this network"} has no default Soroban RPC endpoint. ` +
-      "Pass networkConfig.sorobanUrl to StellarProvider before using Soroban hooks."
+  throw createStellarError(
+    "VALIDATION_ERROR",
+    `No Soroban RPC URL is configured for ${config.network ?? "this network"}. ` +
+      "Set networkConfig.sorobanUrl on StellarProvider (or the Vue plugin) to an RPC " +
+      `provider's URL. Providers: ${RPC_PROVIDERS_URL}`
   )
+}
+
+/**
+ * The one network check for write actions: the provider's network is the
+ * source of truth, compared with the network the wallet reports.
+ *
+ * `wallet.network` is not used: it records the network at connect time and
+ * goes stale when the app switches networks.
+ *
+ * @throws {StellarError} `WRONG_NETWORK` when the wallet is on another network.
+ */
+export function assertWalletNetwork(
+  network: StellarNetwork,
+  wallet: Pick<WalletState, "walletNetwork">
+): void {
+  if (wallet.walletNetwork && wallet.walletNetwork !== network) {
+    throw createStellarError(
+      "WRONG_NETWORK",
+      `Network mismatch: the app is on ${network} but the wallet is on ${wallet.walletNetwork}. ` +
+        `Switch your wallet to ${network}, then call refreshWalletNetwork().`
+    )
+  }
 }
 
 /** Resolve built-in or custom network settings without framework dependencies. */

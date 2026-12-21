@@ -1726,7 +1726,7 @@ const { network, networkConfig, isTestnet, isMainnet } = useNetwork();
 | Network | Horizon URL | Soroban RPC URL |
 |---|---|---|
 | testnet | `https://horizon-testnet.stellar.org` | `https://soroban-testnet.stellar.org` |
-| mainnet | `https://horizon.stellar.org` | `https://soroban.stellar.org` |
+| mainnet | `https://horizon.stellar.org` | none (set `networkConfig.sorobanUrl`) |
 
 ---
 

@@ -39,7 +39,7 @@ export interface ParityRow {
   /** The cache key both frameworks must use, for queries. Actions have none. */
   queryKey?: (network: {
     horizonUrl: string
-    sorobanUrl: string
+    sorobanUrl?: string
     network: string
   }) => readonly unknown[]
   /** Calls the React hook (inside `renderHook`) and projects its state. */

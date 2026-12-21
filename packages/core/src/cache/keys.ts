@@ -133,7 +133,7 @@ export function tradesKey(
  * than through `scValToNative`, so the two must not share a cache entry.
  */
 export function sorobanContractKey(
-  sorobanUrl: string,
+  sorobanUrl: string | undefined,
   network: string,
   contractId: string,
   method: string,
@@ -143,7 +143,7 @@ export function sorobanContractKey(
 ): readonly unknown[] {
   return [
     "sorobanContract",
-    sorobanUrl,
+    sorobanUrl ?? null,
     network,
     contractId,
     method,

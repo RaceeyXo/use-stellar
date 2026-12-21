@@ -39,7 +39,7 @@ The `network` prop controls which Stellar network environment the hooks connect 
 The `network` prop accepts the following values:
 
 - `"testnet"` — Connects to the public Stellar Development Foundation (SDF) test network. It uses the pre-configured endpoints `https://horizon-testnet.stellar.org` and `https://soroban-testnet.stellar.org`.
-- `"mainnet"` — Connects to the public Stellar production network. It uses the pre-configured endpoints `https://horizon.stellar.org` and `https://soroban.stellar.org`.
+- `"mainnet"` — Connects to the public Stellar production network. It uses `https://horizon.stellar.org` and has no default Soroban RPC URL: Horizon hooks work as-is, and Soroban hooks need `networkConfig.sorobanUrl` set to a provider from the [RPC providers list](https://developers.stellar.org/docs/data/apis/rpc/providers). See [Networks](../guides/networks.md).
 
 ### Default Behavior
 

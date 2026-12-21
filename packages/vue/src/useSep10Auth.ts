@@ -38,14 +38,27 @@ export interface UseSep10AuthReturn {
 
 export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
   const runtime = useStellarRuntime()
-  const token = shallowRef<string | null>(null),
+  // The token is kept with the identity it was issued for. A switch of
+  // account, network or anchor hides it at once, so one account's token is
+  // never reported for another.
+  const identity = () =>
+    [
+      toValue(options.homeDomain),
+      toValue(options.account) || runtime.wallet.address,
+      runtime.network,
+    ].join("|")
+  const session = shallowRef<{ identity: string; token: string } | null>(null),
     error = shallowRef<StellarError | null>(null)
+  const token = computed(() =>
+    session.value && session.value.identity === identity() ? session.value.token : null
+  )
   const loading = ref(false)
   let operation = 0,
     disposed = false
   async function authenticate() {
     if (!onlineManager.isOnline()) throw offlineError()
     const id = ++operation
+    const issuedFor = identity()
     loading.value = true
     error.value = null
     try {
@@ -56,7 +69,7 @@ export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
         clientDomain: toValue(options.clientDomain),
         signClientDomain: options.signClientDomain,
       })
-      if (!disposed && id === operation) token.value = result
+      if (!disposed && id === operation) session.value = { identity: issuedFor, token: result }
       return result
     } catch (cause) {
       if (!disposed && id === operation) error.value = toStellarError(cause)
@@ -67,7 +80,7 @@ export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
   }
   const logout = () => {
     operation += 1
-    token.value = null
+    session.value = null
     error.value = null
     loading.value = false
   }
@@ -77,7 +90,7 @@ export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
   })
   const expiresAt = computed(() => (token.value ? decodeSep10Expiry(token.value) : null))
   return {
-    token: computed(() => token.value),
+    token,
     expiresAt,
     authenticated: computed(() =>
       Boolean(token.value && (!expiresAt.value || expiresAt.value > new Date()))

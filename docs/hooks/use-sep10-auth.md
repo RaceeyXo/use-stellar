@@ -11,7 +11,18 @@ It enforces a strict validation lifecycle:
 5. **Client domain signature** (optional): if `clientDomain` is set, passes the wallet-signed challenge to `signClientDomain` and checks what it returns.
 6. **Submit**: Exchanges the signed challenge for a JWT.
 
-By default, the token is held in-memory and cleared immediately if the wallet disconnects or switches networks.
+By default, the token is held in memory and cleared immediately if the wallet disconnects or switches networks.
+
+### Persisting the token
+
+With `persist: true` the token is saved in `localStorage` under a key made of the home domain, the account and the network:
+
+- **Reload:** after a page load the wallet address starts as `null`, then the wallet reconnects. When the same account reconnects, its saved token is loaded and the user stays signed in.
+- **Account switch:** switching from account A to B loads B's saved token, if any. A's token is never reported for B, not even for one render. A's token stays saved under A's key, so switching back to A restores it.
+- **Expiry:** an expired saved token is removed when it is read.
+- **`logout()`** removes the current account's saved token and leaves other accounts' tokens alone.
+
+The Vue composable keeps the token in memory only, tied to the account, network and home domain it was issued for. Any change to those hides it.
 
 ## Usage
 

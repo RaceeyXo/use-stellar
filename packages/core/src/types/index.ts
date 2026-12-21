@@ -1,3 +1,4 @@
+import type { WalletConnectionController } from "../runtime/walletConnection"
 import type { Dispatch, SetStateAction } from "react"
 import type { StellarError } from "../errors"
 import type { QueryStore } from "../cache"
@@ -596,7 +597,9 @@ export interface StellarContextValue {
   networkConfig: NetworkConfig
   wallet: WalletState
   setWallet: Dispatch<SetStateAction<WalletState>>
-  walletController: import("../runtime/walletConnection").WalletConnectionController
+  /** The provider's wallet lifecycle. `useWallet()` reads and calls it. */
+  walletController: WalletConnectionController
+  /** See `useWallet().restoredWallet`. */
   restoredWallet: WalletType | null
   /** Fully-resolved autoconnect options. `enabled` is `false` unless opted in. */
   autoConnect: Required<AutoConnectOptions>
