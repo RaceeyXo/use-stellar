@@ -105,8 +105,12 @@ export function createWalletConnectionController(
     operation += 1
     const wallet = getWallet()
     if (wallet.wallet) {
+      // Fire and forget: local state is cleared below without waiting for the
+      // wallet. A synchronous throw and a rejected promise are both swallowed,
+      // so a wallet that fails to disconnect never surfaces as an unhandled
+      // rejection in the app.
       try {
-        void getWalletAdapter(wallet.wallet).disconnect?.()
+        void Promise.resolve(getWalletAdapter(wallet.wallet).disconnect?.()).catch(() => undefined)
       } catch {
         /* state is cleared below */
       }

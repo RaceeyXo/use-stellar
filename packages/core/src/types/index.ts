@@ -457,6 +457,8 @@ export interface UseFeeStatsReturn {
   loading: boolean
   error: StellarError | null
   lastUpdated: Date | null
+  /** True when a refresh failed but the last successful fee data is retained. */
+  isStale: boolean
   refetch: () => Promise<void>
 }
 
