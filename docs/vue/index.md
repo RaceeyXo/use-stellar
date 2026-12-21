@@ -12,6 +12,7 @@ npm install @use-stellar/vue @stellar/stellar-sdk vue
 | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | [`createStellarPlugin`](./create-stellar-plugin.md)            | Installs the runtime: network configuration and the shared query cache. |
 | [`createStellarTestHarness`](./create-stellar-test-harness.md) | Provides the runtime to composables in tests, with no component tree.   |
+| [`useNetwork`](./use-network.md)                               | The active network, a wallet mismatch warning, and `switchNetwork`.     |
 
 ## Reading data
 

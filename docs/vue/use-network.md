@@ -59,6 +59,7 @@ const { network, networkConfig, isMismatch } = useNetwork()
 ## What a switch does
 
 - **Read composables refetch.** Every query key includes the Horizon URL and network, so `useBalance`, `usePayments` and the rest fetch again from the new endpoints. Data cached for the old network stays under its own key, so switching back is served from cache while fresh.
+- **Soroban reads, contract events and payment streams move too.** `useSorobanContract` simulates against the new RPC, `useContractEvents` restarts its poller there, and `useStreamPayments` reconnects to the new Horizon.
 - **Write composables sign for the new network.** They read the runtime when called, so a `send()` after the switch uses the new passphrase, even from a composable created before it.
 - **The wallet stays connected.** A switch never disconnects it. If the wallet is still on the old network, `isMismatch` becomes `true` and write actions report a network mismatch until the user changes the wallet's network.
 - **A pending silent restore is cancelled.** With `autoConnect`, a restore still in progress when the network changes is dropped rather than connecting to the old network.

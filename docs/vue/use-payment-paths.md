@@ -7,6 +7,7 @@ Finds routes and quotes for converting one asset into another using Stellar's pa
 `usePaymentPaths` queries Horizon's strict-send or strict-receive path endpoints to discover conversion routes between two assets. It returns a list of possible paths sorted by exchange rate (best first), along with the exact amounts you'll send and receive on each route.
 
 Results are cached in the shared `QueryStore`, so:
+
 - Two components asking for the same route make only one request
 - The cache respects stale-time and error recovery
 - Different Vue and React consumers of the same data share one cache entry
@@ -16,16 +17,16 @@ Use `usePaymentPaths` with [`usePathPayment`](/vue/use-path-payment.md) to send 
 ## Basic Usage
 
 ```ts
-import { usePaymentPaths } from '@use-stellar/vue'
+import { usePaymentPaths } from "@use-stellar/vue"
 
 // Find routes to convert 100 XLM to USDC
 const { paths, loading, error } = usePaymentPaths({
   mode: "strictSend",
   sourceAsset: "XLM",
   sourceAmount: "100",
-  destinationAsset: { 
-    code: "USDC", 
-    issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" 
+  destinationAsset: {
+    code: "USDC",
+    issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
   },
 })
 
@@ -40,19 +41,21 @@ const best = computed(() => paths.value[0])
 Discriminates which amount is fixed and which is a quote:
 
 #### strictSend
+
 Pin what you send; the destination amount is a quote.
 
 ```ts
 const { paths } = usePaymentPaths({
   mode: "strictSend",
   sourceAsset: "XLM",
-  sourceAmount: "100",          // You send exactly 100 XLM
+  sourceAmount: "100", // You send exactly 100 XLM
   destinationAsset: { code: "USDC", issuer: "..." },
   // paths[0].destinationAmount tells you what arrives
 })
 ```
 
 #### strictReceive
+
 Pin what the recipient gets; your amount is a quote.
 
 ```ts
@@ -60,36 +63,45 @@ const { paths } = usePaymentPaths({
   mode: "strictReceive",
   sourceAsset: "XLM",
   destinationAsset: { code: "USDC", issuer: "..." },
-  destinationAmount: "95",      // Recipient gets exactly 95 USDC
+  destinationAmount: "95", // Recipient gets exactly 95 USDC
   // paths[0].sourceAmount tells you what you must send
 })
 ```
 
 ### sourceAsset
+
 The asset you are sending. Either `"XLM"` (string) or an object: `{ code: string, issuer: string }`.
 
 ### destinationAsset
+
 The asset the recipient is getting. Either `"XLM"` (string) or an object: `{ code: string, issuer: string }`.
 
 ### sourceAmount (strictSend)
+
 Exact amount you will send, as a decimal string (e.g., `"100.50"`).
 
 ### destinationAmount (strictReceive)
+
 Exact amount the recipient will receive, as a decimal string (e.g., `"95.25"`).
 
 ### destinationAddress? (strictSend)
+
 Optional Stellar address. When provided, Horizon restricts results to assets this account can actually receive — which is usually what a UI needs.
 
 ### sourceAddress? (strictReceive)
+
 Optional Stellar address. When provided, Horizon restricts results to assets this account holds, so every quote is one you can pay with.
 
 ### enabled?
+
 Boolean to enable or disable the query (default `true`). When `false`, no request is made and `loading` is `false`.
 
 ### watch?
+
 Boolean to re-fetch quotes on an interval (default `false`). Useful for a real-time quote UI. Polls only when the app is focused; pauses when backgrounded and refreshes on return.
 
 ### interval?
+
 Polling interval in milliseconds when `watch` is `true` (default `10000`).
 
 ## Return Value
@@ -129,9 +141,9 @@ interface PaymentPath {
 import { computed, ref } from "vue"
 import { usePaymentPaths, usePathPayment } from "@use-stellar/vue"
 
-const TESTNET_USDC = { 
-  code: "USDC", 
-  issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" 
+const TESTNET_USDC = {
+  code: "USDC",
+  issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
 }
 
 const sendAmount = ref("100")
@@ -170,29 +182,22 @@ async function sendPayment() {
 <template>
   <div>
     <input v-model="sendAmount" type="number" placeholder="XLM to send" />
-    
+
     <div v-if="loading">Loading routes...</div>
     <div v-else-if="error">{{ error.message }}</div>
     <div v-else-if="paths.length === 0">No routes found</div>
-    
+
     <div v-else>
       <div v-for="(path, i) in paths" :key="i">
         <label>
-          <input 
-            v-model.number="selectedPath" 
-            type="radio" 
-            :value="i"
-          />
-          Send {{ path.sourceAmount }} XLM → Get {{ path.destinationAmount }} USDC
-          (Rate: {{ path.rate }})
+          <input v-model.number="selectedPath" type="radio" :value="i" />
+          Send {{ path.sourceAmount }} XLM → Get {{ path.destinationAmount }} USDC (Rate:
+          {{ path.rate }})
         </label>
       </div>
     </div>
 
-    <button 
-      @click="sendPayment"
-      :disabled="!best || result?.loading"
-    >
+    <button @click="sendPayment" :disabled="!best || result?.loading">
       {{ result?.loading ? "Sending..." : "Send" }}
     </button>
   </div>
@@ -225,9 +230,9 @@ const sourceAmount = ref("100")
 
 // All three work:
 usePaymentPaths({
-  sourceAmount: "100",              // static
-  sourceAmount: sourceAmount,        // ref
-  sourceAmount: () => sourceAmount.value,  // getter
+  sourceAmount: "100", // static
+  sourceAmount: sourceAmount, // ref
+  sourceAmount: () => sourceAmount.value, // getter
 })
 
 // Changing the ref refetches with new options:

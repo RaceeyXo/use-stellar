@@ -3,18 +3,28 @@ import * as core from "use-stellar/core"
 import { NETWORK_CONFIGS, type WalletState } from "use-stellar/core"
 import { createStellarTestHarness, type StellarTestHarness } from "./test-utils"
 import { useBalance } from "./useBalance"
+import { useContractEvents } from "./useContractEvents"
 import { useNetwork } from "./useNetwork"
 import { useSendPayment } from "./useSendPayment"
+import { useSorobanContract } from "./useSorobanContract"
+import { useStreamPayments } from "./useStreamPayments"
 
 jest.mock("use-stellar/core", () => ({
   ...jest.requireActual("use-stellar/core"),
   fetchAccount: jest.fn(),
   sendPayment: jest.fn(),
+  simulateContractCall: jest.fn(),
+  createContractEventPoller: jest.fn(),
+  createPaymentStream: jest.fn(),
   onlineManager: { isOnline: jest.fn(() => true) },
 }))
 
 const fetchAccount = core.fetchAccount as jest.MockedFunction<typeof core.fetchAccount>
 const sendPayment = core.sendPayment as jest.MockedFunction<typeof core.sendPayment>
+const simulateContractCall = core.simulateContractCall as jest.Mock
+const createContractEventPoller = core.createContractEventPoller as jest.Mock
+const createPaymentStream = core.createPaymentStream as jest.Mock
+const CONTRACT_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
 const ADDRESS = "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5"
 const harnesses: StellarTestHarness[] = []
 
@@ -165,4 +175,83 @@ test("write composables use the network current at call time", async () => {
     expect.objectContaining({ network: "futurenet", networkConfig: NETWORK_CONFIGS.futurenet }),
     expect.anything()
   )
+})
+
+// These three read the network outside a query key, so each needs its own
+// check that a switch reaches it.
+describe("composables that keep a connection or a copy of the config", () => {
+  const handle = () => ({
+    subscribe: jest.fn(() => () => {}),
+    start: jest.fn(),
+    stop: jest.fn(),
+    close: jest.fn(),
+    clear: jest.fn(),
+    reconnect: jest.fn(),
+  })
+
+  test("useSorobanContract simulates against the new RPC after a switch", async () => {
+    simulateContractCall.mockResolvedValue(7)
+    const h = harness()
+    h.run(() => useSorobanContract({ contractId: CONTRACT_ID, method: "decimals" }))
+    await flush()
+    expect(simulateContractCall).toHaveBeenLastCalledWith(
+      NETWORK_CONFIGS.testnet,
+      expect.objectContaining({ contractId: CONTRACT_ID })
+    )
+
+    h.runtime.switchNetwork("futurenet")
+    await flush()
+
+    expect(simulateContractCall).toHaveBeenCalledTimes(2)
+    expect(simulateContractCall).toHaveBeenLastCalledWith(
+      NETWORK_CONFIGS.futurenet,
+      expect.objectContaining({ contractId: CONTRACT_ID })
+    )
+  })
+
+  test("useContractEvents restarts its poller on the new RPC after a switch", async () => {
+    const pollers = [handle(), handle()]
+    createContractEventPoller.mockReturnValueOnce(pollers[0]).mockReturnValueOnce(pollers[1])
+    const h = harness()
+    h.run(() => useContractEvents({ contractIds: [CONTRACT_ID] }))
+    expect(createContractEventPoller).toHaveBeenLastCalledWith(
+      { sorobanUrl: NETWORK_CONFIGS.testnet.sorobanUrl },
+      expect.anything()
+    )
+
+    h.runtime.switchNetwork("futurenet")
+    await flush()
+
+    expect(pollers[0].stop).toHaveBeenCalled()
+    expect(createContractEventPoller).toHaveBeenLastCalledWith(
+      { sorobanUrl: NETWORK_CONFIGS.futurenet.sorobanUrl },
+      expect.anything()
+    )
+    expect(pollers[1].start).toHaveBeenCalled()
+  })
+
+  test("useStreamPayments reconnects to the new Horizon after a switch", async () => {
+    // The stream only opens in a browser.
+    Object.assign(globalThis, { window: globalThis })
+    try {
+      const streams = [handle(), handle()]
+      createPaymentStream.mockReturnValueOnce(streams[0]).mockReturnValueOnce(streams[1])
+      const h = harness()
+      h.run(() => useStreamPayments({ address: ADDRESS }))
+      expect(createPaymentStream).toHaveBeenLastCalledWith(
+        expect.objectContaining({ networkConfig: NETWORK_CONFIGS.testnet })
+      )
+
+      h.runtime.switchNetwork("futurenet")
+      await flush()
+
+      expect(streams[0].close).toHaveBeenCalled()
+      expect(createPaymentStream).toHaveBeenLastCalledWith(
+        expect.objectContaining({ networkConfig: NETWORK_CONFIGS.futurenet })
+      )
+      expect(streams[1].start).toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(globalThis, "window")
+    }
+  })
 })

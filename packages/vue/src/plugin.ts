@@ -38,9 +38,9 @@ export interface StellarRuntime {
    * The active network. Reactive: a `computed`, `watch` or query key that
    * reads it re-runs after {@link StellarRuntime.switchNetwork}.
    */
-  network: StellarNetwork
+  readonly network: StellarNetwork
   /** The resolved endpoints and passphrase for `network`. Reactive, like `network`. */
-  networkConfig: NetworkConfig
+  readonly networkConfig: NetworkConfig
   /**
    * Moves the running app to another network. Read composables refetch from
    * the new endpoints, write composables sign for it from their next call,
@@ -111,17 +111,13 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
   })
 
   const runtime: StellarRuntime = {
+    // Read-only: switchNetwork is the one way to change them, so the two
+    // always describe the same network.
     get network() {
       return network.value
     },
-    set network(value: StellarNetwork) {
-      network.value = value
-    },
     get networkConfig() {
       return networkConfig.value
-    },
-    set networkConfig(value: NetworkConfig) {
-      networkConfig.value = value
     },
     switchNetwork(next, config): void {
       // Validate and resolve first, so a bad call leaves the runtime untouched.

@@ -41,7 +41,8 @@ export interface UseContractEventsReturn {
  * binds its lifetime to the current Vue effect scope.
  */
 export function useContractEvents(options: UseContractEventsOptions): UseContractEventsReturn {
-  const { networkConfig } = useStellarRuntime()
+  // Read the network on every run, not once: switchNetwork replaces it.
+  const runtime = useStellarRuntime()
   const events = shallowRef<ContractEvent[]>([])
   const latestLedgerState = ref<number | null>(null)
   const loadingState = ref(false)
@@ -86,6 +87,7 @@ export function useContractEvents(options: UseContractEventsOptions): UseContrac
         input.value.interval,
         input.value.bufferSize,
         input.value.enabled,
+        runtime.networkConfig.sorobanUrl,
       ] as const,
     () => {
       stopActivePoller()
@@ -100,7 +102,7 @@ export function useContractEvents(options: UseContractEventsOptions): UseContrac
       }
 
       const poller = createContractEventPoller(
-        { sorobanUrl: networkConfig.sorobanUrl },
+        { sorobanUrl: runtime.networkConfig.sorobanUrl },
         {
           contractIds: current.contractIds,
           topics: current.topics,

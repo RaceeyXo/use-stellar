@@ -73,10 +73,10 @@ interface UseTradesReturn {
 
 ```vue
 <script setup>
-import { useTrades } from '@use-stellar/vue'
+import { useTrades } from "@use-stellar/vue"
 
 const { trades, loading, error, fetchNext, hasNext } = useTrades({
-  address: 'GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF',
+  address: "GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF",
 })
 </script>
 
@@ -96,16 +96,16 @@ const { trades, loading, error, fetchNext, hasNext } = useTrades({
 
 ```vue
 <script setup>
-import { useTrades } from '@use-stellar/vue'
+import { useTrades } from "@use-stellar/vue"
 
 const { trades } = useTrades({
-  baseAsset: 'XLM',
+  baseAsset: "XLM",
   counterAsset: {
-    code: 'USDC',
-    issuer: 'GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF',
+    code: "USDC",
+    issuer: "GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF",
   },
   limit: 20,
-  order: 'asc',
+  order: "asc",
 })
 </script>
 
@@ -122,21 +122,21 @@ const { trades } = useTrades({
 
 ```vue
 <script setup>
-import { ref } from 'vue'
-import { useTrades } from '@use-stellar/vue'
+import { ref } from "vue"
+import { useTrades } from "@use-stellar/vue"
 
 const limit = ref(10)
-const order = ref('desc')
+const order = ref("desc")
 
 const { trades, refetch } = useTrades({
-  address: 'GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF',
+  address: "GDZST3XVCDTUJ76ZAV2HA72KYRF5UJZJ2QQRVEICVQ5XGIPK6BFQJFWF",
   limit,
   order,
 })
 
 // Change any reactive option to automatically refetch
 const toggleSort = () => {
-  order.value = order.value === 'asc' ? 'desc' : 'asc'
+  order.value = order.value === "asc" ? "desc" : "asc"
 }
 </script>
 
