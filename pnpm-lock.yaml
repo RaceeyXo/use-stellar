@@ -403,6 +403,9 @@ importers:
       '@use-stellar/vue':
         specifier: workspace:*
         version: link:../vue
+      use-stellar:
+        specifier: workspace:*
+        version: link:../core
       vue:
         specifier: ^3.3.0
         version: 3.5.46(typescript@5.9.3)
