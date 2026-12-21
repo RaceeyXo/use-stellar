@@ -264,11 +264,18 @@ export function createQueryObserver<T>(options: QueryObserverOptions<T>): QueryO
     // promise immediately.
     currentStore.setLoading(currentKey, promise)
 
+    // A forced refetch replaces the in-flight promise. When this request was
+    // overtaken that way, its result is older than the one that replaced it,
+    // so it must not overwrite it, however late it arrives.
+    const superseded = () => !currentStore.isLatestFetch(currentKey, promise)
+
     try {
       const data = await promise
+      if (superseded()) return
       rateLimitedUntil = null
       currentStore.setData(currentKey, data)
     } catch (err) {
+      if (superseded()) return
       // The connection dropped mid-request. That says nothing about the query,
       // so settle the entry as it was: `data` and `updatedAt` are left alone,
       // the cached value stays visible, and the reconnect refetch sees it as

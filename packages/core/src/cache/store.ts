@@ -17,6 +17,12 @@ export class QueryStore {
   private entries = new Map<string, CacheEntry<any>>()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private listeners = new Map<string, Set<CacheListener<any>>>()
+  /**
+   * The most recently started fetch per key. Unlike `entry.promise` it is not
+   * cleared when that fetch settles, so an older request that finishes later
+   * can still tell it was overtaken.
+   */
+  private latestFetch = new Map<string, Promise<unknown>>()
 
   private staleTime: number
   private gcTime: number
@@ -114,6 +120,7 @@ export class QueryStore {
       clearTimeout(entry!.gcTimer!)
     }
     this.entries.delete(key)
+    this.latestFetch.delete(key)
     this.listeners.delete(key)
   }
 
@@ -165,7 +172,17 @@ export class QueryStore {
     entry.loading = true
     entry.error = null
     entry.promise = promise
+    this.latestFetch.set(k, promise)
     this.notify(k)
+  }
+
+  /**
+   * False when a newer fetch for the key started after `promise`. Its result
+   * is then older than the newer one's and must not be written.
+   */
+  isLatestFetch(key: readonly unknown[], promise: Promise<unknown>): boolean {
+    const latest = this.latestFetch.get(serializeKey(key))
+    return latest === undefined || latest === promise
   }
 
   /**
@@ -251,6 +268,7 @@ export class QueryStore {
       if (entry.gcTimer !== null) clearTimeout(entry.gcTimer)
     }
     this.entries.clear()
+    this.latestFetch.clear()
     this.listeners.clear()
   }
 }

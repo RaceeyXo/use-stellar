@@ -9,11 +9,18 @@ import type { FeeUrgency, UseFeeStatsOptions, UseFeeStatsReturn } from "../types
 const DEFAULT_WATCH_INTERVAL = 10_000
 const MAX_INTERVAL_MS = 2_147_483_647
 const EMPTY_PERCENTILES: UseFeeStatsReturn["percentiles"] = {
-  p10: "", p50: "", p90: "", p95: "", p99: "",
+  p10: "",
+  p50: "",
+  p90: "",
+  p95: "",
+  p99: "",
 }
 
 function resolveInterval(interval: number | undefined): number {
-  return typeof interval === "number" && Number.isFinite(interval) && interval > 0 && interval <= MAX_INTERVAL_MS
+  return typeof interval === "number" &&
+    Number.isFinite(interval) &&
+    interval > 0 &&
+    interval <= MAX_INTERVAL_MS
     ? interval
     : DEFAULT_WATCH_INTERVAL
 }
@@ -82,14 +89,29 @@ export function useFeeStats({
           `Unknown fee urgency ${JSON.stringify(urgency)}. Use "low", "normal", or "high".`
         )
       }
-      const percentile = urgency === "low" ? stats.percentiles.p50 : urgency === "high" ? stats.percentiles.p99 : stats.percentiles.p90
+      const percentile =
+        urgency === "low"
+          ? stats.percentiles.p50
+          : urgency === "high"
+            ? stats.percentiles.p99
+            : stats.percentiles.p90
       return maxStroop(percentile, stats.baseFee)
     },
     [stats]
   )
 
+  // Resolves once the request settles, as it did before the cache. The forced
+  // fetch registers its promise in the store synchronously, so it can be
+  // awaited here; its error is already reported through `error`.
+  const refetch = useCallback(async () => {
+    queryRefetch()
+    await queryStore.getInflightPromise(queryKey)?.catch(() => undefined)
+    // queryKey is rebuilt each render; its parts are the real dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  }, [queryRefetch, queryStore, networkConfig.horizonUrl, network])
+
   const error = rawError
-    ? toStellarError(rawError) ?? createStellarError("UNKNOWN", "Fee stats request failed.")
+    ? (toStellarError(rawError) ?? createStellarError("UNKNOWN", "Fee stats request failed."))
     : null
   return {
     baseFee: stats?.baseFee ?? "",
@@ -100,6 +122,6 @@ export function useFeeStats({
     error,
     lastUpdated: updatedAt ? new Date(updatedAt) : null,
     isStale: Boolean(error && stats),
-    refetch: async () => queryRefetch(),
+    refetch,
   }
 }
