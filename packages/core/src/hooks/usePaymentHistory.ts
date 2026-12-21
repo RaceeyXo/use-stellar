@@ -3,6 +3,7 @@ import { isIssuedAsset } from "../utils"
 
 import { useEffect, useRef, useState, useCallback } from "react"
 import { usePayments } from "./usePayments"
+import { useStellarContext } from "../context/StellarProvider"
 import { filterPayments } from "../queries/payments"
 import type { UsePaymentHistoryOptions, UsePaymentHistoryReturn, NormalizedPayment } from "../types"
 
@@ -16,6 +17,8 @@ export function usePaymentHistory({
   maxAccumulationPages = 5,
   maxRetries,
 }: UsePaymentHistoryOptions = {}): UsePaymentHistoryReturn {
+  const { network, networkConfig, wallet } = useStellarContext()
+  const resolvedAddress = address ?? wallet.address
   const [accumulatedPayments, setAccumulatedPayments] = useState<NormalizedPayment[]>([])
   const [accumulationBoundHit, setAccumulationBoundHit] = useState(false)
   const [isAccumulating, setIsAccumulating] = useState(false)
@@ -31,14 +34,17 @@ export function usePaymentHistory({
   const assetFilter = isIssuedAsset(asset) ? `${asset.code}-${asset.issuer}` : String(asset)
 
   // 1. Reset state when query parameters change
-  const queryParamsKey = `${address}-${limit}-${order}-${direction}-${assetFilter}`
-  useEffect(() => {
+  const queryParamsKey = `${networkConfig.horizonUrl}-${network}-${resolvedAddress}-${limit}-${order}-${direction}-${assetFilter}`
+  const resetAccumulation = useCallback(() => {
     setAccumulatedPayments([])
     setAccumulationBoundHit(false)
     setIsAccumulating(false)
     pagesFetchedRef.current = 0
     seenIdsRef.current = new Set()
-  }, [queryParamsKey])
+  }, [])
+  useEffect(() => {
+    resetAccumulation()
+  }, [queryParamsKey, resetAccumulation])
 
   // 2. Accumulation loop
   useEffect(() => {
@@ -92,13 +98,23 @@ export function usePaymentHistory({
   // hasNext must solely depend on the source record availability, not the match count
   const hasNext = basePayments.hasNext
 
+  const refetch = useCallback(() => {
+    resetAccumulation()
+    basePayments.refetch()
+  }, [basePayments, resetAccumulation])
+
+  const fetchPrev = useCallback(async () => {
+    resetAccumulation()
+    await basePayments.fetchPrev()
+  }, [basePayments, resetAccumulation])
+
   return {
     payments: accumulatedPayments,
     loading: basePayments.loading || isAccumulating,
     error: basePayments.error,
-    refetch: basePayments.refetch,
+    refetch,
     fetchNext,
-    fetchPrev: basePayments.fetchPrev,
+    fetchPrev,
     hasNext,
     hasPrev: basePayments.hasPrev,
     accumulationBoundHit,

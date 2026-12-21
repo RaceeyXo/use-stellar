@@ -156,7 +156,7 @@ export function useWallet(): UseWalletReturn {
   const disconnect = useCallback(() => {
     if (wallet.wallet) {
       try {
-        void getWalletAdapter(wallet.wallet).disconnect?.()
+        Promise.resolve(getWalletAdapter(wallet.wallet).disconnect?.()).catch(() => undefined)
       } catch {
         // A wallet we can no longer resolve is already disconnected as far as
         // the app is concerned — clearing state below is the whole job.

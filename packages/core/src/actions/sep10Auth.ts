@@ -153,11 +153,8 @@ export async function authenticateSep10(
         network,
         networkPassphrase: networkConfig.networkPassphrase,
       })
-    } catch {
-      throw createStellarError(
-        "WALLET_REQUEST_REJECTED",
-        "The user rejected the request in their wallet."
-      )
+    } catch (cause) {
+      throw toStellarError(cause) ?? cause
     }
     if (expiresAt > 0 && Math.floor(Date.now() / 1000) >= expiresAt) {
       throw createStellarError(
