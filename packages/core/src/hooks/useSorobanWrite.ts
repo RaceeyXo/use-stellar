@@ -4,7 +4,7 @@ import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { toStellarError } from "../errors"
 import { invokeContract } from "../actions/sorobanWrite"
-import type { SorobanInvokeOptions, UseSorobanWriteReturn } from "../types"
+import type { SorobanInvokeOptions, UseSorobanWriteReturn, SubmissionPhase } from "../types"
 import type { StellarError } from "../errors"
 
 /**
@@ -20,6 +20,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<{ hash: string; result: T } | null>(null)
+  const [phase, setPhase] = useState<SubmissionPhase>("idle")
 
   const invoke = useCallback(
     async (options: SorobanInvokeOptions) => {
@@ -29,7 +30,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
 
       try {
         const finalResult = await invokeContract<T>(
-          { network, networkConfig, wallet, queryStore },
+          { network, networkConfig, wallet, queryStore, onPhase: setPhase },
           options
         )
         setResult(finalResult)
@@ -43,6 +44,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
         throw stellarError
       } finally {
         setLoading(false)
+        setPhase("idle")
       }
     },
     [network, networkConfig, wallet, queryStore]
@@ -52,6 +54,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     setLoading(false)
     setError(null)
     setResult(null)
+    setPhase("idle")
   }, [])
 
   return {
@@ -59,6 +62,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     loading,
     error,
     result,
+    phase,
     reset,
   }
 }

@@ -4,6 +4,7 @@ import {
   toStellarError,
   type SorobanInvokeOptions,
   type StellarError,
+  type SubmissionPhase,
 } from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
@@ -27,6 +28,7 @@ export interface UseSorobanWriteReturn<T = unknown> {
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<SorobanWriteState<T> | null>
+  phase: Ref<SubmissionPhase>
   reset: () => void
 }
 
@@ -53,6 +55,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
   const loading = ref(false)
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<SorobanWriteState<T> | null>(null)
+  const phase = ref<SubmissionPhase>("idle")
   let operationId = 0
   let disposed = false
 
@@ -65,7 +68,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     result.value = null
 
     try {
-      const outcome = await invokeContract<T>(runtime, options)
+      const outcome = await invokeContract<T>({ ...runtime, onPhase: next => { if (isCurrent(id)) phase.value = next } }, options)
       if (isCurrent(id)) {
         result.value = { hash: outcome.hash, status: "success", result: outcome.result }
       }
@@ -84,7 +87,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
       }
       throw stellarError
     } finally {
-      if (isCurrent(id)) loading.value = false
+      if (isCurrent(id)) { loading.value = false; phase.value = "idle" }
     }
   }
 
@@ -93,6 +96,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     loading.value = false
     error.value = null
     result.value = null
+    phase.value = "idle"
   }
 
   onScopeDispose(() => {
@@ -100,5 +104,5 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
     operationId += 1
   })
 
-  return { invoke, loading, error, result, reset }
+  return { invoke, loading, error, result, phase, reset }
 }

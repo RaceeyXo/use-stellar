@@ -60,6 +60,8 @@ export { useStreamPayments } from "./hooks/useStreamPayments"
 export { useTransactionHistory } from "./hooks/useTransactionHistory"
 export { usePaymentHistory } from "./hooks/usePaymentHistory"
 export { useClaimableBalance } from "./hooks/useClaimableBalance"
+export { isClaimable } from "./queries/claimableBalance"
+export type { ClaimPredicate, SubmissionPhase } from "./types"
 export type {
   UseClaimableBalanceOptions,
   UseClaimableBalanceReturn,

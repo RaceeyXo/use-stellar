@@ -17,7 +17,7 @@ import {
 // From the module itself, not the "../cache" index: that index also re-exports
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
-import { accountKey } from "../cache/keys"
+import { invalidateAccountData } from "../cache/invalidation"
 import type {
   SendPaymentOptions,
   SendPaymentResult,
@@ -38,7 +38,7 @@ export interface SendPaymentRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore: { invalidate: (key: readonly unknown[]) => void }
+  queryStore: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
   /** Optional callback to track the submission phase. */
@@ -253,7 +253,7 @@ export async function sendPayment(
     // Invalidate the sender's account/balance cache so any mounted hook
     // sees fresh data on the next render cycle.
     if (wallet.address) {
-      queryStore.invalidate(accountKey(networkConfig.horizonUrl, network, wallet.address))
+      invalidateAccountData(queryStore, networkConfig, network, [wallet.address, options.to])
     }
 
     return outcome

@@ -5,8 +5,8 @@ import { createStellarError } from "../errors"
 import { isValidContractId } from "../queries/soroban"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
-import { accountKey } from "../cache/keys"
-import type { NetworkConfig, SorobanInvokeOptions, StellarNetwork, WalletState } from "../types"
+import { invalidateAccountData } from "../cache/invalidation"
+import type { NetworkConfig, SorobanInvokeOptions, StellarNetwork, WalletState, SubmissionPhase } from "../types"
 
 /** Default poll budget, in milliseconds, before a submitted call surfaces `TX_TIMEOUT`. */
 export const DEFAULT_SOROBAN_WRITE_TIMEOUT = 30000
@@ -19,7 +19,8 @@ export interface SorobanWriteRuntime {
   networkConfig: NetworkConfig
   wallet: WalletState
   /** When given, the signer's account queries are invalidated after a successful call. */
-  queryStore?: { invalidate: (key: readonly unknown[]) => void }
+  queryStore?: { invalidate: (key: readonly unknown[]) => void; invalidatePrefix?: (prefix: readonly unknown[]) => void }
+  onPhase?: (phase: SubmissionPhase) => void
 }
 
 export interface SorobanWriteResult<T = unknown> {
@@ -50,7 +51,7 @@ export async function invokeContract<T = unknown>(
   runtime: SorobanWriteRuntime,
   options: SorobanInvokeOptions
 ): Promise<SorobanWriteResult<T>> {
-  const { network, networkConfig, wallet, queryStore } = runtime
+  const { network, networkConfig, wallet, queryStore, onPhase } = runtime
 
   if (!isBrowser()) {
     throw createStellarError(
@@ -80,6 +81,7 @@ export async function invokeContract<T = unknown>(
     )
   }
 
+  onPhase?.("building")
   const server = new rpc.Server(networkConfig.sorobanUrl)
   const horizon = getHorizonServer(networkConfig)
 
@@ -123,6 +125,7 @@ export async function invokeContract<T = unknown>(
   }
 
   // 4. Sign
+  onPhase?.("signing")
   const signedXdr = await adapter.signTransaction(assembledTx.toXDR(), {
     address: wallet.address,
     network: networkConfig.network,
@@ -131,6 +134,7 @@ export async function invokeContract<T = unknown>(
   const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
 
   // 5. Send & Poll
+  onPhase?.("submitting")
   const sendResult = await server.sendTransaction(signedTx)
 
   if (sendResult.errorResult) {
@@ -144,6 +148,7 @@ export async function invokeContract<T = unknown>(
   const txHash = sendResult.hash
   const startTime = Date.now()
   let txStatus: rpc.Api.GetTransactionResponse
+  onPhase?.("confirming")
 
   for (;;) {
     if (Date.now() - startTime > timeout) {
@@ -186,7 +191,7 @@ export async function invokeContract<T = unknown>(
   }
 
   // The call paid fees from the signer, and may have moved its balances.
-  queryStore?.invalidate(accountKey(networkConfig.horizonUrl, network, wallet.address))
+  invalidateAccountData(queryStore, networkConfig, network, [wallet.address])
 
   return { hash: txHash, result: decodedResult as T }
 }
