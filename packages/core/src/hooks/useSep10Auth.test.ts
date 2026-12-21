@@ -71,6 +71,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: mockWallet.address,
+      clientDomainAccountID: null,
     })
 
     mockSignTransaction.mockResolvedValue("mock-signed-xdr")
@@ -138,6 +139,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: "GDIFFERENTACCOUNT...",
+      clientDomainAccountID: null,
     })
 
     const { result } = renderHook(() => useSep10Auth({ homeDomain: "testanchor.stellar.org" }))
@@ -180,6 +182,7 @@ describe("useSep10Auth", () => {
     })
     ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
       clientAccountID: mockWallet.address,
+      clientDomainAccountID: null,
     })
 
     mockSignTransaction.mockRejectedValue(new Error("User rejected"))
@@ -191,5 +194,139 @@ describe("useSep10Auth", () => {
     })
 
     expect(result.current.error?.code).toBe("WALLET_REQUEST_REJECTED")
+  })
+
+  it("fails when clientDomain is set but signClientDomain callback is missing", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ transaction: "mock-challenge-xdr" }),
+    })
+    ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
+      clientAccountID: mockWallet.address,
+      clientDomainAccountID: "GCLIENTDOMAINACCOUNT...",
+    })
+
+    const { result } = renderHook(() =>
+      useSep10Auth({
+        homeDomain: "testanchor.stellar.org",
+        clientDomain: "myapp.stellar.org",
+        // signClientDomain intentionally omitted
+      })
+    )
+
+    await act(async () => {
+      await expect(result.current.authenticate()).rejects.toThrow(/signClientDomain callback is required/)
+    })
+
+    expect(result.current.error?.code).toBe("VALIDATION_ERROR")
+  })
+
+  it("calls signClientDomain callback when clientDomain is provided", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ transaction: "mock-challenge-xdr" }),
+    })
+    ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
+      clientAccountID: mockWallet.address,
+      clientDomainAccountID: "GCLIENTDOMAINACCOUNT...",
+    })
+
+    mockSignTransaction.mockResolvedValue("mock-wallet-signed-xdr")
+
+    const mockSignClientDomain = jest.fn().mockResolvedValue("mock-fully-signed-xdr")
+
+    const futureTime = Math.floor(Date.now() / 1000) + 3600
+    const mockJwt = `header.${btoa(JSON.stringify({ exp: futureTime }))}.signature`
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ token: mockJwt }),
+    })
+
+    const { result } = renderHook(() =>
+      useSep10Auth({
+        homeDomain: "testanchor.stellar.org",
+        clientDomain: "myapp.stellar.org",
+        signClientDomain: mockSignClientDomain,
+      })
+    )
+
+    let token: string | undefined
+    await act(async () => {
+      token = await result.current.authenticate()
+    })
+
+    // Verify the callback was called with the wallet-signed XDR
+    expect(mockSignClientDomain).toHaveBeenCalledWith("mock-wallet-signed-xdr", Networks.TESTNET)
+
+    // Verify the fully signed XDR was submitted to the anchor
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        body: JSON.stringify({ transaction: "mock-fully-signed-xdr" }),
+      })
+    )
+
+    expect(token).toBe(mockJwt)
+  })
+
+  it("rejects when signClientDomain returns a modified transaction", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ transaction: "mock-challenge-xdr" }),
+    })
+    ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
+      clientAccountID: mockWallet.address,
+      clientDomainAccountID: "GCLIENTDOMAINACCOUNT...",
+    })
+
+    mockSignTransaction.mockResolvedValue("mock-wallet-signed-xdr")
+
+    // Return a completely different transaction instead of adding a signature
+    const mockSignClientDomain = jest.fn().mockResolvedValue("different-transaction-xdr")
+
+    const { result } = renderHook(() =>
+      useSep10Auth({
+        homeDomain: "testanchor.stellar.org",
+        clientDomain: "myapp.stellar.org",
+        signClientDomain: mockSignClientDomain,
+      })
+    )
+
+    await act(async () => {
+      await expect(result.current.authenticate()).rejects.toThrow()
+    })
+
+    expect(result.current.error?.code).toBe("SEP10_VALIDATION_FAILED")
+  })
+
+  it("refuses when clientDomain is requested but challenge has no client_domain operation", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ transaction: "mock-challenge-xdr" }),
+    })
+    ;(WebAuth.readChallengeTx as jest.Mock).mockReturnValue({
+      clientAccountID: mockWallet.address,
+      clientDomainAccountID: null, // No client domain operation in challenge
+    })
+
+    const mockSignClientDomain = jest.fn()
+
+    const { result } = renderHook(() =>
+      useSep10Auth({
+        homeDomain: "testanchor.stellar.org",
+        clientDomain: "myapp.stellar.org",
+        signClientDomain: mockSignClientDomain,
+      })
+    )
+
+    await act(async () => {
+      await expect(result.current.authenticate()).rejects.toThrow(
+        /Challenge does not include client_domain operation/
+      )
+    })
+
+    expect(result.current.error?.code).toBe("SEP10_VALIDATION_FAILED")
+    expect(mockSignClientDomain).not.toHaveBeenCalled()
   })
 })

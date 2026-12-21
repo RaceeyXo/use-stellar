@@ -78,6 +78,25 @@ export interface UseSep10AuthOptions {
   /** Client domain for client attribution. Advanced; omit for most uses. */
   clientDomain?: string
   /**
+   * Callback to sign the client domain operation. Required when `clientDomain`
+   * is provided. The callback receives the challenge XDR and network passphrase,
+   * and must return the signed XDR (with the client domain signature added).
+   * Normally this calls your backend server, which signs with the client domain's
+   * private key and returns the updated transaction.
+   *
+   * @example
+   * signClientDomain: async (xdr, networkPassphrase) => {
+   *   const response = await fetch('/api/sign-client-domain', {
+   *     method: 'POST',
+   *     headers: { 'Content-Type': 'application/json' },
+   *     body: JSON.stringify({ transaction: xdr, networkPassphrase }),
+   *   })
+   *   const { transaction } = await response.json()
+   *   return transaction
+   * }
+   */
+  signClientDomain?: (xdr: string, networkPassphrase: string) => Promise<string>
+  /**
    * Opt-in persistence. If true, the JWT is saved in localStorage.
    * NOTE: This exposes the credential to XSS attacks. Default is `false`.
    */

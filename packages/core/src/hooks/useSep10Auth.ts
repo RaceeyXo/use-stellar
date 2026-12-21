@@ -8,7 +8,7 @@ import type { UseSep10AuthOptions, UseSep10AuthReturn } from "../types"
 
 const STORAGE_KEY_PREFIX = "sep10_jwt_"
 
-export function useSep10Auth({ homeDomain, account, memo, clientDomain, persist = false }: UseSep10AuthOptions): UseSep10AuthReturn {
+export function useSep10Auth({ homeDomain, account, memo, clientDomain, signClientDomain, persist = false }: UseSep10AuthOptions): UseSep10AuthReturn {
   const runtime = useStellarContext()
   const { anchor, loading: anchorLoading, error: anchorError } = useAnchor({ homeDomain })
   const resolvedAccount = account || runtime.wallet.address
@@ -32,7 +32,7 @@ export function useSep10Auth({ homeDomain, account, memo, clientDomain, persist 
     try {
       if (anchorError) throw anchorError
       if (!anchor) throw new Error("Anchor configuration not loaded yet")
-      const next = await authenticateSep10(runtime, { homeDomain, account: resolvedAccount ?? undefined, memo, clientDomain, anchor })
+      const next = await authenticateSep10(runtime, { homeDomain, account: resolvedAccount ?? undefined, memo, clientDomain, signClientDomain, anchor })
       if (id === operation.current) {
         setToken(next)
         if (persist && isBrowser()) localStorage.setItem(storageKey, next)
@@ -43,7 +43,7 @@ export function useSep10Auth({ homeDomain, account, memo, clientDomain, persist 
       if (id === operation.current) setError(next)
       throw next
     } finally { if (id === operation.current) setLoading(false) }
-  }, [runtime, anchor, anchorError, homeDomain, resolvedAccount, memo, clientDomain, persist, storageKey])
+  }, [runtime, anchor, anchorError, homeDomain, resolvedAccount, memo, clientDomain, signClientDomain, persist, storageKey])
 
   const logout = useCallback(() => { operation.current += 1; setToken(null); setError(null); if (persist && isBrowser()) localStorage.removeItem(storageKey) }, [persist, storageKey])
   const expiresAt = useMemo(() => token ? decodeSep10Expiry(token) : null, [token])

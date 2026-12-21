@@ -2,7 +2,7 @@ import { computed, onScopeDispose, ref, shallowRef, toValue, type ComputedRef, t
 import { authenticateSep10, decodeSep10Expiry, offlineError, onlineManager, toStellarError, type StellarError } from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
-export interface UseSep10AuthOptions { homeDomain: MaybeRefOrGetter<string>; account?: MaybeRefOrGetter<string | null | undefined>; memo?: MaybeRefOrGetter<string | undefined>; clientDomain?: MaybeRefOrGetter<string | undefined> }
+export interface UseSep10AuthOptions { homeDomain: MaybeRefOrGetter<string>; account?: MaybeRefOrGetter<string | null | undefined>; memo?: MaybeRefOrGetter<string | undefined>; clientDomain?: MaybeRefOrGetter<string | undefined>; signClientDomain?: (xdr: string, networkPassphrase: string) => Promise<string> }
 export interface UseSep10AuthReturn { token: ComputedRef<string | null>; expiresAt: ComputedRef<Date | null>; authenticated: ComputedRef<boolean>; loading: ComputedRef<boolean>; error: ComputedRef<StellarError | null>; authenticate: () => Promise<string>; logout: () => void; reset: () => void }
 
 export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
@@ -14,7 +14,7 @@ export function useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn {
     if (!onlineManager.isOnline()) throw offlineError()
     const id = ++operation; loading.value = true; error.value = null
     try {
-      const result = await authenticateSep10(runtime, { homeDomain: toValue(options.homeDomain), account: toValue(options.account) ?? undefined, memo: toValue(options.memo), clientDomain: toValue(options.clientDomain) })
+      const result = await authenticateSep10(runtime, { homeDomain: toValue(options.homeDomain), account: toValue(options.account) ?? undefined, memo: toValue(options.memo), clientDomain: toValue(options.clientDomain), signClientDomain: options.signClientDomain })
       if (!disposed && id === operation) token.value = result
       return result
     } catch (cause) {
