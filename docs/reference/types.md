@@ -586,6 +586,8 @@ type StellarErrorCode =
   | "RATE_LIMITED"
   | "VALIDATION_ERROR"
   | "NETWORK_ERROR"
+  | "TX_TIMEOUT"
+  | "TX_EXPIRED"
   | "UNKNOWN"
 ```
 
@@ -602,6 +604,8 @@ type StellarErrorCode =
 | `"RATE_LIMITED"` | Horizon | Horizon rate-limited the request (429) |
 | `"VALIDATION_ERROR"` | Validation | Caller-supplied input was invalid |
 | `"NETWORK_ERROR"` | Network | Transport-level failure (offline, DNS, timeout, CORS) |
+| `"TX_TIMEOUT"` | Horizon | 504 timeout: the outcome is unknown, poll the transaction hash |
+| `"TX_EXPIRED"` | Horizon | The time bound passed (`tx_too_late`): final failure, safe to sign again |
 | `"UNKNOWN"` | Fallback | Unable to classify the error |
 
 ### `StellarError`
