@@ -15,14 +15,32 @@ By default, the token is held in memory and cleared immediately if the wallet di
 
 ### Persisting the token
 
-With `persist: true` the token is saved in `localStorage` under a key made of the home domain, the account and the network:
+With `persist: true` the token is saved under a key made of the home domain, the account and the network. The `storage` option picks where:
+
+| `storage` | Where the token goes |
+| --- | --- |
+| `"local"` (default) | `localStorage` |
+| `"session"` | `sessionStorage`, cleared when the tab closes |
+| a `SessionStorageAdapter` | your own backend, sync or async, for example React Native's AsyncStorage |
+
+```tsx
+import AsyncStorage from "@react-native-async-storage/async-storage"
+
+const auth = useSep10Auth({
+  homeDomain: "testanchor.stellar.org",
+  persist: true,
+  storage: AsyncStorage,
+})
+```
+
+While an asynchronous adapter is read, `loading` is `true`. Nothing touches `localStorage` when another storage is passed.
 
 - **Reload:** after a page load the wallet address starts as `null`, then the wallet reconnects. When the same account reconnects, its saved token is loaded and the user stays signed in.
 - **Account switch:** switching from account A to B loads B's saved token, if any. A's token is never reported for B, not even for one render. A's token stays saved under A's key, so switching back to A restores it.
-- **Expiry:** an expired saved token is removed when it is read.
+- **Expiry:** an expired saved token is removed when it is read. A timer also turns `authenticated` to `false` at the token's expiry time, without waiting for another render, and removes the saved token. Expiries longer than the `setTimeout` limit (about 24.8 days) are handled, and the timer is cleared on unmount.
 - **`logout()`** removes the current account's saved token and leaves other accounts' tokens alone.
 
-The Vue composable keeps the token in memory only, tied to the account, network and home domain it was issued for. Any change to those hides it.
+The Vue composable takes the same `persist` and `storage` options and behaves the same way. Its token is tied to the account, network and home domain it was issued for, so any change to those hides it at once.
 
 ## Usage
 

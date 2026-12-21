@@ -60,3 +60,6 @@ export function useLiquidityPoolActions() {
 
   return { deposit, withdraw, loading, error, result, reset }
 }
+
+/** What {@link useLiquidityPoolActions} returns. */
+export type UseLiquidityPoolActionsReturn = ReturnType<typeof useLiquidityPoolActions>

@@ -264,6 +264,115 @@ describe("useSep10Auth", () => {
     })
   })
 
+  describe("custom storage and automatic expiry (#547)", () => {
+    const ACCOUNT = mockWallet.address
+    const key = `sep10_jwt_testanchor.stellar.org_${ACCOUNT}_testnet`
+    const jwtExpiringIn = (ms: number) =>
+      `header.${btoa(JSON.stringify({ exp: Math.floor((Date.now() + ms) / 1000) }))}.sig`
+
+    /** An AsyncStorage-like adapter that answers on a later tick. */
+    function asyncAdapter(initial: Record<string, string> = {}) {
+      const data = new Map(Object.entries(initial))
+      return {
+        data,
+        getItem: jest.fn(async (k: string) => data.get(k) ?? null),
+        setItem: jest.fn(async (k: string, v: string) => void data.set(k, v)),
+        removeItem: jest.fn(async (k: string) => void data.delete(k)),
+      }
+    }
+
+    beforeEach(() => localStorage.clear())
+    afterEach(() => jest.useRealTimers())
+
+    it("restores a token from an async adapter, loading while it reads", async () => {
+      const token = jwtExpiringIn(3_600_000)
+      const storage = asyncAdapter({ [key]: token })
+      const { result } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true, storage })
+      )
+      expect(result.current.loading).toBe(true)
+      expect(result.current.token).toBeNull()
+
+      await act(async () => {})
+
+      expect(result.current.token).toBe(token)
+      expect(result.current.loading).toBe(false)
+      expect(storage.getItem).toHaveBeenCalledWith(key)
+    })
+
+    it("does not touch localStorage when another storage is passed", async () => {
+      const getItem = jest.spyOn(Storage.prototype, "getItem")
+      const setItem = jest.spyOn(Storage.prototype, "setItem")
+      const removeItem = jest.spyOn(Storage.prototype, "removeItem")
+      const storage = asyncAdapter()
+      const { result } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true, storage })
+      )
+      await act(async () => {})
+      act(() => result.current.logout())
+
+      expect(getItem).not.toHaveBeenCalled()
+      expect(setItem).not.toHaveBeenCalled()
+      expect(removeItem).not.toHaveBeenCalled()
+      getItem.mockRestore()
+      setItem.mockRestore()
+      removeItem.mockRestore()
+    })
+
+    it("uses sessionStorage when asked", () => {
+      const token = jwtExpiringIn(3_600_000)
+      sessionStorage.setItem(key, token)
+      const { result } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true, storage: "session" })
+      )
+      expect(result.current.token).toBe(token)
+      sessionStorage.clear()
+    })
+
+    it("turns authenticated false at expiry without another render trigger", () => {
+      jest.useFakeTimers()
+      localStorage.setItem(key, jwtExpiringIn(5_000))
+      const { result } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true })
+      )
+      expect(result.current.authenticated).toBe(true)
+
+      act(() => jest.advanceTimersByTime(6_000))
+
+      expect(result.current.authenticated).toBe(false)
+      expect(localStorage.getItem(key)).toBeNull()
+    })
+
+    it("handles expiries beyond the setTimeout limit", () => {
+      jest.useFakeTimers()
+      const thirtyDays = 30 * 24 * 3_600_000
+      localStorage.setItem(key, jwtExpiringIn(thirtyDays))
+      const { result } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true })
+      )
+
+      // A naive setTimeout(30 days) overflows and fires at once.
+      act(() => jest.advanceTimersByTime(1_000))
+      expect(result.current.authenticated).toBe(true)
+
+      act(() => jest.advanceTimersByTime(thirtyDays))
+      expect(result.current.authenticated).toBe(false)
+    })
+
+    it("leaves no timer after unmount", () => {
+      jest.useFakeTimers()
+      localStorage.setItem(key, jwtExpiringIn(60_000))
+      const { unmount } = renderHook(() =>
+        useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true })
+      )
+      expect(jest.getTimerCount()).toBe(1)
+
+      unmount()
+
+      expect(jest.getTimerCount()).toBe(0)
+    })
+  })
+
   it("surfaces WALLET_REQUEST_REJECTED when user rejects signing", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
