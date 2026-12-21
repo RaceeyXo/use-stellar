@@ -3,7 +3,7 @@ import { getHorizonServer, isNativeAsset, isIssuedAsset } from "../utils"
 import { createStellarError, toStellarError } from "../errors"
 import type { Asset, NetworkConfig, NormalizedTrade } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
-import { splitOverfetchedPage } from "./pagination"
+import { keepHiddenRecord, splitOverfetchedPage } from "./pagination"
 
 export type TradeRecord = Horizon.ServerApi.TradeRecord
 
@@ -38,22 +38,24 @@ export async function fetchTradesPage(
   const { address, baseAsset, counterAsset, limit, order } = params
   try {
     const server = getHorizonServer(networkConfig)
-    let query = server
-      .trades()
-      .limit(limit + 1)
-      .order(order)
-
-    if (address) {
-      query = query.forAccount(address)
+    const request = (pageOrder: "asc" | "desc", cursor?: string) => {
+      let query = server
+        .trades()
+        .limit(limit + 1)
+        .order(pageOrder)
+      if (address) {
+        query = query.forAccount(address)
+      }
+      if (baseAsset && counterAsset) {
+        query = query.forAssetPair(assetToSdkAsset(baseAsset), assetToSdkAsset(counterAsset))
+      }
+      if (cursor) query = query.cursor(cursor)
+      return query.call()
     }
 
-    if (baseAsset && counterAsset) {
-      const sdkBase = assetToSdkAsset(baseAsset)
-      const sdkCounter = assetToSdkAsset(counterAsset)
-      query = query.forAssetPair(sdkBase, sdkCounter)
-    }
-
-    const res = await query.call()
+    const res = keepHiddenRecord(await request(order), limit, order, (cursor, pageOrder) =>
+      request(pageOrder, cursor)
+    )
     const { records, hasNext, hasPrev } = splitOverfetchedPage(res.records, limit, false)
     const normalized = records.map(rec => normalizeTrade(rec, address ?? null, baseAsset ?? null))
 

@@ -23,6 +23,7 @@ const builder = { forAccount, limit, order, cursor, call }
 function offerRecord(id: number) {
   return {
     id,
+    paging_token: String(id),
     seller: TESTNET_ACCOUNT,
     amount: "10",
     price: "2.0000000",
@@ -92,15 +93,22 @@ test("hasNext is true and only limit offers are visible when limit+1 are returne
 
 test("fetchNext and fetchPrev split overfetched pages to the requested limit", async () => {
   const prevFromSecond = jest.fn(async () => page([100, 101]))
-  const secondPage = page([200, 201], { prev: prevFromSecond })
-  call.mockResolvedValue(page([100, 101], { next: jest.fn(async () => secondPage) }))
+  const horizonNext = jest.fn()
+  const secondPage = page([101, 102], { prev: prevFromSecond })
+  call
+    .mockResolvedValueOnce(page([100, 101], { next: horizonNext }))
+    .mockResolvedValueOnce(secondPage)
 
   const harness = createStellarTestHarness()
   const result = harness.run(() => useOffers({ address: TESTNET_ACCOUNT, limit: 1 }))
   await flush()
 
   await result.fetchNext()
-  expect(result.offers.value.map(offer => offer.id)).toEqual(["200"])
+  // The next page starts after offer 100, the last one shown, so the
+  // over-fetched offer 101 is shown instead of skipped.
+  expect(cursor).toHaveBeenCalledWith("100")
+  expect(horizonNext).not.toHaveBeenCalled()
+  expect(result.offers.value.map(offer => offer.id)).toEqual(["101"])
   expect(result.hasNext.value).toBe(true)
   expect(result.hasPrev.value).toBe(true)
 

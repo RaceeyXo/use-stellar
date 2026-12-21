@@ -23,6 +23,7 @@ const mockOrder = jest.fn()
 const mockLimit = jest.fn()
 const mockForAccount = jest.fn()
 const mockForAssetPair = jest.fn()
+const mockCursor = jest.fn()
 const mockTrades = jest.fn()
 
 function wireQueryBuilder() {
@@ -31,9 +32,11 @@ function wireQueryBuilder() {
     forAssetPair: mockForAssetPair,
     limit: mockLimit,
     order: mockOrder,
+    cursor: mockCursor,
     call: mockCall,
   }
   mockTrades.mockReturnValue(builder)
+  mockCursor.mockReturnValue(builder)
   mockForAccount.mockReturnValue(builder)
   mockForAssetPair.mockReturnValue(builder)
   mockLimit.mockReturnValue(builder)
@@ -503,8 +506,7 @@ describe("useTrades — pagination", () => {
       { ...MOCK_TRADE_A_BUYS, id: "trade-011" },
       { ...MOCK_TRADE_A_SELLS, id: "trade-012" },
     ])
-    firstPage.next.mockResolvedValue(secondPage)
-    mockCall.mockResolvedValue(firstPage)
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(secondPage)
 
     const { result } = renderHook(() => useTrades({ address: ACCOUNT_A, limit: 2 }), { wrapper })
 
@@ -515,7 +517,10 @@ describe("useTrades — pagination", () => {
       await result.current.fetchNext()
     })
 
-    expect(firstPage.next).toHaveBeenCalledTimes(1)
+    // Horizon's own next link would start after the hidden "trade-extra" and
+    // skip it, so the next page starts after the last visible trade instead.
+    expect(firstPage.next).not.toHaveBeenCalled()
+    expect(mockCursor).toHaveBeenCalledWith(MOCK_TRADE_A_BUYS.paging_token)
     expect(result.current.trades).toHaveLength(2)
     expect(result.current.trades.map(trade => trade.id)).toEqual(["trade-010", "trade-011"])
     expect(result.current.hasNext).toBe(true)

@@ -38,3 +38,37 @@ export function splitOverfetchedPage<T>(
     hasPrev: hadCursor,
   }
 }
+
+type Order = "asc" | "desc"
+
+const flipOrder = (order: Order): Order => (order === "asc" ? "desc" : "asc")
+
+/**
+ * Horizon's `next` link starts after the last record of the response. On an
+ * over-fetched page that record is the hidden extra one, so following the
+ * link would skip it. This wraps a page so `next()` starts after the last
+ * record the caller was shown instead, and wraps every page reached from it
+ * the same way. `prev()` needs no change: the first record is always shown.
+ *
+ * `fetchAfter` requests `limit + 1` records after `cursor` in `order`.
+ */
+export function keepHiddenRecord<T extends { paging_token: string }>(
+  page: HorizonPage<T>,
+  limit: number,
+  order: Order,
+  fetchAfter: (cursor: string, order: Order) => Promise<HorizonPage<T>>
+): HorizonPage<T> {
+  return {
+    records: page.records,
+    next: async () => {
+      const next =
+        page.records.length > limit
+          ? await fetchAfter(page.records[limit - 1].paging_token, order)
+          : await page.next()
+      return keepHiddenRecord(next, limit, order, fetchAfter)
+    },
+    // Horizon answers a prev link in the opposite order, so the pages
+    // reached from it continue in that order.
+    prev: async () => keepHiddenRecord(await page.prev(), limit, flipOrder(order), fetchAfter),
+  }
+}

@@ -17,9 +17,10 @@ import { getHorizonServer } from "../utils"
 const mockCall = jest.fn()
 const mockNext = jest.fn()
 const mockPrev = jest.fn()
+const mockCursor = jest.fn((_cursor: string) => ({ call: mockCall }))
 const mockOffers = jest.fn(() => ({
   forAccount: () => ({
-    limit: () => ({ order: () => ({ cursor: () => ({ call: mockCall }), call: mockCall }) }),
+    limit: () => ({ order: () => ({ cursor: mockCursor, call: mockCall }) }),
   }),
 }))
 
@@ -39,6 +40,7 @@ describe("useOffers", () => {
       records: [
         {
           id: 100,
+          paging_token: "100",
           seller: TESTNET_ACCOUNT,
           amount: "10",
           price: "2",
@@ -60,7 +62,7 @@ describe("useOffers", () => {
       prev: mockPrev,
     })
 
-    mockNext.mockResolvedValueOnce({
+    mockCall.mockResolvedValueOnce({
       records: [
         {
           id: 101,
@@ -102,7 +104,10 @@ describe("useOffers", () => {
     expect(result.current.offers[0].id).toBe("101")
     expect(result.current.hasNext).toBe(true)
     expect(result.current.hasPrev).toBe(true)
-    expect(mockNext).toHaveBeenCalled()
+    // The first page hid offer 1001; the next page starts after offer 100,
+    // the last one shown, so 1001 is not skipped.
+    expect(mockCursor).toHaveBeenCalledWith("100")
+    expect(mockNext).not.toHaveBeenCalled()
   })
 
   it("sets hasNext=false when exactly limit records are returned", async () => {
