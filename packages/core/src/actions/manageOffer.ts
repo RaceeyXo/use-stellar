@@ -16,7 +16,12 @@ import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
-import { accountKey } from "../cache/keys"
+import {
+  invalidateAccountData,
+  invalidateOrderBooks,
+  TRADING_ACCOUNT_DATA_KINDS,
+  type InvalidatableStore,
+} from "../cache/invalidation"
 import type {
   TransactionResult,
   Asset,
@@ -24,14 +29,16 @@ import type {
   NetworkConfig,
   StellarNetwork,
   WalletState,
+  SubmissionPhase,
 } from "../types"
 
 export interface ManageOfferRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore?: { invalidate: (key: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   transactionTimeout?: number
+  onPhase?: (phase: SubmissionPhase) => void
 }
 // Helper to convert library Asset to StellarSdk Asset
 function toSdkAsset(asset: Asset): SdkAsset {
@@ -78,10 +85,11 @@ export async function manageOffer(
   isCancel = false
 ): Promise<TransactionResult> {
   guard(runtime)
-  const { network, networkConfig, wallet, transactionTimeout, queryStore } = runtime
+  const { network, networkConfig, wallet, transactionTimeout, queryStore, onPhase } = runtime
   const publicKey = wallet.address!
   let txHash = ""
   try {
+    onPhase?.("building")
     if (assetsEqual(params.selling, params.buying)) {
       throw createStellarError("VALIDATION_ERROR", "Selling and buying assets must be different")
     }
@@ -132,6 +140,7 @@ export async function manageOffer(
 
     txHash = tx.hash().toString("hex")
     const adapter = getWalletAdapter(wallet.wallet!)
+    onPhase?.("signing")
     const signedXdr = await adapter.signTransaction(tx.toXDR(), {
       address: publicKey,
       network,
@@ -139,15 +148,26 @@ export async function manageOffer(
     })
 
     const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
+    // Same point as sendPayment: Horizon has answered with the ledger result.
+    onPhase?.("confirming")
     const txResult: TransactionResult = {
       hash: res.hash,
       status: res.successful ? "success" : "failed",
       ledger: res.ledger,
     }
 
-    if (res.successful)
-      queryStore?.invalidate(accountKey(networkConfig.horizonUrl, network, publicKey))
+    if (res.successful) {
+      invalidateAccountData(
+        queryStore,
+        networkConfig,
+        network,
+        [publicKey],
+        TRADING_ACCOUNT_DATA_KINDS
+      )
+      invalidateOrderBooks(queryStore, networkConfig, network)
+    }
     return txResult
   } catch (caught) {
     const error = toStellarError(caught)

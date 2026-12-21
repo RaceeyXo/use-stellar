@@ -197,3 +197,24 @@ describe("actions/liquidityPool", () => {
     })
   })
 })
+
+describe("actions/liquidityPool — phases", () => {
+  beforeEach(() => {
+    operations = []
+    submitResponse = { successful: true, hash: "abc123" }
+    submitError = null
+    browser = true
+    onlineManager.setOnline(true)
+  })
+
+  it("reports building, signing, submitting, confirming for a deposit and a withdrawal", async () => {
+    for (const run of [
+      (rt: LiquidityPoolRuntime) => depositLiquidity(rt, deposit),
+      (rt: LiquidityPoolRuntime) => withdrawLiquidity(rt, withdraw),
+    ]) {
+      const phases: string[] = []
+      await run({ ...runtime(), onPhase: phase => phases.push(phase) })
+      expect(phases).toEqual(["building", "signing", "submitting", "confirming"])
+    }
+  })
+})

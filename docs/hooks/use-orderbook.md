@@ -36,3 +36,17 @@ function Orderbook() {
     </div>
   )
 }
+
+## Polling with `watch`
+
+With `watch: true` the hook refetches the book every `interval` milliseconds (default `5000`), and:
+
+- **Pauses while the app is hidden.** No request is made from a background tab or a backgrounded React Native app. Coming back refreshes the book once, then polling resumes.
+- **Respects rate limits.** After a 429, no poll runs until the `Retry-After` window has passed, and no new request starts while one (or its retry back-off) is still in flight.
+- **Guards the interval.** `0`, a negative number, `NaN` or `Infinity` falls back to the default instead of hammering Horizon.
+- **Cleans up.** The timer and focus subscription are cleared on unmount, and when `watch` or `enabled` turns off.
+
+The Vue `useOrderBook` composable behaves the same way. The poller is exported from `use-stellar/core` as `startFocusAwarePoller` for custom polling.
+
+Offer changes (`useManageOffer`) and path payments mark every cached order book on the network stale. See [Caching](../guides/caching.md#cache-invalidation).
+

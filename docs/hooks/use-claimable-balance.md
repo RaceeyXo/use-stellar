@@ -1,6 +1,6 @@
 # useClaimableBalance
 
-Fetches the list of claimable balances available to a Stellar account.
+Fetches the claimable balances a Stellar account can claim, one page at a time, with typed claim conditions.
 
 ## Installation
 
@@ -43,6 +43,9 @@ function ClaimableBalanceList() {
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `address` | `string \| null` | No | Connected wallet address | The Stellar address to query claimable balances for. Defaults to the address of the connected wallet. |
+| `limit` | `number` | No | `10` | Balances per page, 1–199. An invalid value falls back to `10`. |
+| `staleTime` | `number` | No | Provider default | How long, in ms, a cached page counts as fresh. |
+| `maxRetries` | `number` | No | `3` | Retries after a rate limit or server error. `0` disables retrying. |
 
 When `address` is `null` and no wallet is connected, the hook returns an empty `balances` array and does nothing.
 
@@ -50,10 +53,15 @@ When `address` is `null` and no wallet is connected, the hook returns an empty `
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `balances` | `ClaimableBalance[]` | The list of claimable balances for the address. Empty array while loading, on error, or when none exist. |
-| `loading` | `boolean` | `true` while the Horizon request is in flight. |
-| `error` | `StellarError \| null` | Set when an unexpected error occurs. `null` on success and when the account simply has no claimable balances. |
-| `refetch` | `() => void` | Re-runs the query with the current address. |
+| `balances` | `ClaimableBalance[]` | The balances on the current page. Empty while the first page loads, or when none exist. A failed refresh keeps the last good page. |
+| `loading` | `boolean` | `true` while the current page, or the page being moved to, loads. |
+| `error` | `StellarError \| null` | Set when a fetch or a page move fails. `null` on success and when the account simply has no claimable balances. |
+| `isStale` | `boolean` | `true` when `error` is set while `balances` still holds the last good page. |
+| `refetch` | `() => void` | Refetches the current page. |
+| `fetchNext` | `() => Promise<void>` | Moves to the next page. Resolves once it has loaded or failed. Does nothing on the last page. |
+| `fetchPrev` | `() => Promise<void>` | Moves to the previous page. Does nothing on the first page. |
+| `hasNext` | `boolean` | Another page follows this one. |
+| `hasPrev` | `boolean` | A page comes before this one. |
 
 ### `ClaimableBalance` shape
 
@@ -64,13 +72,39 @@ When `address` is `null` and no wallet is connected, the hook returns an empty `
 | `amount` | `string` | The claimable amount, as a string. |
 | `claimants` | `ClaimableBalanceClaimant[]` | The list of accounts that can claim this balance and their predicates. |
 | `sponsor` | `string \| undefined` | The account that created the claimable balance, if recorded. |
+| `lastModifiedTime` | `string \| undefined` | Close time of the ledger that last changed the balance. Used as the start of a `rel_before` window. |
 
 ### `ClaimableBalanceClaimant` shape
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `destination` | `string` | The Stellar address that is allowed to claim this balance. |
-| `predicate` | `object` | The raw Horizon predicate object describing when the claim is valid. The structure matches the Horizon API response directly. |
+| `predicate` | `ClaimPredicate` | When the claim is valid, in Horizon's JSON shape. See [Claim predicates](#claim-predicates). |
+
+### Claim predicates
+
+`ClaimPredicate` is a recursive union. `and` and `or` hold two predicates; `not` holds one.
+
+| Shape | Claimable when |
+| :--- | :--- |
+| `{ unconditional: true }` | Always. |
+| `{ abs_before: string; abs_before_epoch?: string }` | Before this time. `abs_before` is RFC 3339; `abs_before_epoch` (seconds) is exact even for far-future limits and is preferred when present. |
+| `{ rel_before: string }` | Within this many seconds of the balance being created. The network turns this into `abs_before` when the balance is created, so Horizon rarely returns it. |
+| `{ not: ClaimPredicate }` | The inner predicate is false. `{ not: { abs_before: T } }` means "from T onwards". |
+| `{ and: ClaimPredicate[] }` | Both predicates are true. |
+| `{ or: ClaimPredicate[] }` | Either predicate is true. |
+
+### `isClaimable(balance, address, now?)`
+
+A pure helper that evaluates the claimant's predicate locally. `now` is a `Date` or epoch milliseconds and defaults to the current time.
+
+```ts
+import { isClaimable } from "use-stellar"
+
+const ready = balances.filter(b => isClaimable(b, myAddress))
+```
+
+It returns `false` when `address` is not a claimant, for a `rel_before` without `lastModifiedTime`, for a time it cannot read, and for a predicate shape it does not know. The network has the final say: a claim submitted right at a time limit can still fail.
 
 ## Examples
 
@@ -132,7 +166,34 @@ function AddressClaimableBalances() {
 }
 ```
 
-### Example 3 — handling errors and retrying
+### Example 3 — paging and showing what can be claimed now
+
+```tsx
+import { isClaimable, useClaimableBalance, useWallet } from "use-stellar"
+
+function PagedClaimableBalances() {
+  const { address } = useWallet()
+  const { balances, hasNext, hasPrev, fetchNext, fetchPrev, loading } = useClaimableBalance({
+    limit: 20,
+  })
+
+  return (
+    <div>
+      <ul>
+        {balances.map(b => (
+          <li key={b.id}>
+            {b.amount} {b.asset} {address && isClaimable(b, address) ? "· claimable now" : "· not yet"}
+          </li>
+        ))}
+      </ul>
+      <button onClick={fetchPrev} disabled={!hasPrev || loading}>Previous</button>
+      <button onClick={fetchNext} disabled={!hasNext || loading}>Next</button>
+    </div>
+  )
+}
+```
+
+### Example 4 — handling errors and retrying
 
 ```tsx
 import { useClaimableBalance } from "use-stellar"
@@ -173,9 +234,17 @@ function ClaimableBalancesWithRetry() {
 ## TypeScript
 
 ```ts
+type ClaimPredicate =
+  | { unconditional: true }
+  | { and: ClaimPredicate[] }
+  | { or: ClaimPredicate[] }
+  | { not: ClaimPredicate }
+  | { abs_before: string; abs_before_epoch?: string }
+  | { rel_before: string }
+
 interface ClaimableBalanceClaimant {
   destination: string
-  predicate: object
+  predicate: ClaimPredicate
 }
 
 interface ClaimableBalance {
@@ -184,18 +253,29 @@ interface ClaimableBalance {
   amount: string
   claimants: ClaimableBalanceClaimant[]
   sponsor?: string
+  lastModifiedTime?: string
 }
 
 interface UseClaimableBalanceOptions {
   address?: string | null
+  limit?: number
+  staleTime?: number
+  maxRetries?: number
 }
 
 interface UseClaimableBalanceReturn {
   balances: ClaimableBalance[]
   loading: boolean
   error: StellarError | null
+  isStale: boolean
   refetch: () => void
+  fetchNext: () => Promise<void>
+  fetchPrev: () => Promise<void>
+  hasNext: boolean
+  hasPrev: boolean
 }
+
+function isClaimable(balance: ClaimableBalance, address: string, now?: Date | number): boolean
 ```
 
 ## Common errors
@@ -209,11 +289,15 @@ interface UseClaimableBalanceReturn {
 
 ## Notes
 
-- The hook fetches automatically on mount and re-fetches whenever `address` or the active network changes.
-- The hook uses a monotonic request ID internally. If `address` or network changes while a fetch is in flight, the stale response is silently discarded.
+- The hook fetches automatically on mount. Changing `address`, `limit` or the active network goes back to the first page; the previous account's balances are never shown for the new one.
+- Each page is cached under its own key (address, page size, direction and cursor), so pages are shared between hook instances. Moving pages keeps the current page on screen until the next one has loaded.
+- Paging is cursor-based and over-fetches by one record, so `hasNext` is exact and no balance is skipped or repeated at a page boundary. If every balance after the cursor has been claimed in the meantime, the first page is shown.
+- A successful write that touches the account (a payment, trustline, offer, pool or contract call) marks every cached page of its claimable balances stale. See [Caching](../guides/caching.md#cache-invalidation).
+- `fetchClaimableBalancePage(networkConfig, { address, limit, cursor, direction })` is the framework-free fetcher behind the hook. `fetchClaimableBalance` still returns the first page as a plain array.
+- The Vue `useClaimableBalance` composable takes the same options and returns the same fields as refs.
 - `balances` is always an array — never `null`. Check `balances.length === 0` rather than checking for `null`.
 - The `asset` field is the raw Horizon string (e.g. `"USDC:GBEQQBQZ7YLVNCW6IVJ4H2JCKV3GDGGTURZIBDCHB2SEBXDFJJZPV5VV"` or `"native"`). It is not normalized into the `Asset` union type used by other hooks. Parse it yourself if you need the code and issuer separately.
-- The `predicate` field on each claimant is passed through as a raw object from the Horizon response. The Horizon API predicate structure can be complex; refer to the [Stellar documentation](https://developers.stellar.org/docs/learn/glossary#claimable-balance) for the full predicate schema.
+- Predicates keep Horizon's JSON shape, typed as `ClaimPredicate`. See the [Stellar claimable balances guide](https://developers.stellar.org/docs/build/guides/transactions/claimable-balances) for how they are built.
 - The hook does not provide a claim action. Claiming a claimable balance is a transaction operation — raise a request or contribute a `useClaimBalance` mutation hook if you need that functionality.
 
 ## Related hooks

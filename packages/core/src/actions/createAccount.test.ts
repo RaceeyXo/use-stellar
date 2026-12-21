@@ -110,3 +110,40 @@ test("an unsuccessful submission preserves the legacy failed result", async () =
   })
   expect(invalidate).not.toHaveBeenCalled()
 })
+
+test("reports building, signing, submitting, confirming in order", async () => {
+  const phases: string[] = []
+  await createAccount({ ...runtime, onPhase: phase => phases.push(phase) }, options)
+  expect(phases).toEqual(["building", "signing", "submitting", "confirming"])
+})
+
+test("stops reporting phases at a rejected signature", async () => {
+  const phases: string[] = []
+  sign.mockRejectedValueOnce(new Error("User rejected request"))
+  await expect(
+    createAccount({ ...runtime, onPhase: phase => phases.push(phase) }, options)
+  ).rejects.toBeDefined()
+  expect(phases).toEqual(["building", "signing"])
+})
+
+test("refreshes payments, history and claimable balances of both accounts, and nothing else", async () => {
+  const invalidatePrefix = jest.fn()
+  await createAccount({ ...runtime, queryStore: { invalidate, invalidatePrefix } }, options)
+  const horizon = runtime.networkConfig.horizonUrl
+  const expected = [source, destination].flatMap(address =>
+    ["account", "payments", "transactionHistory", "claimableBalance"].map(kind => [
+      [kind, horizon, "testnet", address],
+    ])
+  )
+  expect(invalidatePrefix.mock.calls).toEqual(expected)
+})
+
+test("a failed submission refreshes nothing", async () => {
+  const invalidatePrefix = jest.fn()
+  submit.mockResolvedValueOnce({ hash: "created", successful: false })
+  await createAccount({ ...runtime, queryStore: { invalidate, invalidatePrefix } }, options).catch(
+    () => undefined
+  )
+  expect(invalidatePrefix).not.toHaveBeenCalled()
+  expect(invalidate).not.toHaveBeenCalled()
+})

@@ -47,6 +47,7 @@ export interface UseSorobanWriteReturn<T = unknown> {
   loading: boolean
   error: StellarError | null
   result: { hash: string; result: T } | null
+  phase: SubmissionPhase
   reset: () => void
 }
 
@@ -167,6 +168,7 @@ export interface UseCreateAccountReturn {
   loading: boolean
   error: StellarError | null
   result: TransactionResult | null
+  phase: SubmissionPhase
   reset: () => void
 }
 
@@ -559,8 +561,27 @@ export interface ContractCallOptions {
 
 export interface ClaimableBalanceClaimant {
   destination: string
-  predicate: object
+  predicate: ClaimPredicate
 }
+
+/**
+ * A claimant's condition, in Horizon's JSON shape. Predicates nest: `and` and
+ * `or` hold two predicates, `not` holds one.
+ *
+ * - `unconditional`: claimable at any time.
+ * - `abs_before`: claimable before this time (RFC 3339). Horizon also sends
+ *   `abs_before_epoch`, in seconds, which stays exact for far-future limits.
+ * - `rel_before`: claimable within this many seconds of the balance being
+ *   created. The network turns this into `abs_before` when the balance is
+ *   created, so Horizon rarely returns it.
+ */
+export type ClaimPredicate =
+  | { unconditional: true }
+  | { and: ClaimPredicate[] }
+  | { or: ClaimPredicate[] }
+  | { not: ClaimPredicate }
+  | { abs_before: string; abs_before_epoch?: string }
+  | { rel_before: string }
 
 export interface ClaimableBalance {
   id: string
@@ -568,6 +589,8 @@ export interface ClaimableBalance {
   amount: string
   claimants: ClaimableBalanceClaimant[]
   sponsor?: string
+  /** Close time of the ledger that last changed the balance; the origin for `rel_before`. */
+  lastModifiedTime?: string
 }
 
 /**
@@ -822,6 +845,7 @@ export interface UseManageOfferReturn {
   loading: boolean
   error: StellarError | null
   result: TransactionResult | null
+  phase: SubmissionPhase
   reset: () => void
 }
 

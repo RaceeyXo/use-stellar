@@ -84,6 +84,7 @@ const remove = () => withdraw({ poolId, amount: "5", minAmountA: "1", minAmountB
 | `deposit`  | `(options: LiquidityPoolDepositOptions) => Promise<TransactionResult \| null>`  | Deposits up to `maxAmountA`/`maxAmountB` within the price band.                                           |
 | `withdraw` | `(options: LiquidityPoolWithdrawOptions) => Promise<TransactionResult \| null>` | Redeems `amount` pool shares for at least the minimums.                                                   |
 | `loading`  | `Ref<boolean>`                                                                  | `true` while the latest call is running.                                                                  |
+| `phase`    | `Ref<SubmissionPhase>`                                                          | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"` after the call settles or `reset()`. |
 | `error`    | `ShallowRef<StellarError \| null>`                                              | The latest failure, or `null`.                                                                            |
 | `result`   | `ShallowRef<TransactionResult \| null>`                                         | `{ hash, status: "success" }`, or `status: "failed"` with the hash when Horizon rejected the transaction. |
 | `reset`    | `() => void`                                                                    | Clears state and ignores any in-flight call.                                                              |

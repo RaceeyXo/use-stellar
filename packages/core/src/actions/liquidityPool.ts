@@ -5,13 +5,15 @@ import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError, toSubmissionError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
-import { accountKey, liquidityPoolKey } from "../cache/keys"
+import { liquidityPoolKey } from "../cache/keys"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   FeeOptions,
   NetworkConfig,
   StellarNetwork,
   TransactionResult,
   WalletState,
+  SubmissionPhase,
 } from "../types"
 
 export interface LiquidityPoolDepositOptions extends FeeOptions {
@@ -35,9 +37,10 @@ export interface LiquidityPoolRuntime {
   networkConfig: NetworkConfig
   wallet: WalletState
   /** When given, the source account and the pool are invalidated after a successful submission. */
-  queryStore?: { invalidate: (key: readonly unknown[]) => void }
+  queryStore?: InvalidatableStore
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
+  onPhase?: (phase: SubmissionPhase) => void
 }
 
 /**
@@ -69,7 +72,7 @@ async function submitPoolOperation(
   operation: xdr.Operation,
   feeOptions: FeeOptions
 ): Promise<TransactionResult> {
-  const { network, networkConfig, wallet, queryStore } = runtime
+  const { network, networkConfig, wallet, queryStore, onPhase } = runtime
 
   if (!wallet.connected || !wallet.address || !wallet.wallet) {
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
@@ -87,6 +90,7 @@ async function submitPoolOperation(
   if (!onlineManager.isOnline()) throw offlineError()
 
   try {
+    onPhase?.("building")
     const server = getHorizonServer(networkConfig)
     const sourceAcc = await server.loadAccount(wallet.address)
     const { networkPassphrase } = networkConfig
@@ -98,6 +102,7 @@ async function submitPoolOperation(
       .build()
 
     const adapter = getWalletAdapter(wallet.wallet)
+    onPhase?.("signing")
     const signedXdr = await adapter.signTransaction(tx.toXDR(), {
       address: wallet.address,
       network,
@@ -105,14 +110,17 @@ async function submitPoolOperation(
     })
 
     const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
+    // Same point as sendPayment: Horizon has answered with the ledger result.
+    onPhase?.("confirming")
 
     if (!res.successful) {
       throw Object.assign(toSubmissionError(res), { isSubmissionFailure: true, hash: res.hash })
     }
 
     // The deposit or withdrawal changed both the account's balances and the pool's reserves.
-    queryStore?.invalidate(accountKey(networkConfig.horizonUrl, network, wallet.address))
+    invalidateAccountData(queryStore, networkConfig, network, [wallet.address])
     queryStore?.invalidate(liquidityPoolKey(networkConfig.horizonUrl, network, poolId))
 
     return { hash: res.hash, status: "success" }

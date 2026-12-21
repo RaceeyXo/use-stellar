@@ -33,6 +33,8 @@ export type { UseStreamPaymentsOptions, UseStreamPaymentsReturn } from "./types"
 // ── Hooks ──────────────────────────────────────────────────────────────────
 export * from "./hooks/useSorobanWrite"
 export type { SorobanInvokeOptions, UseSorobanWriteReturn } from "./types"
+export type { ClaimPredicate, SubmissionPhase } from "./types"
+export { isClaimable } from "./queries/claimableBalance"
 export { useWallet } from "./hooks/useWallet"
 export type { UseWalletReturn } from "./hooks/useWallet"
 export { useBalance } from "./hooks/useBalance"

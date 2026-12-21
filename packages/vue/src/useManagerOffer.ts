@@ -9,6 +9,7 @@ import {
   type ManageOfferParams,
   type TransactionResult,
   type StellarError,
+  type SubmissionPhase,
 } from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
@@ -19,6 +20,7 @@ export interface UseManageOfferReturn {
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<TransactionResult | null>
+  phase: Ref<SubmissionPhase>
   reset: () => void
 }
 export function useManageOffer(): UseManageOfferReturn {
@@ -26,13 +28,18 @@ export function useManageOffer(): UseManageOfferReturn {
   const loading = ref(false)
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<TransactionResult | null>(null)
+  const phase = ref<SubmissionPhase>("idle")
   let operationId = 0
   let disposed = false
   const isCurrent = (id: number) => !disposed && id === operationId
   async function perform(
-    action: () => Promise<TransactionResult>
+    action: (onPhase: (next: SubmissionPhase) => void) => Promise<TransactionResult>
   ): Promise<TransactionResult | null> {
     const id = ++operationId
+    // A superseded or reset operation must not move the current phase.
+    const onPhase = (next: SubmissionPhase) => {
+      if (isCurrent(id)) phase.value = next
+    }
     if (!onlineManager.isOnline()) {
       if (isCurrent(id)) {
         error.value = offlineError()
@@ -43,7 +50,7 @@ export function useManageOffer(): UseManageOfferReturn {
     loading.value = true
     error.value = null
     try {
-      const outcome = await action()
+      const outcome = await action(onPhase)
       if (isCurrent(id)) result.value = outcome
       return outcome
     } catch (caught) {
@@ -55,25 +62,30 @@ export function useManageOffer(): UseManageOfferReturn {
       }
       return null
     } finally {
-      if (isCurrent(id)) loading.value = false
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
   const createOffer = (params: ManageOfferParams) =>
-    perform(() => createOfferAction(runtime, params))
+    perform(onPhase => createOfferAction({ ...runtime, onPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
-    perform(() => updateOfferAction(runtime, offerId, params))
-  const cancelOffer = (offerId: string) => perform(() => cancelOfferAction(runtime, offerId))
+    perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
+  const cancelOffer = (offerId: string) =>
+    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId))
   function reset(): void {
     operationId += 1
     loading.value = false
     error.value = null
     result.value = null
+    phase.value = "idle"
   }
   onScopeDispose(() => {
     disposed = true
     operationId += 1
   })
-  return { createOffer, updateOffer, cancelOffer, loading, error, result, reset }
+  return { createOffer, updateOffer, cancelOffer, loading, error, result, phase, reset }
 }
 /** Compatibility spelling retained for the original issue/API name. */
 export const useManagerOffer = useManageOffer

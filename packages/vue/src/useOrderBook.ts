@@ -1,10 +1,18 @@
-import { computed, onScopeDispose, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue"
+import {
+  computed,
+  onScopeDispose,
+  toValue,
+  watch,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+} from "vue"
 import {
   fetchOrderBook,
   orderBookKey,
   type Asset,
   type OrderBookResult,
   type StellarError,
+  startFocusAwarePoller,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -31,16 +39,17 @@ export function useOrderBook(options: UseOrderBookOptions): UseOrderBookReturn {
   const selling = computed(() => toValue(options.selling))
   const buying = computed(() => toValue(options.buying))
   const limit = computed(() => toValue(options.limit) ?? 20)
+  const queryKey = () =>
+    orderBookKey(
+      runtime.networkConfig.horizonUrl,
+      runtime.network,
+      selling.value,
+      buying.value,
+      limit.value
+    )
   const query = useQuery<OrderBookResult>({
     store: runtime.queryStore,
-    queryKey: () =>
-      orderBookKey(
-        runtime.networkConfig.horizonUrl,
-        runtime.network,
-        selling.value,
-        buying.value,
-        limit.value
-      ),
+    queryKey,
     queryFn: () =>
       fetchOrderBook(runtime.networkConfig, {
         selling: selling.value,
@@ -49,11 +58,33 @@ export function useOrderBook(options: UseOrderBookOptions): UseOrderBookReturn {
       }),
     enabled: () => toValue(options.enabled) ?? true,
   })
-  let timer: ReturnType<typeof setInterval> | null = null
-  if (typeof window !== "undefined" && (toValue(options.watch) ?? false))
-    timer = setInterval(query.refetch, toValue(options.interval) ?? 5000)
+  // Paused while the app is hidden, one refresh on focus, and no request while
+  // a Retry-After window from a 429 is open. Restarted when an option changes.
+  let stopPoller: (() => void) | null = null
+  const stopWatch = watch(
+    () =>
+      [
+        toValue(options.watch) ?? false,
+        toValue(options.enabled) ?? true,
+        toValue(options.interval),
+      ] as const,
+    ([watching, enabled, interval]) => {
+      stopPoller?.()
+      stopPoller = null
+      if (typeof window === "undefined" || !watching || !enabled) return
+      stopPoller = startFocusAwarePoller({
+        interval,
+        poll: () => void query.refetch(),
+        blockedUntil: () => query.rateLimitedUntil.value,
+        // No second request while one (or its retry back-off) is in flight.
+        isBusy: () => runtime.queryStore.isLoading(queryKey()),
+      })
+    },
+    { immediate: true }
+  )
   onScopeDispose(() => {
-    if (timer) clearInterval(timer)
+    stopWatch()
+    stopPoller?.()
   })
   return {
     data: computed(() => query.data.value),

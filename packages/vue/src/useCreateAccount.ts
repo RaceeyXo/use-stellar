@@ -7,6 +7,7 @@ import {
   type CreateAccountOptions,
   type TransactionResult,
   type StellarError,
+  type SubmissionPhase,
 } from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
@@ -15,6 +16,7 @@ export interface UseCreateAccountReturn {
   loading: Ref<boolean>
   error: ShallowRef<StellarError | null>
   result: ShallowRef<TransactionResult | null>
+  phase: Ref<SubmissionPhase>
   reset: () => void
 }
 
@@ -23,6 +25,7 @@ export function useCreateAccount(): UseCreateAccountReturn {
   const loading = ref(false)
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<TransactionResult | null>(null)
+  const phase = ref<SubmissionPhase>("idle")
   let operationId = 0
   let disposed = false
   const isCurrent = (id: number) => !disposed && id === operationId
@@ -40,6 +43,9 @@ export function useCreateAccount(): UseCreateAccountReturn {
           networkConfig: runtime.networkConfig,
           wallet: runtime.wallet,
           queryStore: runtime.queryStore,
+          onPhase: next => {
+            if (isCurrent(id)) phase.value = next
+          },
         },
         options
       )
@@ -54,7 +60,10 @@ export function useCreateAccount(): UseCreateAccountReturn {
       }
       throw failure
     } finally {
-      if (isCurrent(id)) loading.value = false
+      if (isCurrent(id)) {
+        loading.value = false
+        phase.value = "idle"
+      }
     }
   }
   function reset(): void {
@@ -62,10 +71,11 @@ export function useCreateAccount(): UseCreateAccountReturn {
     loading.value = false
     error.value = null
     result.value = null
+    phase.value = "idle"
   }
   onScopeDispose(() => {
     disposed = true
     operationId += 1
   })
-  return { createAccount, loading, error, result, reset }
+  return { createAccount, loading, error, result, phase, reset }
 }

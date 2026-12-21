@@ -160,7 +160,8 @@ export const PARITY_TABLE: ParityRow[] = [
         ],
       },
     },
-    queryKey: n => ["claimableBalance", n.horizonUrl, n.network, ACCOUNT],
+    // One cache entry per page: page size, direction and cursor follow the address.
+    queryKey: n => ["claimableBalance", n.horizonUrl, n.network, ACCOUNT, 10, "next", ""],
     callReact: (hook, args) => {
       const state = hook(args)
       return { data: state.balances, error: state.error, loading: state.loading }

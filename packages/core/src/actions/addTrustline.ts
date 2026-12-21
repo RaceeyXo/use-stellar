@@ -11,8 +11,8 @@ import { createStellarError, toStellarError, toSubmissionError } from "../errors
 // From the module itself, not the "../cache" index: that index also re-exports
 // the React `useQuery`, which would pull `react` into the React-free
 // `use-stellar/core` entry.
-import { accountKey } from "../cache/keys"
 import { assertWalletNetwork } from "../runtime/network"
+import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   AddTrustlineOptions,
   TransactionResult,
@@ -27,7 +27,7 @@ export interface AddTrustlineRuntime {
   network: StellarNetwork
   networkConfig: NetworkConfig
   wallet: WalletState
-  queryStore: { invalidate: (key: readonly unknown[]) => void }
+  queryStore: InvalidatableStore
   /** Seconds the built transaction stays valid. Defaults to 30. */
   transactionTimeout?: number
   /** Optional callback to track the submission phase. */
@@ -169,7 +169,7 @@ export async function addTrustline(
     // Invalidate the sender's account/balance cache — a new trustline
     // changes the account's subentry count and balance list.
     if (wallet.address) {
-      queryStore.invalidate(accountKey(networkConfig.horizonUrl, network, wallet.address))
+      invalidateAccountData(queryStore, networkConfig, network, [wallet.address])
     }
 
     return outcome

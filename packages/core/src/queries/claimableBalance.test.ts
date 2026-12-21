@@ -3,12 +3,19 @@ import { fetchClaimableBalance } from "./claimableBalance"
 import { horizonError, NOT_FOUND } from "../__tests__/fixtures/horizon-errors"
 
 const MOCK_CALL = jest.fn()
+const MOCK_LIMIT = jest.fn()
+const MOCK_ORDER = jest.fn()
+const MOCK_CURSOR = jest.fn()
+const MOCK_CLAIMANT = jest.fn()
+function request() {
+  const chain = { limit: MOCK_LIMIT, order: MOCK_ORDER, cursor: MOCK_CURSOR, call: MOCK_CALL }
+  MOCK_LIMIT.mockReturnValue(chain)
+  MOCK_ORDER.mockReturnValue(chain)
+  MOCK_CURSOR.mockReturnValue(chain)
+  return chain
+}
 const MOCK_SERVER = {
-  claimableBalances: () => ({
-    claimant: () => ({
-      call: MOCK_CALL,
-    }),
-  }),
+  claimableBalances: () => ({ claimant: MOCK_CLAIMANT }),
 }
 
 jest.mock("../utils", () => ({
@@ -19,6 +26,7 @@ jest.mock("../utils", () => ({
 describe("queries/claimableBalance", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    MOCK_CLAIMANT.mockImplementation(request)
   })
 
   const mockConfig = {

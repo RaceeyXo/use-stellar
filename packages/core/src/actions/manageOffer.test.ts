@@ -128,3 +128,30 @@ test("504 exposes the hash and unsuccessful responses preserve failed status", a
   })
   expect(invalidate).not.toHaveBeenCalled()
 })
+
+test("reports building, signing, submitting, confirming in order", async () => {
+  const phases: string[] = []
+  await createOffer({ ...runtime, onPhase: phase => phases.push(phase) }, params)
+  expect(phases).toEqual(["building", "signing", "submitting", "confirming"])
+})
+
+test("an offer change refreshes the seller's offers, trades and history, and the order books", async () => {
+  const invalidatePrefix = jest.fn()
+  await cancelOffer({ ...runtime, queryStore: { invalidate, invalidatePrefix } }, "42")
+  const horizon = runtime.networkConfig.horizonUrl
+  const prefixes = invalidatePrefix.mock.calls.map(([prefix]) => prefix)
+  for (const kind of ["account", "offers", "trades", "transactionHistory", "payments"])
+    expect(prefixes).toContainEqual([kind, horizon, "testnet", source])
+  expect(prefixes).toContainEqual(["orderbook", horizon, "testnet"])
+  // Only the seller: no other account is named.
+  expect(prefixes.every(prefix => prefix.length === 3 || prefix[3] === source)).toBe(true)
+})
+
+test("a failed offer change refreshes nothing", async () => {
+  const invalidatePrefix = jest.fn()
+  submit.mockResolvedValueOnce({ hash: "offer", successful: false })
+  await createOffer({ ...runtime, queryStore: { invalidate, invalidatePrefix } }, params).catch(
+    () => undefined
+  )
+  expect(invalidatePrefix).not.toHaveBeenCalled()
+})

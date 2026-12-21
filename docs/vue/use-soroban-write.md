@@ -62,6 +62,7 @@ async function increment() {
 | `loading` | `Ref<boolean>`                             | `true` while the latest call is running.                               |
 | `error`   | `ShallowRef<StellarError \| null>`         | The latest failure, or `null`.                                         |
 | `result`  | `ShallowRef<SorobanWriteState<T> \| null>` | `{ hash, status, result }` for the latest call, see below.             |
+| `phase`   | `Ref<SubmissionPhase>`                     | `"building"` (simulation), `"signing"`, `"submitting"`, `"confirming"` (polling), or `"idle"`. |
 | `reset`   | `() => void`                               | Clears state and ignores any in-flight call.                           |
 
 ## State after each outcome

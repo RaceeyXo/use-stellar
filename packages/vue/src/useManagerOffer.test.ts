@@ -56,9 +56,16 @@ test("both spellings expose the same composable; delegates every operation", asy
   await state.createOffer(params)
   await state.updateOffer("42", params)
   await state.cancelOffer("42")
-  expect(create).toHaveBeenCalledWith(h.runtime, params)
-  expect(update).toHaveBeenCalledWith(h.runtime, "42", params)
-  expect(cancel).toHaveBeenCalledWith(h.runtime, "42")
+  // The runtime is passed through with this operation's phase callback added.
+  const runtime = expect.objectContaining({
+    network: h.runtime.network,
+    networkConfig: h.runtime.networkConfig,
+    queryStore: h.runtime.queryStore,
+    onPhase: expect.any(Function),
+  })
+  expect(create).toHaveBeenCalledWith(runtime, params)
+  expect(update).toHaveBeenCalledWith(runtime, "42", params)
+  expect(cancel).toHaveBeenCalledWith(runtime, "42")
   expect(state.result.value).toEqual(outcome)
   expect(state.loading.value).toBe(false)
 })
