@@ -159,6 +159,18 @@ describe("useLiquidityPoolActions", () => {
     expect(state.error.value?.code).toBe("TRANSACTION_FAILED")
   })
 
+  test("a TX_TIMEOUT keeps the transaction hash on the exposed error", async () => {
+    withdrawLiquidity.mockRejectedValue(
+      new StellarError("TX_TIMEOUT", undefined, { hash: "timeout-hash" })
+    )
+    const state = harness().run(useLiquidityPoolActions)
+    await expect(
+      state.withdraw({ poolId: POOL_A, amount: "1", minAmountA: "0", minAmountB: "0" })
+    ).resolves.toBeNull()
+    expect(state.error.value?.code).toBe("TX_TIMEOUT")
+    expect(state.error.value?.hash).toBe("timeout-hash")
+  })
+
   test("a stale call cannot overwrite a newer one", async () => {
     const slow = deferred<core.TransactionResult>()
     depositLiquidity
