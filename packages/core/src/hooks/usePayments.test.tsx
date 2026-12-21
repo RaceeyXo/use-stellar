@@ -43,6 +43,7 @@ function pageOf(records: unknown[]) {
 function makePayment(id: string) {
   return {
     id,
+    paging_token: id,
     type: "payment",
     transaction_hash: `tx_${id}`,
     created_at: "2024-01-01T00:00:00Z",
@@ -240,8 +241,8 @@ describe("usePayments", () => {
     // First page: limit+1=2 records for limit=1 → hasNext:true.
     const page1 = pageOf([makePayment("p1a"), makePayment("p1b")])
     const page2 = pageOf([makePayment("p2a")])
-    page1.next.mockResolvedValue(page2)
-    mockCall.mockResolvedValueOnce(page1)
+    // The wrapper re-queries from the last visible record ("p1a"), not via page1.next().
+    mockCall.mockResolvedValueOnce(page1).mockResolvedValueOnce(page2)
 
     const { result } = renderHook(() => usePayments({ address: ADDRESS, limit: 1 }), { wrapper })
 
@@ -256,7 +257,8 @@ describe("usePayments", () => {
     })
 
     expect(result.current.payments[0].id).toBe("p2a")
-    expect(page1.next).toHaveBeenCalledTimes(1)
+    expect(mockQuery.cursor).toHaveBeenLastCalledWith("p1a")
+    expect(mockCall).toHaveBeenCalledTimes(2)
     expect(result.current.hasPrev).toBe(true)
   })
 
@@ -267,10 +269,9 @@ describe("usePayments", () => {
     const emptyPage = pageOf([])
     // Prev from the empty page should bring us back.
     const backPage = pageOf([makePayment("back1")])
-    firstPage.next.mockResolvedValue(emptyPage)
     emptyPage.next.mockResolvedValue(emptyPage)
     emptyPage.prev.mockResolvedValue(backPage)
-    mockCall.mockResolvedValueOnce(firstPage)
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(emptyPage)
 
     const { result } = renderHook(() => usePayments({ address: ADDRESS, limit: 2 }), { wrapper })
 
@@ -304,9 +305,8 @@ describe("usePayments", () => {
     const nextPage = pageOf([makePayment("n1"), makePayment("n2")])
     // Prev from next page returns exactly limit=2 records → hasPrev:false.
     const prevPageExact = pageOf([makePayment("pv1"), makePayment("pv2")])
-    firstPage.next.mockResolvedValue(nextPage)
     nextPage.prev.mockResolvedValue(prevPageExact)
-    mockCall.mockResolvedValueOnce(firstPage)
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(nextPage)
 
     const { result } = renderHook(() => usePayments({ address: ADDRESS, limit: 2 }), { wrapper })
 

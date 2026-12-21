@@ -2,7 +2,7 @@ import { getHorizonServer } from "../utils"
 import { toStellarError } from "../errors"
 import type { Asset, NetworkConfig, NormalizedPayment } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
-import { splitOverfetchedPage } from "./pagination"
+import { keepHiddenRecord, splitOverfetchedPage } from "./pagination"
 
 export type PaymentRecord =
   | Horizon.ServerApi.PaymentOperationRecord
@@ -43,14 +43,24 @@ export async function fetchPaymentsPage(
   try {
     const server = getHorizonServer(networkConfig)
     // Ask for one more than requested: see splitOverfetchedPage.
-    let query = server
-      .payments()
-      .forAccount(address)
-      .limit(limit + 1)
-      .order(order)
-    if (cursor) query = query.cursor(cursor)
+    const request = (pageOrder: "asc" | "desc", pageCursor?: string) => {
+      let query = server
+        .payments()
+        .forAccount(address)
+        .limit(limit + 1)
+        .order(pageOrder)
+      if (pageCursor) query = query.cursor(pageCursor)
+      return query.call()
+    }
 
-    const res = await query.call()
+    // keepHiddenRecord makes next() start after the last record shown, not
+    // after the hidden extra record Horizon's own next link would start from.
+    const res = keepHiddenRecord(
+      await request(order, cursor),
+      limit,
+      order,
+      (pageCursor, pageOrder) => request(pageOrder, pageCursor)
+    )
     const { records, hasNext, hasPrev } = splitOverfetchedPage(res.records, limit, !!cursor)
     const normalized = records.map(rec => normalizePayment(rec, address))
 
