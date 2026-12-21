@@ -13,6 +13,8 @@ export type { UseNetworkReturn } from "./useNetwork"
 
 export { useBalance } from "./useBalance"
 export type { UseBalanceOptions, UseBalanceReturn, MaybeRefOrGetter } from "./useBalance"
+export { useAccount } from "./useAccount"
+export type { UseAccountOptions, UseAccountReturn } from "./useAccount"
 
 export { useSorobanContract, ANONYMOUS_SIMULATION_SOURCE } from "./useSorobanContract"
 export type { UseSorobanContractOptions, UseSorobanContractReturn } from "./useSorobanContract"

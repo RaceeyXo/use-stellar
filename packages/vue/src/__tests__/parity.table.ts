@@ -144,6 +144,18 @@ export const PARITY_TABLE: ParityRow[] = [
     callVue: (composable, args) => ({ read: vueRead(composable(args), "balances") }),
   },
   {
+    vue: "useAccount",
+    react: "useAccount",
+    args: { address: ACCOUNT, maxRetries: 0 },
+    mockResponses: { loadAccount: ACCOUNT_RECORD },
+    queryKey: n => ["account", n.horizonUrl, n.network, ACCOUNT],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.account, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "account") }),
+  },
+  {
     vue: "useClaimableBalance",
     react: "useClaimableBalance",
     args: { address: ACCOUNT, maxRetries: 0 },
