@@ -4,6 +4,7 @@ import { getWalletAdapter } from "../wallets"
 import { createStellarError } from "../errors"
 import { isValidContractId } from "../queries/soroban"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
+import { assertWalletNetwork, requireSorobanUrl } from "../runtime/network"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
 import { accountKey } from "../cache/keys"
 import type { NetworkConfig, SorobanInvokeOptions, StellarNetwork, WalletState } from "../types"
@@ -62,12 +63,7 @@ export async function invokeContract<T = unknown>(
   if (!wallet.connected || !wallet.address || !wallet.wallet) {
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
   }
-  if (wallet.walletNetwork && wallet.walletNetwork !== network) {
-    throw createStellarError(
-      "WRONG_NETWORK",
-      `Wallet is on ${wallet.walletNetwork}, but the provider is on ${network}.`
-    )
-  }
+  assertWalletNetwork(network, wallet)
   // Fail fast offline — a signed transaction is never queued for later.
   if (!onlineManager.isOnline()) throw offlineError()
 
@@ -80,7 +76,7 @@ export async function invokeContract<T = unknown>(
     )
   }
 
-  const server = new rpc.Server(networkConfig.sorobanUrl)
+  const server = new rpc.Server(requireSorobanUrl(networkConfig))
   const horizon = getHorizonServer(networkConfig)
 
   const accountInfo = await horizon.loadAccount(wallet.address)

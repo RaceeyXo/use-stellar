@@ -362,3 +362,18 @@ describe("isValidContractId", () => {
     expect(isValidContractId("INVALID_ID")).toBe(false)
   })
 })
+
+describe("simulateContractCall — no RPC URL (#544)", () => {
+  it("rejects with an actionable error and makes no RPC call", async () => {
+    await expect(
+      simulateContractCall(
+        { sorobanUrl: undefined, networkPassphrase: networkConfig.networkPassphrase },
+        { contractId: VALID_CONTRACT_ID, method: "get_value" }
+      )
+    ).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      message: expect.stringContaining("networkConfig.sorobanUrl"),
+    })
+    expect(mockSimulateTransaction).not.toHaveBeenCalled()
+  })
+})

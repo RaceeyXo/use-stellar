@@ -152,27 +152,116 @@ describe("useSep10Auth", () => {
     expect(result.current.error?.code).toBe("SEP10_VALIDATION_FAILED")
   })
 
-  it("clears token on wallet disconnect", async () => {
-    const futureTime = Math.floor(Date.now() / 1000) + 3600
-    const mockJwt = `header.${btoa(JSON.stringify({ exp: futureTime }))}.signature`
+  describe("persisted tokens (#546)", () => {
+    const ACCOUNT_A = mockWallet.address
+    const ACCOUNT_B = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+    const keyFor = (account: string) => `sep10_jwt_testanchor.stellar.org_${account}_testnet`
+    const jwt = (expSecondsFromNow: number, tag = "") =>
+      `header.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + expSecondsFromNow, tag }))}.sig`
 
-    Storage.prototype.getItem = jest.fn(() => mockJwt)
-    Storage.prototype.removeItem = jest.fn()
+    function withAddress(address: string | null) {
+      ;(useStellarContext as jest.Mock).mockReturnValue({
+        network: "testnet",
+        networkConfig: mockNetworkConfig,
+        wallet: { ...mockWallet, address, connected: Boolean(address) },
+      })
+    }
+    const render = () =>
+      renderHook(() => useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true }))
 
-    const { result, rerender } = renderHook(() =>
-      useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true })
-    )
-    expect(result.current.token).toBe(mockJwt)
-    ;(useStellarContext as jest.Mock).mockReturnValue({
-      network: "testnet",
-      networkConfig: mockNetworkConfig,
-      wallet: { ...mockWallet, address: null }, // wallet disconnected
+    beforeEach(() => localStorage.clear())
+    afterAll(() => localStorage.clear())
+
+    it("restores the token after a reload: mount with no address, then reconnect", () => {
+      const token = jwt(3600)
+      localStorage.setItem(keyFor(ACCOUNT_A), token)
+
+      withAddress(null) // page load: the wallet has not reconnected yet
+      const { result, rerender } = render()
+      expect(result.current.authenticated).toBe(false)
+
+      withAddress(ACCOUNT_A)
+      rerender()
+
+      expect(result.current.token).toBe(token)
+      expect(result.current.authenticated).toBe(true)
+      expect(localStorage.getItem(keyFor(ACCOUNT_A))).toBe(token)
     })
 
-    rerender()
+    it("hides the token on disconnect but keeps it saved for the account", () => {
+      const token = jwt(3600)
+      localStorage.setItem(keyFor(ACCOUNT_A), token)
+      withAddress(ACCOUNT_A)
+      const { result, rerender } = render()
+      expect(result.current.token).toBe(token)
 
-    expect(result.current.token).toBeNull()
-    expect(localStorage.removeItem).toHaveBeenCalled()
+      withAddress(null)
+      rerender()
+
+      expect(result.current.token).toBeNull()
+      expect(localStorage.getItem(keyFor(ACCOUNT_A))).toBe(token)
+    })
+
+    it("never shows account A's token for account B, not even for one render", () => {
+      const tokenA = jwt(3600, "a")
+      localStorage.setItem(keyFor(ACCOUNT_A), tokenA)
+      withAddress(ACCOUNT_A)
+      const seen: (string | null)[] = []
+      const { result, rerender } = renderHook(() => {
+        const auth = useSep10Auth({ homeDomain: "testanchor.stellar.org", persist: true })
+        seen.push(auth.token)
+        return auth
+      })
+      expect(result.current.token).toBe(tokenA)
+
+      withAddress(ACCOUNT_B)
+      seen.length = 0
+      rerender()
+
+      expect(seen).not.toContain(tokenA)
+      expect(result.current.token).toBeNull()
+      // A's token stays under A's key; switching back restores it.
+      expect(localStorage.getItem(keyFor(ACCOUNT_A))).toBe(tokenA)
+      withAddress(ACCOUNT_A)
+      rerender()
+      expect(result.current.token).toBe(tokenA)
+    })
+
+    it("loads B's own saved token when switching to B", () => {
+      const tokenA = jwt(3600, "a")
+      const tokenB = jwt(3600, "b")
+      localStorage.setItem(keyFor(ACCOUNT_A), tokenA)
+      localStorage.setItem(keyFor(ACCOUNT_B), tokenB)
+      withAddress(ACCOUNT_A)
+      const { result, rerender } = render()
+
+      withAddress(ACCOUNT_B)
+      rerender()
+
+      expect(result.current.token).toBe(tokenB)
+    })
+
+    it("removes an expired saved token", () => {
+      localStorage.setItem(keyFor(ACCOUNT_A), jwt(-60))
+      withAddress(ACCOUNT_A)
+      const { result } = render()
+
+      expect(result.current.authenticated).toBe(false)
+      expect(localStorage.getItem(keyFor(ACCOUNT_A))).toBeNull()
+    })
+
+    it("logout() removes the current account's token only", () => {
+      localStorage.setItem(keyFor(ACCOUNT_A), jwt(3600, "a"))
+      localStorage.setItem(keyFor(ACCOUNT_B), jwt(3600, "b"))
+      withAddress(ACCOUNT_A)
+      const { result } = render()
+
+      act(() => result.current.logout())
+
+      expect(result.current.token).toBeNull()
+      expect(localStorage.getItem(keyFor(ACCOUNT_A))).toBeNull()
+      expect(localStorage.getItem(keyFor(ACCOUNT_B))).not.toBeNull()
+    })
   })
 
   it("surfaces WALLET_REQUEST_REJECTED when user rejects signing", async () => {

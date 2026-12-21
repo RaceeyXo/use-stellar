@@ -27,8 +27,34 @@ mainnet has **real-world value**. Transactions on mainnet move real money and
 cannot be undone.
 
 - Horizon API: `https://horizon.stellar.org`
-- Soroban RPC: `https://soroban.stellar.org`
+- Soroban RPC: **no default**. Choose a provider (see below).
 - XLM must be bought or received from another account.
+
+#### Choosing a Soroban RPC provider for mainnet
+
+SDF does not run a public mainnet RPC endpoint, so `use-stellar` ships no mainnet
+RPC default. Payments, balances and every other Horizon hook work on mainnet
+with no extra config. Soroban hooks (`useSorobanContract`, `useSorobanWrite`,
+`useContractEvents`) fail with a `VALIDATION_ERROR` that names
+`networkConfig.sorobanUrl` until you set one.
+
+Pick a provider from the
+[RPC providers list](https://developers.stellar.org/docs/data/apis/rpc/providers),
+or run your own node, and pass both endpoints:
+
+```tsx
+<StellarProvider
+  network="mainnet"
+  networkConfig={{
+    horizonUrl: "https://horizon.stellar.org",
+    sorobanUrl: "https://your-rpc-provider.example",
+  }}
+>
+  <YourApplication />
+</StellarProvider>
+```
+
+Testnet and futurenet keep their SDF RPC defaults.
 
 ## use-stellar defaults to testnet
 
@@ -144,6 +170,14 @@ A wallet extension such as Freighter has its own active network setting. Your
 app's `network` prop and your wallet must be on the same network, or
 transactions fail with a network mismatch. When you switch your app to mainnet,
 switch your wallet to mainnet too.
+
+The provider's `network` prop is the source of truth. When it changes while a
+wallet is connected, `useWallet().network` follows it and the wallet's own
+network is re-read without a prompt. If the two differ,
+`useWallet().isNetworkMismatch` is `true` and every write action (payments,
+trustlines, path payments, offers, account creation, Soroban writes and SEP-10)
+throws `WRONG_NETWORK` before asking the wallet to sign. Switching back clears
+the mismatch.
 
 ## Warning — never test with real funds on mainnet
 

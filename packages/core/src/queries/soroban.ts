@@ -9,6 +9,7 @@ import {
 } from "@stellar/stellar-sdk"
 import { createStellarError } from "../errors"
 import type { ContractCallOptions, ContractSpecLike, NetworkConfig } from "../types"
+import { requireSorobanUrl } from "../runtime/network"
 
 /**
  * The account simulations run as when no wallet is connected.
@@ -123,7 +124,8 @@ export async function simulateContractCall<T = unknown>(
   options: SimulateContractCallOptions
 ): Promise<T> {
   const { contractId, method, args = [], spec, sourceAccount } = options
-  const { sorobanUrl, networkPassphrase } = networkConfig
+  const { networkPassphrase } = networkConfig
+  const sorobanUrl = requireSorobanUrl(networkConfig)
   const source = sourceAccount ?? ANONYMOUS_SIMULATION_SOURCE
 
   if (!isValidContractId(contractId)) {

@@ -1,4 +1,5 @@
 import { Keypair, Transaction, WebAuth } from "@stellar/stellar-sdk"
+import { assertWalletNetwork } from "../runtime/network"
 import { fetchAnchorInfo } from "../queries/anchor"
 import { createStellarError, toStellarError } from "../errors"
 import { getWalletAdapter } from "../wallets"
@@ -77,8 +78,7 @@ export async function authenticateSep10(
   const { wallet, network, networkConfig } = runtime
   if (!wallet.connected || !wallet.address || !wallet.wallet)
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected")
-  if (wallet.walletNetwork && wallet.walletNetwork !== network)
-    throw createStellarError("WRONG_NETWORK", "Network mismatch")
+  assertWalletNetwork(network, wallet)
   if (options.clientDomain && !options.signClientDomain)
     throw createStellarError(
       "VALIDATION_ERROR",

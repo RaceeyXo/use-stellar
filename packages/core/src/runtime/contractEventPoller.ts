@@ -2,6 +2,7 @@ import { SorobanRpc, scValToNative, xdr } from "@stellar/stellar-sdk"
 import { createStellarError, toStellarError } from "../errors"
 import { onlineManager } from "./onlineManager"
 import { focusManager } from "./focusManager"
+import { requireSorobanUrl } from "./network"
 import type { ContractEvent, StellarError, NetworkConfig } from "../types"
 
 /** How often (ms) to poll the RPC when no interval is given. */
@@ -152,7 +153,6 @@ export function createContractEventPoller(
   networkConfig: Pick<NetworkConfig, "sorobanUrl">,
   options: ContractEventPollerOptions
 ): ContractEventPoller {
-  const { sorobanUrl } = networkConfig
   const { contractIds, topics, startLedger, bufferSize = DEFAULT_BUFFER_SIZE } = options
   const intervalMs =
     options.interval && options.interval > 0 ? options.interval : DEFAULT_POLL_INTERVAL
@@ -197,6 +197,8 @@ export function createContractEventPoller(
     emit()
 
     try {
+      // Resolved here, not at creation, so a missing URL reaches `error`.
+      const sorobanUrl = requireSorobanUrl(networkConfig)
       const server = new SorobanRpc.Server(sorobanUrl, {
         allowHttp: sorobanUrl.startsWith("http://"),
       })

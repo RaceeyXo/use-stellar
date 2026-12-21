@@ -1,10 +1,19 @@
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import type {
   AutoConnectOptions,
   CustomNetworkConfig,
   StellarContextValue,
   StellarNetwork,
   WalletState,
+  WalletType,
 } from "../types"
 import { resolveNetworkConfig } from "../runtime/network"
 import { QueryStore } from "../cache"
@@ -12,6 +21,7 @@ import type { QueryConfig } from "../cache"
 import { detectPlatform } from "../runtime"
 import type { PlatformCapabilities } from "../runtime"
 import { DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
+import { createWalletConnectionController } from "../runtime/walletConnection"
 
 export type { AutoConnectOptions, QueryConfig }
 
@@ -223,6 +233,9 @@ export function StellarProvider({
   )
 
   const [wallet, setWallet] = useState<WalletState>(DEFAULT_WALLET)
+  const walletRef = useRef(wallet)
+  walletRef.current = wallet
+  const [restoredWallet, setRestoredWallet] = useState<WalletType | null>(null)
 
   // The QueryStore is created once per provider mount (not per render).
   // We use useRef so the store instance is stable — recreating it on every
@@ -257,6 +270,39 @@ export function StellarProvider({
   // state changes — and re-fire any effect that depends on it.
   const [platform] = useState(() => platformOverride ?? detectPlatform())
 
+  const controllerOptionsRef = useRef({
+    network,
+    autoConnect: resolvedAutoConnect,
+    canConnectWallet: platform.canConnectWallet,
+    isServer: platform.isServer,
+    platformKind: platform.kind,
+  })
+  controllerOptionsRef.current = {
+    network,
+    autoConnect: resolvedAutoConnect,
+    canConnectWallet: platform.canConnectWallet,
+    isServer: platform.isServer,
+    platformKind: platform.kind,
+  }
+
+  const [walletController] = useState(() =>
+    createWalletConnectionController(
+      () => controllerOptionsRef.current,
+      () => walletRef.current,
+      setWallet,
+      setRestoredWallet
+    )
+  )
+
+  useEffect(() => walletController.restore(), [walletController])
+  useEffect(() => walletController.subscribe(), [walletController, wallet.connected, wallet.wallet])
+
+  useEffect(() => {
+    if (!walletRef.current.connected) return
+    setWallet(previous => ({ ...previous, network }))
+    void walletController.refreshWalletNetwork()
+  }, [network, walletController])
+
   // Memoized, not rebuilt per render. A fresh object literal here is a new
   // context value on every provider render, which re-renders every consumer in
   // the tree — including ones whose own inputs did not change.
@@ -266,6 +312,8 @@ export function StellarProvider({
       networkConfig: resolvedNetworkConfig,
       wallet,
       setWallet,
+      walletController,
+      restoredWallet,
       autoConnect: resolvedAutoConnect,
       queryStore,
       platform,
@@ -275,6 +323,8 @@ export function StellarProvider({
       network,
       resolvedNetworkConfig,
       wallet,
+      walletController,
+      restoredWallet,
       resolvedAutoConnect,
       queryStore,
       platform,

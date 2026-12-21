@@ -1,3 +1,4 @@
+import { assertWalletNetwork } from "../runtime/network"
 import {
   Operation,
   Asset as SdkAsset,
@@ -65,8 +66,7 @@ function guard(runtime: ManageOfferRuntime): void {
   const { wallet, network } = runtime
   if (!wallet.connected || !wallet.address || !wallet.wallet)
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
-  if (wallet.walletNetwork && wallet.walletNetwork !== network)
-    throw createStellarError("WRONG_NETWORK", "Network mismatch")
+  assertWalletNetwork(network, wallet)
   if (!onlineManager.isOnline()) throw offlineError()
 }
 

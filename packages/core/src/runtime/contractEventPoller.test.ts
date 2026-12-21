@@ -512,3 +512,19 @@ describe("createContractEventPoller — subscribe", () => {
     poller.stop()
   })
 })
+
+describe("createContractEventPoller — no RPC URL (#544)", () => {
+  it("reports an actionable error instead of throwing at creation", async () => {
+    const poller = createContractEventPoller(
+      { sorobanUrl: undefined },
+      { contractIds: [CONTRACT_A] }
+    )
+    poller.start()
+    await flushInitialPoll()
+
+    const { error } = poller.getSnapshot()
+    expect(error?.code).toBe("VALIDATION_ERROR")
+    expect(error?.message).toContain("networkConfig.sorobanUrl")
+    poller.stop()
+  })
+})
