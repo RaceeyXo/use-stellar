@@ -6,6 +6,7 @@
  *  - A genuine network error (no response) produces NETWORK_ERROR (no hash)
  *  - 502 is NETWORK_ERROR, not TX_TIMEOUT
  *  - tx_bad_seq produces SEQUENCE_MISMATCH
+ *  - tx_too_late produces TX_EXPIRED and never a "pending" result
  *
  * The SDK mock exports the real TransactionBuilder/Asset/Operation/Memo so
  * transaction building reaches the actual XDR encoding path; only
@@ -254,5 +255,55 @@ describe("useSendPayment - 504 Gateway Timeout handling", () => {
       expect(caughtError).toBeDefined()
       expect((caughtError as { code?: string })?.code).toBe("SEQUENCE_MISMATCH")
     })
+  })
+
+  // An expired transaction can never land, so the hook must not tell the app
+  // to keep polling it: no "pending" result on either failure path.
+  test.each([
+    [
+      "rejected with HTTP 400",
+      () =>
+        jest.fn().mockRejectedValue({
+          response: {
+            status: 400,
+            data: {
+              type: "https://stellar.org/horizon-errors/transaction_failed",
+              title: "Transaction Failed",
+              status: 400,
+              extras: { result_codes: { transaction: "tx_too_late" } },
+            },
+          },
+        }),
+    ],
+    [
+      "returned successful: false",
+      () =>
+        jest.fn().mockResolvedValue({
+          successful: false,
+          hash: "a".repeat(64),
+          extras: { result_codes: { transaction: "tx_too_late" } },
+        }),
+    ],
+  ])("tx_too_late %s gives TX_EXPIRED, not a pending result", async (_label, submit) => {
+    mockGetServer.mockReturnValue({
+      loadAccount: jest.fn().mockResolvedValue(makeSourceAccount()),
+      fetchBaseFee: jest.fn().mockResolvedValue(100),
+      submitTransaction: submit(),
+    })
+
+    const { result } = renderHook(() => useSendPayment(), { wrapper: Wrapper })
+
+    let caughtError: { code?: string } | null = null
+    try {
+      await result.current.send({ to: DESTINATION, asset: "XLM", amount: "10" })
+    } catch (err) {
+      caughtError = err as { code?: string }
+    }
+
+    await waitFor(() => {
+      expect(caughtError?.code).toBe("TX_EXPIRED")
+      expect(result.current.error?.code).toBe("TX_EXPIRED")
+    })
+    expect(result.current.result?.status).not.toBe("pending")
   })
 })
