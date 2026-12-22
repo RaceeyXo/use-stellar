@@ -9,9 +9,27 @@ updates:
     target-branch: dev
     open-pull-requests-limit: 10
     groups:
-      # Tooling moves together in one weekly pull request.
+      # A dependency goes to the first group it matches. Packages that must
+      # share a version move together, majors included: a lone vue or react
+      # bump leaves two copies of their types and fails the build.
+      vue:
+        patterns:
+          - "vue"
+          - "@vue/*"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      # Tooling moves together, minor and patch only. Each major (eslint,
+      # typescript, jest...) gets its own pull request, so one breaking
+      # tool cannot block the rest.
       development-dependencies:
         dependency-type: development
+        update-types:
+          - minor
+          - patch
         exclude-patterns:
           - "@stellar/*"
           - "@creit.tech/*"
