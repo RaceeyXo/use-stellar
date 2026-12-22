@@ -1,9 +1,18 @@
 import { Federation } from "@stellar/stellar-sdk"
-import { toStellarError } from "../errors"
+import { createStellarError, toStellarError } from "../errors"
 import { federationKey } from "../cache/keys"
 import type { FederationRecord } from "../types"
 
 export { federationKey }
+export type { FederationRecord }
+
+const FEDERATION_ADDRESS_RE = /^[^*]+\*[^*]+$/
+
+export function validateFederationAddress(address: string) {
+  return FEDERATION_ADDRESS_RE.test(address)
+    ? null
+    : createStellarError("VALIDATION_ERROR", "Federated address must be in the form name*domain.")
+}
 
 export async function fetchFederationLookup(
   params: { address: string },

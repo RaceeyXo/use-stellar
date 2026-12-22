@@ -16,6 +16,10 @@ export type { UseBalanceOptions, UseBalanceReturn, MaybeRefOrGetter } from "./us
 export { useAccount } from "./useAccount"
 export type { UseAccountOptions, UseAccountReturn } from "./useAccount"
 
+export { useFederationLookup } from "./useFederationLookup"
+export type { UseFederationLookupOptions, UseFederationLookupReturn } from "./useFederationLookup"
+export type { FederationRecord } from "use-stellar/core"
+
 export { useSorobanContract, ANONYMOUS_SIMULATION_SOURCE } from "./useSorobanContract"
 export type { UseSorobanContractOptions, UseSorobanContractReturn } from "./useSorobanContract"
 export { useContractEvents } from "./useContractEvents"

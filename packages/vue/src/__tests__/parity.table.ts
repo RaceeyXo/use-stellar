@@ -36,6 +36,8 @@ export interface ParityRow {
   /** Shared input, mapped onto each framework's signature by `callReact` / `callVue`. */
   args: Record<string, unknown>
   mockResponses: MockResponses
+  /** Restrict error scenarios when the React hook cannot turn off retries. */
+  errorStatuses?: readonly number[]
   /** The cache key both frameworks must use, for queries. Actions have none. */
   queryKey?: (network: {
     horizonUrl: string
@@ -56,6 +58,7 @@ export interface ParityRow {
 
 const ACCOUNT = "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5"
 const OTHER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+const FEDERATION_ADDRESS = "alice*testnet.example.org"
 const POOL_ID = "dd7b1ab831c273310ddbec6f97870aa83c2fbd78ce22aded37ecbf4f3380fac7"
 const CONTRACT_ID = "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR"
 const USDC = { code: "USDC", issuer: OTHER }
@@ -179,6 +182,21 @@ export const PARITY_TABLE: ParityRow[] = [
       return { data: state.balances, error: state.error, loading: state.loading }
     },
     callVue: (composable, args) => ({ read: vueRead(composable(args), "balances") }),
+  },
+  {
+    vue: "useFederationLookup",
+    react: "useFederationLookup",
+    args: { address: FEDERATION_ADDRESS },
+    errorStatuses: [404],
+    mockResponses: {
+      resolveFederation: { stellar_address: FEDERATION_ADDRESS, account_id: ACCOUNT },
+    },
+    queryKey: () => ["federation", FEDERATION_ADDRESS],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.record, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "record") }),
   },
   {
     vue: "useLiquidityPool",
