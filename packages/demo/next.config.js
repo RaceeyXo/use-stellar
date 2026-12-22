@@ -1,19 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["use-stellar"],
-  experimental: {
-    serverComponentsExternalPackages: ["sodium-native"],
-  },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        "sodium-native": false,
-      };
-    } else {
-      config.externals = [...(config.externals ?? []), "sodium-native"];
-    }
-    return config;
+  // `sodium-native` is an optional native addon of the Stellar SDK. On the
+  // server it stays an external `require`; in the browser it is replaced by
+  // an empty module, so the SDK falls back to its pure-JS implementation.
+  // (Next 16 builds with Turbopack: this replaces the old `webpack()` config,
+  // and `serverExternalPackages` replaces `experimental.serverComponentsExternalPackages`.)
+  serverExternalPackages: ["sodium-native"],
+  turbopack: {
+    resolveAlias: {
+      "sodium-native": { browser: "./lib/empty-module.js" },
+    },
   },
 };
 

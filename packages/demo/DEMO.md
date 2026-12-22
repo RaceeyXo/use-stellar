@@ -4,7 +4,7 @@
 
 You are a **senior full-stack engineer** with deep expertise in:
 - The Stellar blockchain and `@stellar/stellar-sdk`
-- React 18 and Next.js 14 App Router
+- React 19 and Next.js 16 App Router (built with Turbopack)
 - TypeScript monorepos with pnpm workspaces
 - The Freighter browser wallet extension API
 
@@ -42,7 +42,7 @@ use-stellar/                         ← monorepo root
 │   │       │   └── useSorobanContract.ts
 │   │       ├── types/index.ts
 │   │       └── utils/index.ts
-│   └── demo/                        ← Next.js 14 App Router (name: "@use-stellar/demo")
+│   └── demo/                        ← Next.js 16 App Router (name: "@use-stellar/demo")
 │       ├── next.config.js           ← transpilePackages: ["use-stellar"]
 │       ├── app/
 │       │   ├── layout.tsx           ← wraps body in <Providers>
@@ -298,7 +298,7 @@ Follow these rules exactly when writing JSX styles:
 
 <coding_rules>
 1. Every page file must start with `"use client"` — all demo pages use hooks
-2. Import React only when using JSX outside of a `.tsx` file — Next.js 14 auto-imports React
+2. Import React only when using JSX outside of a `.tsx` file — Next.js 16 auto-imports React
 3. Never use `as any` — use proper type narrowing
 4. Always handle the three states: loading, error, and success
 5. Always show a message when wallet is not connected (if the hook requires a wallet)

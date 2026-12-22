@@ -1,12 +1,8 @@
 # Testing
 
-> **Not published yet.** These helpers live in the repository
-> (`packages/react-native/src/test-utils/`) but the `@use-stellar/react-native/test-utils`
-> subpath is not in the npm package, so the imports below do not resolve in your app.
-> Publishing it is tracked in [#636](https://github.com/RaceeyXo/use-stellar/issues/636).
-> Until then the examples on this page are not type-checked.
+`@use-stellar/react-native/test-utils` provides helpers to test your React Native components with a `StellarProvider` wrapper and controllable AppState, NetInfo, AsyncStorage, and Linking mocks.
 
-The `@use-stellar/react-native/test-utils` package provides helpers to test your React Native components with mocked Stellar provider, AppState, NetInfo, AsyncStorage, and Linking.
+It is a separate entry point: importing it never adds Jest helpers to your app's bundle.
 
 ## Overview
 
@@ -18,9 +14,54 @@ The test utilities include:
 - **Storage** — in-memory AsyncStorage mock
 - **Deep links** — mock Linking for signing flows
 
+## Installation
+
+The helpers render through React Native Testing Library. Install it, and the test renderer for your React version, as dev dependencies:
+
+```bash
+npm install --save-dev @testing-library/react-native react-test-renderer
+```
+
+## Jest Setup
+
+Point the modules your app loads at the mocks once, in a setup file. The helpers below (`setAppState`, `setOnline`, `openUrl`, ...) then drive the same instances your code under test uses.
+
+```js
+// jest.config.js
+module.exports = {
+  preset: "react-native",
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+}
+```
+
+```ts
+// jest.setup.ts
+import "@testing-library/react-native/extend-expect"
+import { installReactNativeMocks, resetAllMocks } from "@use-stellar/react-native/test-utils"
+
+// NetInfo and AsyncStorage: replace the native modules with the mocks.
+jest.mock("@react-native-community/netinfo", () =>
+  jest.requireActual("@use-stellar/react-native/test-utils").mockNetInfo
+)
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual("@use-stellar/react-native/test-utils").mockAsyncStorage
+)
+
+// AppState and Linking: swap them on react-native itself.
+installReactNativeMocks()
+
+jest.useFakeTimers()
+
+beforeEach(() => {
+  resetAllMocks()
+})
+```
+
+`installReactNativeMocks()` is used instead of `jest.mock("react-native", ...)`: a factory for `react-native` that loads these helpers would load `react-native` again from inside its own mock.
+
 ## Basic Setup
 
-```tsx no-check
+```tsx
 import { renderWithStellar, setAppState, setOnline } from "@use-stellar/react-native/test-utils"
 import { render, screen } from "@testing-library/react-native"
 
@@ -28,7 +69,7 @@ describe("MyComponent", () => {
   it("displays balance on load", () => {
     const { getByText } = renderWithStellar(<MyComponent />)
 
-    expect(getByText(/loading/i)).toBeInTheDocument()
+    expect(getByText(/loading/i)).toBeOnTheScreen()
   })
 })
 ```
@@ -52,7 +93,9 @@ interface RenderWithStellarOptions {
 
 Example:
 
-```tsx no-check
+```tsx
+import { renderWithStellar } from "@use-stellar/react-native/test-utils"
+
 it("works on mainnet", () => {
   renderWithStellar(<MyComponent />, {
     network: "mainnet",
@@ -81,7 +124,9 @@ getAppStateListenerCount(): number
 
 Example:
 
-```tsx no-check
+```tsx
+import { renderWithStellar, setAppState } from "@use-stellar/react-native/test-utils"
+
 it("pauses polling when backgrounded", async () => {
   renderWithStellar(<PollingComponent />)
 
@@ -113,19 +158,22 @@ getNetInfoListenerCount(): number
 
 Example:
 
-```tsx no-check
+```tsx
+import { screen } from "@testing-library/react-native"
+import { renderWithStellar, setOnline } from "@use-stellar/react-native/test-utils"
+
 it("handles offline gracefully", async () => {
   renderWithStellar(<OfflineAwareComponent />)
 
   setOnline(false)
   jest.advanceTimersByTime(1000)
 
-  expect(screen.getByText(/offline/i)).toBeInTheDocument()
+  expect(screen.getByText(/offline/i)).toBeOnTheScreen()
 
   setOnline(true)
   jest.advanceTimersByTime(1000)
 
-  expect(screen.queryByText(/offline/i)).not.toBeInTheDocument()
+  expect(screen.queryByText(/offline/i)).not.toBeOnTheScreen()
 })
 ```
 
@@ -141,7 +189,9 @@ setAsyncStorageValue(key: string, value: string): void
 
 Example:
 
-```tsx no-check
+```tsx
+import { renderWithStellar, getAsyncStorageValue } from "@use-stellar/react-native/test-utils"
+
 it("persists wallet session", async () => {
   renderWithStellar(<WalletComponent />, {
     providerProps: { autoConnect: true },
@@ -168,7 +218,10 @@ setLinkingSuccess(shouldSucceed: boolean): void
 
 Example:
 
-```tsx no-check
+```tsx
+import { fireEvent, screen } from "@testing-library/react-native"
+import { renderWithStellar, openUrl, getOpenedUrls } from "@use-stellar/react-native/test-utils"
+
 it("handles deep links from signing", async () => {
   renderWithStellar(<SigningComponent />)
 
@@ -185,15 +238,17 @@ it("handles deep links from signing", async () => {
   await openUrl(deepLinkUrl)
 
   // Verify signing completed
-  expect(screen.getByText(/success/i)).toBeInTheDocument()
+  expect(screen.getByText(/success/i)).toBeOnTheScreen()
 })
 ```
 
 ## Fake Timers
 
-All tests automatically use fake timers (`jest.useFakeTimers()`). Advance time explicitly:
+The setup above turns on fake timers (`jest.useFakeTimers()`). Advance time explicitly:
 
-```tsx no-check
+```tsx
+import { renderWithStellar } from "@use-stellar/react-native/test-utils"
+
 it("retries after 5 seconds", async () => {
   renderWithStellar(<RetryComponent />)
 
@@ -205,7 +260,7 @@ it("retries after 5 seconds", async () => {
 
 ## Complete Example
 
-```tsx no-check
+```tsx
 import { renderWithStellar, setAppState, setOnline } from "@use-stellar/react-native/test-utils"
 import { screen, fireEvent, waitFor } from "@testing-library/react-native"
 import { MyComponent } from "./MyComponent"
@@ -218,10 +273,10 @@ describe("MyComponent", () => {
   it("loads account on mount", async () => {
     renderWithStellar(<MyComponent />)
 
-    expect(screen.getByText(/loading/i)).toBeInTheDocument()
+    expect(screen.getByText(/loading/i)).toBeOnTheScreen()
 
     await waitFor(() => {
-      expect(screen.getByText(/account loaded/i)).toBeInTheDocument()
+      expect(screen.getByText(/account loaded/i)).toBeOnTheScreen()
     })
   })
 
@@ -232,7 +287,7 @@ describe("MyComponent", () => {
     jest.advanceTimersByTime(1000)
 
     // Verify offline state
-    expect(screen.getByText(/offline/i)).toBeInTheDocument()
+    expect(screen.getByText(/offline/i)).toBeOnTheScreen()
   })
 
   it("pauses polling when backgrounded", () => {
@@ -242,7 +297,7 @@ describe("MyComponent", () => {
     jest.advanceTimersByTime(5000)
 
     // Verify polling is paused
-    expect(screen.queryByText(/refreshing/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/refreshing/i)).not.toBeOnTheScreen()
   })
 
   it("resumes polling when brought to foreground", () => {
@@ -255,7 +310,7 @@ describe("MyComponent", () => {
     jest.advanceTimersByTime(1000)
 
     // Verify polling resumed
-    expect(screen.getByText(/refreshing/i)).toBeInTheDocument()
+    expect(screen.getByText(/refreshing/i)).toBeOnTheScreen()
   })
 
   it("signs transaction with WalletConnect", async () => {
@@ -265,7 +320,7 @@ describe("MyComponent", () => {
     fireEvent.press(signButton)
 
     await waitFor(() => {
-      expect(screen.getByText(/success/i)).toBeInTheDocument()
+      expect(screen.getByText(/success/i)).toBeOnTheScreen()
     })
   })
 })
@@ -273,7 +328,11 @@ describe("MyComponent", () => {
 
 ## Testing with Custom Storage
 
-```tsx no-check
+```tsx
+import { fireEvent, screen, waitFor } from "@testing-library/react-native"
+import { renderWithStellar } from "@use-stellar/react-native/test-utils"
+import { createInMemoryStorage, StellarProvider } from "@use-stellar/react-native"
+
 it("restores session across app restart", async () => {
   const storage = createInMemoryStorage()
 
@@ -287,7 +346,7 @@ it("restores session across app restart", async () => {
   // Connect wallet
   fireEvent.press(screen.getByText(/connect/i))
   await waitFor(() => {
-    expect(screen.getByText(/connected/i)).toBeInTheDocument()
+    expect(screen.getByText(/connected/i)).toBeOnTheScreen()
   })
 
   // Simulate app restart
@@ -302,47 +361,25 @@ it("restores session across app restart", async () => {
   )
 
   // Verify session restored
-  expect(screen.getByText(/connected/i)).toBeInTheDocument()
+  expect(screen.getByText(/connected/i)).toBeOnTheScreen()
 })
 ```
 
-## Fixture Reuse
+## Mocking Horizon and Soroban
 
-Reuse core's mock SDK and fixtures instead of duplicating them:
+The helpers mock device modules, not the network. `renderWithStellar` renders the real `StellarProvider`, so Horizon and Soroban RPC calls go wherever your provider points. Mock them in your tests, for example by replacing the SDK's server classes:
 
-```tsx no-check
-import {
-  mockAccountData,
-  mockSubmitResponse,
-  TESTNET_ADDRESS_A,
-  createMockHorizonServer,
-} from "@stellar/stellar-sdk"
+```tsx
+import { Horizon } from "@stellar/stellar-sdk"
 
-describe("payment", () => {
-  let mockServer: ReturnType<typeof createMockHorizonServer>
+const loadAccount = jest.spyOn(Horizon.Server.prototype, "loadAccount")
 
-  beforeEach(() => {
-    mockServer = createMockHorizonServer()
-  })
-
-  it("sends payment", async () => {
-    mockServer.loadAccount.mockResolvedValue(mockAccountData(TESTNET_ADDRESS_A))
-
-    renderWithStellar(<PaymentComponent />)
-    // ...
-  })
+beforeEach(() => {
+  loadAccount.mockRejectedValue(new Error("no network in tests"))
 })
 ```
 
-## No Live Network Calls
-
-The test utilities guarantee no live calls to:
-- Horizon (mocked via `createMockHorizonServer`)
-- Soroban RPC (mocked)
-- WalletConnect APIs (mocked)
-- Device APIs (Linking, AsyncStorage, AppState, NetInfo)
-
-All external dependencies are mocked at the module boundary.
+Use testnet values in fixtures, never mainnet accounts.
 
 ## See Also
 

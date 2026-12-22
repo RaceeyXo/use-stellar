@@ -36,8 +36,14 @@ jobs:
         run: pnpm check:docs
 
   test:
-    name: Unit tests
+    name: Unit tests (React ${{ matrix.react }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # React 18 is the lowest version `use-stellar` supports and stays the
+      # locked default; React 19 is what new apps start on (#658).
+      matrix:
+        react: ["18", "19"]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -46,7 +52,14 @@ jobs:
           node-version: "20"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      # Runs the core suite once, with coverage. It prints the text-summary in
+      # Swaps the core package's test React for React 19. Only this job's
+      # checkout changes; the lockfile in the repository stays on React 18.
+      - name: Use React 19 for the core tests
+        if: matrix.react == '19'
+        run: pnpm --filter use-stellar add -D react@^19.2.0 react-dom@^19.2.0
+      - name: Show the React version under test
+        run: pnpm --filter use-stellar exec node -p "'react ' + require('react/package.json').version"
+      # Runs the core suite with coverage. It prints the text-summary in
       # the job log and writes lcov under packages/core/coverage; the
       # coverageThreshold in jest.config.js fails this step if coverage drops
       # below the measured baseline. Core tests run from source, so no build.

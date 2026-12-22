@@ -11,6 +11,7 @@ import {
 import * as fixtures from "../__tests__/fixtures/horizon-errors"
 import { horizonError as fixtureError } from "../__tests__/fixtures/horizon-errors"
 import { WalletAdapterError, type WalletAdapterErrorCode } from "../wallets/types"
+import { join } from "node:path"
 
 // Helper to fabricate a Horizon/Axios style error.
 function horizonError(options: {
@@ -469,5 +470,180 @@ describe("toStellarError — aborts are detected by structure, not by message (#
   it("returns null for an axios cancellation", () => {
     expect(toStellarError({ name: "CanceledError", message: "canceled" })).toBeNull()
     expect(toStellarError({ code: "ERR_CANCELED", message: "canceled" })).toBeNull()
+  })
+})
+
+// #655: the SDK's SEP-29 error becomes MEMO_REQUIRED.
+describe("toStellarError — AccountRequiresMemoError (SEP-29)", () => {
+  const MEMO_ACCOUNT = "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5"
+
+  // The repository's SDK mock has no AccountRequiresMemoError, so the real
+  // class comes from the installed package directly.
+  // (An absolute path, which jest's `^@stellar/stellar-sdk$` mapping does not match.)
+  const RealSdk = jest.requireActual<typeof import("@stellar/stellar-sdk")>(
+    join(__dirname, "../../node_modules/@stellar/stellar-sdk")
+  )
+
+  it("maps an instance of the SDK class (instanceof), keeping it as raw", async () => {
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock("@stellar/stellar-sdk", () => ({
+        AccountRequiresMemoError: RealSdk.AccountRequiresMemoError,
+      }))
+      const isolated = await import("./factory")
+      const memoError = new RealSdk.AccountRequiresMemoError(
+        "account requires memo",
+        MEMO_ACCOUNT,
+        0
+      )
+      // Strip every name hint, so only `instanceof` can match.
+      Object.defineProperty(memoError, "constructor", { value: Object })
+      Object.defineProperty(memoError, "name", { value: "Error" })
+
+      const result = isolated.toStellarError(memoError)
+      expect(result?.code).toBe("MEMO_REQUIRED")
+      expect(result?.message).toContain(MEMO_ACCOUNT)
+      expect(result?.raw).toBe(memoError)
+      jest.dontMock("@stellar/stellar-sdk")
+    })
+  })
+
+  it("maps a second SDK copy by name", () => {
+    const copy = Object.assign(new Error("account requires memo"), {
+      name: "AccountRequiresMemoError",
+      accountId: MEMO_ACCOUNT,
+      operationIndex: 0,
+    })
+    const result = toStellarError(copy)
+    expect(result?.code).toBe("MEMO_REQUIRED")
+    expect(result?.message).toBe(
+      `The destination account ${MEMO_ACCOUNT} requires a memo. Add the memo it gave you and send again.`
+    )
+    expect(result?.raw).toBe(copy)
+  })
+
+  it("maps a second SDK copy by its class name (the SDK does not set `name`)", () => {
+    class AccountRequiresMemoError extends Error {
+      constructor(
+        message: string,
+        public accountId: string,
+        public operationIndex: number
+      ) {
+        super(message)
+      }
+    }
+    const copy = new AccountRequiresMemoError("account requires memo", MEMO_ACCOUNT, 1)
+    expect(copy.name).toBe("Error")
+    expect(toStellarError(copy)?.code).toBe("MEMO_REQUIRED")
+  })
+
+  it("falls back to the default message without an accountId", () => {
+    const result = toStellarError({ name: "AccountRequiresMemoError" })
+    expect(result?.code).toBe("MEMO_REQUIRED")
+    expect(result?.message).toBe(DEFAULT_ERROR_MESSAGES.MEMO_REQUIRED)
+  })
+
+  it("does not treat other errors as memo errors", () => {
+    expect(toStellarError(new Error("memo required somewhere"))?.code).toBe("UNKNOWN")
+  })
+
+  describe("sendPayment and pathPayment to a memo-required account", () => {
+    const SOURCE = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+    const TESTNET = "Test SDF Network ; September 2015"
+
+    async function load() {
+      const signTransaction = jest.fn(async (xdr: string) => xdr)
+      const submitTransaction = jest.fn(async () => {
+        throw Object.assign(new Error("account requires memo"), {
+          name: "AccountRequiresMemoError",
+          accountId: MEMO_ACCOUNT,
+          operationIndex: 0,
+        })
+      })
+      let actions!: {
+        sendPayment: typeof import("../actions/sendPayment").sendPayment
+        pathPayment: typeof import("../actions/pathPayment").pathPayment
+      }
+      await jest.isolateModulesAsync(async () => {
+        const sdk =
+          jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk")
+        jest.doMock("../utils", () => ({
+          ...jest.requireActual("../utils"),
+          canSignTransactions: () => true,
+          getHorizonServer: () => ({
+            loadAccount: async () => new sdk.Account(SOURCE, "100"),
+            submitTransaction,
+          }),
+        }))
+        jest.doMock("../wallets", () => ({
+          ...jest.requireActual("../wallets"),
+          getWalletAdapter: () => ({
+            metadata: { type: "freighter", name: "Freighter", supported: true },
+            signTransaction,
+          }),
+        }))
+        actions = {
+          sendPayment: (await import("../actions/sendPayment")).sendPayment,
+          pathPayment: (await import("../actions/pathPayment")).pathPayment,
+        }
+      })
+      const runtime = {
+        network: "testnet" as const,
+        networkConfig: {
+          network: "testnet" as const,
+          horizonUrl: "https://horizon-testnet.stellar.org",
+          sorobanUrl: "https://soroban-testnet.stellar.org",
+          networkPassphrase: TESTNET,
+        },
+        wallet: {
+          connected: true,
+          connecting: false,
+          address: SOURCE,
+          network: "testnet" as const,
+          wallet: "freighter" as const,
+          walletName: "Freighter",
+          error: null,
+          walletNetwork: "testnet" as const,
+          walletNetworkPassphrase: TESTNET,
+        },
+        queryStore: { invalidate: jest.fn() },
+      }
+      return { ...actions, runtime, signTransaction, submitTransaction }
+    }
+
+    afterEach(() => {
+      jest.dontMock("../utils")
+      jest.dontMock("../wallets")
+    })
+
+    it("sendPayment rejects with MEMO_REQUIRED after one signature", async () => {
+      const { sendPayment, runtime, signTransaction, submitTransaction } = await load()
+      const error = await sendPayment(runtime as never, {
+        to: MEMO_ACCOUNT,
+        amount: "10",
+        asset: "XLM",
+        fee: "100",
+      }).catch((caught: unknown) => caught)
+      expect(error).toMatchObject({ code: "MEMO_REQUIRED" })
+      expect((error as Error).message).toContain(MEMO_ACCOUNT)
+      expect(signTransaction).toHaveBeenCalledTimes(1)
+      expect(submitTransaction).toHaveBeenCalledTimes(1)
+    })
+
+    it("pathPayment rejects with MEMO_REQUIRED after one signature", async () => {
+      const { pathPayment, runtime, signTransaction, submitTransaction } = await load()
+      const error = await pathPayment(runtime as never, {
+        mode: "strictSend",
+        destination: MEMO_ACCOUNT,
+        sendAsset: "XLM",
+        sendAmount: "10",
+        destAsset: { code: "USDC", issuer: SOURCE },
+        destMin: "1",
+        path: [],
+        fee: "100",
+      }).catch((caught: unknown) => caught)
+      expect(error).toMatchObject({ code: "MEMO_REQUIRED" })
+      expect(signTransaction).toHaveBeenCalledTimes(1)
+      expect(submitTransaction).toHaveBeenCalledTimes(1)
+    })
   })
 })

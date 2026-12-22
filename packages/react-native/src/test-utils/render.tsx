@@ -30,7 +30,7 @@
 
 import React, { ReactElement } from "react"
 import { Text, View } from "react-native"
-import { render, RenderOptions } from "@testing-library/react-native"
+import { render, type RenderOptions, type RenderResult } from "@testing-library/react-native"
 import { act, create, type ReactTestRenderer } from "react-test-renderer"
 import type { CustomNetworkConfig, StellarNetwork } from "use-stellar"
 import { StellarProvider, type NativeStellarProviderProps } from "../StellarProvider"
@@ -65,7 +65,12 @@ export interface RenderWithStellarOptions extends Omit<RenderOptions, "wrapper">
  * const { getByText, queryByText } = renderWithStellar(<MyComponent />)
  * expect(getByText("Active")).toBeInTheDocument()
  */
-export function renderWithStellar(ui: ReactElement, options?: RenderWithStellarOptions) {
+// The return type is spelled as the library's public `RenderResult` so the
+// published declarations do not reference its internal build paths.
+export function renderWithStellar(
+  ui: ReactElement,
+  options?: RenderWithStellarOptions
+): RenderResult {
   const { network = "testnet", providerProps = {}, ...renderOptions } = options ?? {}
 
   /**
