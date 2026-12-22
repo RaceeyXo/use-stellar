@@ -40,7 +40,41 @@ export interface SorobanInvokeOptions {
   fee?: string
   /** Poll timeout in ms before giving up and surfacing TX_TIMEOUT (default 30000). */
   timeout?: number
+  /**
+   * Signs an authorization entry for an account other than the connected
+   * wallet, for example the other side of an atomic swap. Called once per
+   * entry the simulation says needs a signature. Return the signed entry, or
+   * `null` to let the connected wallet try (when its adapter has
+   * `signAuthEntry`).
+   */
+  signAuthEntry?: AuthEntrySigner
+  /**
+   * How many ledgers a signed authorization entry stays valid, counted from
+   * the simulation's latest ledger. Default
+   * {@link DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS} (60, about five minutes).
+   */
+  authEntryExpiryLedgers?: number
 }
+
+/** What {@link AuthEntrySigner} receives for one authorization entry. */
+export interface AuthEntrySignRequest {
+  /** The G... (or C...) address whose approval the entry needs. */
+  address: string
+  /** The unsigned entry, as the simulation returned it. */
+  entry: xdr.SorobanAuthorizationEntry
+  /** The ledger the signature should expire at. */
+  validUntilLedgerSeq: number
+  networkPassphrase: string
+}
+
+/**
+ * Signs one Soroban authorization entry. Resolve with the signed entry (an
+ * `xdr.SorobanAuthorizationEntry` or its base64 XDR), or with `null` when this
+ * signer does not hold the key for `request.address`.
+ */
+export type AuthEntrySigner = (
+  request: AuthEntrySignRequest
+) => Promise<xdr.SorobanAuthorizationEntry | string | null | undefined>
 
 export interface UseSorobanWriteReturn<T = unknown> {
   invoke: (options: SorobanInvokeOptions) => Promise<{ hash: string; result: T }>
@@ -382,6 +416,11 @@ export interface AccountInfo {
     weight: number
     type: string
   }[]
+  /**
+   * The account's data entries (`manageData`), keyed by name, with each value
+   * decoded from base64 to UTF-8 text. `undefined` when the account has none.
+   */
+  data?: Record<string, string>
 }
 
 /**
@@ -1192,4 +1231,99 @@ export interface UsePathPaymentReturn {
   error: StellarError | null
   result: TransactionResult | null
   reset: () => void
+}
+
+/**
+ * Options for wrapping a signed transaction in a fee-bump transaction.
+ *
+ * `fee` / `feeMultiplier` set the new fee **rate**, in stroops per operation,
+ * the same way they do for every other write hook. The connected wallet pays.
+ */
+export interface FeeBumpOptions extends FeeOptions {
+  /** The already signed inner transaction, as base64 envelope XDR. */
+  innerXdr: string
+}
+
+/** Result of a submitted fee-bump transaction. */
+export interface FeeBumpResult {
+  /** Hash of the outer fee-bump transaction. This is the one Horizon indexes. */
+  hash: string
+  /** Hash of the wrapped inner transaction. It does not change when wrapped. */
+  innerHash: string
+  status: TransactionStatus
+}
+
+export interface UseFeeBumpReturn {
+  feeBump: (options: FeeBumpOptions) => Promise<FeeBumpResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: FeeBumpResult | null
+  reset: () => void
+}
+
+/**
+ * Options for writing one account data entry. `value: null` removes the entry.
+ * Names and values are limited to 64 bytes each (bytes, not characters).
+ */
+export interface ManageDataOptions extends FeeOptions {
+  name: string
+  /** UTF-8 text. `null` removes the entry. */
+  value: string | null
+}
+
+export interface UseManageDataReturn {
+  /** Creates or updates the entry `name` on the connected account. */
+  setData: (name: string, value: string, fee?: FeeOptions) => Promise<TransactionResult>
+  /** Deletes the entry `name` from the connected account. */
+  removeData: (name: string, fee?: FeeOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/**
+ * What kind of recipient a string is.
+ *
+ * - `account`: a G... account address
+ * - `muxed`: an M... muxed address (an account plus a numeric id)
+ * - `federated`: a `name*domain` federation address (SEP-2)
+ * - `contract`: a C... contract address, which a classic payment cannot reach
+ * - `invalid`: none of the above
+ */
+export type RecipientKind = "account" | "muxed" | "federated" | "contract" | "invalid"
+
+/** A recipient resolved to what `useSendPayment` needs. */
+export interface ResolvedRecipient {
+  /** The text that was resolved, trimmed. */
+  input: string
+  kind: Exclude<RecipientKind, "contract" | "invalid">
+  /** Pass this as `to`. A G... or M... address. */
+  destination: string
+  /** The G... account behind the destination. */
+  accountId: string
+  /**
+   * The memo a federation server asked for, in the form `send({ memo })`
+   * takes. Omitting it can leave the payment uncredited.
+   */
+  memo?: MemoInput
+  /** Whether `accountId` exists on the current network. */
+  exists: boolean
+}
+
+export interface UseResolveRecipientOptions {
+  /** What the user typed or pasted. */
+  input?: string | null
+  /** Milliseconds to wait after the last change before resolving. Default 300. */
+  debounceMs?: number
+}
+
+export interface UseResolveRecipientReturn {
+  recipient: ResolvedRecipient | null
+  /** Detected from the current input, without waiting for the network. */
+  kind: RecipientKind | null
+  loading: boolean
+  error: StellarError | null
 }

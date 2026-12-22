@@ -78,6 +78,15 @@ export interface WalletAdapter {
   getNetworkDetails: (network: StellarNetwork) => Promise<WalletNetworkDetails>
   signTransaction: (xdr: string, options: SignTransactionOptions) => Promise<string>
   /**
+   * Signs a Soroban authorization entry. `preimageXdr` is the base64
+   * `HashIdPreimage` of the entry; resolves with the base64 ed25519 signature
+   * of its hash, made by `options.address`.
+   *
+   * Used when a contract call needs the approval of an account other than the
+   * transaction source. Adapters whose wallet cannot do this omit it.
+   */
+  signAuthEntry?: (preimageXdr: string, options: SignTransactionOptions) => Promise<string>
+  /**
    * Reports the network the wallet is currently on without asserting it is the
    * one the app asked for, and without prompting the user.
    *

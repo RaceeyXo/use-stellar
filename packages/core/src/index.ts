@@ -98,6 +98,18 @@ export type {
   LiquidityPoolWithdrawOptions,
   UseLiquidityPoolActionsReturn,
 } from "./hooks/useLiquidityPoolActions"
+export { useFeeBump } from "./hooks/useFeeBump"
+export type { FeeBumpOptions, FeeBumpResult, UseFeeBumpReturn } from "./types"
+export { useManageData } from "./hooks/useManageData"
+export type { ManageDataOptions, UseManageDataReturn } from "./types"
+export { useResolveRecipient, DEFAULT_RECIPIENT_DEBOUNCE_MS } from "./hooks/useResolveRecipient"
+export type {
+  RecipientKind,
+  ResolvedRecipient,
+  UseResolveRecipientOptions,
+  UseResolveRecipientReturn,
+} from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
 
 export * from "./hooks/useOrderBook"
 export type { OrderbookEntry, UseOrderbookOptions, UseOrderbookReturn } from "./types"
