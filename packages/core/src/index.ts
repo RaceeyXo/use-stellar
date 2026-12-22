@@ -37,6 +37,7 @@ export { useAccountExists } from "./hooks/useAccountExists"
 export { useSendPayment } from "./hooks/useSendPayment"
 export type { UseSendPaymentReturn } from "./hooks/useSendPayment"
 export { useAddTrustline } from "./hooks/useAddTrustline"
+export { useRemoveTrustline } from "./hooks/useRemoveTrustline"
 export { useTransaction } from "./hooks/useTransaction"
 export type { UseTransactionOptions, UseTransactionReturn } from "./hooks/useTransaction"
 export { useNetwork } from "./hooks/useNetwork"
@@ -73,6 +74,29 @@ export { useTrades } from "./hooks/useTrades"
 // ...
 export * from "./hooks/useSep10Auth"
 export type { UseSep10AuthOptions, UseSep10AuthReturn } from "./types"
+export { useSep12 } from "./hooks/useSep12"
+export type {
+  Sep12Customer,
+  Sep12CustomerQuery,
+  Sep12FieldDescription,
+  Sep12FieldType,
+  Sep12FieldValue,
+  Sep12ProvidedField,
+  Sep12ProvidedFieldStatus,
+  Sep12Status,
+  UseSep12Options,
+  UseSep12Return,
+} from "./types"
+export { useSep38Quote } from "./hooks/useSep38Quote"
+export type {
+  Sep38Context,
+  Sep38Fee,
+  Sep38Quote,
+  Sep38QuoteRequest,
+  Sep38QuoteType,
+  UseSep38QuoteOptions,
+  UseSep38QuoteReturn,
+} from "./types"
 // packages/core/src/index.ts
 
 // ...
@@ -233,6 +257,8 @@ export type {
   SendPaymentResult,
   UseAddTrustlineReturn,
   AddTrustlineOptions,
+  UseRemoveTrustlineReturn,
+  RemoveTrustlineOptions,
   NormalizedPayment,
   ContractCallOptions,
   ContractSpecLike,

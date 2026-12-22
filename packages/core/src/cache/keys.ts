@@ -153,6 +153,37 @@ export function sorobanContractKey(
   ] as const
 }
 
+/**
+ * useSep38Quote — no Horizon URL, goes to the anchor's quote server.
+ *
+ * `account` separates firm quotes, which belong to the authenticated account;
+ * it is the SEP-10 token's subject, never the token itself.
+ */
+export function anchorQuoteKey(
+  quoteServer: string,
+  type: string,
+  sellAsset: string,
+  buyAsset: string,
+  sellAmount: string | undefined,
+  buyAmount: string | undefined,
+  context: string,
+  extras: string,
+  account: string | undefined
+): readonly unknown[] {
+  return [
+    "anchorQuote",
+    quoteServer,
+    type,
+    sellAsset,
+    buyAsset,
+    sellAmount ?? "",
+    buyAmount ?? "",
+    context,
+    extras,
+    account ?? "",
+  ] as const
+}
+
 // ── Serialisation ────────────────────────────────────────────────────────────
 
 /**

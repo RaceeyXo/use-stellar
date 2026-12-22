@@ -517,6 +517,25 @@ export interface UseAddTrustlineReturn {
 }
 
 /**
+ * Options for removing a trustline to an asset.
+ */
+export interface RemoveTrustlineOptions extends FeeOptions {
+  asset: IssuedAsset
+}
+
+/**
+ * Return value from the `useRemoveTrustline` hook.
+ */
+export interface UseRemoveTrustlineReturn {
+  removeTrustline: (options: RemoveTrustlineOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/**
  * A normalized payment record for display or processing.
  */
 export interface NormalizedPayment {
@@ -977,7 +996,10 @@ export interface AnchorInfo {
   transferServer: string | null
   /** SEP-24 interactive deposit/withdraw. */
   transferServerSep24: string | null
+  /** SEP-12 customer (KYC) server. */
   kycServer: string | null
+  /** SEP-38 quote server (`ANCHOR_QUOTE_SERVER`). */
+  quoteServer: string | null
   currencies: AnchorCurrency[]
   /** The raw parsed document, for fields this interface does not model. */
   raw: Record<string, unknown>
@@ -1192,4 +1214,151 @@ export interface UsePathPaymentReturn {
   error: StellarError | null
   result: TransactionResult | null
   reset: () => void
+}
+
+// ── SEP-38 quotes ──────────────────────────────────────────────────────────
+
+/** The SEP that will use the quote. */
+export type Sep38Context = "sep6" | "sep24" | "sep31"
+
+/** `indicative` is an estimate (`GET /price`); `firm` is a binding quote (`POST /quote`). */
+export type Sep38QuoteType = "indicative" | "firm"
+
+export interface Sep38Fee {
+  total: string
+  asset: string
+  details?: { name: string; amount: string; description?: string }[]
+}
+
+/**
+ * A price from an anchor's SEP-38 quote server. Amounts and prices are
+ * strings, exactly as the anchor sent them.
+ */
+export interface Sep38Quote {
+  type: Sep38QuoteType
+  /** The firm quote's id, to pass to the SEP-6/24/31 transaction. `null` for an indicative price. */
+  id: string | null
+  price: string
+  totalPrice: string
+  sellAsset: string
+  sellAmount: string
+  buyAsset: string
+  buyAmount: string
+  fee: Sep38Fee | null
+  /** When a firm quote stops being honoured. `null` for an indicative price. */
+  expiresAt: Date | null
+}
+
+/**
+ * A SEP-38 price request. Assets use SEP-38's identifier format, e.g.
+ * `"stellar:USDC:G..."` or `"iso4217:USD"`. Pass exactly one of `sellAmount`
+ * and `buyAmount`.
+ */
+export interface Sep38QuoteRequest {
+  sellAsset: string
+  buyAsset: string
+  sellAmount?: string
+  buyAmount?: string
+  /** Defaults to `"sep6"`. */
+  context?: Sep38Context
+  sellDeliveryMethod?: string
+  buyDeliveryMethod?: string
+  countryCode?: string
+  /** Firm quotes only: the earliest expiry you are asking the anchor for. */
+  expireAfter?: Date
+}
+
+export interface UseSep38QuoteOptions extends Sep38QuoteRequest {
+  /** The anchor's home domain, e.g. `"testanchor.stellar.org"`. */
+  homeDomain?: string | null
+  /** Defaults to `"indicative"`. */
+  type?: Sep38QuoteType
+  /** SEP-10 JWT. Required for a firm quote. */
+  token?: string | null
+  /** Set `false` to skip the request. Defaults to `true`. */
+  enabled?: boolean
+  /** Indicative prices only: how long (ms) a price is reused. */
+  staleTime?: number
+}
+
+export interface UseSep38QuoteReturn {
+  quote: Sep38Quote | null
+  expiresAt: Date | null
+  /** `true` once a firm quote's `expiresAt` has passed. A new quote is not requested automatically. */
+  expired: boolean
+  loading: boolean
+  error: StellarError | null
+  /** Requests a new price or firm quote. */
+  refetch: () => void
+}
+
+// ── SEP-12 customers ───────────────────────────────────────────────────────
+
+/** The customer's KYC status with the anchor. */
+export type Sep12Status = "ACCEPTED" | "PROCESSING" | "NEEDS_INFO" | "REJECTED"
+
+export type Sep12FieldType = "string" | "binary" | "number" | "date"
+
+/** A field the anchor asks for, so an app can build its form from it. */
+export interface Sep12FieldDescription {
+  type: Sep12FieldType
+  description: string
+  choices?: string[]
+  optional: boolean
+}
+
+export type Sep12ProvidedFieldStatus =
+  "ACCEPTED" | "PROCESSING" | "REJECTED" | "VERIFICATION_REQUIRED"
+
+/** A field already submitted. The value itself is never returned. */
+export interface Sep12ProvidedField extends Sep12FieldDescription {
+  status?: Sep12ProvidedFieldStatus
+  error?: string
+}
+
+export interface Sep12Customer {
+  id: string | null
+  status: Sep12Status
+  /** Fields the anchor still needs. */
+  fields: Record<string, Sep12FieldDescription>
+  /** Fields already submitted, with their review status. */
+  providedFields: Record<string, Sep12ProvidedField>
+  message: string | null
+}
+
+/** Identifies the customer on the anchor. The SEP-10 token's account is used when `account` is omitted. */
+export interface Sep12CustomerQuery {
+  id?: string
+  account?: string
+  memo?: string
+  /** The customer type the anchor defines, e.g. `"sep6-deposit"`. */
+  type?: string
+  lang?: string
+}
+
+/** A text value, or a file (`Blob`/`File`) that is sent as multipart. */
+export type Sep12FieldValue = string | Blob
+
+export interface UseSep12Options extends Omit<Sep12CustomerQuery, "id"> {
+  /** The anchor's home domain, e.g. `"testanchor.stellar.org"`. */
+  homeDomain?: string | null
+  /** SEP-10 JWT for the anchor. */
+  token?: string | null
+  /** Fetch the status when the anchor and token are ready. Defaults to `true`. */
+  autoFetch?: boolean
+}
+
+export interface UseSep12Return {
+  customer: Sep12Customer | null
+  status: Sep12Status | null
+  fields: Record<string, Sep12FieldDescription>
+  providedFields: Record<string, Sep12ProvidedField>
+  loading: boolean
+  submitting: boolean
+  error: StellarError | null
+  refetch: () => Promise<void>
+  /** Sends fields to the anchor, then reloads the status. Resolves to the customer id. */
+  submit: (fields: Record<string, Sep12FieldValue>) => Promise<string>
+  /** Deletes the customer's data on the anchor. */
+  remove: () => Promise<void>
 }
