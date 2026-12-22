@@ -25,6 +25,7 @@ export const site = {
   npm: "https://www.npmjs.com/package/use-stellar",
   /** Community chat for questions and contributors. */
   telegram: "https://t.me/usestellar",
+  x: "https://x.com/UseStellarsdk",
   changelog: `${repo}/blob/main/CHANGELOG.md`,
   /** Where "Edit this page" links point for a file inside docs/. */
   editUrl: (file: string) => `${repo}/edit/main/docs/${file}`,
