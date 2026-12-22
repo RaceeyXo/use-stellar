@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@types/react':
-        specifier: ^18.2.0
-        version: 18.3.32
+        specifier: ^19.3.4
+        version: 19.3.4
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.62.0
         version: 8.74.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1)(typescript@5.9.3)
@@ -49,7 +49,7 @@ importers:
         version: 15.1.0
       '@trezor/connect':
         specifier: ^9.0.0
-        version: 9.7.4(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))
+        version: 9.7.4(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))
       '@walletconnect/sign-client':
         specifier: ^2.0.0
         version: 2.26.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@4.6.7)
@@ -77,10 +77,10 @@ importers:
         version: 6.10.0(@testing-library/dom@9.3.4)
       '@testing-library/react':
         specifier: ^14.0.0
-        version: 14.3.1(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 14.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@testing-library/react-hooks':
         specifier: ^8.0.0
-        version: 8.0.1(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 8.0.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/jest':
         specifier: ^29.5.0
         version: 29.5.14
@@ -88,8 +88,8 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       '@types/react':
-        specifier: ^18.2.0
-        version: 18.3.32
+        specifier: ^19.3.4
+        version: 19.3.4
       jest:
         specifier: ^29.0.0
         version: 29.7.0(@types/node@20.19.43)
@@ -100,11 +100,11 @@ importers:
         specifier: ^0.3.9
         version: 0.3.25
       react:
-        specifier: ^18.2.0
-        version: 18.3.1
+        specifier: ^19.3.1
+        version: 19.3.1
       react-dom:
-        specifier: ^18.2.0
-        version: 18.3.1(react@18.3.1)
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       size-limit:
         specifier: ^12.1.0
         version: 12.1.0(jiti@2.7.0)
@@ -122,13 +122,13 @@ importers:
     dependencies:
       next:
         specifier: ^14.0.0
-        version: 14.2.35(@babel/core@7.29.16)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 14.2.35(@babel/core@7.29.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
-        specifier: ^18.2.0
-        version: 18.3.1
+        specifier: ^19.3.1
+        version: 19.3.1
       react-dom:
-        specifier: ^18.2.0
-        version: 18.3.1(react@18.3.1)
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       use-stellar:
         specifier: workspace:*
         version: link:../core
@@ -137,11 +137,11 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       '@types/react':
-        specifier: ^18.2.0
-        version: 18.3.32
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
-        specifier: ^18.2.0
-        version: 18.3.7(@types/react@18.3.32)
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
       eslint:
         specifier: ^8.0.0
         version: 8.57.1
@@ -180,7 +180,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-markdown:
         specifier: 10.1.0
-        version: 10.1.0(@types/react@19.3.3)(react@19.3.1)
+        version: 10.1.0(@types/react@19.3.4)(react@19.3.1)
       rehype-slug:
         specifier: 6.0.0
         version: 6.0.0
@@ -204,11 +204,11 @@ importers:
         specifier: ^22.20.7
         version: 22.20.7
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)
@@ -226,16 +226,16 @@ importers:
     dependencies:
       '@react-native-async-storage/async-storage':
         specifier: '>=1.21.0'
-        version: 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+        version: 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@react-native-community/netinfo':
         specifier: '>=11.0.0'
-        version: 12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+        version: 12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@walletconnect/react-native-compat':
         specifier: ^2.0.0
-        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
       '@walletconnect/sign-client':
         specifier: ^2.0.0
-        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)
+        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)
       buffer:
         specifier: '>=6.0.0'
         version: 6.0.3
@@ -244,13 +244,13 @@ importers:
         version: 58.0.3(expo@58.1.0)
       react-native-get-random-values:
         specifier: '>=1.8.0'
-        version: 2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+        version: 2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
       react-native-sse:
         specifier: '>=1.2.1'
         version: 1.2.1
       react-native-url-polyfill:
         specifier: '>=2.0.0'
-        version: 4.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+        version: 4.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
       text-encoding:
         specifier: '>=0.7.0'
         version: 0.7.0
@@ -260,7 +260,7 @@ importers:
         version: 0.18.5
       '@testing-library/react-native':
         specifier: ^12.4.0
-        version: 12.9.0(jest@29.7.0(@types/node@20.19.43))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react-test-renderer@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 12.9.0(jest@29.7.0(@types/node@20.19.43))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react-test-renderer@18.3.1(react@19.3.1))(react@19.3.1)
       '@types/jest':
         specifier: ^29.5.0
         version: 29.5.14
@@ -268,8 +268,8 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       '@types/react':
-        specifier: ^18.2.0
-        version: 18.3.32
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-test-renderer':
         specifier: ^18.3.0
         version: 18.3.2
@@ -281,7 +281,7 @@ importers:
         version: 0.80.12(bufferutil@4.2.0)
       metro-config:
         specifier: ^0.80.0
-        version: 0.80.12(bufferutil@4.2.0)
+        version: 0.80.12(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-runtime:
         specifier: ^0.80.0
         version: 0.80.12
@@ -289,14 +289,14 @@ importers:
         specifier: ^0.3.9
         version: 0.3.25
       react:
-        specifier: ^18.2.0
-        version: 18.3.1
+        specifier: ^19.3.1
+        version: 19.3.1
       react-native:
         specifier: ^0.73.0
-        version: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+        version: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
       react-test-renderer:
         specifier: 18.3.1
-        version: 18.3.1(react@18.3.1)
+        version: 18.3.1(react@19.3.1)
       ts-jest:
         specifier: ^29.0.0
         version: 29.4.15(@babel/core@7.29.16)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.16))(esbuild@0.27.7)(jest-util@29.7.0)(jest@29.7.0(@types/node@20.19.43))(typescript@5.9.3)
@@ -3828,11 +3828,11 @@ packages:
   '@types/react-test-renderer@18.3.2':
     resolution: {integrity: sha512-s2/lUZPysTX2PTrVti1ct0rnu0GPmj00fhBsRsvnzms1Q8fX61/npEjF35l5EhKD/P9BHIQBTEXTXhNad4vsUQ==}
 
-  '@types/react@18.3.32':
-    resolution: {integrity: sha512-hKTeN+STHjfr2eS1uLImPsGpmIQD5SD8DUTQ+14zSne5CTwRpYh25ggOKG/pFIs2r0JmNYrSv4ZqIL07ipSvOA==}
+  '@types/react@18.3.33':
+    resolution: {integrity: sha512-+Ytb0uX6HEePdv//VP1wwFa2HmJQRJ3avEI6afVUcnpgBDPw25+7nFJMov3sVDqBigSPz+RaPRNrAqYKeAFXDw==}
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/stack-utils@2.0.3':
     resolution: {integrity: sha512-9aEbYZ3TbYMznPdcdr3SmIrLXwC/AKZXQeCf9Pgao5CKb8CyHuEX5jzWPTkvregvhRJHcpRO6BFoGW9ycaOkYw==}
@@ -7920,11 +7920,6 @@ packages:
   react-devtools-core@4.28.5:
     resolution: {integrity: sha512-cq/o30z9W2Wb4rzBefjv5fBalHU0rJGZCHAkf/RHSBWSSYwh8PlQTqqOJmgIIbBtpj27T6FIPXeomIjZtCNVqA==}
 
-  react-dom@18.3.1:
-    resolution: {integrity: sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==}
-    peerDependencies:
-      react: ^18.3.1
-
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -7989,10 +7984,6 @@ packages:
     resolution: {integrity: sha512-KkAgygexHUkQqtvvx/otwxtuFu5cVjfzTCtjXLH9boS19/Nbtg84zS7wIQn39G8IlrhThBpQsMKkq5ZHZIYFXA==}
     peerDependencies:
       react: ^18.3.1
-
-  react@18.3.1:
-    resolution: {integrity: sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==}
-    engines: {node: '>=0.10.0'}
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -10990,7 +10981,7 @@ snapshots:
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
 
-  '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1))(expo@58.1.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)':
+  '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1))(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)':
     dependencies:
       2g: 1.0.1(typescript@5.9.3)
       '@expo/code-signing-certificates': 0.0.7
@@ -11001,7 +10992,7 @@ snapshots:
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
       '@expo/inline-modules': 0.2.11(typescript@5.9.3)
       '@expo/json-file': 11.2.1
-      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       '@expo/metro': 58.0.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@expo/metro-config': 58.0.24(bufferutil@4.2.0)(expo@58.1.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
@@ -11012,7 +11003,7 @@ snapshots:
       '@expo/plist': 0.10.2
       '@expo/prebuild-config': 58.0.21(typescript@5.9.3)
       '@expo/require-utils': 58.0.6(typescript@5.9.3)
-      '@expo/router-server': 58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@expo/router-server': 58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@expo/schema-utils': 58.0.3
       '@expo/spawn-async': 1.8.0
       '@expo/ws-tunnel': 2.1.1(typescript@5.9.3)(ws@8.23.1(bufferutil@4.2.0))
@@ -11030,7 +11021,7 @@ snapshots:
       compression: 1.8.2
       connect: 3.7.0
       dnssd-advertise: 1.1.6
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
       expo-server: 58.1.0
       fetch-nodeshim: 0.4.11
       lan-network: 0.2.1
@@ -11055,7 +11046,7 @@ snapshots:
       wrap-ansi: 7.0.0
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
     optionalDependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
     transitivePeerDependencies:
       - '@expo/dom-webview'
       - '@expo/metro-runtime'
@@ -11069,7 +11060,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(expo@58.1.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)':
+  '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
     dependencies:
       2g: 1.0.1(typescript@5.9.3)
       '@expo/code-signing-certificates': 0.0.7
@@ -11080,7 +11071,7 @@ snapshots:
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
       '@expo/inline-modules': 0.2.11(typescript@5.9.3)
       '@expo/json-file': 11.2.1
-      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       '@expo/metro': 58.0.0(bufferutil@4.2.0)
       '@expo/metro-config': 58.0.24(bufferutil@4.2.0)(expo@58.1.0)(typescript@5.9.3)
@@ -11091,7 +11082,7 @@ snapshots:
       '@expo/plist': 0.10.2
       '@expo/prebuild-config': 58.0.21(typescript@5.9.3)
       '@expo/require-utils': 58.0.6(typescript@5.9.3)
-      '@expo/router-server': 58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@18.3.1))(react@18.3.1)
+      '@expo/router-server': 58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@expo/schema-utils': 58.0.3
       '@expo/spawn-async': 1.8.0
       '@expo/ws-tunnel': 2.1.1(typescript@5.9.3)(ws@8.23.1(bufferutil@4.2.0))
@@ -11109,7 +11100,7 @@ snapshots:
       compression: 1.8.2
       connect: 3.7.0
       dnssd-advertise: 1.1.6
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       expo-server: 58.1.0
       fetch-nodeshim: 0.4.11
       lan-network: 0.2.1
@@ -11134,7 +11125,7 @@ snapshots:
       wrap-ansi: 7.0.0
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
     optionalDependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
     transitivePeerDependencies:
       - '@expo/dom-webview'
       - '@expo/metro-runtime'
@@ -11193,33 +11184,33 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@expo/devtools@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)':
+  '@expo/devtools@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)':
     dependencies:
       chalk: 4.1.2
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  '@expo/devtools@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)':
+  '@expo/devtools@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
       chalk: 4.1.2
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
-  '@expo/dom-webview@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)':
+  '@expo/dom-webview@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)':
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  '@expo/dom-webview@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)':
+  '@expo/dom-webview@58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   '@expo/env@2.6.0':
     dependencies:
@@ -11276,27 +11267,27 @@ snapshots:
 
   '@expo/log-box-utils@58.0.2': {}
 
-  '@expo/log-box@58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)':
+  '@expo/log-box@58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)':
     dependencies:
-      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       anser: 1.4.10
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
       stacktrace-parser: 0.1.11
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
 
-  '@expo/log-box@58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)':
+  '@expo/log-box@58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       anser: 1.4.10
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
       stacktrace-parser: 0.1.11
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
 
   '@expo/metro-config@58.0.24(bufferutil@4.2.0)(expo@58.1.0)(typescript@5.9.3)':
     dependencies:
@@ -11328,7 +11319,7 @@ snapshots:
       resolve-from: 5.0.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -11365,7 +11356,7 @@ snapshots:
       resolve-from: 5.0.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -11389,7 +11380,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-minify-terser: 0.87.1
@@ -11483,29 +11474,29 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@expo/router-server@58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@expo/router-server@58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       debug: 4.4.3
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
-      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
+      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       expo-server: 58.1.0
-      react: 18.3.1
+      react: 19.3.1
     optionalDependencies:
-      react-dom: 18.3.1(react@18.3.1)
+      react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@expo/router-server@58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@18.3.1))(react@18.3.1)':
+  '@expo/router-server@58.0.24(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(expo-server@58.1.0)(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       debug: 4.4.3
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3)
-      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3)
+      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       expo-server: 58.1.0
-      react: 18.3.1
+      react: 19.3.1
     optionalDependencies:
-      react-dom: 19.3.1(react@18.3.1)
+      react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -12234,11 +12225,11 @@ snapshots:
     dependencies:
       tinyexec: 1.4.0
 
-  '@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)':
+  '@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
       idb: 8.0.3
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   '@react-native-community/cli-clean@12.3.7':
     dependencies:
@@ -12381,10 +12372,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)':
+  '@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   '@react-native/asset-utils@0.88.1': {}
 
@@ -12485,7 +12476,7 @@ snapshots:
       chalk: 4.1.2
       execa: 5.1.1
       metro: 0.80.12(bufferutil@4.2.0)
-      metro-config: 0.80.12(bufferutil@4.2.0)
+      metro-config: 0.80.12(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.80.12
       node-fetch: 2.7.0
       readline: 1.3.0
@@ -12586,17 +12577,17 @@ snapshots:
 
   '@react-native/normalize-colors@0.88.1': {}
 
-  '@react-native/virtualized-lists@0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))':
+  '@react-native/virtualized-lists@0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))':
     dependencies:
       invariant: 2.2.4
       nullthrows: 1.1.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  '@react-native/virtualized-lists@0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))':
+  '@react-native/virtualized-lists@0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))':
     dependencies:
       invariant: 2.2.4
       nullthrows: 1.1.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   '@rollup/rollup-android-arm-eabi@4.69.1':
     optional: true
@@ -13384,41 +13375,41 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
 
-  '@testing-library/react-hooks@8.0.1(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@testing-library/react-hooks@8.0.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.16
-      react: 18.3.1
-      react-error-boundary: 3.1.4(react@18.3.1)
+      react: 19.3.1
+      react-error-boundary: 3.1.4(react@19.3.1)
     optionalDependencies:
-      '@types/react': 18.3.32
-      react-dom: 18.3.1(react@18.3.1)
+      '@types/react': 19.3.4
+      react-dom: 19.3.1(react@19.3.1)
 
-  '@testing-library/react-native@12.9.0(jest@29.7.0(@types/node@20.19.43))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react-test-renderer@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@testing-library/react-native@12.9.0(jest@29.7.0(@types/node@20.19.43))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react-test-renderer@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       jest-matcher-utils: 29.7.0
       pretty-format: 29.7.0
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
-      react-test-renderer: 18.3.1(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
+      react-test-renderer: 18.3.1(react@19.3.1)
       redent: 3.0.0
     optionalDependencies:
       jest: 29.7.0(@types/node@20.19.43)
 
-  '@testing-library/react@14.3.1(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@testing-library/react@14.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.16
       '@testing-library/dom': 9.3.4
-      '@types/react-dom': 18.3.7(@types/react@18.3.32)
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
+      '@types/react-dom': 18.3.7(@types/react@19.3.4)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
   '@tootallnate/once@2.0.1': {}
 
-  '@trezor/analytics@1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
+  '@trezor/analytics@1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
     dependencies:
-      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/utils': 9.5.0(tslib@2.9.1)
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -13432,11 +13423,11 @@ snapshots:
       '@trezor/utxo-lib': 2.5.0(tslib@2.9.1)
       tslib: 2.9.1
 
-  '@trezor/blockchain-link-utils@1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)':
+  '@trezor/blockchain-link-utils@1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)':
     dependencies:
       '@mobily/ts-belt': 3.13.1
       '@stellar/stellar-sdk': 14.2.0
-      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/protobuf': 1.5.2(tslib@2.9.1)
       '@trezor/utils': 9.5.0(tslib@2.9.1)
       tslib: 2.9.1
@@ -13450,7 +13441,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@trezor/blockchain-link@2.6.2(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))':
+  '@trezor/blockchain-link@2.6.2(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))':
     dependencies:
       '@solana-program/compute-budget': 0.8.0(@solana/kit@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0)))
       '@solana-program/stake': 0.2.1(@solana/kit@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0)))
@@ -13460,8 +13451,8 @@ snapshots:
       '@solana/rpc-types': 2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)
       '@stellar/stellar-sdk': 14.2.0
       '@trezor/blockchain-link-types': 1.5.1(tslib@2.9.1)
-      '@trezor/blockchain-link-utils': 1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)
-      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/blockchain-link-utils': 1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)
+      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/utils': 9.5.0(tslib@2.9.1)
       '@trezor/utxo-lib': 2.5.0(tslib@2.9.1)
       '@trezor/websocket-client': 1.3.0(bufferutil@4.2.0)(tslib@2.9.1)(utf-8-validate@6.1.0)
@@ -13484,18 +13475,18 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@trezor/connect-analytics@1.4.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
+  '@trezor/connect-analytics@1.4.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
     dependencies:
-      '@trezor/analytics': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/analytics': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       tslib: 2.9.1
     transitivePeerDependencies:
       - expo-constants
       - expo-localization
       - react-native
 
-  '@trezor/connect-common@0.5.2(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
+  '@trezor/connect-common@0.5.2(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
     dependencies:
-      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/type-utils': 1.2.0
       '@trezor/utils': 9.5.0(tslib@2.9.1)
       tslib: 2.9.1
@@ -13504,7 +13495,7 @@ snapshots:
       - expo-localization
       - react-native
 
-  '@trezor/connect@9.7.4(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))':
+  '@trezor/connect@9.7.4(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))':
     dependencies:
       '@ethereumjs/common': 10.1.3
       '@ethereumjs/tx': 10.1.3
@@ -13517,15 +13508,15 @@ snapshots:
       '@solana-program/token': 0.5.1(@solana/kit@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0)))
       '@solana-program/token-2022': 0.4.2(@solana/kit@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0)))(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))
       '@solana/kit': 2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))
-      '@trezor/blockchain-link': 2.6.2(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))
+      '@trezor/blockchain-link': 2.6.2(@solana/sysvars@2.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(fastestsmallesttextencoderdecoder@1.0.22)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@6.1.0))
       '@trezor/blockchain-link-types': 1.5.1(tslib@2.9.1)
-      '@trezor/blockchain-link-utils': 1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)
-      '@trezor/connect-analytics': 1.4.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
-      '@trezor/connect-common': 0.5.2(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/blockchain-link-utils': 1.5.2(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)(utf-8-validate@6.1.0)
+      '@trezor/connect-analytics': 1.4.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/connect-common': 0.5.2(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/crypto-utils': 1.2.0(tslib@2.9.1)
       '@trezor/device-authenticity': 1.1.2(tslib@2.9.1)
       '@trezor/device-utils': 1.2.0
-      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
+      '@trezor/env-utils': 1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)
       '@trezor/protobuf': 1.5.3(tslib@2.9.1)
       '@trezor/protocol': 1.3.1(tslib@2.9.1)
       '@trezor/schema-utils': 1.4.0(tslib@2.9.1)
@@ -13570,13 +13561,13 @@ snapshots:
 
   '@trezor/device-utils@1.2.0': {}
 
-  '@trezor/env-utils@1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
+  '@trezor/env-utils@1.5.0(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(tslib@2.9.1)':
     dependencies:
       tslib: 2.9.1
       ua-parser-js: 2.0.10
     optionalDependencies:
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
   '@trezor/protobuf@1.5.2(tslib@2.9.1)':
     dependencies:
@@ -13739,24 +13730,24 @@ snapshots:
 
   '@types/prop-types@15.7.15': {}
 
-  '@types/react-dom@18.3.7(@types/react@18.3.32)':
+  '@types/react-dom@18.3.7(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 18.3.32
+      '@types/react': 19.3.4
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   '@types/react-test-renderer@18.3.2':
     dependencies:
-      '@types/react': 18.3.32
+      '@types/react': 18.3.33
 
-  '@types/react@18.3.32':
+  '@types/react@18.3.33':
     dependencies:
       '@types/prop-types': 15.7.15
       csstype: 3.2.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.4
 
@@ -14104,21 +14095,21 @@ snapshots:
     dependencies:
       '@wallet-standard/base': 1.1.1
 
-  '@walletconnect/core@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)':
+  '@walletconnect/core@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-provider': 1.0.14
       '@walletconnect/jsonrpc-types': 1.0.4
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/jsonrpc-ws-connection': 1.0.16(bufferutil@4.2.0)(utf-8-validate@6.1.0)
-      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
+      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
       '@walletconnect/logger': 3.0.2
       '@walletconnect/relay-api': 1.0.11
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
-      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(zod@4.6.7)
+      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
+      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(zod@4.6.7)
       '@walletconnect/window-getters': 1.0.1
       es-toolkit: 1.45.1
       events: 3.3.0
@@ -14155,14 +14146,14 @@ snapshots:
       '@walletconnect/jsonrpc-types': 1.0.4
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/jsonrpc-ws-connection': 1.0.16(bufferutil@4.2.0)(utf-8-validate@6.1.0)
-      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
+      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
       '@walletconnect/logger': 3.0.2
       '@walletconnect/relay-api': 1.0.11
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
-      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(zod@4.6.7)
+      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
+      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(zod@4.6.7)
       '@walletconnect/window-getters': 1.0.1
       es-toolkit: 1.45.1
       events: 3.3.0
@@ -14234,13 +14225,13 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@walletconnect/keyvaluestorage@1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))':
+  '@walletconnect/keyvaluestorage@1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@walletconnect/safe-json': 1.0.2
       idb-keyval: 6.3.0
       unstorage: 1.17.6(idb-keyval@6.3.0)
     optionalDependencies:
-      '@react-native-async-storage/async-storage': 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@react-native-async-storage/async-storage': 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -14266,14 +14257,14 @@ snapshots:
       '@walletconnect/safe-json': 1.0.2
       pino: 10.0.0
 
-  '@walletconnect/react-native-compat@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))':
+  '@walletconnect/react-native-compat@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(@react-native-community/netinfo@12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))':
     dependencies:
-      '@react-native-async-storage/async-storage': 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
-      '@react-native-community/netinfo': 12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@react-native-async-storage/async-storage': 3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
+      '@react-native-community/netinfo': 12.0.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       fast-text-encoding: 1.0.6
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
-      react-native-get-random-values: 2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
-      react-native-url-polyfill: 2.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
+      react-native-get-random-values: 2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
+      react-native-url-polyfill: 2.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
 
   '@walletconnect/relay-api@1.0.11':
     dependencies:
@@ -14291,14 +14282,14 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/sign-client@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)':
+  '@walletconnect/sign-client@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
-      '@walletconnect/core': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)
+      '@walletconnect/core': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(bufferutil@4.2.0)(typescript@5.9.3)(zod@4.6.7)
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
-      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(zod@4.6.7)
+      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
+      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(zod@4.6.7)
       events: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -14331,8 +14322,8 @@ snapshots:
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
-      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(zod@4.6.7)
+      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
+      '@walletconnect/utils': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(zod@4.6.7)
       events: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -14363,12 +14354,12 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/types@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))':
+  '@walletconnect/types@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@walletconnect/events': 1.0.1
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-types': 1.0.4
-      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
+      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
       '@walletconnect/logger': 3.0.2
       events: 3.3.0
     transitivePeerDependencies:
@@ -14392,7 +14383,7 @@ snapshots:
       - ioredis
       - uploadthing
 
-  '@walletconnect/utils@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(zod@4.6.7)':
+  '@walletconnect/utils@2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
       '@msgpack/msgpack': 3.1.3
       '@noble/ciphers': 1.3.0
@@ -14400,12 +14391,12 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
       '@walletconnect/jsonrpc-utils': 1.0.8
-      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
+      '@walletconnect/keyvaluestorage': 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
       '@walletconnect/logger': 3.0.2
       '@walletconnect/relay-api': 1.0.11
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))
+      '@walletconnect/types': 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))
       '@walletconnect/window-getters': 1.0.1
       '@walletconnect/window-metadata': 1.0.1
       blakejs: 1.2.1
@@ -14846,7 +14837,7 @@ snapshots:
       react-refresh: 0.14.2
     optionalDependencies:
       '@babel/runtime': 7.29.16
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -15892,8 +15883,8 @@ snapshots:
       '@typescript-eslint/parser': 8.74.0(eslint@8.57.1)(typescript@5.9.3)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1)
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@8.57.1)
       eslint-plugin-react: 7.37.5(eslint@8.57.1)
       eslint-plugin-react-hooks: 5.0.0-canary-7118f5dd7-20230705(eslint@8.57.1)
@@ -15911,7 +15902,7 @@ snapshots:
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@9.39.5(jiti@2.7.0))
@@ -15934,21 +15925,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1):
-    dependencies:
-      '@nolyfill/is-core-module': 1.0.39
-      debug: 4.4.3
-      eslint: 8.57.1
-      get-tsconfig: 4.14.3
-      is-bun-module: 2.0.0
-      stable-hash: 0.0.5
-      tinyglobby: 0.2.17
-      unrs-resolver: 1.13.0
-    optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1)
-    transitivePeerDependencies:
-      - supports-color
-
   eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
@@ -15960,18 +15936,33 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1):
+    dependencies:
+      '@nolyfill/is-core-module': 1.0.39
+      debug: 4.4.3
+      eslint: 8.57.1
+      get-tsconfig: 4.14.3
+      is-bun-module: 2.0.0
+      stable-hash: 0.0.5
+      tinyglobby: 0.2.17
+      unrs-resolver: 1.13.0
+    optionalDependencies:
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
+    transitivePeerDependencies:
+      - supports-color
+
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.74.0(eslint@8.57.1)(typescript@5.9.3)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -15986,7 +15977,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.0
@@ -15997,7 +15988,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.74.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
       hasown: 2.0.4
       is-core-module: 2.18.0
       is-glob: 4.0.3
@@ -16015,7 +16006,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.0
@@ -16321,74 +16312,74 @@ snapshots:
       jest-message-util: 29.7.0
       jest-util: 29.7.0
 
-  expo-asset@58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3):
+  expo-asset@58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3):
     dependencies:
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  expo-asset@58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3):
+  expo-asset@58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3):
     dependencies:
       '@expo/image-utils': 0.12.7(typescript@5.9.3)
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3):
+  expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3):
     dependencies:
       '@expo/env': 2.6.0
       '@expo/require-utils': 58.0.6(typescript@5.9.3)
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3):
+  expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3):
     dependencies:
       '@expo/env': 2.6.0
       '@expo/require-utils': 58.0.6(typescript@5.9.3)
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  expo-file-system@58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)):
+  expo-file-system@58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  expo-file-system@58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)):
+  expo-file-system@58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
-  expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1):
+  expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1):
+  expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
-  expo-keep-awake@58.0.4(expo@58.1.0)(react@18.3.1):
+  expo-keep-awake@58.0.4(expo@58.1.0)(react@19.3.1):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
-      react: 18.3.1
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      react: 19.3.1
 
   expo-modules-autolinking@58.1.0(typescript@5.9.3):
     dependencies:
@@ -16406,29 +16397,29 @@ snapshots:
       '@babel/parser': 7.29.21
       arg: 5.0.2
 
-  expo-modules-core@58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1):
+  expo-modules-core@58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1):
     dependencies:
-      expo-modules-jsi: 58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))
+      expo-modules-jsi: 58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))
       expo-modules-macros: 0.33.0
       invariant: 2.2.4
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  expo-modules-core@58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1):
+  expo-modules-core@58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1):
     dependencies:
-      expo-modules-jsi: 58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+      expo-modules-jsi: 58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
       expo-modules-macros: 0.33.0
       invariant: 2.2.4
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
-  expo-modules-jsi@58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)):
+  expo-modules-jsi@58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)):
     dependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
 
-  expo-modules-jsi@58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)):
+  expo-modules-jsi@58.0.24(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)):
     dependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   expo-modules-macros@0.33.0:
     optionalDependencies:
@@ -16439,41 +16430,41 @@ snapshots:
 
   expo-secure-store@58.0.3(expo@58.1.0):
     dependencies:
-      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      expo: 58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
 
   expo-server@58.1.0: {}
 
-  expo@58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0):
+  expo@58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0):
     dependencies:
       '@babel/runtime': 7.29.16
-      '@expo/cli': 58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1))(expo@58.1.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@expo/cli': 58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1))(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@expo/config': 58.0.13(typescript@5.9.3)
       '@expo/config-plugins': 58.0.14(typescript@5.9.3)
-      '@expo/devtools': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      '@expo/devtools': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       '@expo/fingerprint': 0.22.0
       '@expo/local-build-cache-provider': 58.0.13(typescript@5.9.3)
-      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       '@expo/metro': 58.0.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@expo/metro-config': 58.0.24(bufferutil@4.2.0)(expo@58.1.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@ungap/structured-clone': 1.4.0
       babel-preset-expo: 58.0.27(@babel/core@7.29.16)(@babel/runtime@7.29.16)(expo@58.1.0)(react-refresh@0.14.2)
-      expo-asset: 58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)(typescript@5.9.3)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
-      expo-file-system: 58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))
-      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
-      expo-keep-awake: 58.0.4(expo@58.1.0)(react@18.3.1)
+      expo-asset: 58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)(typescript@5.9.3)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(typescript@5.9.3)
+      expo-file-system: 58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))
+      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
+      expo-keep-awake: 58.0.4(expo@58.1.0)(react@19.3.1)
       expo-modules-autolinking: 58.1.0(typescript@5.9.3)
       expo-modules-cli: 0.5.0
-      expo-modules-core: 58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
+      expo-modules-core: 58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
       pretty-format: 29.7.0
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0)
       react-refresh: 0.14.2
       whatwg-url-minimum: 0.2.0
     optionalDependencies:
-      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))(react@18.3.1)
-      react-dom: 18.3.1(react@18.3.1)
+      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))(react@19.3.1)
+      react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@babel/core'
       - bufferutil
@@ -16486,37 +16477,37 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  expo@58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3):
+  expo@58.1.0(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3):
     dependencies:
       '@babel/runtime': 7.29.16
-      '@expo/cli': 58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1))(expo@58.1.0)(react-dom@19.3.1(react@18.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      '@expo/cli': 58.1.22(@expo/dom-webview@58.0.2)(bufferutil@4.2.0)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1))(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@expo/config': 58.0.13(typescript@5.9.3)
       '@expo/config-plugins': 58.0.14(typescript@5.9.3)
-      '@expo/devtools': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@expo/devtools': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@expo/fingerprint': 0.22.0
       '@expo/local-build-cache-provider': 58.0.13(typescript@5.9.3)
-      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      '@expo/log-box': 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       '@expo/log-box-utils': 58.0.2
       '@expo/metro': 58.0.0(bufferutil@4.2.0)
       '@expo/metro-config': 58.0.24(bufferutil@4.2.0)(expo@58.1.0)(typescript@5.9.3)
       '@ungap/structured-clone': 1.4.0
       babel-preset-expo: 58.0.27(@babel/core@7.29.16)(@babel/runtime@7.29.16)(expo@58.1.0)(react-refresh@0.14.2)
-      expo-asset: 58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
-      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(typescript@5.9.3)
-      expo-file-system: 58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
-      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
-      expo-keep-awake: 58.0.4(expo@58.1.0)(react@18.3.1)
+      expo-asset: 58.0.21(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      expo-constants: 58.0.16(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(typescript@5.9.3)
+      expo-file-system: 58.0.15(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
+      expo-font: 58.0.12(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
+      expo-keep-awake: 58.0.4(expo@58.1.0)(react@19.3.1)
       expo-modules-autolinking: 58.1.0(typescript@5.9.3)
       expo-modules-cli: 0.5.0
-      expo-modules-core: 58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
+      expo-modules-core: 58.2.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
       pretty-format: 29.7.0
-      react: 18.3.1
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react: 19.3.1
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
       react-refresh: 0.14.2
       whatwg-url-minimum: 0.2.0
     optionalDependencies:
-      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))(react@18.3.1)
-      react-dom: 19.3.1(react@18.3.1)
+      '@expo/dom-webview': 58.0.2(expo@58.1.0)(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))(react@19.3.1)
+      react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@babel/core'
       - bufferutil
@@ -18227,21 +18218,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  metro-config@0.80.12(bufferutil@4.2.0):
-    dependencies:
-      connect: 3.7.0
-      cosmiconfig: 5.2.1
-      flow-enums-runtime: 0.0.6
-      jest-validate: 29.7.0
-      metro: 0.80.12(bufferutil@4.2.0)
-      metro-cache: 0.80.12
-      metro-core: 0.80.12
-      metro-runtime: 0.80.12
-    transitivePeerDependencies:
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-
   metro-config@0.80.12(bufferutil@4.2.0)(utf-8-validate@6.1.0):
     dependencies:
       connect: 3.7.0
@@ -18252,6 +18228,20 @@ snapshots:
       metro-cache: 0.80.12
       metro-core: 0.80.12
       metro-runtime: 0.80.12
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  metro-config@0.87.1(bufferutil@4.2.0):
+    dependencies:
+      connect: 3.7.0
+      flow-enums-runtime: 0.0.6
+      jest-validate: 29.7.0
+      metro: 0.87.1(bufferutil@4.2.0)
+      metro-cache: 0.87.1
+      metro-core: 0.87.1
+      metro-runtime: 0.87.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -18522,7 +18512,7 @@ snapshots:
       metro-babel-transformer: 0.80.12
       metro-cache: 0.80.12
       metro-cache-key: 0.80.12
-      metro-config: 0.80.12(bufferutil@4.2.0)
+      metro-config: 0.80.12(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.80.12
       metro-file-map: 0.80.12
       metro-resolver: 0.80.12
@@ -18616,7 +18606,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-resolver: 0.87.1
@@ -19033,7 +19023,7 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  next@14.2.35(@babel/core@7.29.16)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  next@14.2.35(@babel/core@7.29.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 14.2.35
       '@swc/helpers': 0.5.5
@@ -19041,9 +19031,9 @@ snapshots:
       caniuse-lite: 1.0.30001829
       graceful-fs: 4.2.12
       postcss: 8.4.31
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      styled-jsx: 5.1.1(@babel/core@7.29.16)(react@18.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      styled-jsx: 5.1.1(@babel/core@7.29.16)(react@19.3.1)
     optionalDependencies:
       '@next/swc-darwin-arm64': 14.2.33
       '@next/swc-darwin-x64': 14.2.33
@@ -19679,27 +19669,15 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  react-dom@18.3.1(react@18.3.1):
-    dependencies:
-      loose-envify: 1.4.0
-      react: 18.3.1
-      scheduler: 0.23.2
-
-  react-dom@19.3.1(react@18.3.1):
-    dependencies:
-      react: 18.3.1
-      scheduler: 0.28.0
-    optional: true
-
   react-dom@19.3.1(react@19.3.1):
     dependencies:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-error-boundary@3.1.4(react@18.3.1):
+  react-error-boundary@3.1.4(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.16
-      react: 18.3.1
+      react: 19.3.1
 
   react-is@16.13.1: {}
 
@@ -19707,11 +19685,11 @@ snapshots:
 
   react-is@18.3.1: {}
 
-  react-markdown@10.1.0(@types/react@19.3.3)(react@19.3.1):
+  react-markdown@10.1.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       devlop: 1.1.0
       hast-util-to-jsx-runtime: 2.3.7
       html-url-attributes: 3.0.1
@@ -19725,23 +19703,23 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)):
+  react-native-get-random-values@2.1.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)):
     dependencies:
       fast-base64-decode: 1.0.0
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
   react-native-sse@1.2.1: {}
 
-  react-native-url-polyfill@2.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)):
+  react-native-url-polyfill@2.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)):
     dependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
       whatwg-url-without-unicode: 8.0.0-3
 
-  react-native-url-polyfill@4.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)):
+  react-native-url-polyfill@4.0.0(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)):
     dependencies:
-      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)
+      react-native: 0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)
 
-  react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1):
+  react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1):
     dependencies:
       '@jest/create-cache-key-function': 29.7.0
       '@react-native-community/cli': 12.3.7(bufferutil@4.2.0)(utf-8-validate@6.1.0)
@@ -19753,7 +19731,7 @@ snapshots:
       '@react-native/gradle-plugin': 0.73.5
       '@react-native/js-polyfills': 0.73.1
       '@react-native/normalize-colors': 0.73.2
-      '@react-native/virtualized-lists': 0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1))
+      '@react-native/virtualized-lists': 0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1))
       abort-controller: 3.0.0
       anser: 1.4.10
       ansi-regex: 5.0.1
@@ -19772,10 +19750,10 @@ snapshots:
       nullthrows: 1.1.1
       pretty-format: 26.6.2
       promise: 8.3.0
-      react: 18.3.1
+      react: 19.3.1
       react-devtools-core: 4.28.5(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       react-refresh: 0.14.2
-      react-shallow-renderer: 16.15.0(react@18.3.1)
+      react-shallow-renderer: 16.15.0(react@19.3.1)
       regenerator-runtime: 0.13.11
       scheduler: 0.24.0-canary-efb381bbf-20230505
       stacktrace-parser: 0.1.11
@@ -19790,7 +19768,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0):
+  react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0):
     dependencies:
       '@jest/create-cache-key-function': 29.7.0
       '@react-native-community/cli': 12.3.7(bufferutil@4.2.0)(utf-8-validate@6.1.0)
@@ -19802,7 +19780,7 @@ snapshots:
       '@react-native/gradle-plugin': 0.73.5
       '@react-native/js-polyfills': 0.73.1
       '@react-native/normalize-colors': 0.73.2
-      '@react-native/virtualized-lists': 0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@6.1.0))
+      '@react-native/virtualized-lists': 0.73.4(react-native@0.73.11(@babel/core@7.29.16)(@babel/preset-env@7.29.14(@babel/core@7.29.16))(bufferutil@4.2.0)(react@19.3.1)(utf-8-validate@6.1.0))
       abort-controller: 3.0.0
       anser: 1.4.10
       ansi-regex: 5.0.1
@@ -19821,10 +19799,10 @@ snapshots:
       nullthrows: 1.1.1
       pretty-format: 26.6.2
       promise: 8.3.0
-      react: 18.3.1
+      react: 19.3.1
       react-devtools-core: 4.28.5(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       react-refresh: 0.14.2
-      react-shallow-renderer: 16.15.0(react@18.3.1)
+      react-shallow-renderer: 16.15.0(react@19.3.1)
       regenerator-runtime: 0.13.11
       scheduler: 0.24.0-canary-efb381bbf-20230505
       stacktrace-parser: 0.1.11
@@ -19841,22 +19819,18 @@ snapshots:
 
   react-refresh@0.14.2: {}
 
-  react-shallow-renderer@16.15.0(react@18.3.1):
+  react-shallow-renderer@16.15.0(react@19.3.1):
     dependencies:
       object-assign: 4.1.1
-      react: 18.3.1
+      react: 19.3.1
       react-is: 18.3.1
 
-  react-test-renderer@18.3.1(react@18.3.1):
+  react-test-renderer@18.3.1(react@19.3.1):
     dependencies:
-      react: 18.3.1
+      react: 19.3.1
       react-is: 18.3.1
-      react-shallow-renderer: 16.15.0(react@18.3.1)
+      react-shallow-renderer: 16.15.0(react@19.3.1)
       scheduler: 0.23.2
-
-  react@18.3.1:
-    dependencies:
-      loose-envify: 1.4.0
 
   react@19.3.1: {}
 
@@ -20608,10 +20582,10 @@ snapshots:
     dependencies:
       inline-style-parser: 0.2.9
 
-  styled-jsx@5.1.1(@babel/core@7.29.16)(react@18.3.1):
+  styled-jsx@5.1.1(@babel/core@7.29.16)(react@19.3.1):
     dependencies:
       client-only: 0.0.1
-      react: 18.3.1
+      react: 19.3.1
     optionalDependencies:
       '@babel/core': 7.29.16
 
