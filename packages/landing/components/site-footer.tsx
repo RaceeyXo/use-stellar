@@ -21,6 +21,7 @@ const columns = [
     title: "Project",
     links: [
       { label: "GitHub", href: site.repo },
+      { label: "Telegram", href: site.telegram },
       { label: "Issues", href: `${site.repo}/issues` },
       { label: "Changelog", href: site.changelog },
     ],

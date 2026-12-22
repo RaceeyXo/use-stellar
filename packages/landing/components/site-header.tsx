@@ -1,4 +1,4 @@
-import { GithubLogo } from "@phosphor-icons/react/dist/ssr"
+import { GithubLogo, TelegramLogo } from "@phosphor-icons/react/dist/ssr"
 import Link from "next/link"
 import { routes, site } from "@/lib/site"
 import { ButtonLink } from "./button-link"
@@ -39,6 +39,13 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
             className="grid size-10 place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
           >
             <GithubLogo size={20} />
+          </a>
+          <a
+            href={site.telegram}
+            aria-label="use-stellar on Telegram"
+            className="grid size-10 place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
+          >
+            <TelegramLogo size={20} />
           </a>
           <ButtonLink href={routes.quickstart}>Get started</ButtonLink>
         </div>
