@@ -27,6 +27,7 @@ function Example() {
 
   if (loading) return <p>Loading...</p>
   if (error) return <p>Error: {error.message}</p>
+  if (!asset) return null
 
   return (
     <div>
@@ -88,6 +89,7 @@ function UsdcInfo() {
 
   if (loading) return <p>Loading USDC info...</p>
   if (error) return <p>Could not load USDC: {error.message}</p>
+  if (!asset) return null
 
   return (
     <div>
@@ -123,6 +125,7 @@ function VerifiedAsset() {
 
   if (loading) return <p>Loading...</p>
   if (error) return <p>Error: {error.message}</p>
+  if (!asset) return null
 
   if (!asset.homeDomain) {
     return (
@@ -179,6 +182,8 @@ function UnknownAsset() {
       </div>
     )
   }
+
+  if (!asset) return null
 
   return (
     <div>

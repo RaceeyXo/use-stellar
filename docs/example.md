@@ -13,6 +13,9 @@ home on the next.
    they must never appear in a finished page.
 4. Keep every remaining section heading, even if a section is short. If a section
    genuinely does not apply, say so in one sentence rather than deleting it.
+5. Remove `no-check` from the code fences. It is only here because
+   `useHookName` does not exist; `pnpm check:docs` compiles every other
+   `ts` and `tsx` block against the built packages.
 
 > Guidance notes are quoted like this throughout the template. They tell you what
 > a section is for and what "good" looks like. **Remove them before you commit.**
@@ -53,7 +56,7 @@ npm install use-stellar @stellar/stellar-sdk
 
 ## Import
 
-```ts
+```ts no-check
 import { useHookName } from "use-stellar"
 ```
 
@@ -62,7 +65,7 @@ import { useHookName } from "use-stellar"
 > Guidance: the shortest complete component that demonstrates the hook. It must
 > run as-is inside an app already wrapped in `StellarProvider`.
 
-```tsx
+```tsx no-check
 import { useHookName } from "use-stellar"
 
 function Example() {

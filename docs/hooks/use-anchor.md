@@ -231,9 +231,13 @@ export function CustomFieldsComponent() {
   if (error) return <p style={{ color: "red" }}>Error: {error.message}</p>
   if (!anchor) return <p>No anchor found</p>
 
-  // Access unmapped fields from the raw document
-  const orgName = anchor.raw.DOCUMENTATION?.ORG_NAME
-  const orgUrl = anchor.raw.DOCUMENTATION?.ORG_URL
+  // Access unmapped fields from the raw document. Its values are `unknown`,
+  // since a stellar.toml can contain anything: check them before use.
+  const documentation = anchor.raw.DOCUMENTATION as
+    | { ORG_NAME?: string; ORG_URL?: string }
+    | undefined
+  const orgName = documentation?.ORG_NAME
+  const orgUrl = documentation?.ORG_URL
 
   return (
     <div>

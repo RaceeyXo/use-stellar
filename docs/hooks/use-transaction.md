@@ -58,12 +58,14 @@ function Example() {
 ```tsx
 import { useTransaction } from "use-stellar"
 
-const { transaction, loading, error } = useTransaction({ hash: "abc123..." })
+function TransactionStatus({ hash }: { hash: string }) {
+  const { transaction, loading, error } = useTransaction({ hash })
 
-if (loading) return <p>Checking status...</p>
-if (error) return <p>Failed: {error.message}</p>
+  if (loading) return <p>Checking status...</p>
+  if (error) return <p>Failed: {error.message}</p>
 
-return <pre>{JSON.stringify(transaction, null, 2)}</pre>
+  return <pre>{JSON.stringify(transaction, null, 2)}</pre>
+}
 ```
 
 ### Example 2 — watch until confirmed
@@ -95,25 +97,35 @@ function TrackPayment() {
 import { useSendPayment, useTransaction } from "use-stellar"
 
 function SendAndTrack() {
-  const { data: payment, refetch: sendPayment } = useSendPayment({
-    source: "GBTC7...",
-    destination: "GCNY2...",
-    amount: "100",
-    asset: "USDC"
+  const { send, result, loading: sending, error: sendError } = useSendPayment()
+
+  // Idle until the payment returns a hash, then polls until it settles.
+  const { transaction, error } = useTransaction({
+    hash: result?.hash ?? null,
+    watch: true,
   })
 
-  const { transaction, loading, error } = useTransaction({
-    hash: payment?.transactionHash,
-    watch: true
-  })
+  const pay = () =>
+    send({
+      // Testnet account
+      to: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5",
+      asset: "XLM",
+      amount: "10",
+    })
 
-  if (loading) return <p>Sending payment...</p>
-  if (error) return <p>Payment failed: {error.message}</p>
+  if (sendError) return <p>Payment failed: {sendError.message}</p>
+  if (error) return <p>Could not load the transaction: {error.message}</p>
 
   return (
     <div>
-      <p>Payment sent! Transaction: {transaction?.hash}</p>
-      <p>Status: {transaction?.status}</p>
+      <button onClick={pay} disabled={sending}>
+        {sending ? "Sending..." : "Send 10 XLM"}
+      </button>
+      {transaction && (
+        <p>
+          Transaction {transaction.hash}: {transaction.status}
+        </p>
+      )}
     </div>
   )
 }

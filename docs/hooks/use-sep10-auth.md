@@ -47,7 +47,7 @@ The Vue composable takes the same `persist` and `storage` options and behaves th
 ### Basic Usage (without Client Domain)
 
 ```tsx
-import { useSep10Auth } from "use-stellar"
+import { StellarError, useSep10Auth } from "use-stellar"
 
 function AnchorAuth() {
   const { authenticate, logout, token, authenticated, loading, error } = useSep10Auth({
@@ -59,7 +59,7 @@ function AnchorAuth() {
       await authenticate()
       console.log("Successfully authenticated!")
     } catch (err) {
-      if (err.name === "SEP10_VALIDATION_FAILED") {
+      if (err instanceof StellarError && err.code === "SEP10_VALIDATION_FAILED") {
         console.error("The anchor returned an invalid or tampered challenge.")
       }
     }

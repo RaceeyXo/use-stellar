@@ -19,7 +19,7 @@ import { useTrades } from "use-stellar"
 ## Basic usage
 
 ```tsx
-import { useTrades } from "use-stellar"
+import { useTrades, formatAssetCode } from "use-stellar"
 
 function TradeHistory() {
   const { trades, loading, error } = useTrades({
@@ -34,7 +34,7 @@ function TradeHistory() {
       {trades.map(trade => (
         <li key={trade.id}>
           {trade.side === "sell" ? "Sold" : "Bought"} {trade.baseAmount}{" "}
-          {trade.baseAsset === "XLM" ? "XLM" : trade.baseAsset.code} @{" "}
+          {formatAssetCode(trade.baseAsset)} @{" "}
           {trade.price} ({trade.ledgerCloseTime})
         </li>
       ))}
@@ -93,7 +93,7 @@ interface NormalizedTrade {
 Show every trade an account participated in, most recent first.
 
 ```tsx
-import { useTrades } from "use-stellar"
+import { useTrades, formatAssetCode } from "use-stellar"
 
 function AccountFillHistory() {
   const { trades, loading, error, hasNext, fetchNext } = useTrades({
@@ -109,9 +109,9 @@ function AccountFillHistory() {
     <div>
       <ul>
         {trades.map(trade => {
-          const base = trade.baseAsset === "XLM" ? "XLM" : trade.baseAsset.code
+          const base = formatAssetCode(trade.baseAsset)
           const counter =
-            trade.counterAsset === "XLM" ? "XLM" : trade.counterAsset.code
+            formatAssetCode(trade.counterAsset)
           return (
             <li key={trade.id}>
               {trade.side === "sell"

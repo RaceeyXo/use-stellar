@@ -84,3 +84,30 @@ test("stays idle for empty input and refetch bypasses freshness", async () => {
   harness.dispose()
   harness.runtime.queryStore.clear()
 })
+
+test("a mounted balance refetches when its account is invalidated", async () => {
+  fetchAccount.mockResolvedValueOnce(account(ADDR_A)).mockResolvedValueOnce({
+    ...account(ADDR_A),
+    balances: [{ asset: "XLM", balance: "90.0000000" }],
+  })
+  const harness = createStellarTestHarness()
+  const result = harness.run(() => useBalance({ address: ADDR_A, staleTime: 60_000 }))
+  await flush()
+  expect(result.balance.value).toBe("100.0000000")
+
+  // What a successful send does to the sender's account.
+  core.invalidateAccountData(
+    harness.runtime.queryStore,
+    harness.runtime.networkConfig,
+    harness.runtime.networkConfig.network,
+    [ADDR_A]
+  )
+  // The old balance stays on screen while the refetch runs.
+  expect(result.balance.value).toBe("100.0000000")
+  await flush()
+
+  expect(fetchAccount).toHaveBeenCalledTimes(2)
+  expect(result.balance.value).toBe("90.0000000")
+  harness.dispose()
+  harness.runtime.queryStore.clear()
+})

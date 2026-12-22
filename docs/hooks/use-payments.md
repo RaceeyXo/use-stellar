@@ -17,7 +17,7 @@ import { usePayments } from "use-stellar"
 ## Basic usage
 
 ```tsx
-import { usePayments } from "use-stellar"
+import { usePayments, formatAssetCode } from "use-stellar"
 
 function PaymentList() {
   const { payments, loading, error, hasNext, fetchNext } = usePayments()
@@ -31,7 +31,7 @@ function PaymentList() {
         {payments.map(p => (
           <li key={p.id}>
             {p.direction === "incoming" ? "+" : "-"}
-            {p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+            {p.amount} {formatAssetCode(p.asset)}
           </li>
         ))}
       </ul>
@@ -84,7 +84,7 @@ Six Horizon operation types are fetched by this hook (`payment`, `create_account
 ### Example 1 — paginated payment list for the connected wallet
 
 ```tsx
-import { usePayments } from "use-stellar"
+import { usePayments, formatAssetCode } from "use-stellar"
 
 function PaymentHistory() {
   const { payments, loading, error, hasNext, hasPrev, fetchNext, fetchPrev, refetch } =
@@ -111,7 +111,7 @@ function PaymentHistory() {
             <span>{p.direction === "incoming" ? "↓ Received" : "↑ Sent"}</span>
             {" "}
             <strong>{p.amount}</strong>{" "}
-            {p.asset === "XLM" ? "XLM" : p.asset.code}
+            {formatAssetCode(p.asset)}
             {" — "}
             <small>{new Date(p.createdAt).toLocaleString()}</small>
           </li>
@@ -133,7 +133,7 @@ function PaymentHistory() {
 ### Example 2 — fetch payments for a specific address
 
 ```tsx
-import { usePayments } from "use-stellar"
+import { usePayments, formatAssetCode } from "use-stellar"
 
 function AddressPayments() {
   const { payments, loading, error } = usePayments({
@@ -150,7 +150,7 @@ function AddressPayments() {
       {payments.map(p => (
         <li key={p.id}>
           {p.direction}: {p.amount}{" "}
-          {p.asset === "XLM" ? "XLM" : p.asset.code}
+          {formatAssetCode(p.asset)}
         </li>
       ))}
     </ul>
@@ -161,7 +161,7 @@ function AddressPayments() {
 ### Example 3 — distinguish incoming from outgoing
 
 ```tsx
-import { usePayments } from "use-stellar"
+import { usePayments, formatAssetCode } from "use-stellar"
 
 function SplitPayments() {
   const { payments, loading } = usePayments({ limit: 20 })
@@ -178,7 +178,7 @@ function SplitPayments() {
         <ul>
           {incoming.map(p => (
             <li key={p.id}>
-              +{p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+              +{p.amount} {formatAssetCode(p.asset)}
             </li>
           ))}
         </ul>
@@ -188,7 +188,7 @@ function SplitPayments() {
         <ul>
           {outgoing.map(p => (
             <li key={p.id}>
-              -{p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+              -{p.amount} {formatAssetCode(p.asset)}
             </li>
           ))}
         </ul>
@@ -201,7 +201,7 @@ function SplitPayments() {
 ### Example 4 — handling errors and retrying
 
 ```tsx
-import { usePayments } from "use-stellar"
+import { usePayments, formatAssetCode } from "use-stellar"
 
 function PaymentsWithRetry() {
   const { payments, loading, error, refetch } = usePayments()
@@ -221,7 +221,7 @@ function PaymentsWithRetry() {
     <ul>
       {payments.map(p => (
         <li key={p.id}>
-          {p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+          {p.amount} {formatAssetCode(p.asset)}
         </li>
       ))}
     </ul>

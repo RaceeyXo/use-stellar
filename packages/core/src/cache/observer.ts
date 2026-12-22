@@ -178,6 +178,12 @@ export function createQueryObserver<T>(options: QueryObserverOptions<T>): QueryO
       updatedAt: entry.updatedAt,
     }
     emit()
+    // Invalidation is distinct from a normal write: `invalidated` is set and
+    // the previous data stays visible. Fetch once; the store's in-flight
+    // promise deduplicates a second observer on the same key.
+    if (entry.invalidated && enabled && !destroyed && !entry.loading) {
+      void fetch({ force: false })
+    }
   }
 
   function projectDisabledSnapshot(): void {

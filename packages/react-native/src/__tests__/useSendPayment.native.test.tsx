@@ -106,7 +106,7 @@ describe("useSendPayment on React Native", () => {
   })
 
   describe("foreground", () => {
-    it("refetches the stale balance on foreground return without resubmitting", async () => {
+    it("refetches the balance right after a send, and a foreground return does not resubmit", async () => {
       const rendered = renderConnected()
       await connect(rendered)
       const loadsBeforeSend = mockHorizonServer.loadAccount.mock.calls.length
@@ -114,21 +114,17 @@ describe("useSendPayment on React Native", () => {
       await act(async () => {
         await rendered.result.current.payment.send(PAYMENT)
       })
-      // A successful send only marks the sender's account stale; the send
-      // itself loads the source account once.
-      const loadsAfterSend = mockHorizonServer.loadAccount.mock.calls.length
-      expect(loadsAfterSend).toBe(loadsBeforeSend + 1)
-
+      // A successful send invalidates the sender's account, and the mounted
+      // balance hook refetches immediately. The send itself also loads once.
+      await waitFor(() => {
+        expect(mockHorizonServer.loadAccount.mock.calls.length).toBe(loadsBeforeSend + 2)
+      })
       act(() => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
       act(() => {
         setAppState("active")
-      })
-
-      await waitFor(() => {
-        expect(mockHorizonServer.loadAccount.mock.calls.length).toBeGreaterThan(loadsAfterSend)
       })
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
       expect(wc.signedXdrs).toHaveLength(1)

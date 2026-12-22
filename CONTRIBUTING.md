@@ -98,14 +98,20 @@ To run checks manually at any time:
 
 ```bash
 pnpm format       # format all files
-pnpm lint         # run ESLint
-pnpm typecheck    # run TypeScript compiler check
+pnpm lint         # run ESLint (packages + demo)
+pnpm typecheck    # run TypeScript compiler check (packages + demo)
 pnpm test         # run the test suite
-pnpm lint         # run ESLint (core + demo)
-pnpm typecheck    # run TypeScript compiler check (core + demo)
 pnpm build:lib    # build the library only (without the demo)
 pnpm build        # build the library and the demo
+pnpm check:docs   # type check the ts/tsx examples in docs/ (run build:lib first)
 ```
+
+`pnpm check:docs` compiles every `ts` and `tsx` block in `docs/` against the
+built packages and reports errors as `file.md:line`. Examples may use names the
+surrounding text introduces, such as `address`, and import the reader's own
+files, such as `./App`. A wrong import, option name or field still fails. If a
+block truly cannot compile, open it with ` ```tsx no-check ` and say why in the
+PR.
 
 ---
 
@@ -199,6 +205,7 @@ Wallets are added in `packages/core/src/hooks/useWallet.ts`.
 - [ ] PR targets `dev`, not `main`
 - [ ] Tests pass (`pnpm test`)
 - [ ] TypeScript compiles (`pnpm typecheck`)
+- [ ] Docs examples compile (`pnpm check:docs`) if you changed `docs/`
 - [ ] New hook is exported from `packages/core/src/index.ts`
 - [ ] New hook has a demo page
 - [ ] PR references the relevant issue (`Closes #N`)
@@ -226,7 +233,7 @@ To publish a new version:
 
 1. Open a PR merging `dev` into `main` once `dev` is in a release-ready state.
 2. Update `CHANGELOG.md` — move items from `[Unreleased]` to a new versioned section, e.g. `## [0.2.0] - 2026-06-24`.
-3. Bump the version in `packages/core/package.json`.
+3. Bump the version in `packages/core/package.json`, `packages/vue/package.json`, `packages/svelte/package.json`, and `packages/react-native/package.json` so every published package matches the tag.
 4. Merge into `main`, then tag the resulting commit:
 
 ```bash
@@ -241,7 +248,8 @@ git push origin v0.2.0
 The workflow will then:
 
 - Run tests and build
-- Publish `packages/core` to npm (requires `NODE_AUTH_TOKEN` secret set in repository settings)
+- Publish `packages/core` first, then the Vue, Svelte, and React Native packages (requires `NODE_AUTH_TOKEN` secret set in repository settings)
+- Skip any package whose version is already on npm, so a run that stopped halfway can be started again
 - Create a GitHub Release with the changelog notes for that version
 
 ---

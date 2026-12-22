@@ -54,7 +54,7 @@ import { assertStellarRuntime } from "@use-stellar/react-native"
 try {
   assertStellarRuntime()
 } catch (err) {
-  console.error(err.message)
+  console.error(err instanceof Error ? err.message : err)
 }
 ```
 
@@ -246,6 +246,8 @@ cd ios && pod install && cd ..
 3. Test with `checkStellarRuntime()`:
 
 ```tsx
+import { checkStellarRuntime } from "@use-stellar/react-native"
+
 const result = checkStellarRuntime()
 if (!result.passed) {
   result.missing.forEach(m => console.log(m.description, m.fix))
@@ -476,7 +478,8 @@ setupFilesAfterEnv: ["<rootDir>/setup.js"],
 
 And your setup file runs `resetAllMocks()`:
 
-```ts
+```ts no-check
+// @use-stellar/react-native/test-utils is not published yet: see #636
 import { resetAllMocks } from "@use-stellar/react-native/test-utils"
 
 beforeEach(() => {

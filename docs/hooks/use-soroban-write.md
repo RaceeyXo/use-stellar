@@ -13,7 +13,7 @@ Invoke, sign, and submit a Soroban contract call. This hook orchestrates the ful
 ## Usage
 
 ```tsx
-import { useSorobanWrite } from "use-stellar"
+import { StellarError, useSorobanWrite } from "use-stellar"
 import { xdr } from "@stellar/stellar-sdk"
 
 function Counter() {
@@ -30,9 +30,10 @@ function Counter() {
       })
       console.log(`Success! Hash: ${hash}, New Count: ${newCount}`)
     } catch (err) {
-      if (err.name === "RESTORE_PREAMBLE_REQUIRED") {
+      if (!(err instanceof StellarError)) throw err
+      if (err.code === "RESTORE_PREAMBLE_REQUIRED") {
         console.error("Contract state is archived. A RestoreFootprint transaction must be submitted first.")
-      } else if (err.name === "TX_TIMEOUT") {
+      } else if (err.code === "TX_TIMEOUT") {
         console.warn(`Polling timed out, but transaction ${err.hash} might still land.`)
       }
     }
@@ -48,6 +49,7 @@ function Counter() {
     </div>
   )
 }
+```
 
 ## Submission phase
 
