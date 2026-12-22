@@ -15,6 +15,8 @@ import {
   type NormalizedOffer,
   type OffersPageResult,
   type StellarError,
+  restorePrevPage,
+  splitPrevOverfetchedPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -87,9 +89,15 @@ export function useOffers(options: UseOffersOptions = {}): UseOffersReturn {
     if (!page.value) return
     pageLoading.value = true
     try {
-      const response = await page.value[direction]()
-      const hasMore = response.records.length > limit.value
-      const records = hasMore ? response.records.slice(0, limit.value) : response.records
+      const raw = await page.value[direction]()
+      const response = direction === "prev" ? restorePrevPage(raw) : raw
+      const prevSplit = direction === "prev" ? splitPrevOverfetchedPage(response.records, limit.value) : null
+      const hasMore = prevSplit ? prevSplit.hasPrev : response.records.length > limit.value
+      const records = prevSplit
+        ? prevSplit.records
+        : hasMore
+          ? response.records.slice(0, limit.value)
+          : response.records
       const offers = records.map(normalizeOffer)
       displayed.value = offers
       page.value = {

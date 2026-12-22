@@ -4,6 +4,7 @@ import { useCallback, useReducer, useRef } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { useQuery, transactionHistoryKey } from "../cache"
 import { fetchTransactionHistoryPage, normalizeTransaction } from "../queries/transactionHistory"
+import { restorePrevPage, splitPrevOverfetchedPage } from "../queries/pagination"
 import type {
   UseTransactionHistoryOptions,
   UseTransactionHistoryReturn,
@@ -220,9 +221,8 @@ export function useTransactionHistory({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = await pageState.prev()
-      const hasPrev = res.records.length > limit
-      const records = hasPrev ? res.records.slice(0, limit) : res.records
+      const res = restorePrevPage(await pageState.prev())
+      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
       const normalized = records.map(normalizeTransaction)
 
       if (fetchId !== requestRef.current) return

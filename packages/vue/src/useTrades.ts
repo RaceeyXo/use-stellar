@@ -17,6 +17,8 @@ import {
   type NormalizedTrade,
   type StellarError,
   type TradesPageResult,
+  restorePrevPage,
+  splitPrevOverfetchedPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -143,9 +145,11 @@ export function useTrades(options: UseTradesOptions = {}): UseTradesReturn {
   const navigate = async (direction: "next" | "prev") => {
     const cursor = direction === "next" ? current.value?.nextCursor : current.value?.prevCursor
     if (!cursor) return
-    const res = await cursor()
-    const hasMore = res.records.length > limit.value
-    const records = hasMore ? res.records.slice(0, limit.value) : res.records
+    const raw = await cursor()
+    const res = direction === "prev" ? restorePrevPage(raw) : raw
+    const prevSplit = direction === "prev" ? splitPrevOverfetchedPage(res.records, limit.value) : null
+    const hasMore = prevSplit ? prevSplit.hasPrev : res.records.length > limit.value
+    const records = prevSplit ? prevSplit.records : hasMore ? res.records.slice(0, limit.value) : res.records
     const normalized = records.map(rec =>
       normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
     )

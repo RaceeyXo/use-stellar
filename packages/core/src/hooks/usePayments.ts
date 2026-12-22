@@ -13,6 +13,7 @@ import type {
 import type { Horizon } from "@stellar/stellar-sdk"
 import { toStellarError } from "../errors"
 import type { PaymentRecord } from "../queries/payments"
+import { restorePrevPage, splitPrevOverfetchedPage } from "../queries/pagination"
 
 interface PageData {
   payments: NormalizedPayment[]
@@ -218,12 +219,11 @@ export function usePayments({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = await pageState.prev()
+      const res = restorePrevPage(await pageState.prev())
       const requestAddress = resolvedAddress
       if (!requestAddress) return
 
-      const hasPrev = res.records.length > limit
-      const records = hasPrev ? res.records.slice(0, limit) : res.records
+      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
       const normalized = records.map(rec => normalizePayment(rec, requestAddress))
 
       if (fetchId !== requestRef.current) return

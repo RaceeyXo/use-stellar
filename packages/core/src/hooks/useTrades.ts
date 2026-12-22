@@ -3,7 +3,7 @@ import { useStellarContext } from "../context/StellarProvider"
 import { useQuery } from "../cache"
 import { tradesKey } from "../cache/keys"
 import { fetchTradesPage, assetToKey, normalizeTrade } from "../queries/trades"
-import { splitOverfetchedPage } from "../queries/pagination"
+import { restorePrevPage, splitOverfetchedPage, splitPrevOverfetchedPage } from "../queries/pagination"
 import type { StellarError } from "../types"
 import type { NormalizedTrade, UseTradesOptions, UseTradesReturn } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
@@ -178,10 +178,8 @@ export function useTrades({
     setPageLoading(true)
     setPageError(null)
     try {
-      const res = await prevRef.current()
-      // The over-fetch signal points backward on a prev page: an extra record
-      // means there is another earlier page.
-      const { records, hasNext: hasPrev } = splitOverfetchedPage(res.records, limit, true)
+      const res = restorePrevPage(await prevRef.current())
+      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
       const normalized = records.map(rec =>
         normalizeTrade(rec, resolvedAddress ?? null, baseAsset ?? null)
       )
