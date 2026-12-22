@@ -745,24 +745,40 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). All contributions welcome — new hook
 
 ## Roadmap
 
-- [x] `useWallet` — Freighter connect / disconnect, network-mismatch detection
+Checked against the `dev` branch. Items marked **dev only** are merged but not yet in a release on npm (`use-stellar@0.2.3`, `@use-stellar/vue@0.2.3`, `@use-stellar/react-native@0.2.2`). See [CHANGELOG.md](./CHANGELOG.md#unreleased) for what the next release adds.
+
+### Done
+
+- [x] `useWallet` — connect / disconnect, network-mismatch detection
+- [x] Wallets: Freighter, Albedo, xBull, Rabet, HOT and Trezor, registered by default
+- [x] LOBSTR through WalletConnect, after `configureLobstrAdapter({ projectId })` — **dev only** (0.2.3 has the adapter but `connect("lobstr")` fails with `WALLET_UNSUPPORTED`)
 - [x] `useBalance` — XLM and issued asset balances, with polling
-- [x] `useAccount` — full account info
-- [x] `useSendPayment` — sign and submit payments
-- [x] `useTransaction` — fetch and watch by hash
-- [x] `usePayments` — paginated payment history
+- [x] `useAccount` and `useAccountExists` — account info and funding status
+- [x] `useSendPayment` and `usePathPayment` — sign and submit payments
+- [x] `useTransaction` and `useTransactionHistory` — fetch by hash, paginated history
+- [x] `usePayments`, `usePaymentHistory` and `useStreamPayments` — payment history and live streaming
 - [x] `useClaimableBalance` — claimable balances
-- [x] `useNetwork` — network config
-- [x] `useAsset` — asset metadata
-- [x] `useSorobanContract` — read contract state
-- [ ] Wire the existing Albedo adapter into the wallet registry
-- [ ] LOBSTR wallet support
-- [ ] Rabet wallet support
-- [ ] `useOrderBook` — DEX order book data
-- [ ] `useTrustline` — add / remove trustlines
-- [ ] Soroban write calls (signed contract invocations)
-- [ ] React Native support
-- [x] `@use-stellar/vue` — Vue 3 adapter (early: `useBalance` only so far)
+- [x] `useNetwork`, `useFeeStats` — network config and fee stats
+- [x] `useAsset`, `useFederationLookup`, `useAnchor` — asset metadata, federation, `stellar.toml`
+- [x] `useOrderbook`, `useOffers`, `useManageOffer`, `useTrades`, `usePaymentPaths` — DEX data and offers
+- [x] `useAddTrustline` — add, update and remove trustlines (`limit: "0"` removes)
+- [x] `useCreateAccount` and `useSep10Auth`
+- [x] `useSorobanContract` — read contract state by simulation
+- [x] `useSorobanWrite` — signed Soroban contract invocations
+- [x] `useContractEvents` — poll contract events
+- [x] `useFriendbot`, `useLiquidityPool` and `useLiquidityPoolActions` — **dev only**
+- [x] `useContractData` — read contract storage and its expiry without a method call — **dev only**
+- [x] React Native — `@use-stellar/react-native`, see [docs/react-native](./docs/react-native/installation.md)
+- [x] `@use-stellar/vue` — Vue 3 composables. 0.2.3 on npm has nine (`useBalance`, `useClaimableBalance`, `useAddTrustline`, `useContractEvents`, `usePathPayment`, `usePaymentHistory`, `usePayments`, `useSendPayment`, `useSorobanContract`); `dev` has 29, including the DEX, trustline, account creation, SEP-10 and Soroban write composables. See [docs/vue](./docs/vue/index.md).
+
+### In progress
+
+- [ ] `@use-stellar/svelte` — Svelte 5 runes. The package is a scaffold on `dev` and is not on npm yet. Follow the [svelte issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Asvelte).
+- [ ] Vue parity tests for the newer composables — [vue issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Avue)
+- [ ] `@stellar/stellar-sdk` 17 — [#682](https://github.com/RaceeyXo/use-stellar/issues/682)
+- [ ] Wallet fixes — [wallets issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Awallets)
+
+All upcoming work is in the [open issues](https://github.com/RaceeyXo/use-stellar/issues).
 
 ---
 

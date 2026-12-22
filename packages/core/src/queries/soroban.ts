@@ -83,6 +83,21 @@ export function argsKey(args: readonly unknown[]): string {
   return args.map(describeArg).join("|")
 }
 
+/**
+ * The RPC server for this network config. Plain `http://` URLs (a local
+ * quickstart node) are allowed; `https://` is required everywhere else.
+ *
+ * @throws {StellarError} `VALIDATION_ERROR` when no RPC URL is configured.
+ */
+export function createSorobanServer(
+  networkConfig: Pick<NetworkConfig, "sorobanUrl"> & { network?: string }
+): rpc.Server {
+  const sorobanUrl = requireSorobanUrl(networkConfig)
+  return new rpc.Server(sorobanUrl, {
+    allowHttp: sorobanUrl.startsWith("http://"),
+  })
+}
+
 /** Validates a contract ID is a C-prefixed 56-character Stellar address. */
 export function isValidContractId(id: string): boolean {
   return typeof id === "string" && /^C[A-Z2-7]{55}$/.test(id)
@@ -125,7 +140,7 @@ export async function simulateContractCall<T = unknown>(
 ): Promise<T> {
   const { contractId, method, args = [], spec, sourceAccount } = options
   const { networkPassphrase } = networkConfig
-  const sorobanUrl = requireSorobanUrl(networkConfig)
+  const server = createSorobanServer(networkConfig)
   const source = sourceAccount ?? ANONYMOUS_SIMULATION_SOURCE
 
   if (!isValidContractId(contractId)) {
@@ -133,10 +148,6 @@ export async function simulateContractCall<T = unknown>(
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
     )
   }
-
-  const server = new rpc.Server(sorobanUrl, {
-    allowHttp: sorobanUrl.startsWith("http://"),
-  })
 
   let scArgs: xdr.ScVal[]
   try {

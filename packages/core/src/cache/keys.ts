@@ -153,6 +153,22 @@ export function sorobanContractKey(
   ] as const
 }
 
+/**
+ * useContractData
+ *
+ * `storageKey` is the base64 XDR of the entry's `xdr.ScVal` key, so two calls
+ * with equal keys share one entry however the ScVal objects were built.
+ */
+export function contractDataKey(
+  sorobanUrl: string | undefined,
+  network: string,
+  contractId: string,
+  storageKey: string,
+  durability: string
+): readonly unknown[] {
+  return ["contractData", sorobanUrl ?? null, network, contractId, storageKey, durability] as const
+}
+
 // ── Serialisation ────────────────────────────────────────────────────────────
 
 /**
