@@ -11,7 +11,11 @@ import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
 
 export interface UseFederationLookupOptions {
-  /** An explicit empty value disables lookup. If omitted, uses a federated watch address. */
+  /**
+   * A federation address, `name*domain`. Omitted, `null` or empty keeps the
+   * lookup idle. There is no default: the wallet address is an account ID,
+   * which federation cannot resolve. Same contract as the React hook.
+   */
   address?: MaybeRefOrGetter<string | null | undefined>
   staleTime?: MaybeRefOrGetter<number | undefined>
   maxRetries?: MaybeRefOrGetter<number | undefined>
@@ -28,11 +32,7 @@ export function useFederationLookup(
   options: UseFederationLookupOptions = {}
 ): UseFederationLookupReturn {
   const runtime = useStellarRuntime()
-  const address = computed(() => {
-    const value =
-      options.address === undefined ? runtime.walletAddress.value : toValue(options.address)
-    return value?.trim() || null
-  })
+  const address = computed(() => toValue(options.address)?.trim() || null)
   const validationError = computed(() =>
     address.value === null ? null : validateFederationAddress(address.value)
   )
@@ -56,7 +56,7 @@ export function useFederationLookup(
     loading: computed(() => addressToLookup.value !== null && query.loading.value),
     error: computed(() => {
       if (addressToLookup.value) return query.error.value ? toStellarError(query.error.value) : null
-      return options.address === undefined ? null : validationError.value
+      return validationError.value
     }),
     refetch: query.refetch,
   }

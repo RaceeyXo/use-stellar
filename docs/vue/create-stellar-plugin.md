@@ -56,10 +56,10 @@ Install the plugin before mounting. Every composable in the package throws if no
 | `networkConfig`    | `NetworkConfig`                     | The resolved `horizonUrl`, `sorobanUrl` and `networkPassphrase`. Read-only and reactive. |
 | `switchNetwork`    | `(network, config?) => void`        | Moves the running app to another network. See [`useNetwork`](./use-network.md).          |
 | `queryStore`       | `QueryStore`                        | The one cache per app, shared by every composable.                                       |
-| `wallet`           | `WalletState`                       | The wallet connection the write composables sign with.                                   |
-| `setWallet`        | `(wallet: WalletState) => void`     | Replaces the wallet state and keeps `walletAddress` in step with it.                     |
-| `walletAddress`    | `Ref<string \| null>`               | The address read composables use when given none.                                        |
-| `setWalletAddress` | `(address: string \| null) => void` | Sets only the read address.                                                              |
+| `wallet`           | `Readonly<WalletState>`             | The wallet connection the write composables sign with. Reactive and frozen: read it in a template or `computed` and it updates on connect and disconnect. |
+| `setWallet`        | `(wallet, options?) => Readonly<WalletState>` | The only way to change the wallet. Stores a frozen copy and returns it. `walletAddress` follows the new wallet unless you pass `{ preserveWatchAddress: true }`. |
+| `walletAddress`    | `Ref<string \| null>`               | The address read composables use when given none: the watch address if one is set, otherwise the wallet's address. |
+| `setWalletAddress` | `(address: string \| null) => void` | Sets a watch address for read composables without changing the signer. `setWallet` clears it. |
 
 ## Examples
 
@@ -124,8 +124,11 @@ interface StellarRuntime {
     config?: Partial<Pick<NetworkConfig, "horizonUrl" | "sorobanUrl" | "networkPassphrase">>
   ) => void
   queryStore: QueryStore
-  wallet: WalletState
-  setWallet: (wallet: WalletState) => void
+  readonly wallet: Readonly<WalletState>
+  setWallet: (
+    wallet: WalletState,
+    options?: { preserveWatchAddress?: boolean }
+  ) => Readonly<WalletState>
   walletAddress: Ref<string | null>
   setWalletAddress: (address: string | null) => void
 }
@@ -140,7 +143,7 @@ interface StellarRuntime {
 ## Notes
 
 - The runtime is built once per `app.use()` call, so each app gets its own cache.
-- `wallet` is a plain property, not a ref. A template that reads `runtime.wallet` does not re-render when `setWallet` replaces it; `walletAddress` is the reactive part.
+- `wallet` is reactive: a template or `computed` that reads `runtime.wallet` updates when `setWallet` replaces it. It is frozen, so assigning to it or its fields does nothing; call `setWallet`. Write composables read the current wallet when they run, not the one present at setup.
 - `createStellarRuntime(options)` builds the same runtime without installing it. It is what the plugin and the test harness use.
 - Nuxt apps get the runtime from the `@use-stellar/vue/nuxt` module instead of calling this.
 

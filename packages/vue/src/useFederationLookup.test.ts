@@ -91,20 +91,19 @@ test("reacts to address changes and leaves null or empty input idle", async () =
   expect(resolveAddress.mock.calls).toEqual([[ALICE], [BOB]])
 })
 
-test("uses a federated watch address only when the option is omitted", async () => {
+test("stays idle without an address, whatever the watch address is", async () => {
   const harness = createHarness()
-  const fallback = harness.run(() => useFederationLookup())
-  const explicit = harness.run(() => useFederationLookup({ address: ref(undefined) }))
+  const lookup = harness.run(() => useFederationLookup())
+  // The watch address is an account ID; federation must not try to resolve it,
+  // nor a federated string that ended up there.
   harness.runtime.setWalletAddress(ACCOUNT_ID)
   await flush()
-  expect(fallback.error.value).toBeNull()
-  expect(resolveAddress).not.toHaveBeenCalled()
-
   harness.runtime.setWalletAddress(ALICE)
   await flush()
-  expect(fallback.record.value?.stellarAddress).toBe(ALICE)
-  expect(explicit.record.value).toBeNull()
-  expect(resolveAddress).toHaveBeenCalledTimes(1)
+  expect(lookup.record.value).toBeNull()
+  expect(lookup.error.value).toBeNull()
+  expect(lookup.loading.value).toBe(false)
+  expect(resolveAddress).not.toHaveBeenCalled()
 })
 
 test("validates malformed input without calling the SDK", async () => {

@@ -8,11 +8,11 @@ Each option accepts a value, a Vue ref, or a getter.
 
 | Option       | Type of value                 | Default                               | Description                                                                                                        |
 | ------------ | ----------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `address`    | `string \| null \| undefined` | Federated watch address, if available | The address to resolve. Leading and trailing whitespace is trimmed. An explicit empty value keeps the lookup idle. |
+| `address`    | `string \| null \| undefined` | None (idle)                           | The `name*domain` address to resolve. Leading and trailing whitespace is trimmed. Omitted, `null` or empty keeps the lookup idle. |
 | `staleTime`  | `number \| undefined`         | Shared query default                  | Milliseconds before cached data is stale.                                                                          |
 | `maxRetries` | `number \| undefined`         | `3`                                   | Additional attempts for retriable failures. Set to `0` to disable retries.                                         |
 
-An ordinary Stellar account ID cannot be resolved by federation. If the plugin watch address is an account ID and the option is omitted, the query stays idle.
+Unlike the account composables, this one does not fall back to the wallet address: that is an account ID, which federation cannot resolve. A malformed address returns `VALIDATION_ERROR` without contacting any server.
 
 ## Return values
 

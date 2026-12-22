@@ -18,7 +18,9 @@ npm install @use-stellar/vue @stellar/stellar-sdk vue
 
 | Composable                                          | Description                                                |
 | --------------------------------------------------- | ---------------------------------------------------------- |
+| [`useAccount`](./use-account.md)                    | An account's balances, signers, thresholds and flags.      |
 | [`useBalance`](./use-balance.md)                    | XLM or issued-asset balance of an account.                 |
+| [`useFederationLookup`](./use-federation-lookup.md) | Resolves a `name*domain` address to an account ID.         |
 | [`useClaimableBalance`](./use-claimable-balance.md) | Claimable balances an account can claim.                   |
 | [`usePayments`](./use-payments.md)                  | Paginated payment operations for an account.               |
 | [`usePaymentHistory`](./use-payment-history.md)     | The same payments, filtered by direction or asset.         |
