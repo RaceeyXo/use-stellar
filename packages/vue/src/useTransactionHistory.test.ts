@@ -33,6 +33,7 @@ const builder = { forAccount, limit, order, cursor, call }
 function record(n: number) {
   return {
     hash: `hash-${n}`,
+    paging_token: `token-${n}`,
     ledger: 1000 + n,
     created_at: `2026-01-01T00:00:${String(n).padStart(2, "0")}Z`,
     source_account: ADDR_A,
@@ -393,8 +394,10 @@ describe("errors", () => {
   })
 
   test("a failure while paging keeps the page on screen and marks it stale", async () => {
-    const next = jest.fn().mockRejectedValue(horizonError(429))
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockRejectedValueOnce(horizonError(429))
+      .mockResolvedValue(horizonPage([1, 2, 3]))
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
 
@@ -413,11 +416,10 @@ describe("errors", () => {
 
   test("the next attempt clears a paging error before it is known to have worked", async () => {
     const retry = deferred<HorizonPage>()
-    const next = jest
-      .fn()
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
       .mockRejectedValueOnce(new Error("Network Error"))
       .mockReturnValueOnce(retry.promise)
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
 
@@ -435,11 +437,12 @@ describe("errors", () => {
 })
 
 describe("pagination", () => {
-  test("fetchNext follows each page's next link, fetchPrev its prev link", async () => {
+  test("fetchNext re-queries after each page's last shown record, fetchPrev follows its prev link", async () => {
     const back = jest.fn().mockResolvedValue(horizonPage([4, 5]))
-    const further = jest.fn().mockResolvedValue(horizonPage([7, 8], { prev: back }))
-    const next = jest.fn().mockResolvedValue(horizonPage([4, 5, 6], { next: further }))
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockResolvedValueOnce(horizonPage([4, 5, 6]))
+      .mockResolvedValueOnce(horizonPage([7, 8], { prev: back }))
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
     expect(hashes(result)).toEqual(["hash-1", "hash-2"])
@@ -447,7 +450,7 @@ describe("pagination", () => {
     expect(result.hasPrev.value).toBe(false)
 
     await result.fetchNext()
-    expect(next).toHaveBeenCalledTimes(1)
+    expect(call).toHaveBeenCalledTimes(2)
     // Three records for a page of two: the third is the sign of a further page.
     expect(hashes(result)).toEqual(["hash-4", "hash-5"])
     expect(result.transactions.value[0]).toEqual({
@@ -464,10 +467,9 @@ describe("pagination", () => {
     expect(result.hasNext.value).toBe(true)
     expect(result.hasPrev.value).toBe(true)
 
-    // The second step follows the second page's link, not the first page's again.
+    // The second step re-queries after the second page's last shown record.
     await result.fetchNext()
-    expect(next).toHaveBeenCalledTimes(1)
-    expect(further).toHaveBeenCalledTimes(1)
+    expect(call).toHaveBeenCalledTimes(3)
     expect(hashes(result)).toEqual(["hash-7", "hash-8"])
     expect(result.hasNext.value).toBe(false)
     expect(result.hasPrev.value).toBe(true)
@@ -478,7 +480,7 @@ describe("pagination", () => {
     // Two records for a page of two: nothing before it.
     expect(result.hasPrev.value).toBe(false)
     expect(result.hasNext.value).toBe(true)
-    expect(call).toHaveBeenCalledTimes(1)
+    expect(call).toHaveBeenCalledTimes(3)
   })
 
   test("a previous page with one record more has a page before it", async () => {
@@ -497,8 +499,7 @@ describe("pagination", () => {
 
   test("loading is true while a page is on its way", async () => {
     const pending = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(pending.promise)
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call.mockResolvedValueOnce(horizonPage([1, 2, 3])).mockReturnValueOnce(pending.promise)
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
     expect(result.loading.value).toBe(false)
@@ -538,9 +539,10 @@ describe("pagination", () => {
 
   test("a page that arrives after the account changed is dropped", async () => {
     const pending = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(pending.promise)
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockResolvedValueOnce(horizonPage([7, 8]))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(horizonPage([7, 8]))
     const address = ref(ADDR_A)
     const result = createHarness().run(() => useTransactionHistory({ address, limit: 2 }))
     await flush()
@@ -560,9 +562,10 @@ describe("pagination", () => {
 
   test("a failed page that arrives after the account changed is dropped too", async () => {
     const pending = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(pending.promise)
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockResolvedValueOnce(horizonPage([7, 8]))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(horizonPage([7, 8]))
     const address = ref(ADDR_A)
     const result = createHarness().run(() => useTransactionHistory({ address, limit: 2 }))
     await flush()
@@ -588,10 +591,8 @@ describe("pagination", () => {
   })
 
   test("after an account change the old account's links are not followed", async () => {
-    const next = jest.fn().mockResolvedValue(horizonPage([4, 5]))
     const arriving = deferred<HorizonPage>()
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockReturnValueOnce(arriving.promise)
+    call.mockResolvedValueOnce(horizonPage([1, 2, 3])).mockReturnValueOnce(arriving.promise)
     const address = ref(ADDR_A)
     const result = createHarness().run(() => useTransactionHistory({ address, limit: 2 }))
     await flush()
@@ -602,7 +603,8 @@ describe("pagination", () => {
     expect(result.hasNext.value).toBe(false)
     await result.fetchNext()
     await result.fetchPrev()
-    expect(next).not.toHaveBeenCalled()
+    // Only the new account's first page was requested: no re-query for the old links.
+    expect(call).toHaveBeenCalledTimes(2)
 
     arriving.resolve(horizonPage([7]))
     await flush()
@@ -610,9 +612,10 @@ describe("pagination", () => {
   })
 
   test("going idle forgets the page: its links, its flags and a paging error", async () => {
-    const next = jest.fn().mockRejectedValue(horizonError(429))
     const prev = jest.fn()
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next, prev }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3], { prev }))
+      .mockRejectedValue(horizonError(429))
     const harness = createHarness({ walletAddress: ADDR_A })
     const result = harness.run(() => useTransactionHistory({ limit: 2, cursor: "token-5" }))
     await flush()
@@ -630,15 +633,16 @@ describe("pagination", () => {
 
     await result.fetchNext()
     await result.fetchPrev()
-    expect(next).toHaveBeenCalledTimes(1)
+    expect(call).toHaveBeenCalledTimes(2)
     expect(prev).not.toHaveBeenCalled()
   })
 
   test("a page that answers in the same tick as an account change is never shown", async () => {
     const pending = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(pending.promise)
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockResolvedValueOnce(horizonPage([7, 8]))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(horizonPage([7, 8]))
     const address = ref(ADDR_A)
     const harness = createHarness()
     const result = harness.run(() => useTransactionHistory({ address, limit: 2 }))
@@ -662,8 +666,10 @@ describe("pagination", () => {
   test("of two page requests the later one wins when it answers first", async () => {
     const earlier = deferred<HorizonPage>()
     const later = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValueOnce(earlier.promise).mockReturnValueOnce(later.promise)
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(earlier.promise)
+      .mockReturnValueOnce(later.promise)
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
 
@@ -683,8 +689,10 @@ describe("pagination", () => {
   test("of two page requests the later one wins when it answers last", async () => {
     const earlier = deferred<HorizonPage>()
     const later = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValueOnce(earlier.promise).mockReturnValueOnce(later.promise)
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(earlier.promise)
+      .mockReturnValueOnce(later.promise)
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
 
@@ -705,17 +713,18 @@ describe("pagination", () => {
 
 describe("refetch", () => {
   test("asks Horizon again and returns to the first page", async () => {
-    const next = jest.fn().mockResolvedValue(horizonPage([4, 5]))
-    call.mockResolvedValue(horizonPage([1, 2, 3], { next }))
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockResolvedValueOnce(horizonPage([4, 5]))
+      .mockResolvedValue(horizonPage([9, 1]))
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
     await result.fetchNext()
     expect(hashes(result)).toEqual(["hash-4", "hash-5"])
 
-    call.mockResolvedValue(horizonPage([9, 1]))
     await result.refetch()
     await flush()
-    expect(call).toHaveBeenCalledTimes(2)
+    expect(call).toHaveBeenCalledTimes(3)
     expect(hashes(result)).toEqual(["hash-9", "hash-1"])
     expect(result.hasNext.value).toBe(false)
     expect(result.hasPrev.value).toBe(false)
@@ -724,9 +733,10 @@ describe("refetch", () => {
   test("drops a page that answers while the refetch is on its way", async () => {
     const page = deferred<HorizonPage>()
     const fresh = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(page.promise)
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockReturnValueOnce(fresh.promise)
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockReturnValueOnce(page.promise)
+      .mockReturnValueOnce(fresh.promise)
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
 
@@ -745,9 +755,10 @@ describe("refetch", () => {
 
   test("clears a paging error at once, before Horizon answers", async () => {
     const fresh = deferred<HorizonPage>()
-    const next = jest.fn().mockRejectedValue(horizonError(429))
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
-    call.mockReturnValueOnce(fresh.promise)
+    call
+      .mockResolvedValueOnce(horizonPage([1, 2, 3]))
+      .mockRejectedValueOnce(horizonError(429))
+      .mockReturnValueOnce(fresh.promise)
     const result = createHarness().run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     await flush()
     await result.fetchNext()
@@ -761,8 +772,7 @@ describe("refetch", () => {
 
   test("another reader's refetch brings this one back to the fresh first page", async () => {
     const page = deferred<HorizonPage>()
-    const next = jest.fn().mockReturnValue(page.promise)
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
+    call.mockResolvedValueOnce(horizonPage([1, 2, 3])).mockReturnValueOnce(page.promise)
     const harness = createHarness()
     const reader = harness.run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     const other = harness.run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
@@ -784,8 +794,7 @@ describe("refetch", () => {
   })
 
   test("another reader's refetch clears this one's paging error", async () => {
-    const next = jest.fn().mockRejectedValue(horizonError(429))
-    call.mockResolvedValueOnce(horizonPage([1, 2, 3], { next }))
+    call.mockResolvedValueOnce(horizonPage([1, 2, 3])).mockRejectedValueOnce(horizonError(429))
     const harness = createHarness()
     const reader = harness.run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))
     const other = harness.run(() => useTransactionHistory({ address: ADDR_A, limit: 2 }))

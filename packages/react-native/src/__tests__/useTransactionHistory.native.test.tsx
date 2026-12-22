@@ -11,6 +11,7 @@ const OTHER = TESTNET_ADDRESS_B
 function makeTransaction(hash: string, overrides: Record<string, unknown> = {}) {
   return {
     hash,
+    paging_token: hash,
     ledger: 1234,
     created_at: "2026-01-01T00:00:00Z",
     source_account: ADDRESS,
@@ -280,10 +281,11 @@ describe("useTransactionHistory on React Native", () => {
     })
 
     it("surfaces a failed page navigation as an error", async () => {
-      const next = jest.fn().mockRejectedValue({ response: { status: 404 } })
-      call.mockResolvedValue(
-        pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")], { next })
-      )
+      call
+        .mockResolvedValueOnce(
+          pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")])
+        )
+        .mockRejectedValue({ response: { status: 404 } })
 
       const { result, unmount } = renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
@@ -303,10 +305,11 @@ describe("useTransactionHistory on React Native", () => {
   describe("pagination (FlatList onEndReached)", () => {
     it("moves to the next page", async () => {
       const page2 = pageOf([makeTransaction("4"), makeTransaction("5")])
-      const next = jest.fn().mockResolvedValue(page2)
-      call.mockResolvedValue(
-        pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")], { next })
-      )
+      call
+        .mockResolvedValueOnce(
+          pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")])
+        )
+        .mockResolvedValue(page2)
 
       const { result, unmount } = renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
@@ -317,7 +320,8 @@ describe("useTransactionHistory on React Native", () => {
         await result.current.fetchNext()
       })
 
-      expect(next).toHaveBeenCalledTimes(1)
+      // The second page is re-queried after the last visible record ("2"), not via next().
+      expect(call).toHaveBeenCalledTimes(2)
       expect(ids(result.current.transactions)).toEqual(["4", "5"])
       expect(result.current.hasNext).toBe(false)
       expect(result.current.hasPrev).toBe(true)
@@ -343,10 +347,11 @@ describe("useTransactionHistory on React Native", () => {
 
     it("shows each record once when fetchNext is called twice in quick succession", async () => {
       const gate = deferred<ReturnType<typeof pageOf>>()
-      const next = jest.fn().mockReturnValue(gate.promise)
-      call.mockResolvedValue(
-        pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")], { next })
-      )
+      call
+        .mockResolvedValueOnce(
+          pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")])
+        )
+        .mockReturnValue(gate.promise)
 
       const { result, unmount } = renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
@@ -379,10 +384,11 @@ describe("useTransactionHistory on React Native", () => {
       "requests the next page only once when fetchNext is called twice in quick succession",
       async () => {
         const gate = deferred<ReturnType<typeof pageOf>>()
-        const next = jest.fn().mockReturnValue(gate.promise)
-        call.mockResolvedValue(
-          pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")], { next })
-        )
+        call
+          .mockResolvedValueOnce(
+            pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")])
+          )
+          .mockReturnValue(gate.promise)
 
         const { result, unmount } = renderHookWithStellar(() =>
           useTransactionHistory({ address: ADDRESS, limit: 2 })
@@ -399,7 +405,9 @@ describe("useTransactionHistory on React Native", () => {
           await both
         })
 
-        expect(next).toHaveBeenCalledTimes(1)
+        // Expects the fixed behaviour: initial load + one page request = 2 calls. Under the
+        // known bug both fetchNext calls query Horizon (3 calls), so this throws and it.failing passes.
+        expect(call).toHaveBeenCalledTimes(2)
         unmount()
       }
     )

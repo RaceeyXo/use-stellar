@@ -229,8 +229,8 @@ describe("useTransactionHistory — pagination", () => {
     // First page has limit+1=3 records → hasNext:true.
     const firstPage = pageOf([MOCK_RECORD, MOCK_RECORD_2, MOCK_RECORD_3])
     const secondPage = pageOf([{ ...MOCK_RECORD, hash: "jkl000hash" }])
-    firstPage.next.mockResolvedValue(secondPage)
-    mockCall.mockResolvedValue(firstPage)
+    // Page 2 is fetched by re-querying after the last visible record, not via firstPage.next().
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(secondPage)
 
     const { result } = renderHook(() => useTransactionHistory({ address: ACCOUNT, limit: 2 }), {
       wrapper,
@@ -245,7 +245,7 @@ describe("useTransactionHistory — pagination", () => {
       await result.current.fetchNext()
     })
 
-    expect(firstPage.next).toHaveBeenCalledTimes(1)
+    expect(mockCall).toHaveBeenCalledTimes(2)
     expect(result.current.transactions).toHaveLength(1)
     expect(result.current.transactions[0].hash).toBe("jkl000hash")
     expect(result.current.hasPrev).toBe(true)
@@ -297,10 +297,9 @@ describe("useTransactionHistory — pagination", () => {
     const emptyPage = pageOf([])
     // Prev from the empty page should bring us back to first-page data.
     const backPage = pageOf([{ ...MOCK_RECORD, hash: "back000hash" }])
-    firstPage.next.mockResolvedValue(emptyPage)
     emptyPage.next.mockResolvedValue(emptyPage)
     emptyPage.prev.mockResolvedValue(backPage)
-    mockCall.mockResolvedValue(firstPage)
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(emptyPage)
 
     const { result } = renderHook(() => useTransactionHistory({ address: ACCOUNT, limit: 2 }), {
       wrapper,
@@ -342,9 +341,8 @@ describe("useTransactionHistory — pagination", () => {
       { ...MOCK_RECORD, hash: "prevA" },
       { ...MOCK_RECORD, hash: "prevB" },
     ])
-    firstPage.next.mockResolvedValue(nextPage)
     nextPage.prev.mockResolvedValue(prevPageExact)
-    mockCall.mockResolvedValue(firstPage)
+    mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(nextPage)
 
     const { result } = renderHook(() => useTransactionHistory({ address: ACCOUNT, limit: 2 }), {
       wrapper,

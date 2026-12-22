@@ -11,6 +11,7 @@ const COUNTERPARTY = TESTNET_ADDRESS_B
 function makePayment(id: string, overrides: Record<string, unknown> = {}) {
   return {
     id,
+    paging_token: id,
     type: "payment",
     transaction_hash: `tx_${id}`,
     created_at: "2026-01-01T00:00:00Z",
@@ -137,15 +138,16 @@ describe("usePaymentHistory on React Native", () => {
 
   describe("accumulation", () => {
     it("keeps paging until the filtered page is full", async () => {
-      const next = jest.fn().mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
-      call.mockResolvedValue(pageOf([outgoing("1"), outgoing("2"), outgoing("3")], { next }))
+      call
+        .mockResolvedValueOnce(pageOf([outgoing("1"), outgoing("2"), outgoing("3")]))
+        .mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
 
       const { result, unmount } = renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2, direction: "incoming" })
       )
 
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["4", "5"]))
-      expect(next).toHaveBeenCalledTimes(1)
+      expect(call).toHaveBeenCalledTimes(2)
       expect(result.current.accumulationBoundHit).toBe(false)
       unmount()
     })
@@ -320,8 +322,9 @@ describe("usePaymentHistory on React Native", () => {
     })
 
     it("surfaces a failed page navigation as an error", async () => {
-      const next = jest.fn().mockRejectedValue({ response: { status: 404 } })
-      call.mockResolvedValue(pageOf([incoming("1"), incoming("2"), incoming("3")], { next }))
+      call
+        .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
+        .mockRejectedValue({ response: { status: 404 } })
 
       const { result, unmount } = renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
@@ -342,8 +345,9 @@ describe("usePaymentHistory on React Native", () => {
     // a failed page and a FlatList footer spinner never goes away. Change to
     // `it` once the hook is fixed.
     it.failing("clears loading after a failed page navigation", async () => {
-      const next = jest.fn().mockRejectedValue({ response: { status: 404 } })
-      call.mockResolvedValue(pageOf([incoming("1"), incoming("2"), incoming("3")], { next }))
+      call
+        .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
+        .mockRejectedValue({ response: { status: 404 } })
 
       const { result, unmount } = renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
@@ -361,8 +365,9 @@ describe("usePaymentHistory on React Native", () => {
 
   describe("pagination (FlatList onEndReached)", () => {
     it("moves to the next page", async () => {
-      const next = jest.fn().mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
-      call.mockResolvedValue(pageOf([incoming("1"), incoming("2"), incoming("3")], { next }))
+      call
+        .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
+        .mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
 
       const { result, unmount } = renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
@@ -375,7 +380,8 @@ describe("usePaymentHistory on React Native", () => {
       })
 
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["4", "5"]))
-      expect(next).toHaveBeenCalledTimes(1)
+      // The second page is re-queried after the last visible record ("2"), not via next().
+      expect(call).toHaveBeenCalledTimes(2)
       expect(result.current.hasNext).toBe(false)
       expect(result.current.hasPrev).toBe(true)
       unmount()
@@ -400,8 +406,9 @@ describe("usePaymentHistory on React Native", () => {
 
     it("shows each record once when fetchNext is called twice in quick succession", async () => {
       const gate = deferred<ReturnType<typeof pageOf>>()
-      const next = jest.fn().mockReturnValue(gate.promise)
-      call.mockResolvedValue(pageOf([incoming("1"), incoming("2"), incoming("3")], { next }))
+      call
+        .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
+        .mockReturnValue(gate.promise)
 
       const { result, unmount } = renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
@@ -435,8 +442,9 @@ describe("usePaymentHistory on React Native", () => {
       "requests the next page only once when fetchNext is called twice in quick succession",
       async () => {
         const gate = deferred<ReturnType<typeof pageOf>>()
-        const next = jest.fn().mockReturnValue(gate.promise)
-        call.mockResolvedValue(pageOf([incoming("1"), incoming("2"), incoming("3")], { next }))
+        call
+          .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
+          .mockReturnValue(gate.promise)
 
         const { result, unmount } = renderHookWithStellar(() =>
           usePaymentHistory({ address: ADDRESS, limit: 2 })
@@ -453,7 +461,7 @@ describe("usePaymentHistory on React Native", () => {
           await both
         })
 
-        expect(next).toHaveBeenCalledTimes(1)
+        expect(call).toHaveBeenCalledTimes(2)
         unmount()
       }
     )
