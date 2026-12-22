@@ -244,17 +244,18 @@ describe("Cache integration — invalidate refetches mounted queries", () => {
   })
 
   it("updates a mounted useBalance after a mocked payment invalidates the account", async () => {
-    mockServer.loadAccount
-      .mockResolvedValueOnce(mockAccountData)
-      .mockResolvedValueOnce({
-        ...mockAccountData,
-        balances: [{ asset_type: "native", balance: "90.0000000" }],
-      })
+    mockServer.loadAccount.mockResolvedValueOnce(mockAccountData).mockResolvedValueOnce({
+      ...mockAccountData,
+      balances: [{ asset_type: "native", balance: "90.0000000" }],
+    })
 
     const { result } = renderHook(
       () => {
         const ctx = useStellarContext()
-        return { balance: useBalance({ address: TEST_ADDRESS }), store: ctx.queryStore }
+        return {
+          balance: useBalance({ address: TEST_ADDRESS }),
+          store: ctx.queryStore,
+        }
       },
       { wrapper }
     )
@@ -276,4 +277,3 @@ describe("Cache integration — invalidate refetches mounted queries", () => {
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(2)
   })
 })
-

@@ -578,4 +578,3 @@ describe("createQueryObserver — invalidation refetch", () => {
     b.destroy()
   })
 })
-

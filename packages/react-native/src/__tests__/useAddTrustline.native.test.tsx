@@ -127,11 +127,11 @@ describe("useAddTrustline on React Native", () => {
       await act(async () => {
         await rendered.result.current.trustline.addTrustline(TRUSTLINE)
       })
-      // A successful trustline only marks the account stale; the hook itself
-      // loads the source account once.
-      const loadsAfterAdd = mockHorizonServer.loadAccount.mock.calls.length
-      expect(loadsAfterAdd).toBe(loadsBeforeAdd + 1)
-
+      // A successful trustline invalidates the account, and the mounted
+      // balance hook refetches immediately. The write itself also loads once.
+      await waitFor(() => {
+        expect(mockHorizonServer.loadAccount.mock.calls.length).toBe(loadsBeforeAdd + 2)
+      })
       act(() => {
         setAppState("background")
       })
@@ -140,9 +140,6 @@ describe("useAddTrustline on React Native", () => {
         setAppState("active")
       })
 
-      await waitFor(() => {
-        expect(mockHorizonServer.loadAccount.mock.calls.length).toBeGreaterThan(loadsAfterAdd)
-      })
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
       expect(wc.signedXdrs).toHaveLength(1)
       expect(rendered.result.current.trustline.result?.status).toBe("success")

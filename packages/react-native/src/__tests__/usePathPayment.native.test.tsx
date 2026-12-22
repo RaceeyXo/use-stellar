@@ -157,21 +157,17 @@ describe("usePathPayment on React Native", () => {
       await act(async () => {
         await rendered.result.current.swap.pathPayment(STRICT_SEND)
       })
-      // A successful swap only marks the account stale; the hook itself loads
-      // the source account once.
-      const loadsAfterSwap = mockHorizonServer.loadAccount.mock.calls.length
-      expect(loadsAfterSwap).toBe(loadsBeforeSwap + 1)
-
+      // A successful swap invalidates the account, and the mounted balance
+      // hook refetches immediately. The swap itself also loads once.
+      await waitFor(() => {
+        expect(mockHorizonServer.loadAccount.mock.calls.length).toBe(loadsBeforeSwap + 2)
+      })
       act(() => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
       act(() => {
         setAppState("active")
-      })
-
-      await waitFor(() => {
-        expect(mockHorizonServer.loadAccount.mock.calls.length).toBeGreaterThan(loadsAfterSwap)
       })
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
       expect(wc.signedXdrs).toHaveLength(1)
