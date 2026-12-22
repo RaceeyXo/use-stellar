@@ -16,12 +16,19 @@ updates:
         patterns:
           - "vue"
           - "@vue/*"
+      # React Native pins an exact React version and Metro moves with
+      # React Native, so they belong in the React group.
       react:
         patterns:
           - "react"
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+          - "react-native"
+          - "react-test-renderer"
+          - "@testing-library/react-native"
+          - "metro"
+          - "metro-*"
       # Tooling moves together, minor and patch only. Each major (eslint,
       # typescript, jest...) gets its own pull request, so one breaking
       # tool cannot block the rest.
@@ -39,6 +46,11 @@ updates:
           - "@albedo-link/*"
           - "*freighter*"
           - "*wallet*"
+    ignore:
+      # The packages support Node 20 and later. Newer @types/node majors
+      # would type-check APIs that Node 20 does not have.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     # @stellar/* and wallet packages match no group, so each update gets its
     # own pull request and a real review.
 
