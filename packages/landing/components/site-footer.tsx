@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { GithubLogo, TelegramLogo } from "@phosphor-icons/react/dist/ssr"
 import { frameworks } from "@/content"
 import { routes, site } from "@/lib/site"
 import { Logo } from "./logo"
@@ -37,6 +38,21 @@ export function SiteFooter() {
           <p className="mt-4 text-sm leading-relaxed text-muted">
             React hooks for the Stellar network. Open source under Apache-2.0.
           </p>
+          <div className="mt-5 flex items-center gap-1.5 text-ink-soft">
+            {[
+              { label: "use-stellar on GitHub", href: site.repo, Icon: GithubLogo },
+              { label: "use-stellar on Telegram", href: site.telegram, Icon: TelegramLogo },
+            ].map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="grid size-10 place-items-center rounded-lg transition hover:bg-wash hover:text-ink"
+              >
+                <Icon size={20} />
+              </a>
+            ))}
+          </div>
         </div>
         {columns.map(col => (
           <nav key={col.title} aria-label={col.title}>
