@@ -29,6 +29,7 @@ export {
   sorobanContractKey,
   tradesKey,
   liquidityPoolKey,
+  contractDataKey,
   serializeKey,
 } from "./cache/keys"
 export {
@@ -38,6 +39,7 @@ export {
   simulateContractCall,
 } from "./queries/soroban"
 export type { SimulateContractCallOptions } from "./queries/soroban"
+export { getContractData } from "./queries/contractData"
 export {
   createContractEventPoller,
   DEFAULT_BUFFER_SIZE,
@@ -228,6 +230,9 @@ export type {
   ContractSpecLike,
   ContractEvent,
   ContractCallOptions,
+  ContractDataDurability,
+  ContractDataOptions,
+  ContractDataEntry,
   UseContractEventsOptions,
   AddTrustlineOptions,
   PathPaymentOptions,
