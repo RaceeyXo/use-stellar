@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { GithubLogo, TelegramLogo } from "@phosphor-icons/react/dist/ssr"
+import { GithubLogo, TelegramLogo, XLogo } from "@phosphor-icons/react/dist/ssr"
 import { frameworks } from "@/content"
 import { routes, site } from "@/lib/site"
 import { Logo } from "./logo"
@@ -23,6 +23,7 @@ const columns = [
     links: [
       { label: "GitHub", href: site.repo },
       { label: "Telegram", href: site.telegram },
+      { label: "X", href: site.x },
       { label: "Issues", href: `${site.repo}/issues` },
       { label: "Changelog", href: site.changelog },
     ],
@@ -42,6 +43,7 @@ export function SiteFooter() {
             {[
               { label: "use-stellar on GitHub", href: site.repo, Icon: GithubLogo },
               { label: "use-stellar on Telegram", href: site.telegram, Icon: TelegramLogo },
+              { label: "use-stellar on X", href: site.x, Icon: XLogo },
             ].map(({ label, href, Icon }) => (
               <a
                 key={label}

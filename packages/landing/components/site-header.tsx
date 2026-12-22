@@ -1,4 +1,4 @@
-import { GithubLogo, TelegramLogo } from "@phosphor-icons/react/dist/ssr"
+import { GithubLogo, TelegramLogo, XLogo } from "@phosphor-icons/react/dist/ssr"
 import Link from "next/link"
 import { routes, site } from "@/lib/site"
 import { ButtonLink } from "./button-link"
@@ -30,22 +30,32 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
-          <Link href={routes.docs} className="px-2 text-sm text-ink-soft md:hidden">
+          <Link
+            href={routes.docs}
+            className="px-1 text-sm text-ink-soft min-[360px]:px-2 md:hidden"
+          >
             Docs
           </Link>
           <a
             href={site.repo}
             aria-label="use-stellar on GitHub"
-            className="grid size-10 place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
+            className="hidden size-10 min-[360px]:grid place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
           >
             <GithubLogo size={20} />
           </a>
           <a
             href={site.telegram}
             aria-label="use-stellar on Telegram"
-            className="grid size-10 place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
+            className="hidden size-10 sm:grid place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
           >
             <TelegramLogo size={20} />
+          </a>
+          <a
+            href={site.x}
+            aria-label="use-stellar on X"
+            className="hidden size-10 sm:grid place-items-center rounded-lg text-ink-soft transition hover:bg-wash hover:text-ink"
+          >
+            <XLogo size={20} />
           </a>
           <ButtonLink href={routes.quickstart}>Get started</ButtonLink>
         </div>

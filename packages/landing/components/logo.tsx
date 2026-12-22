@@ -17,7 +17,7 @@ export function Logo() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 font-semibold tracking-tight"
+      className="flex shrink-0 items-center gap-2 font-semibold tracking-tight whitespace-nowrap"
       aria-label="use-stellar home"
     >
       <LogoMark />
