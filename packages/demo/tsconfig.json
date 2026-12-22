@@ -17,7 +17,14 @@
         "name": "next"
       }
     ],
-    "target": "ES2020"
+    "target": "ES2020",
+    // use-stellar is linked from the workspace, so its types would resolve
+    // React from packages/core (React 18 types). Real apps resolve their own
+    // copy; point the demo at its React 19 types the same way.
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
+    }
   },
   "include": [
     "next-env.d.ts",
