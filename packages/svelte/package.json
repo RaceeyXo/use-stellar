@@ -46,15 +46,15 @@
     "use-stellar": "workspace:^"
   },
   "devDependencies": {
-    "@size-limit/esbuild": "12.1.0",
-    "@size-limit/preset-small-lib": "^12.1.0",
-    "@types/jest": "^29.5.0",
-    "@types/node": "^20.0.0",
-    "jest": "^29.0.0",
-    "size-limit": "^12.1.0",
+    "@size-limit/esbuild": "14.3.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
+    "size-limit": "^14.3.0",
     "ts-jest": "^29.0.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.9.3",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2",
     "use-stellar": "workspace:*"
   },
   "size-limit": [
