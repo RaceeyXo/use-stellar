@@ -460,7 +460,7 @@ Or accept the in-memory fallback (always online):
 
 **Cause**: Test dependencies aren't installed.
 
-**Solution**: The test utilities are internal to the package. For your own tests, ensure Jest is installed in your project and your `jest.config.js` includes:
+**Solution**: Install `@testing-library/react-native` and `react-test-renderer` as dev dependencies (see [Testing](./testing.md#installation)), and make sure your `jest.config.js` includes:
 
 ```js
 preset: "react-native"
@@ -478,8 +478,7 @@ setupFilesAfterEnv: ["<rootDir>/setup.js"],
 
 And your setup file runs `resetAllMocks()`:
 
-```ts no-check
-// @use-stellar/react-native/test-utils is not published yet: see #636
+```ts
 import { resetAllMocks } from "@use-stellar/react-native/test-utils"
 
 beforeEach(() => {

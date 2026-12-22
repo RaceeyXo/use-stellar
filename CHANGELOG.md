@@ -7,6 +7,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Tested on React 18 and 19.** CI runs the core suite on both. The demo
+  moves to Next 16 and React 19, and linting moves to ESLint 10 with a flat
+  `eslint.config.js` (#658, #681).
 - **`tx_too_late` now maps to `TX_EXPIRED` (public error code change).** An
   expired transaction can never succeed, so it is no longer reported as
   `TX_TIMEOUT` (which means "outcome unknown, keep polling") and write hooks no
@@ -34,6 +37,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`@use-stellar/react-native/test-utils`** is published. It provides
+  `renderWithStellar`, the wallet and network mocks, and
+  `installReactNativeMocks()` for `AppState` and `Linking`, and it shares the
+  app's `StellarProvider`. `@testing-library/react-native` and
+  `react-test-renderer` are optional peer dependencies (#636).
 - **Fee options on offers.** `createOffer`, `updateOffer` and `cancelOffer`
   (React and Vue) accept `fee` and `feeMultiplier`; `cancelOffer(offerId,
   feeOptions?)` takes them as a second argument.
@@ -68,6 +76,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **`MEMO_REQUIRED` is raised.** The SDK's `AccountRequiresMemoError`
+  (SEP-29) used to arrive as `UNKNOWN`. It now maps to `MEMO_REQUIRED`, naming
+  the account that needs the memo, before anything is submitted (#655).
 - **Liquidity pool deposits and withdrawals** now throw `WRONG_NETWORK`
   before the wallet opens when it is on another network, keep the hash on a
   504 (`TX_TIMEOUT`, with a `pending` result in React and Vue), and work in

@@ -1,0 +1,5 @@
+{
+  "main": "../dist/test-utils.js",
+  "module": "../dist/test-utils.mjs",
+  "types": "../dist/test-utils.d.ts"
+}

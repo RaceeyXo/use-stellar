@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import type { CSSProperties } from "react"
 import { formatAssetCode, shortenAddress, useAccount, useWallet } from "use-stellar"
 import { DemoCard } from "../../../components/DemoCard"
@@ -9,13 +9,12 @@ type AccountBalance = NonNullable<ReturnType<typeof useAccount>["account"]>["bal
 
 export default function AccountDemo() {
   const { address } = useWallet()
-  const [input, setInput] = useState("")
-  const inspectedAddress = input.trim() || address
+  // `null` until the user types: the field shows the connected address. Once
+  // they edit it (even to empty) their value is kept, so it can be cleared.
+  const [input, setInput] = useState<string | null>(null)
+  const value = input ?? address ?? ""
+  const inspectedAddress = value.trim() || address
   const { account: data, loading, error, refetch } = useAccount({ address: inspectedAddress })
-
-  useEffect(() => {
-    if (address && !input) setInput(address)
-  }, [address, input])
 
   return (
     <DemoCard
@@ -29,7 +28,7 @@ export default function AccountDemo() {
         <label style={labelStyle}>Account address</label>
 
         <input
-          value={input}
+          value={value}
           onChange={e => setInput(e.target.value)}
           placeholder="Paste a G... address"
           style={inputStyle}
