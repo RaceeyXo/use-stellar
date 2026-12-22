@@ -62,10 +62,10 @@ function assetsEqual(a: Asset, b: Asset): boolean {
 // Validate positive numbers without float arithmetic
 function isPositive(val: string | { n: number; d: number }): boolean {
   if (typeof val === "string") {
-    const match = val.match(/^-?([0-9]*\.?[0-9]+)$/)
-    if (!match || val.startsWith("-")) return false
-    const numStr = match[1].replace(".", "")
-    return numStr.split("").some(c => c !== "0")
+    // Unsigned decimal ("5", "5.25", ".5"). Each branch matches a digit run
+    // one way only, so a long input cannot make the match backtrack.
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)) return false
+    return /[1-9]/.test(val)
   }
   return val.n > 0 && val.d > 0
 }

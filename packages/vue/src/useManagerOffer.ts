@@ -74,11 +74,7 @@ export function useManageOffer(): UseManageOfferReturn {
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
     perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
   const cancelOffer = (offerId: string, feeOptions?: FeeOptions) =>
-    perform(onPhase =>
-      feeOptions === undefined
-        ? cancelOfferAction({ ...runtime, onPhase }, offerId)
-        : cancelOfferAction({ ...runtime, onPhase }, offerId, feeOptions)
-    )
+    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId, feeOptions))
   function reset(): void {
     operationId += 1
     loading.value = false

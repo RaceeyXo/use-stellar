@@ -34,6 +34,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Fee options on offers.** `createOffer`, `updateOffer` and `cancelOffer`
+  (React and Vue) accept `fee` and `feeMultiplier`; `cancelOffer(offerId,
+  feeOptions?)` takes them as a second argument.
 - **`@use-stellar/react-native` is published by the release workflow**, after
   core. A release stops if any package version differs from the tag, and a
   re-run skips packages already on npm.
@@ -65,6 +68,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Liquidity pool deposits and withdrawals** now throw `WRONG_NETWORK`
+  before the wallet opens when it is on another network, keep the hash on a
+  504 (`TX_TIMEOUT`, with a `pending` result in React and Vue), and work in
+  React Native, where they used to fail with `VALIDATION_ERROR`.
 - **Mounted hooks now refetch when their data is invalidated.** After a send,
   trustline change or offer, a mounted `useBalance`, `useAccount`,
   `usePayments` and the like reload at once (keeping the old value on screen

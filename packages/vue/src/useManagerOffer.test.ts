@@ -55,7 +55,7 @@ test("both spellings expose the same composable; delegates every operation", asy
   cancel.mockResolvedValue(outcome)
   await state.createOffer(params)
   await state.updateOffer("42", params)
-  await state.cancelOffer("42")
+  await state.cancelOffer("42", { feeMultiplier: 20 })
   // The runtime is passed through with this operation's phase callback added.
   const runtime = expect.objectContaining({
     network: h.runtime.network,
@@ -65,7 +65,7 @@ test("both spellings expose the same composable; delegates every operation", asy
   })
   expect(create).toHaveBeenCalledWith(runtime, params)
   expect(update).toHaveBeenCalledWith(runtime, "42", params)
-  expect(cancel).toHaveBeenCalledWith(runtime, "42")
+  expect(cancel).toHaveBeenCalledWith(runtime, "42", { feeMultiplier: 20 })
   expect(state.result.value).toEqual(outcome)
   expect(state.loading.value).toBe(false)
 })

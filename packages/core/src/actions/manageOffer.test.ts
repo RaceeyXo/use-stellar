@@ -181,3 +181,23 @@ test("a failed offer change refreshes nothing", async () => {
   )
   expect(invalidatePrefix).not.toHaveBeenCalled()
 })
+test.each(["0", "0.000", "-1", "1e5", "5.", "1.2.3", "", " 1", "0x10"])(
+  "amount %p is rejected before signing",
+  async amount => {
+    await expect(createOffer(runtime, { ...params, amount })).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+    })
+    expect(sign).not.toHaveBeenCalled()
+  }
+)
+test.each(["1", "0.5", ".5", "1000.0000001"])("amount %p is accepted", async amount => {
+  await createOffer(runtime, { ...params, amount })
+  expect(sign).toHaveBeenCalledTimes(1)
+})
+test("a long hostile amount is rejected without slow backtracking", async () => {
+  const started = Date.now()
+  await expect(
+    createOffer(runtime, { ...params, amount: "0".repeat(50_000) + "x" })
+  ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+  expect(Date.now() - started).toBeLessThan(500)
+})
