@@ -12,8 +12,8 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "./src",
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
       "@stellar/stellar-sdk": ["../core/src/__mocks__/@stellar/stellar-sdk.ts"]
     }

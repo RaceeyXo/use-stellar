@@ -12,7 +12,9 @@ module.exports = {
         // The package is ESM; Jest runs CommonJS.
         tsconfig: {
           module: "commonjs",
-          moduleResolution: "node",
+          moduleResolution: "node10",
+          // TypeScript 6 deprecates node10 resolution. CommonJS tests need it.
+          ignoreDeprecations: "6.0",
           target: "ES2022",
           esModuleInterop: true,
           verbatimModuleSyntax: false,
