@@ -13,7 +13,7 @@ import type {
 import type { Horizon } from "@stellar/stellar-sdk"
 import { toStellarError } from "../errors"
 import type { PaymentRecord } from "../queries/payments"
-import { restorePrevPage, splitPrevOverfetchedPage } from "../queries/pagination"
+import { turnPage } from "../queries/pagination"
 
 interface PageData {
   payments: NormalizedPayment[]
@@ -179,12 +179,10 @@ export function usePayments({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = await pageState.next()
+      const { page: res, records, hasNext, hasPrev } = await turnPage(pageState.next, "next", limit)
       const requestAddress = resolvedAddress
       if (!requestAddress) return
 
-      const hasNext = res.records.length > limit
-      const records = hasNext ? res.records.slice(0, limit) : res.records
       const normalized = records.map(rec => normalizePayment(rec, requestAddress))
 
       if (fetchId !== requestRef.current) return
@@ -196,7 +194,7 @@ export function usePayments({
         next: () => res.next(),
         prev: () => res.prev(),
         hasNext,
-        hasPrev: true,
+        hasPrev,
         keepCurrentWhenEmpty: true,
       })
     } catch (err) {
@@ -219,11 +217,10 @@ export function usePayments({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = restorePrevPage(await pageState.prev())
+      const { page: res, records, hasNext, hasPrev } = await turnPage(pageState.prev, "prev", limit)
       const requestAddress = resolvedAddress
       if (!requestAddress) return
 
-      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
       const normalized = records.map(rec => normalizePayment(rec, requestAddress))
 
       if (fetchId !== requestRef.current) return
@@ -234,7 +231,7 @@ export function usePayments({
         payments: normalized,
         next: () => res.next(),
         prev: () => res.prev(),
-        hasNext: true,
+        hasNext,
         hasPrev,
         keepCurrentWhenEmpty: true,
       })

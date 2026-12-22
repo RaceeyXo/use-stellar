@@ -16,8 +16,7 @@ import {
   type NormalizedPayment,
   type PaymentsPageResult,
   type StellarError,
-  restorePrevPage,
-  splitPrevOverfetchedPage,
+  turnPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -147,22 +146,19 @@ export function usePayments(options: UsePaymentsOptions = {}): UsePaymentsReturn
     pageLoading.value = true
     pageError.value = null
     try {
-      const raw = await load()
-      const response = direction === "prev" ? restorePrevPage(raw) : raw
+      const {
+        page: response,
+        records,
+        hasNext,
+        hasPrev,
+      } = await turnPage(load, direction, limit.value)
       if (id !== requestId || !address.value) return
-      const prevSplit = direction === "prev" ? splitPrevOverfetchedPage(response.records, limit.value) : null
-      const hasMore = prevSplit ? prevSplit.hasPrev : response.records.length > limit.value
-      const records = prevSplit
-        ? prevSplit.records
-        : hasMore
-          ? response.records.slice(0, limit.value)
-          : response.records
       const normalized = records.map(record => normalizePayment(record, address.value!))
       if (normalized.length > 0) displayed.value = normalized
       nextPage.value = () => response.next()
       prevPage.value = () => response.prev()
-      pageHasNext.value = direction === "next" ? hasMore : true
-      pageHasPrev.value = direction === "prev" ? hasMore : true
+      pageHasNext.value = hasNext
+      pageHasPrev.value = hasPrev
     } catch (cause) {
       if (id !== requestId) return
       pageError.value = toStellarError(cause)

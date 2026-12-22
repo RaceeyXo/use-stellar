@@ -44,15 +44,11 @@ jobs:
           node-version: "20"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      # Adapter tests import the built core package.
-      - name: Build core
-        run: pnpm --filter use-stellar build
-      - name: Test core
-        run: pnpm --filter use-stellar test
-      # Prints the text-summary in the job log and writes lcov under
-      # packages/core/coverage; the coverageThreshold in jest.config.js
-      # fails this step if coverage drops below the measured baseline.
-      - name: Coverage summary (core)
+      # Runs the core suite once, with coverage. It prints the text-summary in
+      # the job log and writes lcov under packages/core/coverage; the
+      # coverageThreshold in jest.config.js fails this step if coverage drops
+      # below the measured baseline. Core tests run from source, so no build.
+      - name: Test core with coverage
         run: pnpm --filter use-stellar test:coverage
 
   adapter-tests:
@@ -70,8 +66,11 @@ jobs:
           node-version: "20"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter use-stellar build
-      - run: pnpm --filter ${{ matrix.package }} test
+      # The adapters import the built core package.
+      - name: Build core
+        run: pnpm --filter use-stellar build
+      - name: Test ${{ matrix.package }}
+        run: pnpm --filter ${{ matrix.package }} test
 
   build:
     name: Build SDK

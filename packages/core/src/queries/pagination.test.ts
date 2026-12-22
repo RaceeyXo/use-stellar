@@ -1,10 +1,4 @@
-import {
-  keepHiddenRecord,
-  restorePrevPage,
-  splitOverfetchedPage,
-  splitPrevOverfetchedPage,
-  type HorizonPage,
-} from "./pagination"
+import { keepHiddenRecord, splitOverfetchedPage, turnPage, type HorizonPage } from "./pagination"
 
 type Rec = { paging_token: string }
 
@@ -74,36 +68,80 @@ describe("keepHiddenRecord", () => {
   })
 })
 
-describe("restorePrevPage", () => {
-  async function pageTokens(page: HorizonPage<Rec>, limit: number) {
-    return splitOverfetchedPage(page.records, limit, false).records.map(r => r.paging_token)
+describe("turnPage", () => {
+  // Drives turnPage the way the hooks do: the first page comes from a fetcher
+  // that over-fetches and wraps with keepHiddenRecord, and every step keeps the
+  // returned page's links for the following step.
+  async function browse(order: "asc" | "desc", total = 7, limit = 2) {
+    const request = fakeHorizon(total)
+    const first = keepHiddenRecord(await request(order, limit + 1), limit, order, (cursor, o) =>
+      request(o, limit + 1, cursor)
+    )
+    const initial = splitOverfetchedPage(first.records, limit, false)
+    let state = {
+      page: first as HorizonPage<Rec>,
+      shown: initial.records.map(r => r.paging_token),
+      hasNext: initial.hasNext,
+      hasPrev: false,
+    }
+    return {
+      get state() {
+        return state
+      },
+      async step(direction: "next" | "prev") {
+        const turned = await turnPage(state.page[direction], direction, limit)
+        state = {
+          page: turned.page,
+          shown: turned.records.map(r => r.paging_token),
+          hasNext: turned.hasNext,
+          hasPrev: turned.hasPrev,
+        }
+        return state.shown
+      },
+    }
   }
 
-  it.each(["asc", "desc"] as const)(
-    "page 1, next, prev shows page 1 again in %s order",
-    async order => {
-      const request = fakeHorizon(6)
-      const first = await request(order, 3)
-      const shownFirst = await pageTokens(first, 2)
-      const second = await first.next()
-      const restored = restorePrevPage(await second.prev())
-      const shownBack = splitPrevOverfetchedPage(restored.records, 2).records.map(r => r.paging_token)
-      expect(shownBack).toEqual(shownFirst)
-    }
-  )
+  it.each([
+    ["asc", ["1", "2"], ["3", "4"]],
+    ["desc", ["7", "6"], ["5", "4"]],
+  ] as const)("page 1, next, prev shows page 1 again in %s order", async (order, one, two) => {
+    const pages = await browse(order)
+    expect(pages.state.shown).toEqual(one)
+    expect(await pages.step("next")).toEqual(two)
+    expect(await pages.step("prev")).toEqual(one)
+    expect(pages.state.hasPrev).toBe(false)
+    expect(pages.state.hasNext).toBe(true)
+  })
 
-  it.each(["asc", "desc"] as const)(
-    "page 1, next, prev, next shows page 2 again in %s order",
-    async order => {
-      const request = fakeHorizon(6)
-      const first = await request(order, 3)
-      const second = await first.next()
-      const shownSecond = splitOverfetchedPage(second.records, 2, true).records.map(r => r.paging_token)
-      const restored = restorePrevPage(await second.prev())
-      const again = await restored.next()
-      const shownAgain = splitOverfetchedPage(again.records, 2, true).records.map(r => r.paging_token)
-      expect(shownAgain).toEqual(shownSecond)
+  it.each([
+    ["asc", ["3", "4"]],
+    ["desc", ["5", "4"]],
+  ] as const)("page 1, next, prev, next shows page 2 again in %s order", async (order, two) => {
+    const pages = await browse(order)
+    expect(await pages.step("next")).toEqual(two)
+    await pages.step("prev")
+    expect(await pages.step("next")).toEqual(two)
+  })
+
+  it.each([
+    ["asc", [["1", "2"], ["3", "4"], ["5", "6"], ["7"]]],
+    ["desc", [["7", "6"], ["5", "4"], ["3", "2"], ["1"]]],
+  ] as const)(
+    "walks to the end and back in %s order without skipping or reordering",
+    async (order, expected) => {
+      const pages = await browse(order)
+      const forward = [pages.state.shown]
+      while (pages.state.hasNext) forward.push(await pages.step("next"))
+      expect(forward).toEqual(expected)
+
+      // Back from the short last page, then forward and back again across
+      // pages reached through prev links.
+      const backward = [pages.state.shown]
+      while (pages.state.hasPrev) backward.push(await pages.step("prev"))
+      expect(backward).toEqual([...expected].reverse())
+      expect(await pages.step("next")).toEqual(expected[1])
+      expect(await pages.step("next")).toEqual(expected[2])
+      expect(await pages.step("prev")).toEqual(expected[1])
     }
   )
 })
-

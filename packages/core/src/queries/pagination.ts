@@ -40,31 +40,59 @@ export function splitOverfetchedPage<T>(
 }
 
 /**
- * Horizon builds `prev` by inverting the sort order. Reverse the records back
- * to the requested order and swap `next`/`prev` so paging continues in the
- * original direction.
+ * Horizon answers a `prev` link in the inverted order: going back from a page
+ * sorted `asc` returns the earlier records sorted `desc`. This puts the records
+ * back in the order the caller asked for and swaps the links to match:
+ *
+ * - `next()` is Horizon's `prev` of the inverted page, which moves forward
+ *   again and already comes back in the requested order.
+ * - `prev()` is Horizon's `next` of the inverted page, which keeps moving back
+ *   and is still inverted, like any page reached through `prev()`.
+ *
+ * So every `prev()` result needs restoring and every `next()` result does
+ * not, however the caller got to the current page. `turnPage` does this.
  */
 export function restorePrevPage<T>(page: HorizonPage<T>): HorizonPage<T> {
   return {
     records: [...page.records].reverse(),
-    next: async () => restorePrevPage(await page.prev()),
-    prev: async () => restorePrevPage(await page.next()),
+    next: () => page.prev(),
+    prev: () => page.next(),
   }
 }
 
+export interface TurnedPage<T> {
+  /** The page just loaded. Call its `next`/`prev` for the following step. */
+  page: HorizonPage<T>
+  /** At most `limit` records, in the order the first page was requested in. */
+  records: T[]
+  hasNext: boolean
+  hasPrev: boolean
+}
+
 /**
- * After `restorePrevPage`, an over-fetched extra record sits at the start of
- * the reversed list. Drop it from that end and report whether another earlier
- * page exists.
+ * Loads the page after or before the current one, for every paginated hook.
+ * `load` is the current page's `next` or `prev`. Pages are requested at
+ * `limit + 1`: going forward the extra record is at the end, going back it is
+ * at the start once the records are restored, and it is dropped from that end.
  */
-export function splitPrevOverfetchedPage<T>(
-  records: T[],
+export async function turnPage<T>(
+  load: () => Promise<HorizonPage<T>>,
+  direction: "next" | "prev",
   limit: number
-): { records: T[]; hasPrev: boolean } {
-  const hasPrev = records.length > limit
+): Promise<TurnedPage<T>> {
+  const loaded = await load()
+  const page = direction === "prev" ? restorePrevPage(loaded) : loaded
+  const hasMore = page.records.length > limit
+  const records = !hasMore
+    ? page.records
+    : direction === "next"
+      ? page.records.slice(0, limit)
+      : page.records.slice(page.records.length - limit)
   return {
-    records: hasPrev ? records.slice(records.length - limit) : records,
-    hasPrev,
+    page,
+    records,
+    hasNext: direction === "next" ? hasMore : true,
+    hasPrev: direction === "prev" ? hasMore : true,
   }
 }
 

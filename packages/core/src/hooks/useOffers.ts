@@ -7,7 +7,7 @@ import {
   offersKey,
   type OffersPageResult,
 } from "../queries/offers"
-import { restorePrevPage, splitOverfetchedPage, splitPrevOverfetchedPage } from "../queries/pagination"
+import { turnPage } from "../queries/pagination"
 import { toStellarError } from "../errors"
 import type { NormalizedOffer, StellarError, UseOffersOptions, UseOffersReturn } from "../types"
 
@@ -42,20 +42,20 @@ export function useOffers({
       if (!page) return
       setPageLoading(true)
       try {
-        const raw = await page[direction]()
-        const response = direction === "prev" ? restorePrevPage(raw) : raw
-        const prevSplit = direction === "prev" ? splitPrevOverfetchedPage(response.records, limit) : null
-        const { records, hasNext: hasMore } = prevSplit
-          ? { records: prevSplit.records, hasNext: prevSplit.hasPrev }
-          : splitOverfetchedPage(response.records, limit, true)
+        const {
+          page: response,
+          records,
+          hasNext,
+          hasPrev,
+        } = await turnPage(page[direction], direction, limit)
         const nextOffers = records.map(normalizeOffer)
         setOffers(nextOffers)
         setPage({
           offers: nextOffers,
           next: () => response.next(),
           prev: () => response.prev(),
-          hasNext: direction === "next" ? hasMore : true,
-          hasPrev: direction === "prev" ? hasMore : true,
+          hasNext,
+          hasPrev,
         })
         setPageError(null)
       } catch (cause) {

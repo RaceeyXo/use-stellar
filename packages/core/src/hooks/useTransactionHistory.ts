@@ -4,7 +4,7 @@ import { useCallback, useReducer, useRef } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { useQuery, transactionHistoryKey } from "../cache"
 import { fetchTransactionHistoryPage, normalizeTransaction } from "../queries/transactionHistory"
-import { restorePrevPage, splitPrevOverfetchedPage } from "../queries/pagination"
+import { turnPage } from "../queries/pagination"
 import type {
   UseTransactionHistoryOptions,
   UseTransactionHistoryReturn,
@@ -184,9 +184,7 @@ export function useTransactionHistory({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = await pageState.next()
-      const hasNext = res.records.length > limit
-      const records = hasNext ? res.records.slice(0, limit) : res.records
+      const { page: res, records, hasNext, hasPrev } = await turnPage(pageState.next, "next", limit)
       const normalized = records.map(normalizeTransaction)
 
       if (fetchId !== requestRef.current) return
@@ -198,7 +196,7 @@ export function useTransactionHistory({
         next: () => res.next(),
         prev: () => res.prev(),
         hasNext,
-        hasPrev: true,
+        hasPrev,
         keepCurrentWhenEmpty: true,
       })
     } catch (err) {
@@ -221,8 +219,7 @@ export function useTransactionHistory({
     const fetchId = ++requestRef.current
     dispatch({ type: "FETCH_START", queryKey: currentQueryKey })
     try {
-      const res = restorePrevPage(await pageState.prev())
-      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
+      const { page: res, records, hasNext, hasPrev } = await turnPage(pageState.prev, "prev", limit)
       const normalized = records.map(normalizeTransaction)
 
       if (fetchId !== requestRef.current) return
@@ -233,7 +230,7 @@ export function useTransactionHistory({
         transactions: normalized,
         next: () => res.next(),
         prev: () => res.prev(),
-        hasNext: true,
+        hasNext,
         hasPrev,
         keepCurrentWhenEmpty: true,
       })

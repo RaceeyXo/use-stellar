@@ -3,7 +3,7 @@ import { useStellarContext } from "../context/StellarProvider"
 import { useQuery } from "../cache"
 import { tradesKey } from "../cache/keys"
 import { fetchTradesPage, assetToKey, normalizeTrade } from "../queries/trades"
-import { restorePrevPage, splitOverfetchedPage, splitPrevOverfetchedPage } from "../queries/pagination"
+import { turnPage } from "../queries/pagination"
 import type { StellarError } from "../types"
 import type { NormalizedTrade, UseTradesOptions, UseTradesReturn } from "../types"
 import type { Horizon } from "@stellar/stellar-sdk"
@@ -152,8 +152,7 @@ export function useTrades({
     setPageLoading(true)
     setPageError(null)
     try {
-      const res = await nextRef.current()
-      const { records, hasNext } = splitOverfetchedPage(res.records, limit, true)
+      const { page: res, records, hasNext } = await turnPage(nextRef.current, "next", limit)
       const normalized = records.map(rec =>
         normalizeTrade(rec, resolvedAddress ?? null, baseAsset ?? null)
       )
@@ -178,8 +177,7 @@ export function useTrades({
     setPageLoading(true)
     setPageError(null)
     try {
-      const res = restorePrevPage(await prevRef.current())
-      const { records, hasPrev } = splitPrevOverfetchedPage(res.records, limit)
+      const { page: res, records, hasPrev } = await turnPage(prevRef.current, "prev", limit)
       const normalized = records.map(rec =>
         normalizeTrade(rec, resolvedAddress ?? null, baseAsset ?? null)
       )
