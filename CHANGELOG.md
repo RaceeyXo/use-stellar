@@ -53,6 +53,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Native tests for `useFeeStats`, `useCreateAccount` and `useFriendBot` in
   `@use-stellar/react-native`.
 
+### Fixed
+
+- **Payments and transaction history skipped a record at every page
+  boundary.** `fetchPaymentsPage` and `fetchTransactionHistoryPage` fetch
+  `limit + 1` records and hide the extra one, but `next()` followed Horizon's
+  link, which starts after the hidden record. Both now page from the last
+  record shown, as trades and offers already did. This affects `usePayments`,
+  `usePaymentHistory` and `useTransactionHistory` in React, React Native and Vue.
+
 ### Removed
 
 - **`@use-stellar/vue` (breaking).** `VueQueryStore` and its `QueryStoreConfig`,

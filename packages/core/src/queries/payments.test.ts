@@ -1,4 +1,5 @@
 import { fetchPaymentsPage } from "./payments"
+import { fetchTransactionHistoryPage } from "./transactionHistory"
 import { splitOverfetchedPage } from "./pagination"
 
 jest.mock("../utils", () => ({
@@ -13,7 +14,14 @@ const mockGetHorizonServer = getHorizonServer as jest.Mock
 // Testnet address — never use mainnet addresses in tests.
 const ADDRESS = "GDX76CSVSJMYE7PMG2JI7CMERG4CK3UNKX4G6SXZJCY2NLJEWXA2XRSS"
 
-type Rec = { id: string; paging_token: string; type: string; from: string; to: string }
+type Rec = {
+  id: string
+  hash: string
+  paging_token: string
+  type: string
+  from: string
+  to: string
+}
 
 // A fake Horizon payments collection "1".."total". It answers like Horizon:
 // `limit` records after `cursor` in `order`, with a next link that starts
@@ -21,6 +29,7 @@ type Rec = { id: string; paging_token: string; type: string; from: string; to: s
 function fakeServer(total: number) {
   const all: Rec[] = Array.from({ length: total }, (_, i) => ({
     id: String(i + 1),
+    hash: String(i + 1),
     paging_token: String(i + 1),
     type: "payment",
     from: ADDRESS,
@@ -38,31 +47,30 @@ function fakeServer(total: number) {
       prev: () => request(order === "asc" ? "desc" : "asc", limit, first),
     }
   }
-  return {
-    payments: () => {
-      const state: { order: "asc" | "desc"; limit: number; cursor?: string } = {
-        order: "asc",
-        limit: 10,
-      }
-      const q = {
-        forAccount: () => q,
-        limit: (n: number) => {
-          state.limit = n
-          return q
-        },
-        order: (o: "asc" | "desc") => {
-          state.order = o
-          return q
-        },
-        cursor: (c: string) => {
-          state.cursor = c
-          return q
-        },
-        call: () => request(state.order, state.limit, state.cursor),
-      }
-      return q
-    },
+  const builder = () => {
+    const state: { order: "asc" | "desc"; limit: number; cursor?: string } = {
+      order: "asc",
+      limit: 10,
+    }
+    const q = {
+      forAccount: () => q,
+      limit: (n: number) => {
+        state.limit = n
+        return q
+      },
+      order: (o: "asc" | "desc") => {
+        state.order = o
+        return q
+      },
+      cursor: (c: string) => {
+        state.cursor = c
+        return q
+      },
+      call: () => request(state.order, state.limit, state.cursor),
+    }
+    return q
   }
+  return { payments: builder, transactions: builder }
 }
 
 const NETWORK = { network: "testnet" } as unknown as Parameters<typeof fetchPaymentsPage>[0]
@@ -79,7 +87,47 @@ describe("fetchPaymentsPage paging", () => {
     // Follow the next link handed back to the caller, one page at a time.
     let raw = await first.nextCursor()
     for (;;) {
-      const split = splitOverfetchedPage(raw.records as Rec[], limit, true)
+      const split = splitOverfetchedPage(raw.records as unknown as Rec[], limit, true)
+      seen.push(...split.records.map(r => r.id))
+      if (!split.hasNext) break
+      raw = await raw.next()
+    }
+
+    expect(seen.join(",")).toBe("1,2,3,4,5")
+  })
+
+  it("does the same in descending order", async () => {
+    const limit = 2
+    mockGetHorizonServer.mockReturnValue(fakeServer(2 * limit + 1))
+
+    const first = await fetchPaymentsPage(NETWORK, { address: ADDRESS, limit, order: "desc" })
+    const seen = first.records.map(r => r.id)
+    let raw = await first.nextCursor()
+    for (;;) {
+      const split = splitOverfetchedPage(raw.records as unknown as Rec[], limit, true)
+      seen.push(...split.records.map(r => r.id))
+      if (!split.hasNext) break
+      raw = await raw.next()
+    }
+
+    expect(seen.join(",")).toBe("5,4,3,2,1")
+  })
+})
+
+describe("fetchTransactionHistoryPage paging", () => {
+  it("shows every transaction exactly once across page boundaries", async () => {
+    const limit = 2
+    mockGetHorizonServer.mockReturnValue(fakeServer(2 * limit + 1))
+
+    const first = await fetchTransactionHistoryPage(NETWORK, {
+      address: ADDRESS,
+      limit,
+      order: "asc",
+    })
+    const seen = first.records.map(r => r.hash)
+    let raw = await first.nextCursor!()
+    for (;;) {
+      const split = splitOverfetchedPage(raw.records as unknown as Rec[], limit, true)
       seen.push(...split.records.map(r => r.id))
       if (!split.hasNext) break
       raw = await raw.next()
