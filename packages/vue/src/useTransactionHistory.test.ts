@@ -438,7 +438,8 @@ describe("errors", () => {
 
 describe("pagination", () => {
   test("fetchNext re-queries after each page's last shown record, fetchPrev follows its prev link", async () => {
-    const back = jest.fn().mockResolvedValue(horizonPage([4, 5]))
+    // Horizon answers a prev link in the inverted order, as here.
+    const back = jest.fn().mockResolvedValue(horizonPage([5, 4, 3]))
     call
       .mockResolvedValueOnce(horizonPage([1, 2, 3]))
       .mockResolvedValueOnce(horizonPage([4, 5, 6]))
@@ -476,23 +477,24 @@ describe("pagination", () => {
 
     await result.fetchPrev()
     expect(back).toHaveBeenCalledTimes(1)
+    // Restored to ascending order; the extra record (3) is dropped from the
+    // start and says there is a page before this one.
     expect(hashes(result)).toEqual(["hash-4", "hash-5"])
-    // Two records for a page of two: nothing before it.
-    expect(result.hasPrev.value).toBe(false)
+    expect(result.hasPrev.value).toBe(true)
     expect(result.hasNext.value).toBe(true)
     expect(call).toHaveBeenCalledTimes(3)
   })
 
   test("a previous page with one record more has a page before it", async () => {
-    const prev = jest.fn().mockResolvedValue(horizonPage([7, 8, 9]))
-    call.mockResolvedValue(horizonPage([1, 2], { prev }))
+    const prev = jest.fn().mockResolvedValue(horizonPage([5, 4, 3]))
+    call.mockResolvedValue(horizonPage([6, 7], { prev }))
     const result = createHarness().run(() =>
       useTransactionHistory({ address: ADDR_A, limit: 2, cursor: "token-5" })
     )
     await flush()
 
     await result.fetchPrev()
-    expect(hashes(result)).toEqual(["hash-7", "hash-8"])
+    expect(hashes(result)).toEqual(["hash-4", "hash-5"])
     expect(result.hasPrev.value).toBe(true)
     expect(result.hasNext.value).toBe(true)
   })

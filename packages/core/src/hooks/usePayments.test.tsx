@@ -304,7 +304,8 @@ describe("usePayments", () => {
     // Next page with 2 records (limit=2, no extra sentinel).
     const nextPage = pageOf([makePayment("n1"), makePayment("n2")])
     // Prev from next page returns exactly limit=2 records → hasPrev:false.
-    const prevPageExact = pageOf([makePayment("pv1"), makePayment("pv2")])
+    // Horizon answers a prev link in the inverted order.
+    const prevPageExact = pageOf([makePayment("pv2"), makePayment("pv1")])
     nextPage.prev.mockResolvedValue(prevPageExact)
     mockCall.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(nextPage)
 
@@ -321,6 +322,7 @@ describe("usePayments", () => {
 
     // prevPageExact returned exactly limit records (not > limit) → hasPrev:false.
     expect(result.current.hasPrev).toBe(false)
-    expect(result.current.payments).toHaveLength(2)
+    // Shown in the requested order again.
+    expect(result.current.payments.map(p => p.id)).toEqual(["pv1", "pv2"])
   })
 })

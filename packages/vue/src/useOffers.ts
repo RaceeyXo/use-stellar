@@ -15,6 +15,7 @@ import {
   type NormalizedOffer,
   type OffersPageResult,
   type StellarError,
+  turnPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -87,17 +88,20 @@ export function useOffers(options: UseOffersOptions = {}): UseOffersReturn {
     if (!page.value) return
     pageLoading.value = true
     try {
-      const response = await page.value[direction]()
-      const hasMore = response.records.length > limit.value
-      const records = hasMore ? response.records.slice(0, limit.value) : response.records
+      const {
+        page: response,
+        records,
+        hasNext,
+        hasPrev,
+      } = await turnPage(page.value[direction], direction, limit.value)
       const offers = records.map(normalizeOffer)
       displayed.value = offers
       page.value = {
         offers,
         next: () => response.next(),
         prev: () => response.prev(),
-        hasNext: direction === "next" ? hasMore : true,
-        hasPrev: direction === "prev" ? hasMore : true,
+        hasNext,
+        hasPrev,
       }
     } catch (cause) {
       pageError.value = toStellarError(cause)

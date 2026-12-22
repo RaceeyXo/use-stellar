@@ -16,6 +16,7 @@ import {
   type NormalizedTransaction,
   type StellarError,
   type TransactionHistoryPageResult,
+  turnPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -158,19 +159,22 @@ export function useTransactionHistory(
     pageLoading.value = true
     pageError.value = null
     try {
-      const response = await load()
+      // turnPage drops the over-fetched extra record and restores the order
+      // of a page reached through a prev link.
+      const {
+        page: response,
+        records,
+        hasNext,
+        hasPrev,
+      } = await turnPage(load, direction, limit.value)
       if (id !== requestId) return
-      // One more than the page size is asked for: the extra record says
-      // whether there is a further page, and is not shown.
-      const hasMore = response.records.length > limit.value
-      const records = hasMore ? response.records.slice(0, limit.value) : response.records
       const normalized = records.map(normalizeTransaction)
       // Stepping past the end keeps the page already on screen.
       if (normalized.length > 0) displayed.value = normalized
       nextPage.value = () => response.next()
       prevPage.value = () => response.prev()
-      pageHasNext.value = direction === "next" ? hasMore : true
-      pageHasPrev.value = direction === "prev" ? hasMore : true
+      pageHasNext.value = hasNext
+      pageHasPrev.value = hasPrev
     } catch (cause) {
       if (id !== requestId) return
       pageError.value = toStellarError(cause)

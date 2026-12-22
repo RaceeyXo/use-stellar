@@ -17,6 +17,7 @@ import {
   type NormalizedTrade,
   type StellarError,
   type TradesPageResult,
+  turnPage,
 } from "use-stellar/core"
 import { useQuery } from "./internal/useQuery"
 import { useStellarRuntime } from "./plugin"
@@ -143,16 +144,14 @@ export function useTrades(options: UseTradesOptions = {}): UseTradesReturn {
   const navigate = async (direction: "next" | "prev") => {
     const cursor = direction === "next" ? current.value?.nextCursor : current.value?.prevCursor
     if (!cursor) return
-    const res = await cursor()
-    const hasMore = res.records.length > limit.value
-    const records = hasMore ? res.records.slice(0, limit.value) : res.records
+    const { page: res, records, hasNext, hasPrev } = await turnPage(cursor, direction, limit.value)
     const normalized = records.map(rec =>
       normalizeTrade(rec, address.value ?? null, options.baseAsset ?? null)
     )
     pageOverride.value = {
       trades: normalized,
-      hasNext: direction === "next" ? hasMore : true,
-      hasPrev: direction === "prev" ? hasMore : true,
+      hasNext,
+      hasPrev,
       nextCursor: res.records.length > 0 ? () => res.next() : null,
       prevCursor: res.records.length > 0 ? () => res.prev() : null,
     }

@@ -92,7 +92,8 @@ test("hasNext is true and only limit offers are visible when limit+1 are returne
 })
 
 test("fetchNext and fetchPrev split overfetched pages to the requested limit", async () => {
-  const prevFromSecond = jest.fn(async () => page([100, 101]))
+  // Horizon answers a prev link in the inverted order: 100, then the extra 99.
+  const prevFromSecond = jest.fn(async () => page([100, 99]))
   const horizonNext = jest.fn()
   const secondPage = page([101, 102], { prev: prevFromSecond })
   call

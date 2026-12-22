@@ -61,6 +61,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   link, which starts after the hidden record. Both now page from the last
   record shown, as trades and offers already did. This affects `usePayments`,
   `usePaymentHistory` and `useTransactionHistory` in React, React Native and Vue.
+- **`fetchPrev` showed the previous page in reverse order** in `usePayments`,
+  `usePaymentHistory`, `useTransactionHistory`, `useTrades` and `useOffers`,
+  and over-fetching dropped the wrong record. Horizon answers a `prev` link in
+  the inverted order. One helper, `turnPage` in `queries/pagination.ts`, now
+  restores the order and keeps the paging direction for every hook in React,
+  React Native and Vue, so next → prev → next shows the same pages.
 
 ### Removed
 
