@@ -35,12 +35,12 @@ import { initDeepLinkHandler } from "@use-stellar/react-native"
 
 export function App() {
   useEffect(() => {
-    // Initialize deep-link handling on mount
-    initDeepLinkHandler({
-      onUnmatchedResult: (link: string) => {
+    // Initialize deep-link handling on mount; the returned function stops it.
+    return initDeepLinkHandler({
+      onUnmatchedResult: result => {
         // A deep link arrived with no pending request
         // (app was killed or crashed while signing)
-        console.warn("Orphaned deep link:", link)
+        console.warn("Orphaned deep link for request", result.requestId)
         // Handle gracefully: show error, prompt user to retry
       },
     })
@@ -85,8 +85,8 @@ import { uuid } from "expo-uuid"
 const requestId = uuid()
 
 // ❌ Bad: guessable
-const requestId = Math.random().toString()
-const requestId = Date.now().toString()
+const guessable = Math.random().toString()
+const alsoGuessable = Date.now().toString()
 ```
 
 Pass the request ID to the wallet app in your deep link:
@@ -115,7 +115,8 @@ const link = "myapp://sign?requestId=abc123&xdr=AxBf..."
 const parsed = parseDeepLink(link)
 
 console.log(parsed.requestId) // "abc123"
-console.log(parsed.xdr) // "AxBf..."
+console.log(parsed.signedXdr) // "AxBf..."
+console.log(parsed.cancelled) // false
 ```
 
 ## Handling Orphaned Results
@@ -124,13 +125,12 @@ If the app is killed (by the OS or user) while waiting for a signature, the retu
 
 ```tsx
 initDeepLinkHandler({
-  onUnmatchedResult: (link: string) => {
-    const { requestId, xdr } = parseDeepLink(link)
-
+  // The handler receives the link already parsed.
+  onUnmatchedResult: ({ requestId, signedXdr: xdr, cancelled }) => {
     // The original request is gone (app crashed, user killed it, etc.)
     // Options:
     // 1. Discard the result
-    if (!xdr) {
+    if (cancelled || !xdr) {
       console.log("Signing was cancelled")
       return
     }
@@ -164,14 +164,16 @@ export function CustomWalletSigner() {
   const [status, setStatus] = useState("ready")
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    initDeepLinkHandler({
-      onUnmatchedResult: (link: string) => {
-        console.warn("Orphaned deep link:", link)
-        // Handle orphaned signature
-      },
-    })
-  }, [])
+  useEffect(
+    () =>
+      initDeepLinkHandler({
+        onUnmatchedResult: result => {
+          console.warn("Orphaned deep link for request", result.requestId)
+          // Handle orphaned signature
+        },
+      }),
+    []
+  )
 
   const handleSign = async (xdr: string) => {
     const requestId = uuid()
@@ -220,26 +222,36 @@ export function CustomWalletSigner() {
 If you're using WalletConnect (recommended), deep-link handling is usually built in. However, if a WalletConnect wallet uses deep links as a fallback:
 
 ```tsx
-import { useSendPayment } from "@use-stellar/react-native"
 import { useEffect } from "react"
-import { initDeepLinkHandler } from "@use-stellar/react-native"
+import { Button } from "react-native"
+import { initDeepLinkHandler, useSendPayment } from "@use-stellar/react-native"
 
 export function SendPaymentWithDeepLinks() {
   const { send } = useSendPayment()
 
-  useEffect(() => {
-    initDeepLinkHandler({
-      onUnmatchedResult: (link: string) => {
-        // If signing via deep link fails and app is killed,
-        // show user a way to recover
-        showRecoveryUI(link)
-      },
-    })
-  }, [])
+  useEffect(
+    () =>
+      initDeepLinkHandler({
+        // If the app was killed while the wallet was signing, the result
+        // arrives with nothing waiting for it: show a way to recover.
+        onUnmatchedResult: result => showRecoveryUI(result),
+      }),
+    []
+  )
 
+  // Use send() as usual; WalletConnect handles deep links internally
   return (
-    // Use send() as usual; WalletConnect handles deep links internally
-    <Button title="Send" onPress={() => send(...)} />
+    <Button
+      title="Send"
+      onPress={() =>
+        send({
+          // Testnet account
+          to: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5",
+          asset: "XLM",
+          amount: "1",
+        })
+      }
+    />
   )
 }
 ```

@@ -108,7 +108,7 @@ interface StellarTestHarness {
   dispose: () => void
 }
 
-function createStellarTestHarness(options?: StellarPluginOptions): StellarTestHarness
+declare function createStellarTestHarness(options?: StellarPluginOptions): StellarTestHarness
 ```
 
 ## Common errors

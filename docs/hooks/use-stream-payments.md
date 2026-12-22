@@ -17,7 +17,7 @@ import { useStreamPayments } from "use-stellar"
 ## Basic usage
 
 ```tsx
-import { useStreamPayments } from "use-stellar"
+import { useStreamPayments, formatAssetCode } from "use-stellar"
 
 function Example() {
   const { payments, connected } = useStreamPayments()
@@ -29,7 +29,7 @@ function Example() {
         {payments.map(payment => (
           <li key={payment.id}>
             {payment.direction === "incoming" ? "+" : "-"}
-            {payment.amount} {payment.asset === "XLM" ? "XLM" : payment.asset.code}
+            {payment.amount} {formatAssetCode(payment.asset)}
           </li>
         ))}
       </ul>
@@ -71,6 +71,8 @@ An open stream on a busy account grows without bound if nothing trims it. `buffe
 A dropped SSE connection is not a permanent failure — Horizon connections close for all sorts of ordinary reasons (a proxy timeout, a network blip). `useStreamPayments` reconnects automatically with jittered exponential backoff, resuming from the last cursor it saw so a reconnect never loses an event that arrived in the gap.
 
 ```tsx
+import { useStreamPayments } from "use-stellar"
+
 function LiveFeed() {
   const { payments, connected, error } = useStreamPayments()
 

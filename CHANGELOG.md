@@ -29,6 +29,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`@use-stellar/react-native` is published by the release workflow**, after
+  core. A release stops if any package version differs from the tag, and a
+  re-run skips packages already on npm.
+- Dependabot (weekly, into `dev`; `@stellar/*` and wallet packages get their
+  own pull requests) and CodeQL for JavaScript and TypeScript.
 - **SEP-7 payment links.** `createPaymentUri`, `createTransactionUri` and
   `parseStellarUri` build and read `web+stellar:` links with SEP-7 memo types
   (base64 for hash and return memos), `network_passphrase`, `callback` and
@@ -55,6 +60,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Mounted hooks now refetch when their data is invalidated.** After a send,
+  trustline change or offer, a mounted `useBalance`, `useAccount`,
+  `usePayments` and the like reload at once (keeping the old value on screen
+  while they do) instead of waiting for focus, a poll or `refetch()`. Two
+  hooks on one key still make one request; unmounted entries only become
+  stale. Applies to React, React Native and Vue.
+- **Docs examples that did not compile**: wrong field names (`asset.code` on
+  pool shares, `parsed.xdr`, `sendPayment`), errors read from `.name`
+  instead of `.code`, a `useSendPayment` API that does not exist,
+  `onUnmatchedResult` typed as a string, AsyncStorage v3's `multiRemove`, and
+  three hook pages whose code block was never closed. `pnpm check:docs` now
+  compiles every example in CI.
 - **Payments and transaction history skipped a record at every page
   boundary.** `fetchPaymentsPage` and `fetchTransactionHistoryPage` fetch
   `limit + 1` records and hide the extra one, but `next()` followed Horizon's

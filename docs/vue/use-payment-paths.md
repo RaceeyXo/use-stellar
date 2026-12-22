@@ -17,6 +17,7 @@ Use `usePaymentPaths` with [`usePathPayment`](/vue/use-path-payment.md) to send 
 ## Basic Usage
 
 ```ts
+import { computed } from "vue"
 import { usePaymentPaths } from "@use-stellar/vue"
 
 // Find routes to convert 100 XLM to USDC
@@ -223,19 +224,26 @@ if (error.value?.code === "NOT_FOUND") {
 
 ## Reactivity
 
-Options accept static values, refs, or getters (`MaybeRefOrGetter`):
+The options object can be a plain object, a ref, or a getter (`MaybeRefOrGetter`). Individual fields are plain values: to make one reactive, pass a getter that builds the whole object.
 
 ```ts
+import { ref } from "vue"
+import { usePaymentPaths } from "@use-stellar/vue"
+
+const usdc = {
+  code: "USDC",
+  issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+}
 const sourceAmount = ref("100")
 
-// All three work:
-usePaymentPaths({
-  sourceAmount: "100", // static
-  sourceAmount: sourceAmount, // ref
-  sourceAmount: () => sourceAmount.value, // getter
-})
+// Recomputed whenever sourceAmount changes, which refetches the routes.
+const { paths } = usePaymentPaths(() => ({
+  mode: "strictSend",
+  sourceAsset: "XLM",
+  sourceAmount: sourceAmount.value,
+  destinationAsset: usdc,
+}))
 
-// Changing the ref refetches with new options:
 sourceAmount.value = "200"
 ```
 

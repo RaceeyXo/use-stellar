@@ -106,7 +106,7 @@ describe("useSendPayment on React Native", () => {
   })
 
   describe("foreground", () => {
-    it("refetches the stale balance on foreground return without resubmitting", async () => {
+    it("refetches the balance right after a send, and a foreground return does not resubmit", async () => {
       const rendered = renderConnected()
       await connect(rendered)
       const loadsBeforeSend = mockHorizonServer.loadAccount.mock.calls.length

@@ -98,14 +98,20 @@ To run checks manually at any time:
 
 ```bash
 pnpm format       # format all files
-pnpm lint         # run ESLint
-pnpm typecheck    # run TypeScript compiler check
+pnpm lint         # run ESLint (packages + demo)
+pnpm typecheck    # run TypeScript compiler check (packages + demo)
 pnpm test         # run the test suite
-pnpm lint         # run ESLint (core + demo)
-pnpm typecheck    # run TypeScript compiler check (core + demo)
 pnpm build:lib    # build the library only (without the demo)
 pnpm build        # build the library and the demo
+pnpm check:docs   # type check the ts/tsx examples in docs/ (run build:lib first)
 ```
+
+`pnpm check:docs` compiles every `ts` and `tsx` block in `docs/` against the
+built packages and reports errors as `file.md:line`. Examples may use names the
+surrounding text introduces, such as `address`, and import the reader's own
+files, such as `./App`. A wrong import, option name or field still fails. If a
+block truly cannot compile, open it with ` ```tsx no-check ` and say why in the
+PR.
 
 ---
 
@@ -199,6 +205,7 @@ Wallets are added in `packages/core/src/hooks/useWallet.ts`.
 - [ ] PR targets `dev`, not `main`
 - [ ] Tests pass (`pnpm test`)
 - [ ] TypeScript compiles (`pnpm typecheck`)
+- [ ] Docs examples compile (`pnpm check:docs`) if you changed `docs/`
 - [ ] New hook is exported from `packages/core/src/index.ts`
 - [ ] New hook has a demo page
 - [ ] PR references the relevant issue (`Closes #N`)

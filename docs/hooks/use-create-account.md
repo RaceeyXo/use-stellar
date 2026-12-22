@@ -12,14 +12,14 @@ The primary use case for this hook is recovering from a `DESTINATION_NOT_FOUND` 
 
 ```tsx
 import { useState } from "react"
-import { useSendPayment, useCreateAccount } from "use-stellar"
+import { StellarError, useSendPayment, useCreateAccount } from "use-stellar"
 
 function PaymentForm() {
   const [destination, setDestination] = useState("")
   const [amount, setAmount] = useState("10")
   const [needsCreation, setNeedsCreation] = useState(false)
 
-  const { sendPayment, loading: sendLoading, error: sendError } = useSendPayment()
+  const { send, loading: sendLoading, error: sendError } = useSendPayment()
   const { createAccount, loading: createLoading, error: createError } = useCreateAccount()
 
   const handlePay = async () => {
@@ -33,18 +33,19 @@ function PaymentForm() {
         console.log("Account created successfully:", hash)
       } else {
         // Standard payment
-        const { hash } = await sendPayment({
+        const { hash } = await send({
           to: destination,
           asset: "XLM",
           amount,
         })
         console.log("Payment sent successfully:", hash)
       }
-    } catch (err: any) {
-      if (err.name === "DESTINATION_NOT_FOUND") {
+    } catch (err) {
+      if (!(err instanceof StellarError)) throw err
+      if (err.code === "DESTINATION_NOT_FOUND") {
         // The address doesn't exist yet! Offer the user a chance to fund it.
         setNeedsCreation(true)
-      } else if (err.name === "VALIDATION_ERROR") {
+      } else if (err.code === "VALIDATION_ERROR") {
         console.error(err.message) // e.g. "The network requires a minimum of 1 XLM..."
       }
     }
@@ -66,6 +67,7 @@ function PaymentForm() {
     </div>
   )
 }
+```
 
 ## Submission phase
 

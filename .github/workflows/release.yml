@@ -49,32 +49,24 @@ jobs:
         run: pnpm lint
       # The demo typechecks against the library's generated declarations, so
       # the library has to be built before `pnpm typecheck` runs.
+      # build:lib, typecheck and test each cover core, React Native, Vue and
+      # Svelte, so every package is built, checked and tested once.
       - name: Build library
-        run: |
-          pnpm build:lib
-          pnpm --filter @use-stellar/vue build
-          pnpm --filter @use-stellar/svelte build
-          pnpm --filter @use-stellar/react-native build
+        run: pnpm build:lib
       - name: Type check
-        run: |
-          pnpm typecheck
-          pnpm --filter @use-stellar/vue typecheck
-          pnpm --filter @use-stellar/svelte typecheck
-          pnpm --filter @use-stellar/react-native typecheck
+        run: pnpm typecheck
       - name: Test packages
-        run: |
-          pnpm test
-          pnpm --filter @use-stellar/vue test
-          pnpm --filter @use-stellar/svelte test
-          pnpm --filter @use-stellar/react-native test
+        run: pnpm test
 
       - run: pnpm build
-      - name: Package smoke test
+      - name: Package checks
         run: |
+          pnpm size
+          pnpm lint:package
           pnpm test:package
           pnpm --filter @use-stellar/vue test:package
           pnpm --filter @use-stellar/svelte test:package
-          pnpm --filter @use-stellar/react-native lint:package
+          pnpm test:bundle
 
       - name: Select npm dist-tag
         id: release_channel
@@ -121,7 +113,7 @@ jobs:
         working-directory: packages/core
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "use-stellar@$VERSION" version >/dev/null 2>&1; then
+          if [ "$(npm view "use-stellar@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "use-stellar@$VERSION is already on npm; skipping"
           else
             pnpm publish --no-git-checks --provenance --tag "${{ steps.release_channel.outputs.npm_tag }}"
@@ -133,7 +125,7 @@ jobs:
         working-directory: packages/vue
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "@use-stellar/vue@$VERSION" version >/dev/null 2>&1; then
+          if [ "$(npm view "@use-stellar/vue@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "@use-stellar/vue@$VERSION is already on npm; skipping"
           else
             pnpm publish --no-git-checks --provenance --tag "${{ steps.release_channel.outputs.npm_tag }}"
@@ -145,7 +137,7 @@ jobs:
         working-directory: packages/svelte
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "@use-stellar/svelte@$VERSION" version >/dev/null 2>&1; then
+          if [ "$(npm view "@use-stellar/svelte@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "@use-stellar/svelte@$VERSION is already on npm; skipping"
           else
             pnpm publish --no-git-checks --provenance --tag "${{ steps.release_channel.outputs.npm_tag }}"
@@ -157,7 +149,7 @@ jobs:
         working-directory: packages/react-native
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "@use-stellar/react-native@$VERSION" version >/dev/null 2>&1; then
+          if [ "$(npm view "@use-stellar/react-native@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "@use-stellar/react-native@$VERSION is already on npm; skipping"
           else
             pnpm publish --no-git-checks --provenance --tag "${{ steps.release_channel.outputs.npm_tag }}"

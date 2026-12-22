@@ -294,7 +294,7 @@ function SwapWithRetry({ onRequote }: { onRequote: () => void }) {
     )
   }
 
-  return <button onClick={() => pathPayment(/* ... */)}>Swap</button>
+  return <button onClick={() => pathPayment(quoteOptions)}>Swap</button>
 }
 ```
 

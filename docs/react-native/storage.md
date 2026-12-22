@@ -191,10 +191,13 @@ export function ClearSession() {
 
   const handleLogout = async () => {
     await disconnect()
-    await AsyncStorage.multiRemove([
-      "@use-stellar/address",
-      "@use-stellar/walletconnect-session",
-    ])
+    // removeItem works on every AsyncStorage version; v3 renamed
+    // multiRemove to removeMany.
+    await Promise.all(
+      ["@use-stellar/address", "@use-stellar/walletconnect-session"].map(key =>
+        AsyncStorage.removeItem(key)
+      )
+    )
   }
 
   return <Button title="Logout" onPress={handleLogout} />

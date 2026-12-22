@@ -1,5 +1,11 @@
 # Testing
 
+> **Not published yet.** These helpers live in the repository
+> (`packages/react-native/src/test-utils/`) but the `@use-stellar/react-native/test-utils`
+> subpath is not in the npm package, so the imports below do not resolve in your app.
+> Publishing it is tracked in [#636](https://github.com/RaceeyXo/use-stellar/issues/636).
+> Until then the examples on this page are not type-checked.
+
 The `@use-stellar/react-native/test-utils` package provides helpers to test your React Native components with mocked Stellar provider, AppState, NetInfo, AsyncStorage, and Linking.
 
 ## Overview
@@ -14,7 +20,7 @@ The test utilities include:
 
 ## Basic Setup
 
-```tsx
+```tsx no-check
 import { renderWithStellar, setAppState, setOnline } from "@use-stellar/react-native/test-utils"
 import { render, screen } from "@testing-library/react-native"
 
@@ -46,7 +52,7 @@ interface RenderWithStellarOptions {
 
 Example:
 
-```tsx
+```tsx no-check
 it("works on mainnet", () => {
   renderWithStellar(<MyComponent />, {
     network: "mainnet",
@@ -75,7 +81,7 @@ getAppStateListenerCount(): number
 
 Example:
 
-```tsx
+```tsx no-check
 it("pauses polling when backgrounded", async () => {
   renderWithStellar(<PollingComponent />)
 
@@ -107,7 +113,7 @@ getNetInfoListenerCount(): number
 
 Example:
 
-```tsx
+```tsx no-check
 it("handles offline gracefully", async () => {
   renderWithStellar(<OfflineAwareComponent />)
 
@@ -135,7 +141,7 @@ setAsyncStorageValue(key: string, value: string): void
 
 Example:
 
-```tsx
+```tsx no-check
 it("persists wallet session", async () => {
   renderWithStellar(<WalletComponent />, {
     providerProps: { autoConnect: true },
@@ -162,7 +168,7 @@ setLinkingSuccess(shouldSucceed: boolean): void
 
 Example:
 
-```tsx
+```tsx no-check
 it("handles deep links from signing", async () => {
   renderWithStellar(<SigningComponent />)
 
@@ -187,7 +193,7 @@ it("handles deep links from signing", async () => {
 
 All tests automatically use fake timers (`jest.useFakeTimers()`). Advance time explicitly:
 
-```tsx
+```tsx no-check
 it("retries after 5 seconds", async () => {
   renderWithStellar(<RetryComponent />)
 
@@ -199,7 +205,7 @@ it("retries after 5 seconds", async () => {
 
 ## Complete Example
 
-```tsx
+```tsx no-check
 import { renderWithStellar, setAppState, setOnline } from "@use-stellar/react-native/test-utils"
 import { screen, fireEvent, waitFor } from "@testing-library/react-native"
 import { MyComponent } from "./MyComponent"
@@ -267,7 +273,7 @@ describe("MyComponent", () => {
 
 ## Testing with Custom Storage
 
-```tsx
+```tsx no-check
 it("restores session across app restart", async () => {
   const storage = createInMemoryStorage()
 
@@ -304,7 +310,7 @@ it("restores session across app restart", async () => {
 
 Reuse core's mock SDK and fixtures instead of duplicating them:
 
-```tsx
+```tsx no-check
 import {
   mockAccountData,
   mockSubmitResponse,

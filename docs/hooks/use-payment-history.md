@@ -17,7 +17,7 @@ import { usePaymentHistory } from "use-stellar"
 ## Basic usage
 
 ```tsx
-import { usePaymentHistory } from "use-stellar"
+import { usePaymentHistory, formatAssetCode } from "use-stellar"
 
 function IncomingPayments() {
   const { payments, loading, error } = usePaymentHistory({
@@ -31,7 +31,7 @@ function IncomingPayments() {
     <ul>
       {payments.map(p => (
         <li key={p.id}>
-          +{p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+          +{p.amount} {formatAssetCode(p.asset)}
           {" — "}
           {new Date(p.createdAt).toLocaleDateString()}
         </li>
@@ -145,7 +145,7 @@ function USDCHistory() {
 ### Example 3 — all payments with no filter
 
 ```tsx
-import { usePaymentHistory } from "use-stellar"
+import { usePaymentHistory, formatAssetCode } from "use-stellar"
 
 function AllPayments() {
   const { payments, loading, error, hasNext, fetchNext } = usePaymentHistory({
@@ -162,7 +162,7 @@ function AllPayments() {
           <li key={p.id}>
             {p.direction === "incoming" ? "↓" : "↑"}{" "}
             {p.amount}{" "}
-            {p.asset === "XLM" ? "XLM" : p.asset.code}
+            {formatAssetCode(p.asset)}
           </li>
         ))}
       </ul>
@@ -175,7 +175,7 @@ function AllPayments() {
 ### Example 4 — handling errors and retrying
 
 ```tsx
-import { usePaymentHistory } from "use-stellar"
+import { usePaymentHistory, formatAssetCode } from "use-stellar"
 
 function PaymentHistoryWithRetry() {
   const { payments, loading, error, refetch } = usePaymentHistory({
@@ -197,7 +197,7 @@ function PaymentHistoryWithRetry() {
     <ul>
       {payments.map(p => (
         <li key={p.id}>
-          -{p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+          -{p.amount} {formatAssetCode(p.asset)}
         </li>
       ))}
     </ul>

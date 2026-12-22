@@ -77,15 +77,25 @@ import { createAsyncStorageAdapter } from "@use-stellar/react-native"
 To use a custom storage implementation:
 
 ```tsx
-const customStorage = {
-  async getItem(key: string) { /* ... */ },
-  async setItem(key: string, value: string) { /* ... */ },
-  async removeItem(key: string) { /* ... */ },
+import type { ReactNode } from "react"
+import { StellarProvider, type Storage } from "@use-stellar/react-native"
+
+const customStorage: Storage = {
+  async getItem(key) {
+    // Read `key` from your store; null when absent.
+    return null
+  },
+  async setItem(key, value) {
+    // Write `value` under `key`.
+  },
+  async removeItem(key) {
+    // Delete `key`.
+  },
 }
 
-<StellarProvider storage={customStorage}>
-  <MyApp />
-</StellarProvider>
+export function Root({ children }: { children: ReactNode }) {
+  return <StellarProvider storage={customStorage}>{children}</StellarProvider>
+}
 ```
 
 For testing, use in-memory storage:

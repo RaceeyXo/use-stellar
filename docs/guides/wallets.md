@@ -186,9 +186,10 @@ WalletConnect requires configuration via `createWalletConnectAdapter()`. All opt
 Unlike Freighter and Albedo (which are registered globally), WalletConnect is created on-demand by your app so you can pass configuration:
 
 ```tsx
+import type { ReactNode } from "react"
 import { createWalletConnectAdapter, registerWalletAdapter, StellarProvider } from "use-stellar"
 
-export function App({ children }) {
+export function App({ children }: { children: ReactNode }) {
   const walletConnectAdapter = createWalletConnectAdapter({
     projectId: "YOUR_WALLETCONNECT_PROJECT_ID", // Placeholder — get real ID from WalletConnect Cloud
     metadata: {
@@ -317,9 +318,10 @@ By default, a page reload disconnects the wallet. The user has to click Connect 
 `autoConnect` on `StellarProvider` restores the previous session instead. It is **off by default** — turning it on changes what happens on mount, so it is an explicit choice.
 
 ```tsx
+import type { ReactNode } from "react"
 import { StellarProvider } from "use-stellar"
 
-export function App({ children }) {
+export function App({ children }: { children: ReactNode }) {
   return (
     <StellarProvider network="testnet" autoConnect>
       {children}
@@ -415,6 +417,19 @@ The adapter registry is open. An application, or a wallet vendor, can add a wall
 import { registerWalletAdapter, useWallet } from "use-stellar"
 import type { WalletAdapter } from "use-stellar"
 
+// The API your wallet's extension injects. Declare its shape once in your app.
+declare global {
+  interface Window {
+    myWallet: {
+      requestAddress(): Promise<string>
+      sign(xdr: string, networkPassphrase: string): Promise<string>
+      on(event: "change", listener: (event: MyWalletChange) => void): void
+      off(event: "change", listener: (event: MyWalletChange) => void): void
+    }
+  }
+}
+type MyWalletChange = { address: string; passphrase: string }
+
 const myWallet: WalletAdapter = {
   metadata: { type: "my-wallet", name: "My Wallet", supported: true },
 
@@ -476,16 +491,22 @@ Three members of `WalletAdapter` are optional. Implement them if your wallet can
 `subscribe` receives a handler and returns an unsubscribe function:
 
 ```ts
-subscribe(handler) {
-  const listener = (event) =>
-    handler({
-      address: event.address,
-      network: event.passphrase === TESTNET_PASSPHRASE ? "testnet" : "custom",
-      networkPassphrase: event.passphrase,
-    })
+import { Networks } from "@stellar/stellar-sdk"
+import type { WalletAdapter } from "use-stellar"
 
-  window.myWallet.on("change", listener)
-  return () => window.myWallet.off("change", listener)
+// Add this method to the adapter object above.
+const withUpdates: Pick<WalletAdapter, "subscribe"> = {
+  subscribe(handler) {
+    const listener = (event: MyWalletChange) =>
+      handler({
+        address: event.address,
+        network: event.passphrase === Networks.TESTNET ? "testnet" : "custom",
+        networkPassphrase: event.passphrase,
+      })
+
+    window.myWallet.on("change", listener)
+    return () => window.myWallet.off("change", listener)
+  },
 }
 ```
 

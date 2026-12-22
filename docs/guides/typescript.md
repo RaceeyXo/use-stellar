@@ -29,21 +29,24 @@ TypeScript.
 
 ## Type-safe provider setup
 
-The `StellarProvider` accepts a single `network` prop whose type is the union
-`"testnet" | "mainnet"`. TypeScript rejects any other string at compile time.
+The `StellarProvider` `network` prop is typed `StellarNetwork`, the union
+`"testnet" | "mainnet" | "futurenet" | "custom"`. TypeScript rejects any other
+string at compile time, so a typo never reaches the network.
 
 ```tsx
+import type { ReactNode } from "react"
 import { StellarProvider } from "use-stellar"
 
-// ✅ OK — the union only accepts these two literals
-<StellarProvider network="testnet">
-  <App />
-</StellarProvider>
+// ✅ OK: one of the four literals
+export function App({ children }: { children: ReactNode }) {
+  return <StellarProvider network="testnet">{children}</StellarProvider>
+}
 
-// ❌ Type error
-<StellarProvider network="futurenet">
-  <App />
-</StellarProvider>
+// ❌ Type error: "tesnet" is not a StellarNetwork
+export function Broken({ children }: { children: ReactNode }) {
+  // @ts-expect-error
+  return <StellarProvider network="tesnet">{children}</StellarProvider>
+}
 ```
 
 If you store the network value in a variable, annotate it with the
@@ -155,6 +158,11 @@ function formatAsset(asset: Asset): string {
   if (asset === "XLM") {
     // TypeScript knows `asset` is the string "XLM" here
     return "XLM (native)"
+  }
+
+  if (asset === "liquidity_pool_shares") {
+    // Pool shares appear in balances and payments, and have no code or issuer
+    return "Liquidity pool shares"
   }
 
   // TypeScript narrows to { code: string; issuer: string }
@@ -707,7 +715,7 @@ common patterns are:
 
 ```ts
 function assetLabel(asset: Asset): string {
-  return asset === "XLM" ? "XLM" : asset.code
+  return formatAssetCode(asset)
 }
 ```
 

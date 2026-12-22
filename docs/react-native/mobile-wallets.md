@@ -144,7 +144,7 @@ Once connected, use any write hook to sign transactions. The wallet app opens, t
 
 ```tsx
 import { useSendPayment } from "@use-stellar/react-native"
-import { Button, TextInput, View } from "react-native"
+import { Button, Text, TextInput, View } from "react-native"
 import { useState } from "react"
 
 export function SendPayment() {
@@ -204,9 +204,13 @@ Your `StellarProvider` network prop controls which network the app connects to. 
 Call the `disconnect` function to clear the session:
 
 ```tsx
-const { disconnect } = useWallet()
+import { Button } from "react-native"
+import { useWallet } from "@use-stellar/react-native"
 
-<Button title="Disconnect" onPress={disconnect} />
+function DisconnectButton() {
+  const { disconnect } = useWallet()
+  return <Button title="Disconnect" onPress={disconnect} />
+}
 ```
 
 The pairing remains on the wallet side, so the user can reconnect quickly without scanning a new QR code.

@@ -99,9 +99,9 @@ When `address` is `null` and no wallet is connected, the hook returns an empty `
 A pure helper that evaluates the claimant's predicate locally. `now` is a `Date` or epoch milliseconds and defaults to the current time.
 
 ```ts
-import { isClaimable } from "use-stellar"
+import { isClaimable, type ClaimableBalance } from "use-stellar"
 
-const ready = balances.filter(b => isClaimable(b, myAddress))
+const ready = balances.filter((b: ClaimableBalance) => isClaimable(b, myAddress))
 ```
 
 It returns `false` when `address` is not a claimant, for a `rel_before` without `lastModifiedTime`, for a time it cannot read, and for a predicate shape it does not know. The network has the final say: a claim submitted right at a time limit can still fail.
@@ -275,7 +275,11 @@ interface UseClaimableBalanceReturn {
   hasPrev: boolean
 }
 
-function isClaimable(balance: ClaimableBalance, address: string, now?: Date | number): boolean
+declare function isClaimable(
+  balance: ClaimableBalance,
+  address: string,
+  now?: Date | number
+): boolean
 ```
 
 ## Common errors

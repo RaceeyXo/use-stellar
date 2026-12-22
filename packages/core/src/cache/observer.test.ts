@@ -534,6 +534,36 @@ describe("createQueryObserver — invalidation refetch", () => {
     observer.destroy()
   })
 
+  it("a failing refetch after invalidation is not retried in a loop", async () => {
+    const store = new QueryStore()
+    const queryFn = jest.fn().mockResolvedValueOnce("old").mockRejectedValue(new Error("boom"))
+    const observer = createQueryObserver({ store, queryKey: ["bal"], queryFn, maxRetries: 0 })
+    await jest.runAllTimersAsync()
+
+    store.invalidate(["bal"])
+    await jest.runAllTimersAsync()
+    await jest.runAllTimersAsync()
+
+    // One refetch for the invalidation, then it stops: the error is shown
+    // and the old data stays.
+    expect(queryFn).toHaveBeenCalledTimes(2)
+    expect(observer.getSnapshot().data).toBe("old")
+    expect(observer.getSnapshot().error).not.toBeNull()
+    observer.destroy()
+  })
+
+  it("a disabled subscriber does not refetch on invalidation", async () => {
+    const store = new QueryStore()
+    const queryFn = jest.fn().mockResolvedValue("value")
+    const observer = createQueryObserver({ store, queryKey: ["off"], queryFn, enabled: false })
+    store.setData(["off"], "seeded")
+    store.invalidate(["off"])
+    await jest.runAllTimersAsync()
+
+    expect(queryFn).not.toHaveBeenCalled()
+    observer.destroy()
+  })
+
   it("two subscribers on the same key still cause one request", async () => {
     const store = new QueryStore()
     const queryFn = jest.fn().mockResolvedValueOnce("old").mockResolvedValueOnce("new")

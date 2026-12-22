@@ -1,38 +1,35 @@
 version: 2
 updates:
+  # One entry per ecosystem and directory: Dependabot rejects two entries for
+  # the same pair. The pnpm workspace is read from the root lockfile.
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
     target-branch: dev
+    open-pull-requests-limit: 10
     groups:
+      # Tooling moves together in one weekly pull request.
       development-dependencies:
         dependency-type: development
         exclude-patterns:
           - "@stellar/*"
-          - "*wallet*"
+          - "@creit.tech/*"
+          - "@walletconnect/*"
+          - "@reown/*"
+          - "@trezor/*"
+          - "@albedo-link/*"
           - "*freighter*"
-    ignore:
-      - dependency-name: "@stellar/*"
-      - dependency-name: "*wallet*"
-      - dependency-name: "*freighter*"
-  - package-ecosystem: npm
-    directory: "/"
-    schedule:
-      interval: weekly
-    target-branch: dev
-    allow:
-      - dependency-name: "@stellar/*"
-  - package-ecosystem: npm
-    directory: "/"
-    schedule:
-      interval: weekly
-    target-branch: dev
-    allow:
-      - dependency-name: "*wallet*"
-      - dependency-name: "*freighter*"
+          - "*wallet*"
+    # @stellar/* and wallet packages match no group, so each update gets its
+    # own pull request and a real review.
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
     target-branch: dev
+    groups:
+      github-actions:
+        patterns:
+          - "*"
