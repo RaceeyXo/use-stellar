@@ -5,6 +5,7 @@ import { getWalletAdapter } from "../wallets"
 import { onlineManager } from "../runtime/onlineManager"
 import { NETWORK_CONFIGS, type ManageOfferParams } from "../types"
 import { accountKey } from "../cache/keys"
+import { DEFAULT_FEE_MULTIPLIER } from "../utils/fees"
 jest.mock("../utils", () => ({ ...jest.requireActual("../utils"), getHorizonServer: jest.fn() }))
 jest.mock("../wallets", () => ({ getWalletAdapter: jest.fn() }))
 const source = "GCQXGSYENBXMSLQ6ZEUTKI472VRITITZXTWEQBOOLMBWD347CPC3XLZ5"
@@ -114,6 +115,31 @@ test("signature rejection and submission rejection keep typed errors", async () 
   await expect(createOffer(runtime, params)).rejects.toMatchObject({ code: "LOW_RESERVE" })
   expect(invalidate).not.toHaveBeenCalled()
 })
+const txFee = (index: number): string =>
+  String(TransactionBuilder.fromXDR(sign.mock.calls[index][0], Networks.TESTNET).fee)
+test("create, update and cancel honour fee options", async () => {
+  await createOffer(runtime, { ...params, fee: "12345" })
+  await updateOffer(runtime, "42", { ...params, fee: "23456" })
+  await cancelOffer(runtime, "42", { fee: "34567" })
+  expect(txFee(0)).toBe("12345")
+  expect(txFee(1)).toBe("23456")
+  expect(txFee(2)).toBe("34567")
+})
+test("feeMultiplier scales the base fee and the default fee behaviour is unchanged", async () => {
+  await createOffer(runtime, { ...params, feeMultiplier: 3 })
+  expect(txFee(0)).toBe(String(100 * 3))
+  await createOffer(runtime, params)
+  expect(txFee(1)).toBe(String(100 * DEFAULT_FEE_MULTIPLIER))
+})
+test("invalid fee options never sign", async () => {
+  await expect(createOffer(runtime, { ...params, fee: "0" })).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+  })
+  await expect(cancelOffer(runtime, "42", { feeMultiplier: 0 })).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+  })
+  expect(sign).not.toHaveBeenCalled()
+})
 test("504 exposes the hash and unsuccessful responses preserve failed status", async () => {
   submit.mockRejectedValueOnce({ response: { status: 504 } })
   await expect(createOffer(runtime, params)).rejects.toMatchObject({
@@ -154,4 +180,24 @@ test("a failed offer change refreshes nothing", async () => {
     () => undefined
   )
   expect(invalidatePrefix).not.toHaveBeenCalled()
+})
+test.each(["0", "0.000", "-1", "1e5", "5.", "1.2.3", "", " 1", "0x10"])(
+  "amount %p is rejected before signing",
+  async amount => {
+    await expect(createOffer(runtime, { ...params, amount })).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+    })
+    expect(sign).not.toHaveBeenCalled()
+  }
+)
+test.each(["1", "0.5", ".5", "1000.0000001"])("amount %p is accepted", async amount => {
+  await createOffer(runtime, { ...params, amount })
+  expect(sign).toHaveBeenCalledTimes(1)
+})
+test("a long hostile amount is rejected without slow backtracking", async () => {
+  const started = Date.now()
+  await expect(
+    createOffer(runtime, { ...params, amount: "0".repeat(50_000) + "x" })
+  ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+  expect(Date.now() - started).toBeLessThan(500)
 })

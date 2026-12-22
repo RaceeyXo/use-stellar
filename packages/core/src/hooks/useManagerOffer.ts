@@ -10,6 +10,7 @@ import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 import type {
   TransactionResult,
   ManageOfferParams,
+  FeeOptions,
   UseManageOfferReturn,
   SubmissionPhase,
 } from "../types"
@@ -44,8 +45,8 @@ export function useManageOffer(): UseManageOfferReturn {
     perform(onPhase => createOfferAction({ ...runtime, onPhase }, params))
   const updateOffer = (offerId: string, params: ManageOfferParams) =>
     perform(onPhase => updateOfferAction({ ...runtime, onPhase }, offerId, params))
-  const cancelOffer = (offerId: string) =>
-    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId))
+  const cancelOffer = (offerId: string, feeOptions?: FeeOptions) =>
+    perform(onPhase => cancelOfferAction({ ...runtime, onPhase }, offerId, feeOptions))
   const reset = () => {
     setError(null)
     setResult(null)

@@ -25,6 +25,7 @@ import {
 import type {
   TransactionResult,
   Asset,
+  FeeOptions,
   ManageOfferParams,
   NetworkConfig,
   StellarNetwork,
@@ -61,10 +62,10 @@ function assetsEqual(a: Asset, b: Asset): boolean {
 // Validate positive numbers without float arithmetic
 function isPositive(val: string | { n: number; d: number }): boolean {
   if (typeof val === "string") {
-    const match = val.match(/^-?([0-9]*\.?[0-9]+)$/)
-    if (!match || val.startsWith("-")) return false
-    const numStr = match[1].replace(".", "")
-    return numStr.split("").some(c => c !== "0")
+    // Unsigned decimal ("5", "5.25", ".5"). Each branch matches a digit run
+    // one way only, so a long input cannot make the match backtrack.
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)) return false
+    return /[1-9]/.test(val)
   }
   return val.n > 0 && val.d > 0
 }
@@ -108,7 +109,7 @@ export async function manageOffer(
     const server = getHorizonServer(networkConfig)
     const account = await server.loadAccount(publicKey)
     const { networkPassphrase } = networkConfig
-    const fee = await resolveFee(asFeeSource(server), {})
+    const fee = await resolveFee(asFeeSource(server), params)
 
     const selling = toSdkAsset(params.selling)
     const buying = toSdkAsset(params.buying)
@@ -194,7 +195,8 @@ export async function updateOffer(
 }
 export async function cancelOffer(
   runtime: ManageOfferRuntime,
-  offerId: string
+  offerId: string,
+  feeOptions: FeeOptions = {}
 ): Promise<TransactionResult> {
   if (!offerId || offerId === "0")
     throw createStellarError("VALIDATION_ERROR", "offerId is required for cancelOffer")
@@ -218,7 +220,7 @@ export async function cancelOffer(
         : { code: offer.buying.asset_code!, issuer: offer.buying.asset_issuer! }
     return await manageOffer(
       runtime,
-      { selling, buying, amount: "0", price: offer.price_r, side: "sell" },
+      { selling, buying, amount: "0", price: offer.price_r, side: "sell", ...feeOptions },
       offerId,
       true
     )

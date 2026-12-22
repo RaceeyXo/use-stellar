@@ -579,30 +579,74 @@ type StellarErrorCode =
   | "WALLET_NOT_CONNECTED"
   | "WALLET_REQUEST_REJECTED"
   | "WRONG_NETWORK"
+  | "WALLET_UNSUPPORTED"
+  | "SIGNING_FAILED"
   | "ACCOUNT_NOT_FOUND"
+  | "NOT_FOUND"
   | "INSUFFICIENT_BALANCE"
   | "NO_TRUSTLINE"
   | "TRANSACTION_FAILED"
+  | "DESTINATION_NOT_FOUND"
+  | "SEQUENCE_MISMATCH"
+  | "TRUSTLINE_LIMIT_EXCEEDED"
+  | "SIMULATION_FAILED"
+  | "RESTORE_PREAMBLE_REQUIRED"
+  | "ASSET_NOT_FOUND"
+  | "FEE_TOO_LOW"
+  | "TX_TIMEOUT"
+  | "TX_EXPIRED"
+  | "LEDGER_OUT_OF_RETENTION"
   | "RATE_LIMITED"
+  | "AUTHORIZATION_REQUIRED"
+  | "PATH_NOT_FOUND"
+  | "OFFER_INVALID"
+  | "ALREADY_EXISTS"
   | "VALIDATION_ERROR"
+  | "INVALID_MEMO"
+  | "MEMO_REQUIRED"
   | "NETWORK_ERROR"
   | "UNKNOWN"
+  | "SEP10_VALIDATION_FAILED"
+  | "ALREADY_FUNDED"
+  | "LOW_RESERVE"
 ```
 
 | Code | Category | Description |
 | --- | --- | --- |
-| `"WALLET_NOT_INSTALLED"` | Wallet | Freighter or other wallet extension is not installed |
+| `"WALLET_NOT_INSTALLED"` | Wallet | Freighter (or the selected wallet) is not installed / not detected |
 | `"WALLET_NOT_CONNECTED"` | Wallet | An action required a connected wallet but none was connected |
-| `"WALLET_REQUEST_REJECTED"` | Wallet | User rejected the wallet request |
-| `"WRONG_NETWORK"` | Wallet | Wallet is connected to a different network than the provider |
-| `"ACCOUNT_NOT_FOUND"` | Horizon | Account or resource does not exist on the ledger (404) |
-| `"INSUFFICIENT_BALANCE"` | Horizon | Source account lacks funds to complete the operation |
-| `"NO_TRUSTLINE"` | Horizon | Destination does not hold a trustline for the asset |
-| `"TRANSACTION_FAILED"` | Horizon | Transaction was submitted but failed on the network |
+| `"WALLET_REQUEST_REJECTED"` | Wallet | The user rejected the request in their wallet |
+| `"WRONG_NETWORK"` | Wallet | The wallet is connected to a different network than the provider |
+| `"WALLET_UNSUPPORTED"` | Wallet | This wallet is not supported by use-stellar |
+| `"SIGNING_FAILED"` | Wallet | The wallet could not sign the transaction |
+| `"ACCOUNT_NOT_FOUND"` | Horizon | The requested account or resource does not exist on the ledger (404) |
+| `"NOT_FOUND"` | Horizon | A resource that is not an account, such as a liquidity pool or an offer, does not exist (404) |
+| `"INSUFFICIENT_BALANCE"` | Horizon | The source account lacks the funds to complete the operation |
+| `"NO_TRUSTLINE"` | Horizon | An account in the transaction (usually the destination) does not hold a trustline for the asset |
+| `"TRANSACTION_FAILED"` | Horizon | The transaction was submitted but failed on the network |
+| `"DESTINATION_NOT_FOUND"` | Horizon | The destination account does not exist on the ledger |
+| `"SEQUENCE_MISMATCH"` | Horizon | The transaction's sequence number did not match the source account's |
+| `"TRUSTLINE_LIMIT_EXCEEDED"` | Horizon | The recipient has reached the maximum trust limit for this asset |
+| `"SIMULATION_FAILED"` | Horizon | The Soroban transaction could not be simulated successfully |
+| `"RESTORE_PREAMBLE_REQUIRED"` | Horizon | Contract state is archived and requires a RestoreFootprint transaction |
+| `"ASSET_NOT_FOUND"` | Horizon | The requested asset could not be found on the ledger |
+| `"FEE_TOO_LOW"` | Horizon | The bid was below what the network accepted for this ledger |
+| `"TX_TIMEOUT"` | Horizon | Horizon timed out while waiting for the transaction to be included in a ledger (504). The transaction may still succeed. Poll with the transaction hash to determine the outcome |
+| `"TX_EXPIRED"` | Horizon | The transaction's time bound passed before it was included in a ledger (`tx_too_late`). It can never succeed; it is safe to sign again |
+| `"LEDGER_OUT_OF_RETENTION"` | Horizon | The requested ledger range predates what the RPC server still retains |
 | `"RATE_LIMITED"` | Horizon | Horizon rate-limited the request (429) |
-| `"VALIDATION_ERROR"` | Validation | Caller-supplied input was invalid |
-| `"NETWORK_ERROR"` | Network | Transport-level failure (offline, DNS, timeout, CORS) |
-| `"UNKNOWN"` | Fallback | Unable to classify the error |
+| `"AUTHORIZATION_REQUIRED"` | Horizon | The issuer has not authorized the account to hold or send the asset (`op_not_authorized`) |
+| `"PATH_NOT_FOUND"` | Horizon | The order book cannot fill the payment within its bounds (`op_too_few_offers`) |
+| `"OFFER_INVALID"` | Horizon | The offer would cross another offer from the same account (`op_cross_self`) |
+| `"ALREADY_EXISTS"` | Horizon | The ledger entry being created already exists (`op_already_exists`) |
+| `"VALIDATION_ERROR"` | Validation | Caller-supplied input was invalid or the environment was unsupported |
+| `"INVALID_MEMO"` | Validation | The supplied memo is invalid for its type (too long, wrong format, etc.) |
+| `"MEMO_REQUIRED"` | Validation | The destination requires a memo (SEP-29) but none was supplied |
+| `"NETWORK_ERROR"` | Network | A transport-level failure (offline, DNS, timeout, CORS, etc.) |
+| `"UNKNOWN"` | Fallback | Anything we could not confidently classify |
+| `"SEP10_VALIDATION_FAILED"` | SEP-10 | The SEP-10 authentication challenge failed validation. It may be malformed or tampered with |
+| `"ALREADY_FUNDED"` | Friendbot | This account is already funded on the test network |
+| `"LOW_RESERVE"` | Horizon | The account lacks the XLM base reserve for another subentry (an offer, trustline, or signer) |
 
 ### `StellarError`
 

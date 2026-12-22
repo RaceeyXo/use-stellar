@@ -7,6 +7,7 @@ let operations: { type: string; params: Record<string, unknown> }[] = []
 let submitResponse: Record<string, unknown> = {}
 let submitError: unknown = null
 let browser = true
+let canSign = true
 
 jest.mock("@stellar/stellar-sdk", () => {
   class MockTransactionBuilder {
@@ -17,7 +18,7 @@ jest.mock("@stellar/stellar-sdk", () => {
       return this
     }
     build() {
-      return { toXDR: () => "unsigned-xdr" }
+      return { toXDR: () => "unsigned-xdr", hash: () => ({ toString: () => "feedface" }) }
     }
     static fromXDR(xdr: string) {
       return { xdr }
@@ -43,6 +44,7 @@ jest.mock("@stellar/stellar-sdk", () => {
 jest.mock("../utils", () => ({
   ...jest.requireActual("../utils"),
   isBrowser: () => browser,
+  canSignTransactions: () => canSign,
   getHorizonServer: () => ({
     fetchBaseFee: async () => 100,
     loadAccount: async () => ({ accountId: () => source }),
@@ -53,13 +55,20 @@ jest.mock("../utils", () => ({
   }),
 }))
 
-jest.mock("../wallets", () => ({
-  ...jest.requireActual("../wallets"),
-  getWalletAdapter: () => ({
-    metadata: { type: "freighter", name: "Freighter", supported: true },
-    signTransaction: async () => "signed-xdr",
-  }),
-}))
+jest.mock("../wallets", () => {
+  const signTransaction = jest.fn(async () => "signed-xdr")
+  return {
+    ...jest.requireActual("../wallets"),
+    getWalletAdapter: () => ({
+      metadata: { type: "freighter", name: "Freighter", supported: true },
+      signTransaction,
+    }),
+    __mockSignTransaction: signTransaction,
+  }
+})
+const { __mockSignTransaction } = jest.requireMock("../wallets") as {
+  __mockSignTransaction: jest.Mock
+}
 
 import {
   depositLiquidity,
@@ -116,6 +125,7 @@ describe("actions/liquidityPool", () => {
     submitResponse = { successful: true, hash: "abc123" }
     submitError = null
     browser = true
+    canSign = true
     onlineManager.setOnline(true)
   })
 
@@ -162,11 +172,42 @@ describe("actions/liquidityPool", () => {
     expect(operations).toHaveLength(1)
   })
 
-  it("refuses to sign outside a browser", async () => {
-    browser = false
+  it("refuses to sign when transactions cannot be signed", async () => {
+    canSign = false
     await expect(withdrawLiquidity(runtime(), withdraw)).rejects.toMatchObject({
       code: "VALIDATION_ERROR",
     })
+    expect(__mockSignTransaction).not.toHaveBeenCalled()
+  })
+
+  it("deposits under the React Native harness even though isBrowser() is false", async () => {
+    browser = false
+    canSign = true
+    await expect(depositLiquidity(runtime(), deposit)).resolves.toMatchObject({
+      status: "success",
+    })
+  })
+
+  it.each([
+    ["deposit", (rt: LiquidityPoolRuntime) => depositLiquidity(rt, deposit)],
+    ["withdraw", (rt: LiquidityPoolRuntime) => withdrawLiquidity(rt, withdraw)],
+  ])(
+    "%s throws WRONG_NETWORK before the wallet opens on a network mismatch",
+    async (_name, run) => {
+      await expect(
+        run(runtime({ wallet: wallet({ walletNetwork: "mainnet" }) }))
+      ).rejects.toMatchObject({ code: "WRONG_NETWORK" })
+      expect(__mockSignTransaction).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    ["deposit", () => depositLiquidity(runtime(), deposit)],
+    ["withdraw", () => withdrawLiquidity(runtime(), withdraw)],
+  ])("%s keeps the transaction hash on a 504", async (_name, run) => {
+    submitError = { response: { status: 504 } }
+    const error = await run().catch(e => e)
+    expect(error).toMatchObject({ code: "TX_TIMEOUT", hash: "feedface" })
   })
 
   it("fails fast offline", async () => {

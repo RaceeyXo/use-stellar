@@ -1,6 +1,7 @@
 import { Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk"
-import { getHorizonServer, isBrowser, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
+import { getHorizonServer, canSignTransactions, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { assertWalletNetwork } from "../runtime/network"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError, toSubmissionError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
@@ -78,17 +79,22 @@ async function submitPoolOperation(
     throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
   }
 
-  if (!isBrowser()) {
+  if (!canSignTransactions()) {
     throw createStellarError(
       "VALIDATION_ERROR",
-      "Transaction signing is only available in the browser. " +
+      "Transaction signing is only available in the browser or React Native. " +
         'Move your component to a "use client" boundary in Next.js / Remix.'
     )
   }
 
+  // Fail before building or signing when the wallet is on another network:
+  // a deposit signed for the wrong network can never be valid.
+  assertWalletNetwork(network, wallet)
+
   // Fail fast offline — a signed transaction is never queued for later.
   if (!onlineManager.isOnline()) throw offlineError()
 
+  let txHash = ""
   try {
     onPhase?.("building")
     const server = getHorizonServer(networkConfig)
@@ -100,6 +106,9 @@ async function submitPoolOperation(
       .addOperation(operation)
       .setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
       .build()
+
+    // Computed before signing so a 504 can still be tracked by hash.
+    txHash = tx.hash().toString("hex")
 
     const adapter = getWalletAdapter(wallet.wallet)
     onPhase?.("signing")
@@ -125,7 +134,11 @@ async function submitPoolOperation(
 
     return { hash: res.hash, status: "success" }
   } catch (err) {
-    throw toStellarError(err) ?? err
+    const error = toStellarError(err)
+    // A 504 leaves the outcome unknown: keep the hash so the caller can poll.
+    if (error?.code === "TX_TIMEOUT" && txHash)
+      throw createStellarError("TX_TIMEOUT", error.message, { raw: err, hash: txHash })
+    throw error ?? err
   }
 }
 
