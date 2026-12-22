@@ -22,6 +22,7 @@ export {
   transactionKey,
   transactionHistoryKey,
   paymentsKey,
+  operationsKey,
   paymentPathsKey,
   assetKey,
   claimableBalanceKey,
@@ -262,6 +263,23 @@ export * from "./queries/transaction"
 export { createAccount } from "./actions/createAccount"
 export type { CreateAccountRuntime } from "./actions/createAccount"
 export type { CreateAccountOptions } from "./types"
+
+export { createClaimableBalance, MAX_CLAIMANTS } from "./actions/createClaimableBalance"
+export type { CreateClaimableBalanceRuntime } from "./actions/createClaimableBalance"
+export type {
+  ClaimCondition,
+  CreateClaimableBalanceClaimant,
+  CreateClaimableBalanceOptions,
+  CreateClaimableBalanceResult,
+} from "./types"
+
+export { accountMerge, getAccountMergeBlockers } from "./actions/accountMerge"
+export type { AccountMergeRuntime, MergeableAccount } from "./actions/accountMerge"
+export type { AccountMergeBlocker, AccountMergeOptions, AccountMergeResult } from "./types"
+
+export { fetchOperationsPage, normalizeOperation } from "./queries/operations"
+export type { FetchOperationsPageParams, OperationsPageResult } from "./queries/operations"
+export type { NormalizedOperation, RawOperationRecord } from "./types"
 
 export { manageOffer, createOffer, updateOffer, cancelOffer } from "./actions/manageOffer"
 export type { ManageOfferRuntime } from "./actions/manageOffer"

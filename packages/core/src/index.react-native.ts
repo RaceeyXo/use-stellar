@@ -93,6 +93,45 @@ export type {
 } from "./types"
 export * from "./hooks/useCreateAccount"
 export type { CreateAccountOptions, UseCreateAccountReturn } from "./types"
+export { useOperations } from "./hooks/useOperations"
+export type {
+  NormalizedOperation,
+  OperationBase,
+  RawOperationRecord,
+  PaymentOperation,
+  CreateAccountOperation,
+  AccountMergeOperation,
+  PathPaymentOperation,
+  ChangeTrustOperation,
+  OfferOperation,
+  SetOptionsOperation,
+  ContractCallOperation,
+  UnknownOperation,
+  UseOperationsOptions,
+  UseOperationsReturn,
+} from "./types"
+export { useAvailableWallets } from "./hooks/useAvailableWallets"
+export type {
+  AvailableWallet,
+  WalletAvailability,
+  UseAvailableWalletsOptions,
+  UseAvailableWalletsReturn,
+} from "./types"
+export { useCreateClaimableBalance } from "./hooks/useCreateClaimableBalance"
+export type {
+  ClaimCondition,
+  CreateClaimableBalanceClaimant,
+  CreateClaimableBalanceOptions,
+  CreateClaimableBalanceResult,
+  UseCreateClaimableBalanceReturn,
+} from "./types"
+export { useAccountMerge } from "./hooks/useAccountMerge"
+export type {
+  AccountMergeBlocker,
+  AccountMergeOptions,
+  AccountMergeResult,
+  UseAccountMergeReturn,
+} from "./types"
 export { useFriendbot } from "./hooks/useFriendBot"
 export type { UseFriendbotReturn } from "./types"
 export { useLiquidityPool } from "./hooks/useLiquidityPool"

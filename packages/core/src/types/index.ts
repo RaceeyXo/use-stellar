@@ -1235,3 +1235,262 @@ export interface UsePathPaymentReturn {
   result: TransactionResult | null
   reset: () => void
 }
+
+// ── Operations ─────────────────────────────────────────────────────────────
+
+/** The raw Horizon operation record, kept on every normalized operation. */
+export interface RawOperationRecord {
+  id: string
+  paging_token: string
+  type: string
+  source_account: string
+  created_at: string
+  transaction_hash: string
+  transaction_successful: boolean
+  [field: string]: unknown
+}
+
+/** Fields every normalized operation carries, whatever its type. */
+export interface OperationBase {
+  id: string
+  pagingToken: string
+  txHash: string
+  /** The account the operation ran as. */
+  sourceAccount: string
+  createdAt: string
+  /** `false` when the transaction holding the operation failed. */
+  successful: boolean
+  /** The record exactly as Horizon returned it. */
+  raw: RawOperationRecord
+}
+
+export interface PaymentOperation extends OperationBase {
+  type: "payment"
+  from: string
+  to: string
+  amount: string
+  asset: Asset
+}
+
+export interface CreateAccountOperation extends OperationBase {
+  type: "create_account"
+  funder: string
+  account: string
+  startingBalance: string
+}
+
+export interface AccountMergeOperation extends OperationBase {
+  type: "account_merge"
+  /** The account that received the remaining XLM. */
+  into: string
+}
+
+export interface PathPaymentOperation extends OperationBase {
+  type: "path_payment_strict_receive" | "path_payment_strict_send"
+  from: string
+  to: string
+  /** Amount the destination received. */
+  amount: string
+  /** Asset the destination received. */
+  asset: Asset
+  /** Amount the sender spent. */
+  sourceAmount: string
+  /** Asset the sender spent. */
+  sourceAsset: Asset
+}
+
+export interface ChangeTrustOperation extends OperationBase {
+  type: "change_trust"
+  trustor: string
+  /** The trusted asset, or `"liquidity_pool_shares"` for a pool share trustline. */
+  asset: Asset
+  /** Set for a pool share trustline. */
+  liquidityPoolId?: string
+  limit: string
+  /** `true` when the limit is zero, which removes the trustline. */
+  removed: boolean
+}
+
+export interface OfferOperation extends OperationBase {
+  type: "manage_sell_offer" | "manage_buy_offer" | "create_passive_sell_offer"
+  offerId: string
+  amount: string
+  price: string
+  selling: Asset
+  buying: Asset
+}
+
+export interface SetOptionsOperation extends OperationBase {
+  type: "set_options"
+  homeDomain?: string
+  masterKeyWeight?: number
+  thresholds?: { low?: number; medium?: number; high?: number }
+  /** A signer added, changed or removed (weight 0). */
+  signer?: { key: string; weight: number }
+  setFlags: string[]
+  clearFlags: string[]
+}
+
+export interface ContractCallOperation extends OperationBase {
+  type: "invoke_host_function"
+  /** The host function Horizon reports, such as an invoke or a deploy. */
+  function: string
+  /** The contract called, when Horizon reports one. */
+  contractId: string | null
+  /** Call arguments as Horizon returns them: base64 XDR values with their type. */
+  parameters: { type: string; value: string }[]
+  /** Asset movements the call caused, as Horizon returns them. */
+  balanceChanges: unknown[]
+}
+
+/** Any operation type this library does not normalize yet. Read `raw` for its fields. */
+export interface UnknownOperation extends OperationBase {
+  type: "unknown"
+  /** The Horizon operation type, such as `"bump_sequence"`. */
+  rawType: string
+}
+
+/** An account's activity, one entry per operation, discriminated by `type`. */
+export type NormalizedOperation =
+  | PaymentOperation
+  | CreateAccountOperation
+  | AccountMergeOperation
+  | PathPaymentOperation
+  | ChangeTrustOperation
+  | OfferOperation
+  | SetOptionsOperation
+  | ContractCallOperation
+  | UnknownOperation
+
+export interface UseOperationsOptions {
+  /** Account whose operations to list. Defaults to the connected wallet. */
+  address?: string | null
+  /** List the operations of one transaction instead. Wins over `address`. */
+  transactionHash?: string | null
+  limit?: number
+  order?: "asc" | "desc"
+  cursor?: string
+  /**
+   * Maximum number of automatic retries on retriable failures (429, 5xx,
+   * network errors). Default: 3. Set to 0 to disable.
+   */
+  maxRetries?: number
+}
+
+export interface UseOperationsReturn {
+  operations: NormalizedOperation[]
+  loading: boolean
+  error: StellarError | null
+  /** `true` when `error` is set but `operations` still holds an earlier page. */
+  isStale: boolean
+  refetch: () => void
+  fetchNext: () => Promise<void>
+  fetchPrev: () => Promise<void>
+  hasNext: boolean
+  hasPrev: boolean
+}
+
+// ── Claimable balances (write) ─────────────────────────────────────────────
+
+/**
+ * When a claimant may claim the balance.
+ *
+ * - `unconditional`: at any time.
+ * - `before`: until this date. It must be in the future.
+ * - `after`: from this date on.
+ */
+export type ClaimCondition =
+  | { type: "unconditional" }
+  | { type: "before"; date: Date | string }
+  | { type: "after"; date: Date | string }
+
+export interface CreateClaimableBalanceClaimant {
+  /** A `G...` account. It does not have to exist yet. */
+  destination: string
+  /** Defaults to `{ type: "unconditional" }`. */
+  condition?: ClaimCondition
+}
+
+export interface CreateClaimableBalanceOptions extends FeeOptions {
+  asset: Asset
+  amount: string
+  /** One to ten claimants. */
+  claimants: CreateClaimableBalanceClaimant[]
+}
+
+export interface CreateClaimableBalanceResult extends TransactionResult {
+  /** The new balance's ID, as Horizon reports it. Pass it to `useClaimableBalance`. */
+  balanceId: string
+}
+
+export interface UseCreateClaimableBalanceReturn {
+  createClaimableBalance: (
+    options: CreateClaimableBalanceOptions
+  ) => Promise<CreateClaimableBalanceResult>
+  loading: boolean
+  error: StellarError | null
+  result: CreateClaimableBalanceResult | TransactionResult | null
+  phase: SubmissionPhase
+  reset: () => void
+}
+
+// ── Account merge ──────────────────────────────────────────────────────────
+
+/** Something on the account that has to go before it can be merged. */
+export type AccountMergeBlocker =
+  | { kind: "trustline"; asset: Asset; liquidityPoolId?: string; balance: string }
+  | { kind: "offers"; count: number }
+  | { kind: "data_entry"; name: string }
+  | { kind: "signer"; key: string }
+  | { kind: "sponsoring"; count: number }
+
+export interface AccountMergeOptions extends FeeOptions {
+  /** The existing account that receives the remaining XLM. */
+  destination: string
+}
+
+export interface AccountMergeResult extends TransactionResult {
+  /**
+   * The account that was closed, on success. The wallet is still connected to
+   * this address, but it no longer exists on the ledger.
+   */
+  closedAccount: string | null
+}
+
+export interface UseAccountMergeReturn {
+  merge: (options: AccountMergeOptions) => Promise<AccountMergeResult>
+  loading: boolean
+  error: StellarError | null
+  result: AccountMergeResult | TransactionResult | null
+  /**
+   * The connected account the last merge closed, or `null`. When it is set,
+   * tell the user and offer to disconnect: the wallet stays connected.
+   */
+  closedAccount: string | null
+  phase: SubmissionPhase
+  reset: () => void
+}
+
+// ── Wallet picker ──────────────────────────────────────────────────────────
+
+export type WalletAvailability = "checking" | "available" | "unavailable"
+
+export interface AvailableWallet {
+  type: WalletType
+  name: string
+  status: WalletAvailability
+}
+
+export interface UseAvailableWalletsOptions {
+  /** Milliseconds each wallet has to answer before it counts as unavailable. Default 3000. */
+  timeout?: number
+}
+
+export interface UseAvailableWalletsReturn {
+  /** Every wallet for this platform, in registration order. Empty on the server. */
+  wallets: AvailableWallet[]
+  /** `true` while any wallet is still being checked. */
+  checking: boolean
+  /** Checks every wallet again. */
+  refresh: () => void
+}
