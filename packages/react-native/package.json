@@ -124,7 +124,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@testing-library/react-native": "^12.4.0",
     "@types/jest": "^29.5.0",
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^18.2.0",
     "@types/react-test-renderer": "^18.3.0",
     "jest": "^29.0.0",
