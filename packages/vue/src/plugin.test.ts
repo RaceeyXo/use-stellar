@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 
-import { createApp, createSSRApp, effectScope, h, nextTick, watchEffect } from "vue"
+import { createApp, effectScope, h, nextTick, watchEffect } from "vue"
 import {
   getWalletAdapter,
   readWalletSession,
@@ -161,17 +161,7 @@ test("a saved session for another chain is remembered without reconnecting", asy
     connecting: false,
   })
 })
-test("SSR plugin installation and direct restoration never touch storage or wallets", async () => {
-  Reflect.deleteProperty(globalThis, "window")
-  const app = createSSRApp({})
-  app.use(createStellarPlugin({ network: "testnet", autoConnect: true }))
-  const value = app.runWithContext(useStellarRuntime)
-  runtimes.push(value)
-  await restoreWalletSession(value)
-  expect(read).not.toHaveBeenCalled()
-  expect(getAdapter).not.toHaveBeenCalled()
-  expect(value.wallet.connecting).toBe(false)
-})
+// The SSR case (no window at all) lives in plugin.ssr.test.ts.
 test("an explicit server installation stays inert even if window exists", async () => {
   const provide = jest.fn()
   await installStellarRuntime({ provide }, { autoConnect: true }, false)

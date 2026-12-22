@@ -121,6 +121,7 @@ writeFileSync(
   join(outDir, "shims.d.ts"),
   [
     'declare module "*.vue" { const component: any; export default component }',
+    'declare module "*.css" {}',
     ...["expo-uuid", "vitest", "better-sqlite3"].map(name => `declare module "${name}"`),
   ].join("\n") + "\n"
 )
@@ -141,10 +142,15 @@ writeFileSync(
         esModuleInterop: true,
         skipLibCheck: true,
         noEmit: true,
-        baseUrl: root,
         typeRoots: [pkg("core/node_modules/@types")],
         types: ["jest", "node"],
-        paths: modulePaths,
+        // No baseUrl (deprecated in TypeScript 6): absolute paths instead.
+        paths: Object.fromEntries(
+          Object.entries(modulePaths).map(([name, targets]) => [
+            name,
+            targets.map(target => join(root, target)),
+          ])
+        ),
       },
       include: ["./**/*.ts", "./**/*.tsx"],
     },
