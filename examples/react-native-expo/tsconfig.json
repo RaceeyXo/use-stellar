@@ -11,6 +11,7 @@
     "types": [],
     "paths": {
       "@use-stellar/react-native": ["../../packages/react-native/src/index.ts"],
+      "@use-stellar/react-native/polyfills": ["../../packages/react-native/src/polyfills.ts"],
       "use-stellar": ["../../packages/core/src/index.ts"],
       "@stellar/stellar-sdk": ["../../packages/core/node_modules/@stellar/stellar-sdk"]
     }
