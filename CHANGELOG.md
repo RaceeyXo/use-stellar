@@ -7,6 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **`@use-stellar/vue` (breaking).** `StellarRuntime.wallet` is now a reactive,
+  frozen snapshot typed `Readonly<WalletState>`: templates and `computed`s that
+  read it update on connect and disconnect. Change it only through `setWallet`,
+  which now returns the stored snapshot and takes `{ preserveWatchAddress }`.
+  `setWalletAddress` selects a watch address without changing the signer.
 - **`@stellar/stellar-sdk` upgraded from 12.3 to 15.1** in `use-stellar` and
   `@use-stellar/vue`, adding Protocol 23–26 XDR support. Each package resolves
   to a single SDK version. The hook API is unchanged, with one fix:
@@ -34,6 +39,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `docs/guides/payment-links.md`.
 - Demo pages for Friendbot, account creation, trustlines, the order book,
   offers and swaps.
+- **`@use-stellar/vue`: `useAccount` and `useFederationLookup`.** They use the
+  same query keys and core fetchers as the React hooks, so `useAccount` and
+  `useBalance` on one address share a request. Federation lookup has no
+  wallet-address default, as in React.
 
 - **LOBSTR wallet.** `connect("lobstr")` now connects through WalletConnect
   instead of failing with `WALLET_UNSUPPORTED`. Configure it once with

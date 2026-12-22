@@ -25,7 +25,7 @@ jest.mock("../../../core/src/context/StellarProvider", () => ({
   useStellarContext: () => mockReactContext.current,
 }))
 
-import { Horizon, rpc, SorobanDataBuilder, xdr } from "@stellar/stellar-sdk"
+import { Federation, Horizon, rpc, SorobanDataBuilder, xdr } from "@stellar/stellar-sdk"
 import {
   NETWORK_CONFIGS,
   QueryStore,
@@ -418,6 +418,8 @@ async function observeVue(row: ParityRow): Promise<Observation> {
 }
 
 describe("React and Vue parity for every composable pair (#502)", () => {
+  const resolveFederation = jest.spyOn(Federation.Server, "resolve")
+
   beforeAll(() => {
     registerWalletAdapter(
       {
@@ -438,7 +440,13 @@ describe("React and Vue parity for every composable pair (#502)", () => {
   beforeEach(() => {
     MockHorizonServer.mockImplementation(() => fakeHorizonServer())
     MockRpcServer.mockImplementation(() => fakeRpcServer())
+    resolveFederation.mockImplementation(address => {
+      requests.push(`federation.resolve(${fmt([address])})`)
+      return respond("resolveFederation") as ReturnType<typeof Federation.Server.resolve>
+    })
   })
+
+  afterAll(() => resolveFederation.mockRestore())
 
   test("every exported Vue composable has a parity row", () => {
     expect(missingParityRows(vueExports as unknown as Record<string, unknown>)).toEqual([])
@@ -464,7 +472,11 @@ describe("React and Vue parity for every composable pair (#502)", () => {
   describe.each(PARITY_TABLE.map(row => [`${row.vue} ↔ React ${row.react}`, row] as const))(
     "%s",
     (_label, row) => {
-      test.each(SCENARIOS.map(scenario => [scenario.name, scenario] as const))(
+      const scenarios = SCENARIOS.filter(
+        scenario =>
+          scenario.status === null || row.errorStatuses?.includes(scenario.status) !== false
+      )
+      test.each(scenarios.map(scenario => [scenario.name, scenario] as const))(
         "%s: same requests, query key, data and error code",
         async (_name, scenario) => {
           active = { scenario, responses: row.mockResponses }
