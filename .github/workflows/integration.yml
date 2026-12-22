@@ -1,13 +1,21 @@
 name: Integration Tests (Testnet)
 
-# Manual-only by design: these tests fund real testnet accounts through
-# Friendbot and talk to public Horizon, so they are rate-limited and slower than
-# the unit suite. Run them before a release, or when changing anything that
-# touches Horizon's response shapes.
+# These tests fund real testnet accounts through Friendbot and talk to public
+# Horizon, so they are rate-limited and slower than the unit suite. They run
+# nightly and can also be started by hand (Actions → Integration Tests → Run
+# workflow) before a release, or when changing anything that touches Horizon's
+# response shapes.
 on:
   schedule:
     - cron: '0 0 * * *' # Nightly run at midnight UTC
   workflow_dispatch: # Allows manual triggering from the GitHub Actions UI
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   integration-tests:

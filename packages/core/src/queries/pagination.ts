@@ -39,6 +39,35 @@ export function splitOverfetchedPage<T>(
   }
 }
 
+/**
+ * Horizon builds `prev` by inverting the sort order. Reverse the records back
+ * to the requested order and swap `next`/`prev` so paging continues in the
+ * original direction.
+ */
+export function restorePrevPage<T>(page: HorizonPage<T>): HorizonPage<T> {
+  return {
+    records: [...page.records].reverse(),
+    next: async () => restorePrevPage(await page.prev()),
+    prev: async () => restorePrevPage(await page.next()),
+  }
+}
+
+/**
+ * After `restorePrevPage`, an over-fetched extra record sits at the start of
+ * the reversed list. Drop it from that end and report whether another earlier
+ * page exists.
+ */
+export function splitPrevOverfetchedPage<T>(
+  records: T[],
+  limit: number
+): { records: T[]; hasPrev: boolean } {
+  const hasPrev = records.length > limit
+  return {
+    records: hasPrev ? records.slice(records.length - limit) : records,
+    hasPrev,
+  }
+}
+
 type Order = "asc" | "desc"
 
 const flipOrder = (order: Order): Order => (order === "asc" ? "desc" : "asc")

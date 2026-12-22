@@ -1,4 +1,10 @@
-import { keepHiddenRecord, splitOverfetchedPage, type HorizonPage } from "./pagination"
+import {
+  keepHiddenRecord,
+  restorePrevPage,
+  splitOverfetchedPage,
+  splitPrevOverfetchedPage,
+  type HorizonPage,
+} from "./pagination"
 
 type Rec = { paging_token: string }
 
@@ -67,3 +73,37 @@ describe("keepHiddenRecord", () => {
     expect(back.records.map(r => r.paging_token)).toEqual(["2", "1"])
   })
 })
+
+describe("restorePrevPage", () => {
+  async function pageTokens(page: HorizonPage<Rec>, limit: number) {
+    return splitOverfetchedPage(page.records, limit, false).records.map(r => r.paging_token)
+  }
+
+  it.each(["asc", "desc"] as const)(
+    "page 1, next, prev shows page 1 again in %s order",
+    async order => {
+      const request = fakeHorizon(6)
+      const first = await request(order, 3)
+      const shownFirst = await pageTokens(first, 2)
+      const second = await first.next()
+      const restored = restorePrevPage(await second.prev())
+      const shownBack = splitPrevOverfetchedPage(restored.records, 2).records.map(r => r.paging_token)
+      expect(shownBack).toEqual(shownFirst)
+    }
+  )
+
+  it.each(["asc", "desc"] as const)(
+    "page 1, next, prev, next shows page 2 again in %s order",
+    async order => {
+      const request = fakeHorizon(6)
+      const first = await request(order, 3)
+      const second = await first.next()
+      const shownSecond = splitOverfetchedPage(second.records, 2, true).records.map(r => r.paging_token)
+      const restored = restorePrevPage(await second.prev())
+      const again = await restored.next()
+      const shownAgain = splitOverfetchedPage(again.records, 2, true).records.map(r => r.paging_token)
+      expect(shownAgain).toEqual(shownSecond)
+    }
+  )
+})
+
