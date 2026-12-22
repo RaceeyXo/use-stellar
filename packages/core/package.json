@@ -117,7 +117,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@albedo-link/intent": "^0.13.0",
     "@stellar/freighter-api": "6.0.2",
-    "@size-limit/esbuild": "12.1.0",
+    "@size-limit/esbuild": "14.3.0",
     "@size-limit/esbuild-why": "12.1.0",
     "@size-limit/preset-small-lib": "^12.1.0",
     "@testing-library/jest-dom": "^6.0.0",
