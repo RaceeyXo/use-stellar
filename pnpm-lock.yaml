@@ -61,11 +61,11 @@ importers:
         specifier: ^0.18.6
         version: 0.18.6
       '@size-limit/esbuild':
-        specifier: 14.3.0
-        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 12.1.0
+        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/esbuild-why':
-        specifier: 14.3.0
-        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 12.1.0
+        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/preset-small-lib':
         specifier: ^12.1.0
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
@@ -313,8 +313,8 @@ importers:
   packages/svelte:
     devDependencies:
       '@size-limit/esbuild':
-        specifier: 14.3.0
-        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 12.1.0
+        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/preset-small-lib':
         specifier: ^12.1.0
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
@@ -356,11 +356,11 @@ importers:
         specifier: 4.7.1
         version: 4.7.1
       '@size-limit/esbuild':
-        specifier: 14.3.0
-        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 12.1.0
+        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/esbuild-why':
-        specifier: 14.3.0
-        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 12.1.0
+        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/preset-small-lib':
         specifier: ^12.1.0
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
@@ -3013,23 +3013,17 @@ packages:
   '@sinonjs/fake-timers@15.5.0':
     resolution: {integrity: sha512-i7HpIYIsUmdSTQbtBjs2b3VqMgDsVDWfzVPV3MuUrXVqJNZmzFB8YJeM9SPms2bGg5zg7HvKH31sPS1WoLLRFg==}
 
-  '@size-limit/esbuild-why@14.3.0':
-    resolution: {integrity: sha512-U5QLaYw8N/kaaeIDSdcJtIebSSpazgabNo7T1L6oJCFsmgCsI895RhXhv7HuOWttr/fUCRREgSOSzxo8QrNnTg==}
-    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+  '@size-limit/esbuild-why@12.1.0':
+    resolution: {integrity: sha512-i+02KVvRjlBdQ0Z8/KlHiTnbNzb+VzvDT+uRLjUiPWTl5FeV8Pfy07ZC4VTtBlMwOrFG5TnpvwSutp35oCTILQ==}
+    engines: {node: ^20.0.0 || ^22.0.0 || >=24.0.0}
     peerDependencies:
-      size-limit: 14.3.0
+      size-limit: 12.1.0
 
   '@size-limit/esbuild@12.1.0':
     resolution: {integrity: sha512-Um6MVrX+05kIxI4+zk0ZByG9dA/Th1f+sfGc571D95BnCPc90/pl2+2OdsQuOyoWEbeAMqfcTKo0v07i+E65Vw==}
     engines: {node: ^20.0.0 || ^22.0.0 || >=24.0.0}
     peerDependencies:
       size-limit: 12.1.0
-
-  '@size-limit/esbuild@14.3.0':
-    resolution: {integrity: sha512-0HvGvD5vw2j/lZ7u+koacP5UpveaFVirc8Gm0GJRfICDd+4xEpZX3ManDSnFzwlk7qe0JtJjE8d5jp5t8sUlEQ==}
-    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
-    peerDependencies:
-      size-limit: 14.3.0
 
   '@size-limit/file@12.1.0':
     resolution: {integrity: sha512-eGwDcIufnNnvJRzv3liDOn6MAOGgmOTUdpeGQ2KuRTlgIgO54AJH1ilvktlJc6PIjNfwpYY0dOGyap1QgM1swQ==}
@@ -11208,7 +11202,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-minify-terser: 0.87.1
@@ -12803,7 +12797,7 @@ snapshots:
     dependencies:
       '@sinonjs/commons': 3.0.1
 
-  '@size-limit/esbuild-why@14.3.0(size-limit@12.1.0(jiti@2.7.0))':
+  '@size-limit/esbuild-why@12.1.0(size-limit@12.1.0(jiti@2.7.0))':
     dependencies:
       esbuild-visualizer: 0.7.0
       open: 11.0.4
@@ -12813,11 +12807,6 @@ snapshots:
     dependencies:
       esbuild: 0.28.2
       nanoid: 5.1.16
-      size-limit: 12.1.0(jiti@2.7.0)
-
-  '@size-limit/esbuild@14.3.0(size-limit@12.1.0(jiti@2.7.0))':
-    dependencies:
-      esbuild: 0.28.2
       size-limit: 12.1.0(jiti@2.7.0)
 
   '@size-limit/file@12.1.0(size-limit@12.1.0(jiti@2.7.0))':
@@ -18445,20 +18434,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  metro-config@0.87.1(bufferutil@4.2.0):
-    dependencies:
-      connect: 3.7.0
-      flow-enums-runtime: 0.0.6
-      jest-validate: 29.7.0
-      metro: 0.87.1(bufferutil@4.2.0)
-      metro-cache: 0.87.1
-      metro-core: 0.87.1
-      metro-runtime: 0.87.1
-    transitivePeerDependencies:
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-
   metro-config@0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0):
     dependencies:
       connect: 3.7.0
@@ -18855,7 +18830,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-resolver: 0.87.1

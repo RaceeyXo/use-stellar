@@ -51,6 +51,12 @@ updates:
       # would type-check APIs that Node 20 does not have.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # size-limit 14 and its plugins need Node 22. Keep the family
+      # together on a version that runs on Node 20.
+      - dependency-name: "size-limit"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@size-limit/*"
+        update-types: ["version-update:semver-major"]
     # @stellar/* and wallet packages match no group, so each update gets its
     # own pull request and a real review.
 
