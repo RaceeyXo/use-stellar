@@ -41,10 +41,15 @@ export function useLiquidityPoolActions() {
       setResult(outcome)
       return outcome
     } catch (err) {
+      const stellarError = toStellarError(err)
       if (isLiquidityPoolSubmissionFailure(err)) {
         setResult({ hash: (err as StellarError).hash ?? "", status: "failed" })
+      } else if (stellarError?.code === "TX_TIMEOUT" && stellarError.hash) {
+        // A 504: the outcome is unknown, so record the hash to poll with
+        // useTransaction, as the other write hooks do.
+        setResult({ hash: stellarError.hash, status: "pending" })
       }
-      setError(toStellarError(err))
+      setError(stellarError)
       return null
     } finally {
       setLoading(false)

@@ -169,6 +169,7 @@ describe("useLiquidityPoolActions", () => {
     ).resolves.toBeNull()
     expect(state.error.value?.code).toBe("TX_TIMEOUT")
     expect(state.error.value?.hash).toBe("timeout-hash")
+    expect(state.result.value).toEqual({ hash: "timeout-hash", status: "pending" })
   })
 
   test("a stale call cannot overwrite a newer one", async () => {

@@ -191,12 +191,15 @@ describe("actions/liquidityPool", () => {
   it.each([
     ["deposit", (rt: LiquidityPoolRuntime) => depositLiquidity(rt, deposit)],
     ["withdraw", (rt: LiquidityPoolRuntime) => withdrawLiquidity(rt, withdraw)],
-  ])("%s throws WRONG_NETWORK before the wallet opens on a network mismatch", async (_name, run) => {
-    await expect(
-      run(runtime({ wallet: wallet({ walletNetwork: "mainnet" }) }))
-    ).rejects.toMatchObject({ code: "WRONG_NETWORK" })
-    expect(__mockSignTransaction).not.toHaveBeenCalled()
-  })
+  ])(
+    "%s throws WRONG_NETWORK before the wallet opens on a network mismatch",
+    async (_name, run) => {
+      await expect(
+        run(runtime({ wallet: wallet({ walletNetwork: "mainnet" }) }))
+      ).rejects.toMatchObject({ code: "WRONG_NETWORK" })
+      expect(__mockSignTransaction).not.toHaveBeenCalled()
+    }
+  )
 
   it.each([
     ["deposit", () => depositLiquidity(runtime(), deposit)],

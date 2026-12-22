@@ -1,6 +1,7 @@
 import { Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk"
 import { getHorizonServer, canSignTransactions, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { assertWalletNetwork } from "../runtime/network"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError, toSubmissionError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
@@ -88,13 +89,7 @@ async function submitPoolOperation(
 
   // Fail before building or signing when the wallet is on another network:
   // a deposit signed for the wrong network can never be valid.
-  if (wallet.walletNetwork && wallet.walletNetwork !== network) {
-    throw createStellarError(
-      "WRONG_NETWORK",
-      `Network mismatch: provider is on ${network} but the wallet is on ${wallet.walletNetwork}. ` +
-        `Switch your wallet to ${network} or call refreshWalletNetwork() to update.`
-    )
-  }
+  assertWalletNetwork(network, wallet)
 
   // Fail fast offline — a signed transaction is never queued for later.
   if (!onlineManager.isOnline()) throw offlineError()
