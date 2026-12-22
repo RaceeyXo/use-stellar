@@ -1,4 +1,4 @@
-import { SorobanRpc } from "@stellar/stellar-sdk"
+import { rpc } from "@stellar/stellar-sdk"
 import { useContractEvents } from "../index"
 import { getAppState, setAppState, renderHookWithStellar, waitFor } from "../test-utils"
 import { assertNoDomGlobals } from "../test-utils/platform"
@@ -25,7 +25,7 @@ describe("useContractEvents on React Native", () => {
         },
       ],
     })
-    ;(SorobanRpc.Server as jest.Mock).mockImplementation(() => ({
+    ;(rpc.Server as jest.Mock).mockImplementation(() => ({
       getEvents,
       getLatestLedger,
     }))

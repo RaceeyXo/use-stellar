@@ -9,7 +9,7 @@ interface Props {
 
 export function DemoCard({ hook, description, code, children }: Props) {
   return (
-    <main style={{ maxWidth: 680, margin: "0 auto", padding: "48px 24px" }}>
+    <main style={{ maxWidth: 680, margin: "0 auto", padding: "48px 16px" }}>
       <Link href="/" style={{ fontSize: 13, color: "#666", textDecoration: "none" }}>
         ← All hooks
       </Link>
@@ -30,7 +30,13 @@ export function DemoCard({ hook, description, code, children }: Props) {
         {description}
       </p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+          gap: 16,
+        }}
+      >
         {/* Code */}
         <div>
           <p

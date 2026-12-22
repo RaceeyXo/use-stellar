@@ -2,7 +2,7 @@ import {
   Horizon,
   Networks,
   SorobanDataBuilder,
-  SorobanRpc,
+  rpc,
   TESTNET_ADDRESS_A,
   TransactionBuilder,
   createMockSorobanServer,
@@ -26,7 +26,7 @@ const BIG_I128 = 2n ** 100n + 12345n
 /** Just past Number.MAX_SAFE_INTEGER (2^53 - 1), where a Number cast first loses digits. */
 const JUST_ABOVE_2_53 = 2n ** 53n + 1n
 
-const rpcStatus = SorobanRpc.Api.GetTransactionStatus
+const rpcStatus = rpc.Api.GetTransactionStatus
 
 /**
  * KNOWN BUG, tracked separately (see the PR description): `useSorobanWrite` guards
@@ -124,7 +124,7 @@ describe("useSorobanWrite on React Native", () => {
 
   beforeEach(() => {
     server = createMockSorobanServer()
-    ;(SorobanRpc.Server as jest.Mock).mockImplementation(() => server)
+    ;(rpc.Server as jest.Mock).mockImplementation(() => server)
     ;(Horizon.Server as jest.Mock).mockImplementation(() => mockHorizonServer)
     mockHorizonServer.loadAccount.mockResolvedValue(mockAccountData)
 

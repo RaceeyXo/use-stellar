@@ -94,7 +94,7 @@ jest.mock("@stellar/stellar-sdk", () => {
     TransactionBuilder: MockTransactionBuilder,
     BASE_FEE: "100",
     scValToNative: (value: { value: unknown }) => value.value,
-    SorobanRpc: {
+    rpc: {
       Server: MockServer,
       Api: {
         isSimulationError: (r: unknown) =>

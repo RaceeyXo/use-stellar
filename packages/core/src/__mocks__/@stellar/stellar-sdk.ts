@@ -3,7 +3,7 @@
  * ─────────────────────────────────────────
  * Strategy: re-export every pure, deterministic SDK export unchanged so that
  * tests assert against Stellar's real encoding rules.  Only the network
- * boundary — Horizon.Server and SorobanRpc.Server — is replaced with
+ * boundary — Horizon.Server and rpc.Server — is replaced with
  * controllable jest.fn() doubles.
  *
  * Why not mock TransactionBuilder / Asset / Operation / etc.?
@@ -67,6 +67,7 @@ export const TimeoutInfinite = actual.TimeoutInfinite
 export const SorobanDataBuilder = actual.SorobanDataBuilder
 export const authorizeEntry = actual.authorizeEntry
 export const authorizeInvocation = actual.authorizeInvocation
+export const StellarToml = actual.StellarToml
 
 // ── Known testnet addresses (never mainnet) ────────────────────────────────────
 /**
@@ -362,7 +363,7 @@ export function createMockHorizonServer(
   return server
 }
 
-// ── SorobanRpc.Server factory ─────────────────────────────────────────────────
+// ── rpc.Server factory ─────────────────────────────────────────────────
 export interface MockSorobanServerOverrides {
   simulateTransaction?: jest.Mock
   sendTransaction?: jest.Mock
@@ -378,7 +379,7 @@ export interface MockSorobanServerInstance {
 }
 
 /**
- * Creates a fresh SorobanRpc.Server mock.  Same factory pattern —
+ * Creates a fresh rpc.Server mock.  Same factory pattern —
  * each call returns a new object with independent jest.fn() instances.
  *
  * @example
@@ -452,28 +453,15 @@ export const Horizon = {
   HorizonApi: actual.Horizon?.HorizonApi ?? {},
 }
 
-// ── SorobanRpc namespace (mocked boundary) ─────────────────────────────────────
+// ── rpc namespace (mocked boundary) ────────────────────────────────────────────
+// SDK 13 removed the old `SorobanRpc` alias; `rpc` is the only name now.
 const _sorobanServerSingleton = createMockSorobanServer()
 
-export const SorobanRpc = {
-  ...(actual.SorobanRpc ?? {}),
+export const rpc = {
+  ...actual.rpc,
   Server: jest.fn().mockImplementation(() => _sorobanServerSingleton),
-  Api: actual.SorobanRpc?.Api ?? {
-    isSimulationError: (r: unknown) =>
-      typeof r === "object" && r !== null && "error" in r && !("result" in r),
-    isSimulationSuccess: (r: unknown) =>
-      typeof r === "object" && r !== null && "result" in r && !("error" in r),
-    isSimulationRestore: (r: unknown) =>
-      typeof r === "object" && r !== null && "restorePreamble" in r,
-  },
+  Api: actual.rpc.Api,
 }
-
-/**
- * `rpc` is the SDK's newer name for the same namespace. Code and tests use both,
- * so the mock exposes both — pointing at the same object, or a test spying on
- * `rpc.Api` would not affect what the hook reads through `SorobanRpc.Api`.
- */
-export const rpc = SorobanRpc
 
 // ── Keypair ────────────────────────────────────────────────────────────────────
 /**
@@ -510,7 +498,7 @@ export default {
   nativeToScVal,
   Address,
   Horizon,
-  SorobanRpc,
+  rpc,
   Keypair,
   // Fixtures
   TESTNET_ADDRESS_A,

@@ -156,6 +156,25 @@ export {
 // ── Utilities ──────────────────────────────────────────────────────────────
 export { DEFAULT_FEE_MULTIPLIER } from "./utils/fees"
 export {
+  SEP7_MAX_MESSAGE_LENGTH,
+  SEP7_SCHEME,
+  createPaymentUri,
+  createTransactionUri,
+  parseStellarUri,
+  signStellarUri,
+  verifyStellarUriOrigin,
+  verifyStellarUriSignature,
+} from "./utils/sep7"
+export type {
+  ParsedPaymentUri,
+  ParsedStellarUri,
+  ParsedTransactionUri,
+  PaymentUriOptions,
+  Sep7Memo,
+  TransactionUriOptions,
+  VerifyStellarUriOriginOptions,
+} from "./utils/sep7"
+export {
   isBrowser,
   isValidAssetCode,
   isValidStellarAddress,

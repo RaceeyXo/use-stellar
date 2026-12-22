@@ -48,6 +48,33 @@ describe("queries/asset", () => {
     expect(res.supply).toBe("1000")
   })
 
+  it("adds up supply and holders from the fields current Horizon returns", async () => {
+    MOCK_CALL.mockResolvedValueOnce({
+      records: [
+        {
+          asset_code: "USDC",
+          asset_issuer: "G123",
+          accounts: { authorized: 7, authorized_to_maintain_liabilities: 2, unauthorized: 1 },
+          balances: {
+            authorized: "100.5000000",
+            authorized_to_maintain_liabilities: "0.0000001",
+            unauthorized: "2",
+          },
+          claimable_balances_amount: "10.0000000",
+          liquidity_pools_amount: "0.4999999",
+          contracts_amount: "1.0000000",
+          flags: { auth_required: true, auth_revocable: false, auth_immutable: false },
+        },
+      ],
+    })
+
+    const res = await fetchAsset(mockConfig, { code: "USDC", issuer: "G123" })
+    // Exact decimal arithmetic: no floating-point drift.
+    expect(res.supply).toBe("114.0000000")
+    expect(res.numAccounts).toBe(10)
+    expect(res.flags.authRequired).toBe(true)
+  })
+
   it("throws ASSET_NOT_FOUND if empty records", async () => {
     MOCK_CALL.mockResolvedValueOnce({ records: [] })
     const promise = fetchAsset(mockConfig, { code: "USDC", issuer: "G123" })

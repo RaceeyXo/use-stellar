@@ -1,4 +1,4 @@
-import { SorobanRpc, xdr } from "@stellar/stellar-sdk"
+import { rpc, xdr } from "@stellar/stellar-sdk"
 import { useSorobanContract } from "../index"
 import { renderHookWithStellar, waitFor } from "../test-utils"
 import { assertNoDomGlobals } from "../test-utils/platform"
@@ -10,7 +10,7 @@ describe("useSorobanContract on React Native", () => {
   const simulate = jest.fn()
 
   beforeEach(() => {
-    ;(SorobanRpc.Server as jest.Mock).mockImplementation(() => ({
+    ;(rpc.Server as jest.Mock).mockImplementation(() => ({
       simulateTransaction: simulate,
     }))
   })

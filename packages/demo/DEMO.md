@@ -356,7 +356,7 @@ Shows: Pre-loaded with USDC on testnet. Fields: asset code input, issuer
 input, fetch button. Displays: home domain, total supply, number of accounts.
 Prefill USDC testnet values:
   code:   "USDC"
-  issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  issuer: "GBBD47IF6LWK7P7MDEVSCWTTCJM4RTWA6FCIGGLCUAW24G2NBDUTAPP"
 Wallet required: No
 
 ---

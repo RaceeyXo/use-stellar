@@ -1,5 +1,5 @@
 import {
-  SorobanRpc,
+  rpc,
   Contract,
   xdr,
   scValToNative,
@@ -134,7 +134,7 @@ export async function simulateContractCall<T = unknown>(
     )
   }
 
-  const server = new SorobanRpc.Server(sorobanUrl, {
+  const server = new rpc.Server(sorobanUrl, {
     allowHttp: sorobanUrl.startsWith("http://"),
   })
 
@@ -163,10 +163,10 @@ export async function simulateContractCall<T = unknown>(
 
   const simResult = await server.simulateTransaction(tx)
 
-  if (SorobanRpc.Api.isSimulationError(simResult)) {
+  if (rpc.Api.isSimulationError(simResult)) {
     throw createStellarError("SIMULATION_FAILED", `RPC simulation error: ${simResult.error}`)
   }
-  if (!SorobanRpc.Api.isSimulationSuccess(simResult)) {
+  if (!rpc.Api.isSimulationSuccess(simResult)) {
     throw createStellarError("SIMULATION_FAILED", "Simulation did not return a successful result.")
   }
 

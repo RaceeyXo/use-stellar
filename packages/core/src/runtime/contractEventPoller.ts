@@ -1,4 +1,4 @@
-import { SorobanRpc, scValToNative, xdr } from "@stellar/stellar-sdk"
+import { rpc, scValToNative, xdr } from "@stellar/stellar-sdk"
 import { createStellarError, toStellarError } from "../errors"
 import { onlineManager } from "./onlineManager"
 import { focusManager } from "./focusManager"
@@ -200,11 +200,11 @@ export function createContractEventPoller(
     try {
       // Resolved here, not at creation, so a missing URL reaches `error`.
       const sorobanUrl = requireSorobanUrl(networkConfig)
-      const server = new SorobanRpc.Server(sorobanUrl, {
+      const server = new rpc.Server(sorobanUrl, {
         allowHttp: sorobanUrl.startsWith("http://"),
       })
 
-      const filter: SorobanRpc.Api.EventFilter = {
+      const filter: rpc.Api.EventFilter = {
         type: "contract",
         contractIds,
         ...(topics ? { topics } : {}),

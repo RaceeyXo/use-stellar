@@ -46,7 +46,7 @@ jest.mock("@stellar/stellar-sdk", () => {
   }
 
   return {
-    SorobanRpc: { Server: MockServer },
+    rpc: { Server: MockServer },
     scValToNative: (value: { decoded?: unknown; fail?: boolean }) => {
       if (value?.fail) throw new Error("unknown ScVal discriminant")
       return value?.decoded

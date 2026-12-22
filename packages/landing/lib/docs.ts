@@ -30,7 +30,16 @@ export const SECTIONS: SectionConfig[] = [
   {
     id: "guides",
     title: "Guides",
-    order: ["wallets", "networks", "caching", "error-handling", "ssr", "typescript", "vue"],
+    order: [
+      "wallets",
+      "networks",
+      "caching",
+      "error-handling",
+      "payment-links",
+      "ssr",
+      "typescript",
+      "vue",
+    ],
   },
   { id: "hooks", title: "Hooks" },
   { id: "vue", title: "Vue" },

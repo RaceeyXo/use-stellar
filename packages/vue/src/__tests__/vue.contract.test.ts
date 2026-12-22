@@ -14,8 +14,6 @@ jest.mock("@stellar/stellar-sdk", () => {
     ...actual,
     Horizon: { ...actual.Horizon, Server: jest.fn() },
     rpc: { ...actual.rpc, Server: jest.fn() },
-    // The read path (`simulateContractCall`) still uses the older `SorobanRpc` export.
-    SorobanRpc: { ...actual.SorobanRpc, Server: jest.fn() },
   }
 })
 
@@ -27,7 +25,7 @@ jest.mock("../../../core/src/context/StellarProvider", () => ({
   useStellarContext: () => mockReactContext.current,
 }))
 
-import { Horizon, rpc, SorobanDataBuilder, SorobanRpc, xdr } from "@stellar/stellar-sdk"
+import { Horizon, rpc, SorobanDataBuilder, xdr } from "@stellar/stellar-sdk"
 import {
   NETWORK_CONFIGS,
   QueryStore,
@@ -179,7 +177,6 @@ const reactHook = (name: string): AnyFn =>
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const MockRpcServer = rpc.Server as unknown as jest.Mock
-const MockLegacyRpcServer = SorobanRpc.Server as unknown as jest.Mock
 const PARITY_WALLET = "parity-wallet"
 const SCENARIOS = [
   { name: "success", status: null },
@@ -441,7 +438,6 @@ describe("React and Vue parity for every composable pair (#502)", () => {
   beforeEach(() => {
     MockHorizonServer.mockImplementation(() => fakeHorizonServer())
     MockRpcServer.mockImplementation(() => fakeRpcServer())
-    MockLegacyRpcServer.mockImplementation(() => fakeRpcServer())
   })
 
   test("every exported Vue composable has a parity row", () => {
