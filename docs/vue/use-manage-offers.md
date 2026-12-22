@@ -14,7 +14,7 @@ const offer = {
 }
 await createOffer(offer)
 await updateOffer(existingOfferId, offer)
-await cancelOffer(existingOfferId)
+await cancelOffer(existingOfferId, { feeMultiplier: 20 })
 ```
 
 loading, error and result are refs. Actions share React's validation, network fee resolution, signing and submission. Buy offers use buyAmount; sell offers use amount. Cancellation looks up the existing offer's assets and price and submits a zero-amount sell operation. Successful writes invalidate the connected account cache.

@@ -25,6 +25,7 @@ import {
 import type {
   TransactionResult,
   Asset,
+  FeeOptions,
   ManageOfferParams,
   NetworkConfig,
   StellarNetwork,
@@ -108,7 +109,7 @@ export async function manageOffer(
     const server = getHorizonServer(networkConfig)
     const account = await server.loadAccount(publicKey)
     const { networkPassphrase } = networkConfig
-    const fee = await resolveFee(asFeeSource(server), {})
+    const fee = await resolveFee(asFeeSource(server), params)
 
     const selling = toSdkAsset(params.selling)
     const buying = toSdkAsset(params.buying)
@@ -194,7 +195,8 @@ export async function updateOffer(
 }
 export async function cancelOffer(
   runtime: ManageOfferRuntime,
-  offerId: string
+  offerId: string,
+  feeOptions: FeeOptions = {}
 ): Promise<TransactionResult> {
   if (!offerId || offerId === "0")
     throw createStellarError("VALIDATION_ERROR", "offerId is required for cancelOffer")
@@ -218,7 +220,7 @@ export async function cancelOffer(
         : { code: offer.buying.asset_code!, issuer: offer.buying.asset_issuer! }
     return await manageOffer(
       runtime,
-      { selling, buying, amount: "0", price: offer.price_r, side: "sell" },
+      { selling, buying, amount: "0", price: offer.price_r, side: "sell", ...feeOptions },
       offerId,
       true
     )

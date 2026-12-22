@@ -830,7 +830,7 @@ export interface Offer {
   lastModifiedTime: string
 }
 
-export interface ManageOfferParams {
+export interface ManageOfferParams extends FeeOptions {
   selling: Asset
   buying: Asset
   amount: string
@@ -841,7 +841,7 @@ export interface ManageOfferParams {
 export interface UseManageOfferReturn {
   createOffer: (o: ManageOfferParams) => Promise<TransactionResult | null>
   updateOffer: (offerId: string, o: ManageOfferParams) => Promise<TransactionResult | null>
-  cancelOffer: (offerId: string) => Promise<TransactionResult | null>
+  cancelOffer: (offerId: string, feeOptions?: FeeOptions) => Promise<TransactionResult | null>
   loading: boolean
   error: StellarError | null
   result: TransactionResult | null
