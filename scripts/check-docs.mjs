@@ -99,6 +99,7 @@ const modulePaths = {
   "@use-stellar/svelte": ["packages/svelte/dist/index.d.ts"],
   "@use-stellar/react-native": ["packages/react-native/dist/index.d.ts"],
   "@use-stellar/react-native/polyfills": ["packages/react-native/dist/polyfills.d.ts"],
+  "@use-stellar/react-native/test-utils": ["packages/react-native/dist/test-utils.d.ts"],
   "@stellar/stellar-sdk": [relative(root, pkg("core/node_modules/@stellar/stellar-sdk"))],
   react: [relative(root, pkg("core/node_modules/@types/react"))],
   "react/*": [relative(root, pkg("core/node_modules/@types/react")) + "/*"],
@@ -112,6 +113,9 @@ const modulePaths = {
   "@testing-library/react": [relative(root, pkg("core/node_modules/@testing-library/react"))],
   "@testing-library/react-native": [
     relative(root, pkg("react-native/node_modules/@testing-library/react-native")),
+  ],
+  "@testing-library/react-native/*": [
+    relative(root, pkg("react-native/node_modules/@testing-library/react-native")) + "/*",
   ],
 }
 

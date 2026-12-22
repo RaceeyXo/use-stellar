@@ -1,9 +1,35 @@
-import { defineConfig } from "tsup"
+import { defineConfig, type Options } from "tsup"
+
+type Plugin = NonNullable<Options["esbuildPlugins"]>[number]
+
+/**
+ * `@use-stellar/react-native/test-utils` renders through the package's own
+ * `StellarProvider`. Bundling `../StellarProvider` into the test-utils entry
+ * would give it a second copy of the provider and its React context, and the
+ * hooks an app imports from the main entry would not see it. Resolve that
+ * import to the package itself instead, so there is one provider (#636).
+ */
+const testUtilsUseMainEntry: Plugin = {
+  name: "test-utils-use-main-entry",
+  setup(build) {
+    build.onResolve({ filter: /^\.\.\/StellarProvider$/ }, args =>
+      /[\\/]test-utils[\\/]/.test(args.importer)
+        ? { path: "@use-stellar/react-native", external: true }
+        : undefined
+    )
+  },
+}
 
 export default defineConfig({
   // `polyfills` is its own entry (`@use-stellar/react-native/polyfills`): apps
   // import it for its side effects, and the main entry never pulls it in.
-  entry: ["src/index.ts", "src/polyfills.ts"],
+  // `test-utils` (`@use-stellar/react-native/test-utils`) is its own entry too,
+  // so jest helpers never reach an app's bundle through the main entry.
+  entry: {
+    index: "src/index.ts",
+    polyfills: "src/polyfills.ts",
+    "test-utils": "src/test-utils/index.ts",
+  },
   format: ["cjs", "esm"],
   // Pinned to the same floor as tsconfig's `target` and the package's
   // `engines.node`, so typecheck and build agree on what this package supports
@@ -35,5 +61,10 @@ export default defineConfig({
     "react-native-get-random-values",
     "react-native-url-polyfill",
     "text-encoding",
+    // test-utils only
+    "@use-stellar/react-native",
+    "@testing-library/react-native",
+    "react-test-renderer",
   ],
+  esbuildPlugins: [testUtilsUseMainEntry],
 })

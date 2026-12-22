@@ -40,6 +40,9 @@ export type { RenderWithStellarOptions } from "./render"
 // Mock lifecycle and state inspection helpers
 export * from "./mocks/index"
 
+// Wires an app's own `react-native` AppState / Linking to the mocks (#636)
+export { installReactNativeMocks } from "./native"
+
 // Re-export core SDK fixtures for test reuse
 // Tests should import fixtures from core, not duplicate them
 // @example import { mockAccountData } from "use-stellar/dist/__mocks__/@stellar/stellar-sdk"

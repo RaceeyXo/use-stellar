@@ -56,3 +56,13 @@ export type { MockWalletConnectAdapterHandle } from "./WalletConnectAdapter"
 
 // Runtime reset
 export { resetAllMocks } from "./runtime"
+
+// The mock modules themselves. An app's Jest setup points its own imports at
+// these (see docs/react-native/testing.md), so the helpers above drive the
+// same instances the code under test uses.
+export { default as mockAppState } from "./AppState"
+export { default as mockLinking } from "./Linking"
+export { default as mockNetInfo } from "./NetInfo"
+export { default as mockAsyncStorage } from "./AsyncStorage"
+export { default as mockWalletConnectClient } from "./WalletConnect"
+export { MOCK_WALLET_CONNECT_ADDRESS } from "./WalletConnectAdapter"

@@ -18,8 +18,16 @@
 
 import { registerWalletAdapter, getNetworkPassphrase } from "use-stellar"
 import type { StellarNetwork, WalletAdapter } from "use-stellar"
-import { TESTNET_ADDRESS_A } from "@stellar/stellar-sdk"
 import { setWalletConnectConnected, signWithWalletConnect } from "./WalletConnect"
+
+/**
+ * Default account the mock adapter reports. A testnet address, defined here
+ * rather than imported: the repository's `@stellar/stellar-sdk` mock exports
+ * the same fixture, but the real SDK an app installs does not, and these
+ * helpers ship in `@use-stellar/react-native/test-utils` (#636).
+ */
+export const MOCK_WALLET_CONNECT_ADDRESS =
+  "GDX76CSVSJMYE7PMG2JI7CMERG4CK3UNKX4G6SXZJCY2NLJEWXA2XRSS"
 
 export interface MockWalletConnectAdapterHandle {
   adapter: WalletAdapter
@@ -34,7 +42,7 @@ export interface MockWalletConnectAdapterHandle {
 
 /** Builds the adapter without registering it. */
 export function createMockWalletConnectAdapter(
-  address: string = TESTNET_ADDRESS_A
+  address: string = MOCK_WALLET_CONNECT_ADDRESS
 ): MockWalletConnectAdapterHandle {
   const signedXdrs: string[] = []
   let pendingHold: Promise<void> | null = null
