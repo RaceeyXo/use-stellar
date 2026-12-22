@@ -1,10 +1,22 @@
 "use client"
 
 import { useState } from "react"
-import { useAddTrustline, useWallet } from "use-stellar"
+import {
+  isValidAssetCode,
+  isValidStellarAddress,
+  useAddTrustline,
+  useBalance,
+  useWallet,
+} from "use-stellar"
 import { DemoCard } from "../../../components/DemoCard"
-
-const TESTNET_USDC_ISSUER = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+import {
+  ConnectNotice,
+  ErrorText,
+  TESTNET_USDC_ISSUER,
+  TxLink,
+  isAmount,
+  styles,
+} from "../../../lib/testnet"
 
 export default function TrustlineDemo() {
   const wallet = useWallet()
@@ -12,27 +24,82 @@ export default function TrustlineDemo() {
   const [issuer, setIssuer] = useState(TESTNET_USDC_ISSUER)
   const [limit, setLimit] = useState("")
   const action = useAddTrustline()
-  const disabled = !wallet.connected || action.loading || !code || !issuer
-  const submit = () => action.addTrustline({ asset: { code: code.trim(), issuer: issuer.trim() }, limit: limit || undefined }).catch(() => undefined)
+  const validCode = isValidAssetCode(code.trim())
+  const validIssuer = isValidStellarAddress(issuer.trim())
+  const validLimit = limit.trim() === "" || isAmount(limit)
+  const balance = useBalance({
+    asset: validCode && validIssuer ? { code: code.trim(), issuer: issuer.trim() } : "XLM",
+  })
+
+  const disabled = !wallet.connected || action.loading || !validCode || !validIssuer || !validLimit
+
+  const submit = () => {
+    action.reset()
+    action
+      .addTrustline({
+        asset: { code: code.trim(), issuer: issuer.trim() },
+        limit: limit.trim() || undefined,
+      })
+      .catch(() => undefined)
+  }
+
   return (
-    <DemoCard hook="useAddTrustline" description="Authorize the connected testnet account to hold an issued asset." code={`await addTrustline({ asset: { code: "USDC", issuer }, limit })`}>
-      <div style={stack}>
-        {!wallet.connected && <p style={hint}>Connect a testnet wallet to sign a change-trust transaction.</p>}
-        <label style={label}>Asset code<input style={input} value={code} onChange={event => setCode(event.target.value.toUpperCase())} /></label>
-        <label style={label}>Issuer address<input style={input} value={issuer} onChange={event => setIssuer(event.target.value)} /></label>
-        <label style={label}>Limit (optional)<input style={input} value={limit} onChange={event => setLimit(event.target.value)} inputMode="decimal" /></label>
-        <button style={button} disabled={disabled} onClick={submit}>{action.loading ? `Transaction: ${action.phase}` : "Add trustline"}</button>
-        {action.error && <p role="alert" style={failure}>{action.error.message}</p>}
-        {action.result?.hash && <a style={link} target="_blank" rel="noreferrer" href={`https://stellar.expert/explorer/testnet/tx/${action.result.hash}`}>View transaction on Stellar Expert ↗</a>}
+    <DemoCard
+      hook="useAddTrustline"
+      description="Let the connected account hold an issued asset. The default is Circle's testnet USDC."
+      code={`const { addTrustline, phase } = useAddTrustline()\nawait addTrustline({ asset: { code: "USDC", issuer }, limit })`}
+    >
+      <div style={styles.stack}>
+        <ConnectNotice reason="Connect a funded testnet wallet to sign the change-trust transaction." />
+        <label style={styles.label}>
+          Asset code
+          <input
+            style={styles.input}
+            value={code}
+            onChange={event => setCode(event.target.value.toUpperCase())}
+          />
+        </label>
+        {!validCode && <p style={styles.failure}>Use 1 to 12 letters or digits.</p>}
+        <label style={styles.label}>
+          Issuer address
+          <input
+            style={styles.input}
+            value={issuer}
+            onChange={event => setIssuer(event.target.value)}
+            spellCheck={false}
+          />
+        </label>
+        {!validIssuer && <p style={styles.failure}>That is not a valid G… address.</p>}
+        <label style={styles.label}>
+          Limit (optional, empty means the maximum)
+          <input
+            style={styles.input}
+            value={limit}
+            onChange={event => setLimit(event.target.value)}
+            inputMode="decimal"
+          />
+        </label>
+        {!validLimit && (
+          <p style={styles.failure}>Enter a positive amount with up to 7 decimals.</p>
+        )}
+        <button type="button" style={styles.button} disabled={disabled} onClick={submit}>
+          {action.loading ? `Working: ${action.phase}…` : "Add trustline"}
+        </button>
+        <ErrorText error={action.error} />
+        {action.result && (
+          <p style={styles.success}>
+            Trustline added. Get test USDC at faucet.circle.com (Stellar testnet).
+          </p>
+        )}
+        <TxLink hash={action.result?.hash} />
+        {wallet.connected && validCode && validIssuer && !balance.loading && !balance.error && (
+          <p style={styles.hint}>
+            {balance.balance === null
+              ? "This account has no trustline for the asset yet."
+              : `Trustline in place. Balance: ${balance.balance} ${code}`}
+          </p>
+        )}
       </div>
     </DemoCard>
   )
 }
-
-const stack: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 12 }
-const label: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 6, color: "#a1a1aa", fontSize: 12 }
-const input: React.CSSProperties = { padding: 10, borderRadius: 8, border: "1px solid #3f3f46", background: "#09090b", color: "white", minWidth: 0 }
-const button: React.CSSProperties = { padding: 10, borderRadius: 8, border: 0, fontWeight: 700 }
-const hint: React.CSSProperties = { color: "#a1a1aa", fontSize: 13 }
-const failure: React.CSSProperties = { color: "#f87171", fontSize: 13 }
-const link: React.CSSProperties = { color: "#7dd3fc", fontSize: 13 }

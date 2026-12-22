@@ -48,10 +48,5 @@
     "lint-staged": "^17.0.8",
     "prettier": "^3.8.4",
     "typescript": "^5.4.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "@stellar/stellar-sdk": "17.5.0"
-    }
   }
 }

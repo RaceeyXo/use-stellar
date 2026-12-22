@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react"
-import { SorobanRpc } from "@stellar/stellar-sdk"
+import { rpc } from "@stellar/stellar-sdk"
 import { OnlineManager, offlineError, onlineManager } from "./onlineManager"
 import { QueryStore } from "../cache/store"
 import { useBalance } from "../hooks/useBalance"
@@ -58,9 +58,9 @@ jest.mock("../context/StellarProvider", () => ({
 
 const { getHorizonServer } = jest.requireMock("../utils") as { getHorizonServer: jest.Mock }
 const { getWalletAdapter } = jest.requireMock("../wallets") as { getWalletAdapter: jest.Mock }
-// The manual SDK mock (mapped in jest.config.js) exposes `SorobanRpc.Server`
+// The manual SDK mock (mapped in jest.config.js) exposes `rpc.Server`
 // as a jest.fn(); point it at a stub with `getEvents`.
-const RpcServer = SorobanRpc.Server as unknown as jest.Mock
+const RpcServer = rpc.Server as unknown as jest.Mock
 
 const loadAccount = jest.fn()
 const submitTransaction = jest.fn()

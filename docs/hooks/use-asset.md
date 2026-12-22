@@ -63,9 +63,9 @@ function Example() {
 | ------------------- | --------- | --------------------------------------------------------------------------------------------------- |
 | `code`              | `string`  | The asset code, e.g. `"USDC"`.                                                                      |
 | `issuer`            | `string`  | The Stellar address of the issuing account.                                                         |
-| `supply`            | `string`  | The total supply of the asset in circulation. Represented as a decimal string.                      |
+| `supply`            | `string`  | Total supply: all trustline balances plus amounts in claimable balances, liquidity pools and contracts. A 7-decimal string. |
 | `homeDomain`        | `string`  | The home domain set by the issuer. Used to verify the asset against its `stellar.toml` file.        |
-| `numAccounts`       | `number`  | The number of accounts that hold this asset (trustline count).                                      |
+| `numAccounts`       | `number`  | Accounts with a trustline to the asset, authorized or not.                                           |
 | `flags`             | `object`  | Authorization flags set by the issuer.                                                              |
 | `flags.authRequired`   | `boolean` | When `true`, the issuer must approve every account before it can hold the asset.                 |
 | `flags.authRevocable`  | `boolean` | When `true`, the issuer can revoke the asset from any holder at any time.                        |

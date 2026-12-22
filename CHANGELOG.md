@@ -1,15 +1,39 @@
 # Changelog
 
-## Unreleased
-
-- Upgraded `@stellar/stellar-sdk` from v12 to v17.5 and aligned all workspace consumers on one SDK version. The library's hook API remains unchanged; the upgrade picks up current protocol XDR support and the v17 compatibility aliases used by existing transaction code.
-
 All notable changes to use-stellar will be documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`@stellar/stellar-sdk` upgraded from 12.3 to 15.1** in `use-stellar` and
+  `@use-stellar/vue`, adding Protocol 23–26 XDR support. Each package resolves
+  to a single SDK version. The hook API is unchanged, with one fix:
+  `useAsset`'s `supply` and `numAccounts` now come from the fields Horizon
+  still returns (`balances`, `accounts` and the claimable balance, pool and
+  contract amounts). Horizon no longer sends `amount` and `num_accounts`, so
+  these values had been undefined. If your own code imports `SorobanRpc` from
+  the SDK, switch to `rpc`, because SDK 13 removed the alias. Node 20 or later
+  is still supported.
+- SDK 16 and 17 are not adopted yet. They require Node 22, and they stop using
+  the global `EventSource` that the React Native polyfill provides, which would
+  break payment streaming on React Native. SDK 17 also changes transaction
+  hashes and signatures from `Buffer` to `Uint8Array`, along with the XDR
+  object model.
+
 ### Added
+
+- **SEP-7 payment links.** `createPaymentUri`, `createTransactionUri` and
+  `parseStellarUri` build and read `web+stellar:` links with SEP-7 memo types
+  (base64 for hash and return memos), `network_passphrase`, `callback` and
+  `msg`. Every field is validated both ways, and invalid or hostile links throw
+  `VALIDATION_ERROR`. `signStellarUri`, `verifyStellarUriSignature` and
+  `verifyStellarUriOrigin` sign links and check the `origin_domain` signature.
+  A parsed link always reports `originVerified: false`. See
+  `docs/guides/payment-links.md`.
+- Demo pages for Friendbot, account creation, trustlines, the order book,
+  offers and swaps.
 
 - **LOBSTR wallet.** `connect("lobstr")` now connects through WalletConnect
   instead of failing with `WALLET_UNSUPPORTED`. Configure it once with

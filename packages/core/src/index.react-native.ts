@@ -42,8 +42,6 @@ export type { UseBalanceOptions, UseBalanceReturn } from "./hooks/useBalance"
 export { useAccount } from "./hooks/useAccount"
 export type { UseAccountOptions, UseAccountReturn } from "./hooks/useAccount"
 export { useAccountExists } from "./hooks/useAccountExists"
-export { useFriendbot } from "./hooks/useFriendBot"
-export type { UseFriendbotReturn } from "./types"
 export { useSendPayment } from "./hooks/useSendPayment"
 export type { UseSendPaymentReturn } from "./hooks/useSendPayment"
 export { useAddTrustline } from "./hooks/useAddTrustline"
@@ -135,8 +133,25 @@ export type { StellarErrorCode, StellarErrorOptions } from "./errors"
 
 // ── Utilities ────────────────────────────────────────────────────────────
 export { DEFAULT_FEE_MULTIPLIER } from "./utils/fees"
-export { createPaymentUri, createTransactionUri, parseStellarUri } from "./utils/sep7"
-export type { PaymentUriOptions, TransactionUriOptions, ParsedStellarUri, Sep7Memo } from "./utils/sep7"
+export {
+  SEP7_MAX_MESSAGE_LENGTH,
+  SEP7_SCHEME,
+  createPaymentUri,
+  createTransactionUri,
+  parseStellarUri,
+  signStellarUri,
+  verifyStellarUriOrigin,
+  verifyStellarUriSignature,
+} from "./utils/sep7"
+export type {
+  ParsedPaymentUri,
+  ParsedStellarUri,
+  ParsedTransactionUri,
+  PaymentUriOptions,
+  Sep7Memo,
+  TransactionUriOptions,
+  VerifyStellarUriOriginOptions,
+} from "./utils/sep7"
 export {
   LOBSTR_DEEP_LINK_BASE,
   LOBSTR_WALLET_TYPE,

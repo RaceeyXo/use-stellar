@@ -124,7 +124,7 @@ jest.mock("@stellar/stellar-sdk", () => {
       TESTNET: "Test SDF Network ; September 2015",
     },
     scValToNative: (value: { value: unknown }) => value.value,
-    SorobanRpc: {
+    rpc: {
       Server: MockServer,
       Api: {
         isSimulationError: (r: unknown) =>

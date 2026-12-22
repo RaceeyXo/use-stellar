@@ -6,7 +6,7 @@ import { shortenAddress, useAsset } from "use-stellar"
 import { DemoCard } from "../../../components/DemoCard"
 
 const DEFAULT_CODE = "USDC"
-const DEFAULT_ISSUER = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+const DEFAULT_ISSUER = "GBBD47IF6LWK7P7MDEVSCWTTCJM4RTWA6FCIGGLCUAW24G2NBDUTAPP"
 
 export default function AssetDemo() {
   const [code, setCode] = useState(DEFAULT_CODE)

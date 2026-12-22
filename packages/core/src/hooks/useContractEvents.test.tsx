@@ -44,7 +44,7 @@ jest.mock("@stellar/stellar-sdk", () => {
   }
 
   return {
-    SorobanRpc: { Server: MockServer },
+    rpc: { Server: MockServer },
     // Decoding is exercised through these two: a value the SDK understands
     // decodes, and anything tagged UNDECODABLE throws the way a
     // contract-defined shape the SDK does not know would.
