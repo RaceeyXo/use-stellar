@@ -182,7 +182,7 @@ invalidateAccountData(queryStore, networkConfig, network, [sender, recipient])
 invalidateAccountData(queryStore, networkConfig, network, [seller], TRADING_ACCOUNT_DATA_KINDS)
 ```
 
-Stale data is reloaded the next time a hook for it mounts, the app regains focus or reconnects, a polling hook ticks, or `refetch()` is called. Refetching hooks that are already mounted the moment their data is invalidated is tracked in [#528](https://github.com/RaceeyXo/use-stellar/issues/528).
+Mounted hooks refetch as soon as their data is invalidated. The previous value stays on screen while that request runs. Entries with no subscribers only become stale, and reload the next time a hook mounts, the app regains focus or reconnects, a polling hook ticks, or `refetch()` is called. Two hooks on the same key still share one request.
 
 ## Query keys
 

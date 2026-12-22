@@ -10,7 +10,7 @@ In Stellar, there is no discrete `delete` operation. Cancelling an offer is simp
 ## Usage
 
 ```tsx
-import { useManageOffer } from "@use-stellar/core"
+import { useManageOffer } from "use-stellar"
 
 function OfferManager() {
   const { createOffer, updateOffer, cancelOffer, loading, error } = useManageOffer()

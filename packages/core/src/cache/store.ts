@@ -54,6 +54,7 @@ export class QueryStore {
       promise: null,
       subscribers: 0,
       gcTimer: null,
+      invalidated: false,
     }
     this.setEntry(key, entry)
     return entry
@@ -172,6 +173,7 @@ export class QueryStore {
     entry.loading = true
     entry.error = null
     entry.promise = promise
+    entry.invalidated = false
     this.latestFetch.set(k, promise)
     this.notify(k)
   }
@@ -196,6 +198,7 @@ export class QueryStore {
     entry.loading = false
     entry.error = null
     entry.promise = null
+    entry.invalidated = false
     this.notify(k)
   }
 
@@ -212,8 +215,9 @@ export class QueryStore {
   }
 
   /**
-   * Marks an entry as stale by zeroing `updatedAt`, so the next subscriber
-   * triggers a refetch even if gcTime has not elapsed.
+   * Marks an entry as stale by zeroing `updatedAt` and setting `invalidated`,
+   * so mounted observers refetch while keeping the previous data on screen.
+   * Entries with no subscribers only become stale.
    *
    * Used by write hooks (send, addTrustline, pathPayment) to invalidate
    * account/balance data after a successful transaction.
@@ -223,6 +227,7 @@ export class QueryStore {
     const entry = this.getEntry(k)
     if (!entry) return
     entry.updatedAt = null
+    entry.invalidated = true
     this.notify(k)
   }
 
@@ -236,6 +241,7 @@ export class QueryStore {
     for (const [key, entry] of this.entries) {
       if (key.startsWith(prefixStr)) {
         entry.updatedAt = null
+        entry.invalidated = true
         this.notify(key)
       }
     }

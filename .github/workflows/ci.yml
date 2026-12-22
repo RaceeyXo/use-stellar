@@ -32,6 +32,8 @@ jobs:
         run: pnpm build:lib
       - name: Type check
         run: pnpm typecheck
+      - name: Type check docs examples
+        run: pnpm check:docs
 
   test:
     name: Unit tests

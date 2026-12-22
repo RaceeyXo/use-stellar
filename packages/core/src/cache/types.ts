@@ -51,6 +51,11 @@ export interface CacheEntry<T = unknown> {
   subscribers: number
   /** Handle returned by setTimeout for the GC eviction timer. */
   gcTimer: ReturnType<typeof setTimeout> | null
+  /**
+   * True after `invalidate()` until the next successful fetch. Lets observers
+   * tell an invalidation apart from an ordinary store update.
+   */
+  invalidated: boolean
 }
 
 /**
