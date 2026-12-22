@@ -44,6 +44,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Native tests for `useFeeStats`, `useCreateAccount` and `useFriendBot` in
   `@use-stellar/react-native`.
 
+### Changed
+
+- **`@use-stellar/vue` (breaking).** `StellarRuntime.wallet` is now a reactive,
+  read-only snapshot. Use `setWallet` to replace it and `setWalletAddress` to
+  select a watch address without changing the signer.
+
 ### Removed
 
 - **`@use-stellar/vue` (breaking).** `VueQueryStore` and its `QueryStoreConfig`,
