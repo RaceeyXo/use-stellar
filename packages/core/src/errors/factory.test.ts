@@ -295,6 +295,22 @@ describe("toStellarError — recorded Horizon responses", () => {
     expect(err!.code).toBe("FEE_TOO_LOW")
   })
 
+  it("maps tx_too_late → TX_EXPIRED, not the pollable TX_TIMEOUT", () => {
+    const err = toStellarError(horizonError({ resultCodes: { transaction: "tx_too_late" } }))
+    expect(err).not.toBeNull()
+    expect(err!.code).toBe("TX_EXPIRED")
+    expect(err!.code).not.toBe("TX_TIMEOUT")
+  })
+
+  it("maps tx_too_late → TX_EXPIRED on the successful:false submission path", () => {
+    const err = toSubmissionError({
+      hash: "already-known-hash",
+      extras: { result_codes: { transaction: "tx_too_late" } },
+    })
+    expect(err.code).toBe("TX_EXPIRED")
+    expect(err.hash).toBe("already-known-hash")
+  })
+
   it("maps op_no_trust → NO_TRUSTLINE", () => {
     const err = toStellarError(fixtureError(fixtures.OP_NO_TRUST))
     expect(err).not.toBeNull()

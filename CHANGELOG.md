@@ -7,6 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **`tx_too_late` now maps to `TX_EXPIRED` (public error code change).** An
+  expired transaction can never succeed, so it is no longer reported as
+  `TX_TIMEOUT` (which means "outcome unknown, keep polling") and write hooks no
+  longer set `status: "pending"` for it. `TX_TIMEOUT` remains for HTTP 504 and
+  Soroban polling timeouts.
 - **`@use-stellar/vue` (breaking).** `StellarRuntime.wallet` is now a reactive,
   frozen snapshot typed `Readonly<WalletState>`: templates and `computed`s that
   read it update on connect and disconnect. Change it only through `setWallet`,
