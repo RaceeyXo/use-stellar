@@ -1,3 +1,4 @@
+import { AccountRequiresMemoError } from "@stellar/stellar-sdk"
 import { type StellarErrorCode } from "./codes"
 import { isStellarError, StellarError, type StellarErrorOptions } from "./StellarError"
 import type { WalletAdapterErrorCode } from "../wallets/types"
@@ -154,6 +155,30 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
 }
 
 /**
+ * The SDK's SEP-29 error: `server.submitTransaction()` throws it, before
+ * sending, when a destination account sets `config.memo_required` and the
+ * transaction has no memo (#655).
+ *
+ * `instanceof` covers the SDK copy this package resolves. An app can load a
+ * second copy, whose class is a different object, so the name is checked too.
+ * The issue's `name` check is kept, but the SDK never sets `name` (it stays
+ * "Error"), so the constructor's name is what a second copy actually carries.
+ */
+function isAccountRequiresMemoError(
+  error: unknown
+): error is { accountId?: unknown; message?: unknown } {
+  if (!error || typeof error !== "object") return false
+  if (typeof AccountRequiresMemoError === "function" && error instanceof AccountRequiresMemoError) {
+    return true
+  }
+  const value = error as { name?: unknown; constructor?: { name?: unknown } }
+  return (
+    value.name === "AccountRequiresMemoError" ||
+    value.constructor?.name === "AccountRequiresMemoError"
+  )
+}
+
+/**
  * Returns `true` if the error is an abort error (user-triggered cancellation).
  * Abort errors are not truly errors — they are deliberate cancellations, and
  * should not be shown to the user as failures.
@@ -174,6 +199,7 @@ export function isAbortError(error: unknown): boolean {
  *  1. Already a `StellarError` (or a wallet adapter error) → returned typed,
  *     even when its message mentions an abort.
  *  2. Abort error, by `name` or cancel code, never by message → `null`.
+ *     Then the SDK's `AccountRequiresMemoError` (SEP-29) → `MEMO_REQUIRED`.
  *  3. HTTP 504 Gateway Timeout → returns `TX_TIMEOUT` with transaction hash.
  *  4. Horizon `result_codes` — operation codes first, then transaction codes.
  *  5. Horizon problem-details `type` URI (RFC 7807).
@@ -227,6 +253,20 @@ export function toStellarError(
   // 2. Abort errors are not failures — they are deliberate cancellations.
   if (isAbortError(error)) {
     return null
+  }
+
+  // 2b. SEP-29: the destination requires a memo (#655). Raised by the SDK
+  //     before submitting, so nothing reached the network.
+  if (isAccountRequiresMemoError(error)) {
+    const accountId =
+      typeof error.accountId === "string" && error.accountId ? error.accountId : undefined
+    return createStellarError(
+      "MEMO_REQUIRED",
+      accountId
+        ? `The destination account ${accountId} requires a memo. Add the memo it gave you and send again.`
+        : undefined,
+      { raw: error }
+    )
   }
 
   const rawMessage = error instanceof Error ? error.message : String(error)
