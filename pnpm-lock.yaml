@@ -61,8 +61,8 @@ importers:
         specifier: ^0.18.6
         version: 0.18.6
       '@size-limit/esbuild':
-        specifier: 12.1.0
-        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 14.3.0
+        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/esbuild-why':
         specifier: 14.3.0
         version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
@@ -313,8 +313,8 @@ importers:
   packages/svelte:
     devDependencies:
       '@size-limit/esbuild':
-        specifier: 12.1.0
-        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 14.3.0
+        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/preset-small-lib':
         specifier: ^12.1.0
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
@@ -356,8 +356,8 @@ importers:
         specifier: 4.7.1
         version: 4.7.1
       '@size-limit/esbuild':
-        specifier: 12.1.0
-        version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
+        specifier: 14.3.0
+        version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
       '@size-limit/esbuild-why':
         specifier: 14.3.0
         version: 14.3.0(size-limit@12.1.0(jiti@2.7.0))
@@ -3065,6 +3065,12 @@ packages:
     engines: {node: ^20.0.0 || ^22.0.0 || >=24.0.0}
     peerDependencies:
       size-limit: 12.1.0
+
+  '@size-limit/esbuild@14.3.0':
+    resolution: {integrity: sha512-0HvGvD5vw2j/lZ7u+koacP5UpveaFVirc8Gm0GJRfICDd+4xEpZX3ManDSnFzwlk7qe0JtJjE8d5jp5t8sUlEQ==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    peerDependencies:
+      size-limit: 14.3.0
 
   '@size-limit/file@12.1.0':
     resolution: {integrity: sha512-eGwDcIufnNnvJRzv3liDOn6MAOGgmOTUdpeGQ2KuRTlgIgO54AJH1ilvktlJc6PIjNfwpYY0dOGyap1QgM1swQ==}
@@ -11312,7 +11318,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-minify-terser: 0.87.1
@@ -12741,6 +12747,11 @@ snapshots:
     dependencies:
       esbuild: 0.28.2
       nanoid: 5.1.16
+      size-limit: 12.1.0(jiti@2.7.0)
+
+  '@size-limit/esbuild@14.3.0(size-limit@12.1.0(jiti@2.7.0))':
+    dependencies:
+      esbuild: 0.28.2
       size-limit: 12.1.0(jiti@2.7.0)
 
   '@size-limit/file@12.1.0(size-limit@12.1.0(jiti@2.7.0))':
@@ -14883,7 +14894,7 @@ snapshots:
       '@babel/plugin-transform-classes': 7.29.20(@babel/core@7.29.21)
       '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.21)
       '@babel/plugin-transform-export-namespace-from': 7.29.17(@babel/core@7.29.21)
-      '@babel/plugin-transform-flow-strip-types': 7.29.7(@babel/core@7.29.21)
+      '@babel/plugin-transform-flow-strip-types': 7.29.17(@babel/core@7.29.21)
       '@babel/plugin-transform-for-of': 7.29.17(@babel/core@7.29.21)
       '@babel/plugin-transform-logical-assignment-operators': 7.29.17(@babel/core@7.29.21)
       '@babel/plugin-transform-modules-commonjs': 7.29.17(@babel/core@7.29.21)
@@ -15993,7 +16004,7 @@ snapshots:
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@9.39.5(jiti@2.7.0))
@@ -16027,7 +16038,7 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -16097,7 +16108,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.0
@@ -18367,20 +18378,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  metro-config@0.87.1(bufferutil@4.2.0):
-    dependencies:
-      connect: 3.7.0
-      flow-enums-runtime: 0.0.6
-      jest-validate: 29.7.0
-      metro: 0.87.1(bufferutil@4.2.0)
-      metro-cache: 0.87.1
-      metro-core: 0.87.1
-      metro-runtime: 0.87.1
-    transitivePeerDependencies:
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-
   metro-config@0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0):
     dependencies:
       connect: 3.7.0
@@ -18777,7 +18774,7 @@ snapshots:
       metro-babel-transformer: 0.87.1
       metro-cache: 0.87.1
       metro-cache-key: 0.87.1
-      metro-config: 0.87.1(bufferutil@4.2.0)
+      metro-config: 0.87.1(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       metro-core: 0.87.1
       metro-file-map: 0.87.1
       metro-resolver: 0.87.1
