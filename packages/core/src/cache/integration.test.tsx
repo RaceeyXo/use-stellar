@@ -1,8 +1,10 @@
 import { render, renderHook, waitFor } from "@testing-library/react"
 import React from "react"
-import { StellarProvider } from "../context/StellarProvider"
+import { StellarProvider, useStellarContext } from "../context/StellarProvider"
 import { useBalance } from "../hooks/useBalance"
 import { useAccount } from "../hooks/useAccount"
+import { accountKey } from "./keys"
+import { NETWORK_CONFIGS } from "../types"
 
 // Mock the entire @stellar/stellar-sdk module
 jest.mock("@stellar/stellar-sdk", () => ({
@@ -234,3 +236,44 @@ describe("Cache integration — request deduplication", () => {
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(2)
   })
 })
+
+describe("Cache integration — invalidate refetches mounted queries", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockServer.loadAccount.mockResolvedValue(mockAccountData)
+  })
+
+  it("updates a mounted useBalance after a mocked payment invalidates the account", async () => {
+    mockServer.loadAccount
+      .mockResolvedValueOnce(mockAccountData)
+      .mockResolvedValueOnce({
+        ...mockAccountData,
+        balances: [{ asset_type: "native", balance: "90.0000000" }],
+      })
+
+    const { result } = renderHook(
+      () => {
+        const ctx = useStellarContext()
+        return { balance: useBalance({ address: TEST_ADDRESS }), store: ctx.queryStore }
+      },
+      { wrapper }
+    )
+
+    await waitFor(() => {
+      expect(result.current.balance.loading).toBe(false)
+    })
+    expect(result.current.balance.balance).toBe("100.0000000")
+
+    // A successful sendPayment invalidates the sender account key. The mounted
+    // hook must refetch without a manual refetch() call.
+    result.current.store.invalidate(
+      accountKey(NETWORK_CONFIGS.testnet.horizonUrl, "testnet", TEST_ADDRESS)
+    )
+
+    await waitFor(() => {
+      expect(result.current.balance.balance).toBe("90.0000000")
+    })
+    expect(mockServer.loadAccount).toHaveBeenCalledTimes(2)
+  })
+})
+

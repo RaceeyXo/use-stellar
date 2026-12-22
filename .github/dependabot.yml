@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: dev
+    groups:
+      development-dependencies:
+        dependency-type: development
+        exclude-patterns:
+          - "@stellar/*"
+          - "*wallet*"
+          - "*freighter*"
+    ignore:
+      - dependency-name: "@stellar/*"
+      - dependency-name: "*wallet*"
+      - dependency-name: "*freighter*"
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: dev
+    allow:
+      - dependency-name: "@stellar/*"
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: dev
+    allow:
+      - dependency-name: "*wallet*"
+      - dependency-name: "*freighter*"
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: dev

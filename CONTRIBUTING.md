@@ -226,7 +226,7 @@ To publish a new version:
 
 1. Open a PR merging `dev` into `main` once `dev` is in a release-ready state.
 2. Update `CHANGELOG.md` — move items from `[Unreleased]` to a new versioned section, e.g. `## [0.2.0] - 2026-06-24`.
-3. Bump the version in `packages/core/package.json`.
+3. Bump the version in `packages/core/package.json`, `packages/vue/package.json`, `packages/svelte/package.json`, and `packages/react-native/package.json` so every published package matches the tag.
 4. Merge into `main`, then tag the resulting commit:
 
 ```bash
@@ -241,7 +241,8 @@ git push origin v0.2.0
 The workflow will then:
 
 - Run tests and build
-- Publish `packages/core` to npm (requires `NODE_AUTH_TOKEN` secret set in repository settings)
+- Publish `packages/core` first, then the Vue, Svelte, and React Native packages (requires `NODE_AUTH_TOKEN` secret set in repository settings)
+- Skip any package whose version is already on npm, so a run that stopped halfway can be started again
 - Create a GitHub Release with the changelog notes for that version
 
 ---

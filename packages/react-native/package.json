@@ -1,6 +1,6 @@
 {
   "name": "@use-stellar/react-native",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "React Native hooks for the Stellar network - native platform integrations",
   "repository": {
     "type": "git",

@@ -5,7 +5,7 @@ Fetches a paginated list of open SDEX offers for a specific account.
 ## Usage
 
 ```tsx
-import { useOffers } from "@use-stellar/core"
+import { useOffers } from "use-stellar"
 
 function MyOffers() {
   const { offers, loading, error, hasNext, fetchNext } = useOffers({

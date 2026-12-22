@@ -35,6 +35,8 @@ jobs:
           pnpm typecheck
           pnpm --filter @use-stellar/vue typecheck
           pnpm --filter @use-stellar/svelte typecheck
+      - name: Type check docs examples
+        run: pnpm check:docs
 
   test:
     name: Unit tests

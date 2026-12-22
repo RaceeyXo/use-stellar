@@ -513,3 +513,69 @@ describe("createQueryObserver — concurrent / key-change edge cases", () => {
     observer.destroy()
   })
 })
+
+describe("createQueryObserver — invalidation refetch", () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+
+  it("refetches once when a mounted subscriber's key is invalidated", async () => {
+    const store = new QueryStore()
+    const queryFn = jest.fn().mockResolvedValueOnce("old").mockResolvedValueOnce("new")
+    const observer = createQueryObserver({ store, queryKey: ["bal"], queryFn })
+    await jest.runAllTimersAsync()
+    expect(observer.getSnapshot().data).toBe("old")
+
+    store.invalidate(["bal"])
+    expect(observer.getSnapshot().data).toBe("old")
+    await jest.runAllTimersAsync()
+
+    expect(queryFn).toHaveBeenCalledTimes(2)
+    expect(observer.getSnapshot().data).toBe("new")
+    observer.destroy()
+  })
+
+  it("two subscribers on the same key still cause one request", async () => {
+    const store = new QueryStore()
+    const queryFn = jest.fn().mockResolvedValueOnce("old").mockResolvedValueOnce("new")
+    const a = createQueryObserver({ store, queryKey: ["shared"], queryFn })
+    const b = createQueryObserver({ store, queryKey: ["shared"], queryFn })
+    await jest.runAllTimersAsync()
+    expect(queryFn).toHaveBeenCalledTimes(1)
+
+    store.invalidate(["shared"])
+    await jest.runAllTimersAsync()
+    expect(queryFn).toHaveBeenCalledTimes(2)
+    a.destroy()
+    b.destroy()
+  })
+
+  it("does not fetch when the invalidated key has no subscriber", async () => {
+    const store = new QueryStore()
+    const queryFn = jest.fn().mockResolvedValue("old")
+    const observer = createQueryObserver({ store, queryKey: ["gone"], queryFn })
+    await jest.runAllTimersAsync()
+    observer.destroy()
+    queryFn.mockClear()
+
+    store.invalidate(["gone"])
+    await jest.runAllTimersAsync()
+    expect(queryFn).not.toHaveBeenCalled()
+  })
+
+  it("invalidatePrefix refetches every matching subscribed key once", async () => {
+    const store = new QueryStore()
+    const first = jest.fn().mockResolvedValueOnce("a1").mockResolvedValueOnce("a2")
+    const second = jest.fn().mockResolvedValueOnce("b1").mockResolvedValueOnce("b2")
+    const a = createQueryObserver({ store, queryKey: ["account", "A"], queryFn: first })
+    const b = createQueryObserver({ store, queryKey: ["account", "B"], queryFn: second })
+    await jest.runAllTimersAsync()
+
+    store.invalidatePrefix(["account"])
+    await jest.runAllTimersAsync()
+    expect(first).toHaveBeenCalledTimes(2)
+    expect(second).toHaveBeenCalledTimes(2)
+    a.destroy()
+    b.destroy()
+  })
+})
+
