@@ -151,7 +151,7 @@ function validateCommon(options: Sep7CommonOptions): void {
     invalid("network_passphrase cannot be empty")
   }
   if (options.callback !== undefined) {
-    let url: URL | null = null
+    let url: URL | null
     try {
       url = new URL(options.callback)
     } catch {
