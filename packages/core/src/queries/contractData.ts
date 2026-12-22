@@ -41,7 +41,16 @@ export async function getContractData<T = unknown>(
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
     )
   }
-  if (!(key instanceof xdr.ScVal)) {
+  // An app can build the key with its own copy of the SDK, whose ScVal class
+  // fails `instanceof` against ours. Any value with toXDR is decoded into this
+  // package's ScVal; anything that does not decode is a validation error.
+  let scKey: xdr.ScVal
+  try {
+    scKey =
+      key instanceof xdr.ScVal
+        ? key
+        : xdr.ScVal.fromXDR((key as { toXDR(f: "base64"): string }).toXDR("base64"), "base64")
+  } catch {
     throw createStellarError(
       "VALIDATION_ERROR",
       'The contract data key must be an xdr.ScVal, for example xdr.ScVal.scvSymbol("COUNTER").'
@@ -57,7 +66,7 @@ export async function getContractData<T = unknown>(
   const ledgerKey = xdr.LedgerKey.contractData(
     new xdr.LedgerKeyContractData({
       contract: new Contract(contractId).address().toScAddress(),
-      key,
+      key: scKey,
       durability: DURABILITIES[durability](),
     })
   )

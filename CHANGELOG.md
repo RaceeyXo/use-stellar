@@ -37,6 +37,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useContractData` and `getContractData`** read one contract storage
+  entry (persistent or temporary) with its `liveUntilLedger`, without calling
+  a contract method. A missing entry is `data: null`; components reading the
+  same entry share one request (#576).
 - **`@use-stellar/react-native/test-utils`** is published. It provides
   `renderWithStellar`, the wallet and network mocks, and
   `installReactNativeMocks()` for `AppState` and `Linking`, and it shares the

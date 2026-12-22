@@ -119,6 +119,22 @@ describe("getContractData", () => {
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
   })
 
+  it("accepts a key built with another copy of the SDK", async () => {
+    mockGetLedgerEntries.mockResolvedValue({ latestLedger: 1000, entries: [] })
+    // A second SDK copy has its own ScVal class: same XDR, fails instanceof.
+    const real = xdr.ScVal.scvSymbol("COUNTER")
+    const foreign = { toXDR: (format: "base64") => real.toXDR(format) }
+    expect(foreign instanceof xdr.ScVal).toBe(false)
+
+    await expect(
+      getContractData(networkConfig, {
+        contractId: CONTRACT_ID,
+        key: foreign as unknown as xdr.ScVal,
+      })
+    ).resolves.toBeNull()
+    expect(sentKey().key().sym().toString()).toBe("COUNTER")
+  })
+
   it("rejects an unknown durability with VALIDATION_ERROR", async () => {
     await expect(
       getContractData(networkConfig, {

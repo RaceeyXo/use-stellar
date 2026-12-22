@@ -243,6 +243,7 @@ Here are solutions to common integration and runtime errors:
 | Hook                  | Description                                                      |
 | --------------------- | ---------------------------------------------------------------- |
 | `useSorobanContract`  | Simulate a read call on any deployed Soroban contract            |
+| `useContractData`     | Read a contract storage entry and its expiry, without a call     |
 | `useContractEvents`   | Read events emitted by a Soroban contract                        |
 | `useAnchor`           | Resolve an anchor's `stellar.toml` (SEP-1) from a home domain    |
 | `useFederationLookup` | Resolve a federated address (`name*domain.com`) to an account ID |
