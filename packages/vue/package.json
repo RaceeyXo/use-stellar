@@ -92,7 +92,7 @@
     "@vue/server-renderer": "^3.5.48",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^29.0.0",
-    "size-limit": "^12.1.0",
+    "size-limit": "^14.3.0",
     "ts-jest": "^29.0.0",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",

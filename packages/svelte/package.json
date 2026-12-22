@@ -51,7 +51,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
     "jest": "^30.5.2",
-    "size-limit": "^12.1.0",
+    "size-limit": "^14.3.0",
     "ts-jest": "^29.0.0",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
