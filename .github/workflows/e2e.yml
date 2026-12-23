@@ -12,7 +12,7 @@ permissions:
 jobs:
   e2e:
     name: React Native Expo Smoke Test
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       EXPO_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.EXPO_PUBLIC_WALLETCONNECT_PROJECT_ID }}
     steps:
@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -37,33 +37,42 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          api-level: 34
+      - name: Enable KVM
+        # The x86_64 emulator needs hardware acceleration. Hosted Linux runners
+        # have KVM, but the device node is not world-writable by default.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Install Maestro
+        # A pinned release, so a new Maestro cannot change the result. The
+        # installer script it replaces hid its own failures (`curl -s`) and the
+        # step passed with no `maestro` on the PATH.
         run: |
-          curl -Ls "https://get.maestro.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+          curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip"
+          unzip -q maestro.zip -d "$HOME"
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/maestro/bin/maestro" --version
 
-      - name: Start Android emulator
+      - name: Build the Android app
+        # A release build bundles the JavaScript, so the app runs without a Metro
+        # server. It is built before the emulator starts so the emulator's time
+        # is spent on the test, not on Gradle.
+        working-directory: examples/react-native-expo
+        run: |
+          npm install
+          npx expo prebuild --platform android --clean --no-install
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Run the Maestro smoke test on an emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
+          target: google_apis
+          disable-animations: true
           script: |
-            cd examples/react-native-expo
-            npm install
-            npx expo install --fix
-            
-            # Build the development build for Expo
-            npx expo prebuild --clean
-            npx expo run:android --no-build
-            
-            # Give the app time to settle
-            sleep 30
-            
-            # Run the smoke test
-            cd e2e
-            maestro test smoke.yaml
+            adb install -r examples/react-native-expo/android/app/build/outputs/apk/release/app-release.apk
+            "$HOME/maestro/bin/maestro" test examples/react-native-expo/e2e/smoke.yaml

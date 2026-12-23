@@ -12,5 +12,7 @@ appId: org.usestellar.example
     text: "Balance"
 - assertVisible:
     text: "Balance and account"
+# The screen renders one line, "XLM: <balance>". Maestro matches the whole text
+# as a regular expression, so a bare "XLM" would never match it.
 - assertVisible:
-    text: "XLM"
+    text: "XLM: .*"
