@@ -138,6 +138,28 @@ export function tradesKey(
   return ["trades", horizonUrl, network, address, baseAsset, counterAsset, limit, order] as const
 }
 
+/** useTradeAggregations */
+export function tradeAggregationsKey(
+  horizonUrl: string,
+  network: string,
+  baseAsset: string,
+  counterAsset: string,
+  resolution: number,
+  start: string,
+  end: string
+): readonly unknown[] {
+  return [
+    "tradeAggregations",
+    horizonUrl,
+    network,
+    baseAsset,
+    counterAsset,
+    resolution,
+    start,
+    end,
+  ] as const
+}
+
 /**
  * useSorobanContract
  *

@@ -1059,6 +1059,106 @@ export interface UseTradesReturn {
   refetch: () => void
 }
 
+// ── Token ─────────────────────────────────────────────────────────────────
+
+/**
+ * A token balance in both its raw on-chain form and a human-readable form.
+ *
+ * The raw value is in the token's smallest unit (e.g. stroops for XLM-equivalent
+ * tokens). The formatted value divides by `decimals` using integer arithmetic
+ * only — no floating point — so very large values stay exact.
+ */
+export interface TokenBalance {
+  /** Raw on-chain balance in the token's smallest unit. */
+  raw: bigint
+  /** Balance formatted with the token's decimals as a decimal string. */
+  formatted: string
+}
+
+/**
+ * The SEP-41 metadata shared by every token contract: `name`, `symbol` and
+ * `decimals`. These change rarely and are cached longer than the balance.
+ */
+export interface TokenMetadata {
+  name: string
+  symbol: string
+  decimals: number
+}
+
+export interface UseTokenOptions {
+  /** The SEP-41 token contract ID (a C-prefixed 56-character Stellar address). */
+  contractId: string
+  /** The account whose balance to read. Defaults to the connected wallet. */
+  address?: string | null
+  /** Override the provider-level staleTime for the balance query (ms). */
+  staleTime?: number
+}
+
+export interface UseTokenReturn {
+  /** The balance, both as a raw bigint and a formatted decimal string. */
+  balance: TokenBalance | null
+  /** The token's name, symbol and decimals. */
+  metadata: TokenMetadata | null
+  loading: boolean
+  error: StellarError | null
+  /** Re-fetches the balance and metadata. */
+  refetch: () => void
+  /**
+   * Transfers `amount` (human-readable, e.g. `"10.5"`) to `to`.
+   * The amount is converted to raw units using the token's decimals.
+   */
+  transfer: (to: string, amount: string) => Promise<{ hash: string }>
+  /**
+   * Approves `spender` to transfer up to `amount` on the caller's behalf.
+   * The amount is converted to raw units using the token's decimals.
+   */
+  approve: (spender: string, amount: string) => Promise<{ hash: string }>
+}
+
+// ── Trade aggregations ─────────────────────────────────────────────────────
+
+/**
+ * A trade-aggregation resolution, in seconds, as supported by Horizon's
+ * `/trade_aggregations` endpoint.
+ */
+export type TradeAggregationResolution = 60 | 300 | 900 | 3600 | 86400 | 604800
+
+/** One bucket of aggregated trade data from Horizon's `/trade_aggregations`. */
+export interface TradeAggregation {
+  /** ISO-8601 start of the bucket, already rounded to the resolution. */
+  timestamp: string
+  /** Opening price (counter per base) for the bucket, as a string. */
+  open: string
+  /** Highest price (counter per base) for the bucket, as a string. */
+  high: string
+  /** Lowest price (counter per base) for the bucket, as a string. */
+  low: string
+  /** Closing price (counter per base) for the bucket, as a string. */
+  close: string
+  /** Volume of the base asset traded in the bucket, as a string. */
+  volume: string
+}
+
+export interface UseTradeAggregationsOptions {
+  /** The base asset of the market (e.g. `"XLM"`). */
+  baseAsset: Asset
+  /** The counter asset of the market (e.g. `{ code: "USDC", issuer: "..." }`). */
+  counterAsset: Asset
+  /** Bucket resolution in seconds. Must be one of the supported resolutions. */
+  resolution: TradeAggregationResolution
+  /** Start of the time range (inclusive). */
+  start: Date | string
+  /** End of the time range (exclusive). */
+  end: Date | string
+}
+
+export interface UseTradeAggregationsReturn {
+  data: TradeAggregation[] | null
+  loading: boolean
+  error: StellarError | null
+  refetch: () => void
+}
+
 // ── Restored types ─────────────────────────────────────────────────────────
 // Dropped by a bad merge while `src/index.ts` still exported them.
 
