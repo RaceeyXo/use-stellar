@@ -140,7 +140,7 @@ function RecipientStatus({ to }: { to: string }) {
 
 ## TypeScript
 
-```ts no-check
+```ts
 type RecipientKind = "account" | "muxed" | "federated" | "contract" | "invalid"
 
 interface ResolvedRecipient {

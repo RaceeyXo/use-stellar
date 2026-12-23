@@ -141,7 +141,7 @@ function SafeSave({ value }: { value: string }) {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface UseManageDataReturn {
   setData: (name: string, value: string, fee?: FeeOptions) => Promise<TransactionResult>
   removeData: (name: string, fee?: FeeOptions) => Promise<TransactionResult>

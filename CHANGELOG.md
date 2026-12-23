@@ -37,6 +37,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useFeeBump`** wraps a signed transaction in a fee bump paid by the
+  connected wallet and returns the outer and inner hashes. A rate below the
+  inner transaction's or the network minimum, and unsigned or malformed XDR,
+  are refused before signing (#578).
+- **`useManageData`** sets, updates and removes account data entries, with the
+  64-byte limits counted in UTF-8 bytes. `useAccount().account.data` now
+  returns decoded values (#580).
+- **`useResolveRecipient`** resolves G, M and federated addresses, returning
+  the federation memo in the form `useSendPayment` takes; stale answers never
+  replace newer input (#584).
+- **Contract calls that need another account to sign.** `useSorobanWrite`
+  signs other accounts' authorization entries through a `signAuthEntry`
+  callback or the wallet, and names any missing signer in `SIGNING_FAILED`
+  (`err.missingSigners`). Calls without extra signers are unchanged (#590).
 - **`useOperations`** lists every operation of an account or a transaction,
   normalized into a typed union; unknown types pass through as `"unknown"`
   with the raw record (#581).

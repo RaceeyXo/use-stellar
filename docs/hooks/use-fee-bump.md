@@ -153,7 +153,7 @@ function BumpWithErrors({ signedXdr }: { signedXdr: string }) {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface FeeBumpOptions extends FeeOptions {
   innerXdr: string
 }
