@@ -37,6 +37,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Message signing.** `useSignMessage` signs a SEP-53 message with the
+  wallet (Freighter supported; other wallets give `WALLET_UNSUPPORTED`), and
+  `verifyMessage` checks a signature with no wallet or network, so it runs on
+  a server. `WalletAdapter` gains an optional `signMessage` (#589).
+- **`useSetOptions`** adds, updates and removes signers and sets thresholds,
+  the master weight and the home domain. A change that would leave the account
+  unable to reach its high threshold is refused before the wallet opens unless
+  `allowLockout: true` (#588).
+- **`useClaimClaimableBalance`** claims one balance or up to 100 in one
+  transaction. A missing trustline is `NO_TRUSTLINE`, before signing (#575).
+- **Liquidity pool share trustlines.** `useAddTrustline` accepts
+  `{ pool: { assetA, assetB } }` in either order, and `getLiquidityPoolId`
+  returns the pool id. Existing `{ asset }` calls are unchanged (#582).
 - **`useFeeBump`** wraps a signed transaction in a fee bump paid by the
   connected wallet and returns the outer and inner hashes. A rate below the
   inner transaction's or the network minimum, and unsigned or malformed XDR,

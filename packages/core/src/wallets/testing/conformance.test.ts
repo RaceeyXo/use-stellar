@@ -9,6 +9,7 @@ let rejectSign = false
 let listener: ((change: WalletChange) => void) | undefined
 let unsubscribed = false
 let signRequest: unknown[] = []
+let rejectMessage = false
 
 const change: WalletChange = {
   address: "GCHANGED",
@@ -44,6 +45,10 @@ const adapter: WalletAdapter = {
     if (rejectSign) throw new WalletAdapterError("wallet_sign_failed", "rejected")
     return "signed-xdr"
   },
+  async signMessage(message) {
+    if (rejectMessage) throw new WalletAdapterError("wallet_sign_failed", "rejected")
+    return message === "hello" ? "c2lnbmVk" : ""
+  },
   async resolveNetwork() {
     return { network: "testnet", networkPassphrase: NETWORK_PASSPHRASES.testnet }
   },
@@ -66,6 +71,7 @@ describeWalletAdapter("fixture", () => adapter, {
     listener = undefined
     unsubscribed = false
     signRequest = []
+    rejectMessage = false
   },
   arrangeAvailable() {},
   arrangeConnect() {},
@@ -111,6 +117,17 @@ describeWalletAdapter("fixture", () => adapter, {
     },
     expectUnsubscribed() {
       expect(unsubscribed).toBe(true)
+    },
+  },
+  messageSigning: {
+    arrange() {},
+    message: "hello",
+    signature: "c2lnbmVk",
+    rejected: {
+      code: "wallet_sign_failed",
+      arrange() {
+        rejectMessage = true
+      },
     },
   },
   expectSignRequest(xdr, options) {

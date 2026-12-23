@@ -1,5 +1,19 @@
-import { Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk"
-import { getHorizonServer, canSignTransactions, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
+import {
+  Asset as StellarAsset,
+  LiquidityPoolAsset,
+  LiquidityPoolFeeV18,
+  Operation,
+  TransactionBuilder,
+  getLiquidityPoolId as sdkLiquidityPoolId,
+  type xdr,
+} from "@stellar/stellar-sdk"
+import {
+  getHorizonServer,
+  canSignTransactions,
+  isIssuedAsset,
+  isNativeAsset,
+  DEFAULT_TRANSACTION_TIMEOUT,
+} from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { assertWalletNetwork } from "../runtime/network"
 import { getWalletAdapter } from "../wallets"
@@ -10,6 +24,7 @@ import { liquidityPoolKey } from "../cache/keys"
 import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
 import type {
   FeeOptions,
+  LiquidityPoolPair,
   NetworkConfig,
   StellarNetwork,
   TransactionResult,
@@ -30,6 +45,57 @@ export interface LiquidityPoolWithdrawOptions extends FeeOptions {
   amount: string
   minAmountA: string
   minAmountB: string
+}
+
+function toPoolMember(asset: LiquidityPoolPair["assetA"]): StellarAsset {
+  if (isNativeAsset(asset)) return StellarAsset.native()
+  if (isIssuedAsset(asset)) return new StellarAsset(asset.code, asset.issuer)
+  throw createStellarError(
+    "VALIDATION_ERROR",
+    `Unsupported pool asset: ${JSON.stringify(asset)}. Pass "XLM" or { code, issuer }.`
+  )
+}
+
+/**
+ * The SDK pool share asset for a pair. The two assets are sorted the way the
+ * protocol requires, so callers can pass them in either order.
+ *
+ * @throws {StellarError} `VALIDATION_ERROR` for an unsupported asset, a pair of
+ *         the same asset twice, or a fee other than 30 basis points.
+ */
+export function toLiquidityPoolAsset({
+  assetA,
+  assetB,
+  fee = LiquidityPoolFeeV18,
+}: LiquidityPoolPair): LiquidityPoolAsset {
+  const a = toPoolMember(assetA)
+  const b = toPoolMember(assetB)
+  const order = StellarAsset.compare(a, b)
+  if (order === 0) {
+    throw createStellarError("VALIDATION_ERROR", "A liquidity pool needs two different assets.")
+  }
+  if (fee !== LiquidityPoolFeeV18) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `Liquidity pools only support a fee of ${LiquidityPoolFeeV18} basis points.`
+    )
+  }
+  const [first, second] = order < 0 ? [a, b] : [b, a]
+  return new LiquidityPoolAsset(first, second, fee)
+}
+
+/**
+ * The hex id of the constant product pool for two assets, the same for
+ * either order.
+ *
+ * @example
+ * getLiquidityPoolId({ assetA: "XLM", assetB: { code: "USDC", issuer: "G..." } })
+ */
+export function getLiquidityPoolId(pair: LiquidityPoolPair): string {
+  const poolAsset = toLiquidityPoolAsset(pair)
+  return sdkLiquidityPoolId("constant_product", poolAsset.getLiquidityPoolParameters()).toString(
+    "hex"
+  )
 }
 
 /** The narrow view of the runtime the liquidity pool actions need. */
@@ -142,7 +208,11 @@ async function submitPoolOperation(
   }
 }
 
-/** Deposits into an AMM liquidity pool. See {@link submitPoolOperation} for the error contract. */
+/**
+ * Deposits into an AMM liquidity pool. See {@link submitPoolOperation} for the
+ * error contract. An account without a trustline for the pool's shares fails
+ * with `NO_TRUSTLINE`; create one with `addTrustline({ pool: { assetA, assetB } })`.
+ */
 export function depositLiquidity(
   runtime: LiquidityPoolRuntime,
   { poolId, maxAmountA, maxAmountB, minPrice, maxPrice, ...feeOptions }: LiquidityPoolDepositOptions
