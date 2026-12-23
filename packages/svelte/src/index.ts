@@ -6,17 +6,20 @@
 export { DEFAULT_STALE_TIME, DEFAULT_GC_TIME } from "use-stellar/core"
 export type { QueryConfig } from "use-stellar/core"
 
+export { useWallet } from "./wallet.svelte.js"
+export type { UseWalletOptions, UseWalletReturn } from "./wallet.svelte.js"
+
 export {
-  ANONYMOUS_SIMULATION_SOURCE,
-  useSorobanContract,
-  useContractEvents,
-} from "./soroban.svelte.js"
+  useSendPayment,
+  useAddTrustline,
+  usePathPayment,
+} from "./actions.svelte.js"
 export type {
-  UseSorobanContractOptions,
-  UseSorobanContractReturn,
-  UseContractEventsOptions,
-  UseContractEventsReturn,
-} from "./soroban.svelte.js"
+  ActionStatus,
+  ActionError,
+  ActionRuntimeContext,
+  UseActionReturn,
+} from "./actions.svelte.js"
 
 /**
  * Svelte entry for @use-stellar/svelte.
