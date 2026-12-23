@@ -4,6 +4,7 @@ import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { toStellarError } from "../errors"
 import { invokeContract } from "../actions/sorobanWrite"
+import { useOnlineSignal } from "./internal/useOnlineSignal"
 import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 import type { SorobanInvokeOptions, UseSorobanWriteReturn } from "../types"
 import type { StellarError } from "../errors"
@@ -22,6 +23,7 @@ export function useSorobanWrite<T = unknown>(): UseSorobanWriteReturn<T> {
   const [error, setError] = useState<StellarError | null>(null)
   const [result, setResult] = useState<{ hash: string; result: T } | null>(null)
   const { phase, begin, resetPhase } = useSubmissionPhase()
+  useOnlineSignal()
 
   const invoke = useCallback(
     async (options: SorobanInvokeOptions) => {

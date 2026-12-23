@@ -9,7 +9,7 @@ import {
   Keypair,
   authorizeEntry,
 } from "@stellar/stellar-sdk"
-import { getHorizonServer, isBrowser } from "../utils"
+import { getHorizonServer, canSignTransactions } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { accountKey } from "../cache/keys"
 import { onlineManager } from "../runtime/onlineManager"
@@ -92,7 +92,7 @@ describe("actions/sorobanWrite", () => {
     jest.clearAllMocks()
     jest.restoreAllMocks()
     onlineManager.setOnline(true)
-    ;(isBrowser as jest.Mock).mockReturnValue(true)
+    ;(canSignTransactions as jest.Mock).mockReturnValue(true)
     ;(getHorizonServer as jest.Mock).mockReturnValue({
       loadAccount: jest.fn().mockResolvedValue({ sequence: "123" }),
     })
@@ -134,8 +134,8 @@ describe("actions/sorobanWrite", () => {
 
   const guards: [string, () => void, Partial<SorobanWriteRuntime["wallet"]>, string][] = [
     [
-      "not in a browser",
-      () => void (isBrowser as jest.Mock).mockReturnValue(false),
+      "not in a browser or React Native",
+      () => void (canSignTransactions as jest.Mock).mockReturnValue(false),
       {},
       "VALIDATION_ERROR",
     ],
@@ -298,7 +298,7 @@ describe("actions/sorobanWrite — authorization from other accounts", () => {
     jest.clearAllMocks()
     jest.restoreAllMocks()
     onlineManager.setOnline(true)
-    ;(isBrowser as jest.Mock).mockReturnValue(true)
+    ;(canSignTransactions as jest.Mock).mockReturnValue(true)
     ;(getHorizonServer as jest.Mock).mockReturnValue({
       loadAccount: jest.fn().mockResolvedValue({ sequence: "123" }),
     })
