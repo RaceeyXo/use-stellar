@@ -1765,6 +1765,34 @@ export interface UseManageDataReturn {
 }
 
 /**
+ * Options for sending several operations in one transaction. `fee` and
+ * `feeMultiplier` set the rate per operation, so the total grows with the list.
+ */
+export interface SubmitOperationsOptions extends FeeOptions {
+  /** 1 to 100 operations built with the SDK's `Operation`, applied in order. */
+  operations: xdr.Operation[]
+  memo?: MemoInput
+}
+
+/** A failed batch. The extra fields are set when one operation caused the failure. */
+export type SubmitOperationsError = StellarError & {
+  /** Position in `operations`, from 0, of the first operation that failed. */
+  operationIndex?: number
+  /** Horizon's result code for it, such as `"op_underfunded"`. */
+  operationCode?: string
+}
+
+/** Return value from the `useSubmitOperations` hook. */
+export interface UseSubmitOperationsReturn {
+  submit: (options: SubmitOperationsOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: SubmitOperationsError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/**
  * Options for claiming one or more claimable balances in one transaction.
  * `balanceId` is the 72-character hex id `useClaimableBalance` returns. A
  * list holds at most 100 ids, the protocol's operation limit.
