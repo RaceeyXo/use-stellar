@@ -108,3 +108,15 @@ export type { UseCreateAccountReturn } from "./useCreateAccount"
 
 export { useManageOffer, useManagerOffer } from "./useManagerOffer"
 export type { UseManageOfferReturn } from "./useManagerOffer"
+
+export { useContractData } from "./useContractData"
+export type { UseContractDataOptions, UseContractDataReturn } from "./useContractData"
+
+export { useOperations } from "./useOperations"
+export type { UseOperationsOptions, UseOperationsReturn } from "./useOperations"
+
+export { useResolveRecipient, DEFAULT_RECIPIENT_DEBOUNCE_MS } from "./useResolveRecipient"
+export type { UseResolveRecipientOptions, UseResolveRecipientReturn } from "./useResolveRecipient"
+
+export { useSignMessage } from "./useSignMessage"
+export type { UseSignMessageReturn } from "./useSignMessage"
