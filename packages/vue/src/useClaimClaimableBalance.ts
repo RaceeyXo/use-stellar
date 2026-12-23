@@ -32,12 +32,13 @@ export function useClaimClaimableBalance(): UseClaimClaimableBalanceReturn {
   const isCurrent = (id: number) => !disposed && id === operationId
 
   async function claim(options: ClaimClaimableBalanceOptions): Promise<TransactionResult | null> {
-    if (!onlineManager.isOnline()) throw offlineError()
     const id = ++operationId
     loading.value = true
     error.value = null
     result.value = null
     try {
+      // Through the catch below, so `error` is set as the React hook sets it.
+      if (!onlineManager.isOnline()) throw offlineError()
       const outcome = await claimClaimableBalanceAction(
         { ...actionRuntime(runtime), onPhase: next => isCurrent(id) && (phase.value = next) },
         options

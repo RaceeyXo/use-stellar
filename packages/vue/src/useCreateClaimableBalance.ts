@@ -38,12 +38,13 @@ export function useCreateClaimableBalance(): UseCreateClaimableBalanceReturn {
     options: CreateClaimableBalanceOptions
   ): Promise<CreateClaimableBalanceResult> {
     if (!isBrowser()) throw new Error("SSR not supported")
-    if (!onlineManager.isOnline()) throw offlineError()
     const id = ++operationId
     loading.value = true
     error.value = null
     result.value = null
     try {
+      // Through the catch below, so `error` is set as the React hook sets it.
+      if (!onlineManager.isOnline()) throw offlineError()
       const outcome = await createClaimableBalanceAction(
         { ...actionRuntime(runtime), onPhase: next => isCurrent(id) && (phase.value = next) },
         options

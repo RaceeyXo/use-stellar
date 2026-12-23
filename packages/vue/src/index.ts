@@ -132,10 +132,7 @@ export type { UseFeeBumpReturn } from "./useFeeBump"
 export type { FeeBumpOptions, FeeBumpResult } from "use-stellar/core"
 export { useCreateClaimableBalance } from "./useCreateClaimableBalance"
 export type { UseCreateClaimableBalanceReturn } from "./useCreateClaimableBalance"
-export type {
-  CreateClaimableBalanceOptions,
-  CreateClaimableBalanceResult,
-} from "use-stellar/core"
+export type { CreateClaimableBalanceOptions, CreateClaimableBalanceResult } from "use-stellar/core"
 export { useClaimClaimableBalance } from "./useClaimClaimableBalance"
 export type { UseClaimClaimableBalanceReturn } from "./useClaimClaimableBalance"
 export type { ClaimClaimableBalanceOptions } from "use-stellar/core"

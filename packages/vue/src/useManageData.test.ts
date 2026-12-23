@@ -21,10 +21,11 @@ test("sets a data entry through the shared action", async () => {
   const state = harness.run(useManageData)
 
   await expect(state.setData("memo", "hello", { fee: "100" })).resolves.toEqual(outcome)
-  expect(mockManageData).toHaveBeenCalledWith(
-    expect.objectContaining({ network: "testnet" }),
-    { name: "memo", value: "hello", fee: "100" }
-  )
+  expect(mockManageData).toHaveBeenCalledWith(expect.objectContaining({ network: "testnet" }), {
+    name: "memo",
+    value: "hello",
+    fee: "100",
+  })
   expect(state.result.value).toEqual(outcome)
   harness.dispose()
 })

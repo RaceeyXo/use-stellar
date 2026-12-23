@@ -32,12 +32,13 @@ export function useSetOptions(): UseSetOptionsReturn {
   const isCurrent = (id: number) => !disposed && id === operationId
 
   async function setOptions(options: SetOptionsOptions): Promise<TransactionResult | null> {
-    if (!onlineManager.isOnline()) throw offlineError()
     const id = ++operationId
     loading.value = true
     error.value = null
     result.value = null
     try {
+      // Through the catch below, so `error` is set as the React hook sets it.
+      if (!onlineManager.isOnline()) throw offlineError()
       const outcome = await setOptionsAction(
         { ...actionRuntime(runtime), onPhase: next => isCurrent(id) && (phase.value = next) },
         options

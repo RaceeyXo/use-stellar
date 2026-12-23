@@ -1,4 +1,8 @@
-import { StellarError, type CreateClaimableBalanceOptions, type CreateClaimableBalanceResult } from "use-stellar/core"
+import {
+  StellarError,
+  type CreateClaimableBalanceOptions,
+  type CreateClaimableBalanceResult,
+} from "use-stellar/core"
 import { createStellarTestHarness as createHarness } from "./test-utils"
 import { useCreateClaimableBalance } from "./useCreateClaimableBalance"
 
@@ -52,7 +56,9 @@ test("rejects offline without invoking the action", async () => {
   mockOnline.mockReturnValue(false)
   const harness = createHarness()
   const state = harness.run(useCreateClaimableBalance)
-  await expect(state.createClaimableBalance(options)).rejects.toMatchObject({ code: "NETWORK_ERROR" })
+  await expect(state.createClaimableBalance(options)).rejects.toMatchObject({
+    code: "NETWORK_ERROR",
+  })
   expect(mockCreate).not.toHaveBeenCalled()
   harness.dispose()
 })

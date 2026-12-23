@@ -1036,17 +1036,23 @@ export const PARITY_TABLE: ParityRow[] = [
     amount: "1",
     claimants: [{ destination: OTHER }],
   }),
-  actionRow("useClaimClaimableBalance", "useClaimClaimableBalance", "claim", {
-    balanceId: "00000000" + "a".repeat(64),
-  }, {
-    claimableBalances: {
-      id: "00000000" + "a".repeat(64),
-      asset: "native",
-      amount: "1",
-      sponsor: OTHER,
-      claimants: [{ destination: ACCOUNT, predicate: { unconditional: true } }],
+  actionRow(
+    "useClaimClaimableBalance",
+    "useClaimClaimableBalance",
+    "claim",
+    {
+      balanceId: "00000000" + "a".repeat(64),
     },
-  }),
+    {
+      claimableBalances: {
+        id: "00000000" + "a".repeat(64),
+        asset: "native",
+        amount: "1",
+        sponsor: OTHER,
+        claimants: [{ destination: ACCOUNT, predicate: { unconditional: true } }],
+      },
+    }
+  ),
   {
     ...actionRow("useAccountMerge", "useAccountMerge", "merge", { destination: OTHER }),
     mockResponses: {
