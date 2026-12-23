@@ -187,6 +187,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Core: address and contract ID validation checks the checksum.**
+  `isValidStellarAddress` and `isValidContractId` used regexes, so an address
+  with one mistyped character, or with `0`, `1`, `8` or `9` (not in the base32
+  alphabet), passed and only failed later at Horizon or in the wallet. Both now
+  use the SDK's StrKey validators and return `false` for non-string input.
+  (#531)
 - **Liquidity pool deposit without the share trustline.** `depositLiquidity`
   and `useLiquidityPool`'s deposit now refuse with `NO_TRUSTLINE` before the
   wallet opens, using the account record already loaded for the sequence
