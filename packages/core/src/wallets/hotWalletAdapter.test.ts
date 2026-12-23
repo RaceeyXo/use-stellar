@@ -254,3 +254,91 @@ describe("hotWalletAdapter", () => {
     })
   })
 })
+
+describe("hotWalletAdapter — failed import recovery", () => {
+  beforeEach(() => {
+    jest.resetModules()
+  })
+
+  it("connects on a later call after the first import failed", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@hot-wallet/sdk",
+      () => {
+        attempts += 1
+        if (attempts === 1) throw new Error("Failed to fetch dynamically imported module")
+        return {
+          HOT: {
+            request: jest.fn().mockResolvedValue({
+              address: "GABC",
+              networkPassphrase: NETWORK_PASSPHRASES.testnet,
+            }),
+          },
+        }
+      },
+      { virtual: true }
+    )
+
+    const { hotWalletAdapter: freshAdapter } = await import("./hotWalletAdapter")
+
+    await expect(freshAdapter.connect("testnet")).rejects.toMatchObject({
+      code: "wallet_unavailable",
+    })
+    await expect(freshAdapter.connect("testnet")).resolves.toMatchObject({
+      address: "GABC",
+      network: "testnet",
+    })
+    expect(attempts).toBe(2)
+  })
+
+  it("shares one import between calls made at the same time", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@hot-wallet/sdk",
+      () => {
+        attempts += 1
+        return {
+          HOT: {
+            request: jest.fn().mockResolvedValue({
+              address: "GABC",
+              networkPassphrase: NETWORK_PASSPHRASES.testnet,
+            }),
+          },
+        }
+      },
+      { virtual: true }
+    )
+
+    const { hotWalletAdapter: freshAdapter } = await import("./hotWalletAdapter")
+
+    const results = await Promise.all([
+      freshAdapter.connect("testnet"),
+      freshAdapter.connect("testnet"),
+    ])
+
+    expect(results.map(result => result.address)).toEqual(["GABC", "GABC"])
+    expect(attempts).toBe(1)
+  })
+
+  it("shares one failed import between calls made at the same time", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@hot-wallet/sdk",
+      () => {
+        attempts += 1
+        throw new Error("Failed to fetch dynamically imported module")
+      },
+      { virtual: true }
+    )
+
+    const { hotWalletAdapter: freshAdapter } = await import("./hotWalletAdapter")
+
+    const results = await Promise.allSettled([
+      freshAdapter.connect("testnet"),
+      freshAdapter.connect("testnet"),
+    ])
+
+    expect(results.map(result => result.status)).toEqual(["rejected", "rejected"])
+    expect(attempts).toBe(1)
+  })
+})
