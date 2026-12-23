@@ -9,7 +9,16 @@
 // `VUE_ONLY` with the reason it has no React twin): the contract test fails
 // otherwise, so a new composable cannot ship without a parity check.
 
-import { Keypair, WebAuth, xdr } from "@stellar/stellar-sdk"
+import {
+  Account,
+  Asset,
+  Keypair,
+  Networks,
+  Operation,
+  TransactionBuilder,
+  WebAuth,
+  xdr,
+} from "@stellar/stellar-sdk"
 
 /** A hook or composable, loosely typed: the table must not widen Vue's build root to core's sources. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,6 +99,19 @@ const ANCHOR_JWT = [
   Buffer.from(JSON.stringify({ sub: ACCOUNT, exp: 4_102_444_800 })).toString("base64url"),
   "signature",
 ].join(".")
+
+const FEE_BUMP_INNER_XDR = (() => {
+  const source = ANCHOR_SIGNER.publicKey()
+  const tx = new TransactionBuilder(new Account(source, "1"), {
+    fee: "100",
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(Operation.payment({ destination: OTHER, asset: Asset.native(), amount: "1" }))
+    .setTimeout(300)
+    .build()
+  tx.sign(ANCHOR_SIGNER)
+  return tx.toXDR()
+})()
 
 /** The signer every write row uses; the contract test connects it on both sides. */
 export const PARITY_WALLET_ADDRESS = ACCOUNT
@@ -978,6 +1000,74 @@ export const PARITY_TABLE: ParityRow[] = [
     destMin: "2",
     path: [],
   }),
+  {
+    ...actionRow("useSetOptions", "useSetOptions", "setOptions", {
+      homeDomain: "example.org",
+      allowLockout: true,
+    }),
+    mockResponses: {
+      fetchBaseFee: 100,
+      submitTransaction: SUBMITTED,
+      loadAccount: { ...ACCOUNT_RECORD, signers: [{ key: ACCOUNT, weight: 1 }] },
+    },
+  },
+  {
+    vue: "useManageData",
+    react: "useManageData",
+    args: { name: "memo", value: "hello" },
+    mockResponses: { loadAccount: ACCOUNT_RECORD, fetchBaseFee: 100, submitTransaction: SUBMITTED },
+    callReact: (hook, input) => {
+      const state = hook()
+      return {
+        data: state.result,
+        error: state.error,
+        loading: state.loading,
+        run: () => state.setData(input.name, input.value),
+      }
+    },
+    callVue: (composable, input) => {
+      const state = composable()
+      return { read: vueRead(state, "result"), run: () => state.setData(input.name, input.value) }
+    },
+  },
+  actionRow("useFeeBump", "useFeeBump", "feeBump", { innerXdr: FEE_BUMP_INNER_XDR, fee: "500" }),
+  actionRow("useCreateClaimableBalance", "useCreateClaimableBalance", "createClaimableBalance", {
+    asset: "XLM",
+    amount: "1",
+    claimants: [{ destination: OTHER }],
+  }),
+  actionRow(
+    "useClaimClaimableBalance",
+    "useClaimClaimableBalance",
+    "claim",
+    {
+      balanceId: "00000000" + "a".repeat(64),
+    },
+    {
+      claimableBalances: {
+        id: "00000000" + "a".repeat(64),
+        asset: "native",
+        amount: "1",
+        sponsor: OTHER,
+        claimants: [{ destination: ACCOUNT, predicate: { unconditional: true } }],
+      },
+    }
+  ),
+  {
+    ...actionRow("useAccountMerge", "useAccountMerge", "merge", { destination: OTHER }),
+    mockResponses: {
+      loadAccount: {
+        ...ACCOUNT_RECORD,
+        balances: [{ asset_type: "native", balance: "100.0000000" }],
+        signers: [{ key: ACCOUNT, weight: 1 }],
+        data_attr: {},
+        num_sponsoring: 0,
+      },
+      fetchBaseFee: 100,
+      submitTransaction: SUBMITTED,
+      offers: { records: [] },
+    },
+  },
   actionRow("useLiquidityPoolActions", "useLiquidityPoolActions", "deposit", {
     poolId: POOL_ID,
     maxAmountA: "10",

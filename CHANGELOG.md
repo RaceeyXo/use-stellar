@@ -40,6 +40,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Vue: write composables.** `useSetOptions`, `useManageData`,
+  `useFeeBump`, `useCreateClaimableBalance`, `useClaimClaimableBalance` and
+  `useAccountMerge`, with the same names, options and results as the React
+  hooks, each with a parity row. (#699)
 - **`useSubmitOperations`.** Sends 1 to 100 SDK operations in one
   transaction with one signature, with the same checks as `useSendPayment`.
   When one operation fails, the error carries `operationIndex` and
