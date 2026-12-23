@@ -204,10 +204,11 @@ Here are solutions to common integration and runtime errors:
 
 ### Wallet and network
 
-| Hook         | Description                                                                            |
-| ------------ | -------------------------------------------------------------------------------------- |
-| `useWallet`  | Connect / disconnect a wallet, expose address, network, and network-mismatch detection |
-| `useNetwork` | Current network, Horizon and Soroban RPC URLs, and the active network passphrase       |
+| Hook                  | Description                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `useWallet`           | Connect / disconnect a wallet, expose address, network, and network-mismatch detection |
+| `useAvailableWallets` | List the wallets this device can connect, each checked independently                   |
+| `useNetwork`          | Current network, Horizon and Soroban RPC URLs, and the active network passphrase       |
 
 ### Reading account state
 
@@ -226,18 +227,21 @@ Here are solutions to common integration and runtime errors:
 | `usePayments`           | Paginated payment history for an account                          |
 | `usePaymentHistory`     | Payment history with server-side filtering by asset and direction |
 | `useTransactionHistory` | Paginated transaction history for an account                      |
+| `useOperations`         | Every operation of an account or transaction, normalized by type  |
 | `useTrades`             | Trade history for an account or an asset pair                     |
 | `useTransaction`        | Fetch and watch a single transaction by hash                      |
 
 ### Moving value
 
-| Hook                 | Description                                                               |
-| -------------------- | ------------------------------------------------------------------------- |
-| `useSendPayment`     | Send XLM or any issued asset — builds, signs, and submits                 |
-| `useAddTrustline`    | Open a trustline to an issued asset                                       |
-| `useRemoveTrustline` | Remove an empty trustline, refusing one that still holds funds or offers  |
-| `usePaymentPaths`    | Quote a conversion: discover strict-send / strict-receive paths and rates |
-| `usePathPayment`     | Execute a path payment — Stellar's built-in swap, with a slippage bound   |
+| Hook                        | Description                                                                |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `useSendPayment`            | Send XLM or any issued asset — builds, signs, and submits                  |
+| `useAddTrustline`           | Open a trustline to an issued asset                                        |
+| `useRemoveTrustline`        | Remove an empty trustline, refusing one that still holds funds or offers   |
+| `usePaymentPaths`           | Quote a conversion: discover strict-send / strict-receive paths and rates  |
+| `usePathPayment`            | Execute a path payment — Stellar's built-in swap, with a slippage bound    |
+| `useCreateClaimableBalance` | Send funds that one to ten claimants can claim later, with time conditions |
+| `useAccountMerge`           | Close an account and move its XLM, after checking nothing blocks the merge |
 
 ### Soroban and anchors
 

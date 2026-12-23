@@ -96,9 +96,15 @@ export const freighterAdapter: WalletAdapter = {
 
   async isAvailable() {
     if (typeof navigator !== "undefined" && navigator.product === "ReactNative") return false
-    const freighter = await loadFreighter()
-    const connection = await freighter.isConnected()
-    return Boolean(connection.isConnected && !connection.error)
+    // A missing package or a failing extension means "not available", so a
+    // wallet picker can list the other wallets instead of failing.
+    try {
+      const freighter = await loadFreighter()
+      const connection = await freighter.isConnected()
+      return Boolean(connection.isConnected && !connection.error)
+    } catch {
+      return false
+    }
   },
 
   async connect(network) {

@@ -13,11 +13,40 @@ The following wallet adapters are registered and available in `use-stellar`. Eac
 | WalletConnect | `"walletconnect"` | web, native | any (via chain ID) | `@walletconnect/sign-client` | ✓ | ✓ |
 
 **Unavailable** means the wallet's `isAvailable()` returned `false`. In practice:
-- **Freighter:** Extension not installed, not unlocked, or no session yet.
+- **Freighter:** Extension not installed, `@stellar/freighter-api` not installed, not unlocked, or no session yet. `isAvailable()` returns `false` in each case; it does not throw.
 - **Albedo:** Never unavailable in a browser (web-popup based, no extension required). Unavailable on native/ReactNative.
 - **WalletConnect:** Always available if the SignClient loads. Requires configuration (see below).
 
 The demo's wallet picker shows only available adapters and updates dynamically as availability changes.
+
+## Building a wallet picker
+
+`useAvailableWallets()` checks every registered wallet for you. It checks them all at the same time, gives each one a time limit, leaves out wallets for another platform, and checks again when the window gets focus. A wallet that throws or never answers is shown as `"unavailable"` without affecting the others. Nothing is checked on the server.
+
+```tsx
+import { useAvailableWallets, useWallet } from "use-stellar"
+
+export function WalletPicker() {
+  const { wallets } = useAvailableWallets()
+  const { connect } = useWallet()
+
+  return (
+    <div>
+      {wallets.map(wallet => (
+        <button
+          key={wallet.type}
+          disabled={wallet.status !== "available"}
+          onClick={() => void connect(wallet.type)}
+        >
+          {wallet.name} ({wallet.status})
+        </button>
+      ))}
+    </div>
+  )
+}
+```
+
+See [`useAvailableWallets`](../hooks/use-available-wallets.md) for every option.
 
 ## Freighter
 
