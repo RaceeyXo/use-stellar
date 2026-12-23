@@ -59,6 +59,7 @@ export type {
 } from "./types"
 export { useSorobanContract, ANONYMOUS_SIMULATION_SOURCE } from "./hooks/useSorobanContract"
 export type { UseSorobanContractReturn } from "./hooks/useSorobanContract"
+export { useContractData } from "./hooks/useContractData"
 export { usePaymentPaths } from "./hooks/usePaymentPaths"
 export { useContractEvents } from "./hooks/useContractEvents"
 export { usePathPayment } from "./hooks/usePathPayment"
@@ -202,6 +203,10 @@ export type {
   AddTrustlineOptions,
   NormalizedPayment,
   ContractCallOptions,
+  ContractDataDurability,
+  ContractDataOptions,
+  ContractDataEntry,
+  UseContractDataReturn,
   ContractSpecLike,
   ContractEvent,
   UseContractEventsOptions,

@@ -559,6 +559,48 @@ export interface ContractCallOptions {
   sourceAccount?: string
 }
 
+/**
+ * Which storage a contract data entry lives in. Persistent entries can be
+ * restored after they are archived; temporary entries are deleted for good.
+ */
+export type ContractDataDurability = "persistent" | "temporary"
+
+export interface ContractDataOptions {
+  /** The contract that owns the entry: a C-prefixed 56-character address. */
+  contractId: string
+  /**
+   * The storage key, as an `xdr.ScVal`. A bare string is ambiguous (Symbol,
+   * String or Address), so the key must name its type explicitly.
+   *
+   * @example
+   * xdr.ScVal.scvSymbol("COUNTER")
+   */
+  key: xdr.ScVal
+  /** Default: `"persistent"`. */
+  durability?: ContractDataDurability
+}
+
+/** A contract data entry read straight from the ledger. */
+export interface ContractDataEntry<T = unknown> {
+  /** The stored value, decoded with `scValToNative`. */
+  value: T
+  /**
+   * The last ledger the entry is live for. After it the entry is archived
+   * (persistent) or deleted (temporary). `null` when the RPC does not report it.
+   */
+  liveUntilLedger: number | null
+  /** The ledger that last changed the entry, or `null` when not reported. */
+  lastModifiedLedger: number | null
+}
+
+export interface UseContractDataReturn<T = unknown> {
+  /** The entry, or `null` while loading, on error, or when no such entry exists. */
+  data: ContractDataEntry<T> | null
+  loading: boolean
+  error: StellarError | null
+  refetch: () => void
+}
+
 export interface ClaimableBalanceClaimant {
   destination: string
   predicate: ClaimPredicate

@@ -248,6 +248,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
     slugs: [
       "use-soroban-contract",
       "use-soroban-write",
+      "use-contract-data",
       "use-contract-events",
       "use-network",
       "use-fee-stats",
