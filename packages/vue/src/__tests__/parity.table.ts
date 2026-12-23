@@ -25,6 +25,8 @@ export interface ParitySnapshot {
  * call-builder chain (`liquidityPools`, `payments`, …, resolved by `.call()`),
  * or a direct server method (`loadAccount`, `simulateTransaction`, …). Error
  * scenarios reject every one of them with the scenario's HTTP status instead.
+ * A value may be a function of the call's arguments: it throws to reject, and
+ * returns `undefined` to fall back to the method's usual success value.
  */
 export type MockResponses = Record<string, unknown>
 
@@ -636,6 +638,93 @@ export const PARITY_TABLE: ParityRow[] = [
       }
     },
   },
+  {
+    vue: "useTransactionHistory",
+    react: "useTransactionHistory",
+    // The React hook has no `maxRetries` option, so a 429 or 500 would be retried
+    // with backoff; the contract run only covers the outcomes that settle at once.
+    errorStatuses: [404],
+    args: { address: ACCOUNT, limit: 5, order: "desc" },
+    mockResponses: {
+      transactions: {
+        records: [
+          {
+            hash: "ab".repeat(32),
+            ledger: 123,
+            created_at: "2026-01-01T00:00:00Z",
+            source_account: ACCOUNT,
+            fee_charged: "100",
+            operation_count: 1,
+            successful: true,
+            memo: "hello",
+            memo_type: "text",
+          },
+        ],
+        next: async () => ({}),
+        prev: async () => ({}),
+      },
+    },
+    queryKey: n => ["transactionHistory", n.horizonUrl, n.network, ACCOUNT, 5, "desc", ""],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: {
+          transactions: state.transactions,
+          hasNext: state.hasNext,
+          hasPrev: state.hasPrev,
+        },
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: {
+            transactions: state.transactions.value,
+            hasNext: state.hasNext.value,
+            hasPrev: state.hasPrev.value,
+          },
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
+  // `createAccount` refuses a destination that already exists, so only the
+  // signer's own account loads; every other account is a 404.
+  actionRow(
+    "useCreateAccount",
+    "useCreateAccount",
+    "createAccount",
+    { destination: OTHER, startingBalance: "5" },
+    {
+      feeStats: { last_ledger_base_fee: "100" },
+      ledgers: { records: [{ base_reserve_in_stroops: "5000000" }] },
+      loadAccount: ([address]: unknown[]) => {
+        if (address === ACCOUNT) return undefined
+        throw Object.assign(new Error("HTTP 404"), {
+          response: {
+            status: 404,
+            data: { status: 404, type: "https://stellar.org/horizon-errors/not_found" },
+          },
+        })
+      },
+    }
+  ),
+  {
+    // Exercises `createOffer`; `updateOffer` and `cancelOffer` share its `perform` wrapper.
+    // The React hook's file is `useManagerOffer.ts`. Unlike the single-action hooks,
+    // a failed offer resolves `null` and reports through `error` instead of rejecting.
+    ...actionRow("useManageOffer", "useManageOffer", "createOffer", {
+      selling: "XLM",
+      buying: USDC,
+      amount: "10",
+      price: "0.25",
+    }),
+    reactFile: "useManagerOffer",
+  },
   actionRow("useSendPayment", "useSendPayment", "send", { to: OTHER, asset: "XLM", amount: "1" }),
   actionRow("useAddTrustline", "useAddTrustline", "addTrustline", { asset: USDC }),
   actionRow("usePathPayment", "usePathPayment", "pathPayment", {
@@ -687,6 +776,8 @@ export const PARITY_TABLE: ParityRow[] = [
  * the parity table; anything else exported without a row fails the test.
  */
 export const VUE_ONLY: Record<string, string> = {
+  useManagerOffer:
+    "A misspelt alias of useManageOffer, kept for compatibility: it is the same function (see useManagerOffer.test.ts), so the useManageOffer row covers it. React exports only useManageOffer.",
   useStellarRuntime:
     "Vue's injection accessor for the plugin runtime; React reads context through StellarProvider.",
   useNetwork:
@@ -703,13 +794,9 @@ const PENDING = "Merged before its parity row was written; needs a PARITY_TABLE 
  */
 export const PARITY_PENDING: Record<string, string> = {
   useAnchor: PENDING,
-  useCreateAccount: PENDING,
   useFriendBot: PENDING,
-  useManageOffer: PENDING,
-  useManagerOffer: PENDING,
   useSep10Auth: PENDING,
   useStreamPayments: PENDING,
-  useTransactionHistory: PENDING,
 }
 
 /** The `use*` composables `packageExports` lists that have neither a table row nor an exemption. */
