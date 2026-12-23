@@ -28,22 +28,6 @@ const JUST_ABOVE_2_53 = 2n ** 53n + 1n
 
 const rpcStatus = rpc.Api.GetTransactionStatus
 
-/**
- * KNOWN BUG, tracked separately (see the PR description): `useSorobanWrite` guards
- * on `isBrowser()` (`typeof window !== "undefined"`), and React Native has no
- * `window`, so on native every `invoke()` rejects with VALIDATION_ERROR ("only
- * available in the browser") before it reaches the wallet or the network. Sibling
- * hooks (`useSendPayment`, `useAddTrustline`, `usePathPayment`) use
- * `canSignTransactions()`, which accepts React Native.
- *
- * This test PR does not patch the hook. Each case below states the behaviour a
- * working native hook must have, and is marked `it.failing` until then: it passes
- * while the hook is broken, and Jest fails it as soon as the hook is fixed, which
- * is the cue to change `itOnceFixed` to `it`. Every case was also run against a
- * local one-line patch of the guard and passed.
- */
-const itOnceFixed = it.failing
-
 let server: ReturnType<typeof createMockSorobanServer>
 let signTransaction: jest.Mock
 /** The network the test wallet reports about itself. */
@@ -154,7 +138,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("runs simulate, sign, send and poll for a connected wallet", async () => {
+    it("runs simulate, sign, send and poll for a connected wallet", async () => {
       server.getTransaction.mockResolvedValue(successfulTransaction(xdr.ScVal.scvU32(7)))
       const { result, unmount } = await mountConnected()
 
@@ -178,7 +162,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("clears loading, error and result with reset()", async () => {
+    it("clears loading, error and result with reset()", async () => {
       const { result, unmount } = await mountConnected()
       await act(async () => {
         await result.current.write.invoke({ contractId: CONTRACT_ID, method: "bump" })
@@ -195,7 +179,7 @@ describe("useSorobanWrite on React Native", () => {
   })
 
   describe("app foreground and background", () => {
-    itOnceFixed("never re-sends a transaction when the app returns to the foreground", async () => {
+    it("never re-sends a transaction when the app returns to the foreground", async () => {
       const { result, unmount } = await mountConnected()
       await act(async () => {
         await result.current.write.invoke({ contractId: CONTRACT_ID, method: "bump" })
@@ -217,7 +201,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("can invoke again once the app is back in the foreground", async () => {
+    it("can invoke again once the app is back in the foreground", async () => {
       const { result, unmount } = await mountConnected()
       act(() => setAppState("background"))
       act(() => setAppState("active"))
@@ -242,7 +226,7 @@ describe("useSorobanWrite on React Native", () => {
     })
     afterEach(() => detachSignal())
 
-    itOnceFixed("fails fast with NETWORK_ERROR and signs and submits nothing", async () => {
+    it("fails fast with NETWORK_ERROR and signs and submits nothing", async () => {
       const { result, unmount } = await mountConnected()
       act(() => setOnline(false))
 
@@ -263,7 +247,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("does not queue the write: reconnecting alone sends nothing", async () => {
+    it("does not queue the write: reconnecting alone sends nothing", async () => {
       const { result, unmount } = await mountConnected()
       act(() => setOnline(false))
       let error: StellarError | undefined
@@ -284,7 +268,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("succeeds on a retry after reconnecting", async () => {
+    it("succeeds on a retry after reconnecting", async () => {
       const { result, unmount } = await mountConnected()
       act(() => setOnline(false))
       await act(async () => {
@@ -303,12 +287,9 @@ describe("useSorobanWrite on React Native", () => {
     })
   })
 
-  // KNOWN GAP, second part of the bug report: with no query hook mounted, nothing
-  // subscribes to `onlineManager`, so the NetInfo signal is never attached and
-  // `isOnline()` stays true on native (there is no `navigator.onLine` to fall back
-  // on). The offline fail-fast in `invoke()` then never triggers. This stays
-  // failing after the `isBrowser()` guard is fixed; it needs a core change.
-  it.failing("fails fast offline even when only the write hook is mounted", async () => {
+  // Nothing else subscribes to `onlineManager` here: the write hook itself must
+  // keep the NetInfo signal attached.
+  it("fails fast offline even when only the write hook is mounted", async () => {
     const { result, unmount } = await mountConnected()
     act(() => setOnline(false))
 
@@ -341,7 +322,7 @@ describe("useSorobanWrite on React Native", () => {
       return { error: error as StellarError, hook }
     }
 
-    itOnceFixed("reports WALLET_NOT_CONNECTED before any network call", async () => {
+    it("reports WALLET_NOT_CONNECTED before any network call", async () => {
       const { result, unmount } = renderHookWithStellar(() => useSorobanWrite())
 
       let error: StellarError | undefined
@@ -355,7 +336,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("reports WRONG_NETWORK when the wallet is on another network", async () => {
+    it("reports WRONG_NETWORK when the wallet is on another network", async () => {
       walletNetworkState = { network: "futurenet", networkPassphrase: Networks.FUTURENET }
 
       const { error, hook } = await invokeExpectingError()
@@ -366,7 +347,7 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed("reports SIMULATION_FAILED and signs nothing", async () => {
+    it("reports SIMULATION_FAILED and signs nothing", async () => {
       server.simulateTransaction.mockResolvedValue({ error: "HostError: contract trapped" })
 
       const { error, hook } = await invokeExpectingError()
@@ -378,7 +359,7 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed("reports RESTORE_PREAMBLE_REQUIRED for archived state", async () => {
+    it("reports RESTORE_PREAMBLE_REQUIRED for archived state", async () => {
       server.simulateTransaction.mockResolvedValue({
         ...simulationSuccess(),
         restorePreamble: {
@@ -394,7 +375,7 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed("reports TRANSACTION_FAILED when submission is rejected", async () => {
+    it("reports TRANSACTION_FAILED when submission is rejected", async () => {
       server.sendTransaction.mockResolvedValue({
         status: "ERROR",
         hash: TX_HASH,
@@ -409,7 +390,7 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed("reports TRANSACTION_FAILED when the transaction fails on-chain", async () => {
+    it("reports TRANSACTION_FAILED when the transaction fails on-chain", async () => {
       server.getTransaction.mockResolvedValue({ status: rpcStatus.FAILED, resultXdr: "AAAA" })
 
       const { error, hook } = await invokeExpectingError()
@@ -419,20 +400,17 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed(
-      "reports TX_TIMEOUT with the hash while the transaction is still unknown",
-      async () => {
-        server.getTransaction.mockResolvedValue({ status: rpcStatus.NOT_FOUND })
+    it("reports TX_TIMEOUT with the hash while the transaction is still unknown", async () => {
+      server.getTransaction.mockResolvedValue({ status: rpcStatus.NOT_FOUND })
 
-        const { error, hook } = await invokeExpectingError({ timeout: 1_000 }, 5_000)
+      const { error, hook } = await invokeExpectingError({ timeout: 1_000 }, 5_000)
 
-        expect(error.code).toBe("TX_TIMEOUT")
-        expect(error.hash).toBe(TX_HASH)
-        hook.unmount()
-      }
-    )
+      expect(error.code).toBe("TX_TIMEOUT")
+      expect(error.hash).toBe(TX_HASH)
+      hook.unmount()
+    })
 
-    itOnceFixed("surfaces a wallet rejection and leaves the transaction unsent", async () => {
+    it("surfaces a wallet rejection and leaves the transaction unsent", async () => {
       signTransaction.mockRejectedValue(new Error("User declined access"))
 
       const { error, hook } = await invokeExpectingError()
@@ -443,7 +421,7 @@ describe("useSorobanWrite on React Native", () => {
       hook.unmount()
     })
 
-    itOnceFixed("clears a previous error when the next invoke succeeds", async () => {
+    it("clears a previous error when the next invoke succeeds", async () => {
       server.simulateTransaction.mockResolvedValueOnce({ error: "HostError: trapped" })
       const { error, hook } = await invokeExpectingError()
       expect(error.code).toBe("SIMULATION_FAILED")
@@ -464,7 +442,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(typeof BigInt).toBe("function")
     })
 
-    itOnceFixed("keeps an i128 above 2^53 intact through simulate, sign and submit", async () => {
+    it("keeps an i128 above 2^53 intact through simulate, sign and submit", async () => {
       server.getTransaction.mockResolvedValue(
         successfulTransaction(nativeToScVal(BIG_I128, { type: "i128" }))
       )
@@ -498,7 +476,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("does not round a value one past 2^53 to a neighbouring Number", async () => {
+    it("does not round a value one past 2^53 to a neighbouring Number", async () => {
       expect(BigInt(Number(JUST_ABOVE_2_53))).not.toBe(JUST_ABOVE_2_53)
       server.getTransaction.mockResolvedValue(
         successfulTransaction(nativeToScVal(JUST_ABOVE_2_53, { type: "i128" }))
@@ -518,7 +496,7 @@ describe("useSorobanWrite on React Native", () => {
       unmount()
     })
 
-    itOnceFixed("keeps a negative i128 below -2^53 intact", async () => {
+    it("keeps a negative i128 below -2^53 intact", async () => {
       const negative = -BIG_I128
       server.getTransaction.mockResolvedValue(
         successfulTransaction(nativeToScVal(negative, { type: "i128" }))

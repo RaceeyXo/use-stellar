@@ -169,6 +169,14 @@ export { useFeeBump } from "./hooks/useFeeBump"
 export type { FeeBumpOptions, FeeBumpResult, UseFeeBumpReturn } from "./types"
 export { useManageData } from "./hooks/useManageData"
 export type { ManageDataOptions, UseManageDataReturn } from "./types"
+export { useSubmitOperations } from "./hooks/useSubmitOperations"
+export type {
+  SubmitOperationsError,
+  SubmitOperationsOptions,
+  UseSubmitOperationsReturn,
+} from "./types"
+export { useSorobanRestore } from "./hooks/useSorobanRestore"
+export type { SorobanRestoreOptions, UseSorobanRestoreReturn } from "./types"
 export { useResolveRecipient, DEFAULT_RECIPIENT_DEBOUNCE_MS } from "./hooks/useResolveRecipient"
 export type {
   RecipientKind,

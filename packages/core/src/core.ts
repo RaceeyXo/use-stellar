@@ -380,6 +380,13 @@ export { manageData, MAX_DATA_ENTRY_BYTES } from "./actions/manageData"
 export type { ManageDataRuntime } from "./actions/manageData"
 export type { ManageDataOptions } from "./types"
 
+export { submitOperations, MAX_OPERATIONS_PER_TRANSACTION } from "./actions/submitOperations"
+export type { SubmitOperationsRuntime } from "./actions/submitOperations"
+export type { SubmitOperationsError, SubmitOperationsOptions } from "./types"
+
+export { restoreContractData } from "./actions/sorobanRestore"
+export type { SorobanRestoreOptions } from "./types"
+
 export { resolveRecipient, detectRecipientKind, federationMemo } from "./queries/recipient"
 export type { RecipientKind, ResolvedRecipient } from "./types"
 export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
