@@ -37,6 +37,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useOperations`** lists every operation of an account or a transaction,
+  normalized into a typed union; unknown types pass through as `"unknown"`
+  with the raw record (#581).
+- **`useAvailableWallets`** lists the wallets this device can connect, checking
+  each one independently with its own timeout. No wallet calls on the server
+  (#574). `freighterAdapter.isAvailable()` now returns `false` instead of
+  throwing when Freighter is missing.
+- **`useCreateClaimableBalance`** creates a claimable balance for 1–10
+  claimants with unconditional, before or after conditions, and returns its
+  `balanceId` (#577).
+- **`useAccountMerge`** merges an account into another and returns
+  `closedAccount`. Trustlines, offers, data entries, extra signers and
+  sponsorships are refused before signing; `getAccountMergeBlockers` lists them
+  (#573).
 - **`useRemoveTrustline`** removes an empty trustline. A non-zero balance or
   open offers are refused before the wallet is asked to sign; a missing
   trustline is `NO_TRUSTLINE` (#583).

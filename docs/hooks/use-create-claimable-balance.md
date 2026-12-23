@@ -192,7 +192,7 @@ export function SafeSend() {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface UseCreateClaimableBalanceReturn {
   createClaimableBalance: (
     options: CreateClaimableBalanceOptions

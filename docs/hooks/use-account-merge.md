@@ -186,7 +186,7 @@ export function SafeMerge() {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface UseAccountMergeReturn {
   merge: (options: AccountMergeOptions) => Promise<AccountMergeResult>
   loading: boolean

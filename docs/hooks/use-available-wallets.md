@@ -139,7 +139,7 @@ export function SsrSafePicker() {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface UseAvailableWalletsReturn {
   wallets: AvailableWallet[]
   checking: boolean

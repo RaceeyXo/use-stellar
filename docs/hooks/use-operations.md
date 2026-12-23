@@ -208,7 +208,7 @@ export function ActivityWithRetry() {
 
 ## TypeScript
 
-```ts no-check
+```ts
 interface UseOperationsReturn {
   operations: NormalizedOperation[]
   loading: boolean

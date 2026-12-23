@@ -217,6 +217,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-account-exists",
       "use-balance",
       "use-create-account",
+      "use-account-merge",
       "use-federation-lookup",
     ],
   },
@@ -228,6 +229,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-payment-paths",
       "use-payments",
       "use-payment-history",
+      "use-operations",
       "use-stream-payments",
     ],
   },
@@ -242,6 +244,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-orderbook",
       "use-trades",
       "use-claimable-balance",
+      "use-create-claimable-balance",
     ],
   },
   {
@@ -260,6 +263,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
     name: "Wallets and anchors",
     slugs: [
       "use-wallet",
+      "use-available-wallets",
       "use-sep10-auth",
       "use-sep12",
       "use-anchor",
