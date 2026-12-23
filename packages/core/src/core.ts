@@ -190,6 +190,16 @@ export type { RegisterWalletAdapterOptions } from "./wallets/registry"
 export { readWalletSession, getWalletSessionStorage } from "./runtime/walletSession"
 export type { PersistedWalletSession, WalletSessionStorage } from "./runtime/walletSession"
 export type { SessionStorageAdapter } from "./types"
+// The wallet connect/disconnect/restore state machine the React provider runs,
+// for adapters (Svelte) that hold wallet state in their own reactive store.
+export { createWalletConnectionController } from "./runtime/walletConnection"
+export type {
+  WalletConnectionController,
+  WalletConnectionOptions,
+} from "./runtime/walletConnection"
+export { detectPlatform } from "./runtime/platform"
+export type { PlatformCapabilities, PlatformKind } from "./runtime/platform"
+export type { AutoConnectOptions } from "./types"
 export { WalletAdapterError } from "./wallets/types"
 export type {
   SignMessageOptions,

@@ -1,12 +1,11 @@
 /**
  * Wallet state for the demo.
  *
- * TODO(svelte-07): replace this file with the adapter's own runes once
- * `@use-stellar/svelte` ships them (the package is still a scaffold that only
- * re-exports the core cache defaults). Until then the demo owns the wiring, kept
- * in one place and shaped like the runes describe (`address`, `connected`,
- * `connecting`, `walletName`, `error`, `availableWallets`, `connect`,
- * `disconnect`), so the swap is one import.
+ * TODO(svelte-07): `@use-stellar/svelte` now ships `setStellarContext` and
+ * `useWallet`; move the demo onto them and delete this file. The wiring here is
+ * shaped like `useWallet` (`address`, `connected`, `connecting`, `walletName`,
+ * `error`, `availableWallets`, `connect`, `disconnect`), so the swap is mostly
+ * imports.
  */
 import {
   freighterAdapter,

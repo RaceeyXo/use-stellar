@@ -796,7 +796,7 @@ Checked against the `dev` branch. Items marked **dev only** are merged but not y
 
 ### In progress
 
-- [ ] `@use-stellar/svelte` — Svelte 5 runes. The package is a scaffold on `dev` and is not on npm yet. Follow the [svelte issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Asvelte).
+- [ ] `@use-stellar/svelte` — Svelte 5 runes. `dev` has the runtime context, wallet (with session restore), `useSendPayment`, `useAddTrustline`, `usePathPayment`, `useSorobanContract` and `useContractEvents`, SSR-safe for SvelteKit; not on npm yet. See [docs/svelte](./docs/svelte/getting-started.md) and the [svelte issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Asvelte).
 - [ ] Vue parity tests for the newer composables — [vue issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Avue)
 - [ ] `@stellar/stellar-sdk` 17 — [#682](https://github.com/RaceeyXo/use-stellar/issues/682)
 - [ ] Wallet fixes — [wallets issues](https://github.com/RaceeyXo/use-stellar/issues?q=is%3Aissue+is%3Aopen+label%3Awallets)

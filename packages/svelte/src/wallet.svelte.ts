@@ -1,111 +1,79 @@
 import {
-  createWalletController,
-  canAutoConnect,
-  getAvailableWallets,
-  type StellarNetwork,
-  type WalletAdapter,
-  type WalletConnectionState,
-  type WalletError,
-  type WalletInfo,
+  getWalletAdapters,
+  type StellarError,
+  type WalletAdapterMetadata,
+  type WalletState,
+  type WalletType,
 } from "use-stellar/core"
-
-export interface UseWalletOptions {
-  network?: StellarNetwork
-  adapters?: WalletAdapter[]
-  autoConnect?: boolean
-}
+import { getStellarRuntime } from "./runtime.svelte.js"
 
 export interface UseWalletReturn {
   readonly address: string | null
   readonly connected: boolean
   readonly connecting: boolean
   readonly walletName: string | null
-  readonly error: WalletError | null
-  readonly availableWallets: WalletInfo[]
-  connect: (walletId: string) => Promise<void>
-  disconnect: () => Promise<void>
+  readonly error: StellarError | null
+  /** The full connection, including the network the wallet itself is on. */
+  readonly state: Readonly<WalletState>
+  /** Registered wallets that answer as installed in this browser. Empty on the server. */
+  readonly availableWallets: readonly WalletAdapterMetadata[]
+  /** Asks the wallet to connect. A refusal lands on `error` as `WALLET_REQUEST_REJECTED`. */
+  connect: (wallet?: WalletType) => Promise<void>
+  disconnect: () => void
 }
 
-const isBrowser = (): boolean =>
-  typeof window !== "undefined" && typeof document !== "undefined"
-
 /**
- * Svelte 5 rune adapter over the React-free core wallet connection module.
- * Safe to instantiate during SSR: browser-only autoConnect never runs on the server.
+ * The wallet of the nearest {@link setStellarContext}. Every component that
+ * calls it reads and changes the same connection. Session restore is set on
+ * the context (`autoConnect`), not here.
  */
-export function useWallet(options: UseWalletOptions = {}): UseWalletReturn {
-  const network: StellarNetwork = options.network ?? "testnet"
+export function useWallet(): UseWalletReturn {
+  const runtime = getStellarRuntime()
+  let availableWallets = $state.raw<readonly WalletAdapterMetadata[]>([])
 
-  const controller = createWalletController({
-    network,
-    adapters: options.adapters,
-  })
-
-  const initial: WalletConnectionState = controller.getState()
-
-  let address = $state<string | null>(initial.address)
-  let connected = $state<boolean>(initial.connected)
-  let connecting = $state<boolean>(initial.connecting)
-  let walletName = $state<string | null>(initial.walletName)
-  let error = $state<WalletError | null>(initial.error)
-  let availableWallets = $state<WalletInfo[]>(
-    isBrowser() ? getAvailableWallets(options.adapters) : [],
-  )
-
-  function syncState(next: WalletConnectionState): void {
-    address = next.address
-    connected = next.connected
-    connecting = next.connecting
-    walletName = next.walletName
-    error = next.error
-  }
-
+  // Asking an extension whether it is installed is a browser call: effects
+  // never run during server rendering.
   $effect(() => {
-    const unsubscribe = controller.subscribe(syncState)
-
-    if (isBrowser()) {
-      availableWallets = getAvailableWallets(options.adapters)
-
-      if (options.autoConnect && canAutoConnect(network)) {
-        void controller.restoreSession()
+    let cancelled = false
+    void (async () => {
+      const found: WalletAdapterMetadata[] = []
+      for (const adapter of getWalletAdapters()) {
+        try {
+          if (await adapter.isAvailable()) found.push(adapter.metadata)
+        } catch {
+          // A wallet that cannot say whether it is installed counts as absent.
+        }
       }
-    }
-
+      if (!cancelled) availableWallets = found
+    })()
     return () => {
-      unsubscribe()
+      cancelled = true
     }
   })
-
-  async function connect(walletId: string): Promise<void> {
-    if (!isBrowser()) return
-    await controller.connect(walletId)
-  }
-
-  async function disconnect(): Promise<void> {
-    if (!isBrowser()) return
-    await controller.disconnect()
-  }
 
   return {
     get address() {
-      return address
+      return runtime.wallet.address
     },
     get connected() {
-      return connected
+      return runtime.wallet.connected
     },
     get connecting() {
-      return connecting
+      return runtime.wallet.connecting
     },
     get walletName() {
-      return walletName
+      return runtime.wallet.walletName
     },
     get error() {
-      return error
+      return runtime.wallet.error
+    },
+    get state() {
+      return runtime.wallet
     },
     get availableWallets() {
       return availableWallets
     },
-    connect,
-    disconnect,
+    connect: wallet => runtime.connect(wallet),
+    disconnect: () => runtime.disconnect(),
   }
 }
