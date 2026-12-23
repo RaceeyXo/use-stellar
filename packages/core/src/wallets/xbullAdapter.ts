@@ -47,6 +47,9 @@ async function loadXBull(): Promise<XBullWalletConnectConstructor> {
         xbullResolved = XBullWalletConnect
         return XBullWalletConnect
       } catch {
+        // Drop the rejected promise so a later call retries the import
+        // instead of replaying this failure until the page is reloaded.
+        xbullPromise = null
         throw new WalletAdapterError(
           "wallet_unavailable",
           'Package "@creit.tech/xbull-wallet-connect" is not installed. ' +
