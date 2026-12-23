@@ -319,3 +319,84 @@ describe("xbullAdapter — native runtime", () => {
     })
   })
 })
+
+describe("xbullAdapter — failed import recovery", () => {
+  const xbullModule = () =>
+    jest.fn().mockImplementation(() => ({
+      connect: jest.fn().mockResolvedValue("GABC"),
+      sign: jest.fn(),
+      closeConnections: jest.fn(),
+    }))
+
+  beforeEach(() => {
+    jest.resetModules()
+  })
+
+  it("connects on a later call after the first import failed", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@creit.tech/xbull-wallet-connect",
+      () => {
+        attempts += 1
+        if (attempts === 1) throw new Error("Failed to fetch dynamically imported module")
+        return xbullModule()
+      },
+      { virtual: true }
+    )
+
+    const { xbullAdapter: freshAdapter } = await import("./xbullAdapter")
+
+    await expect(freshAdapter.connect("testnet")).rejects.toMatchObject({
+      code: "wallet_unavailable",
+    })
+    await expect(freshAdapter.connect("testnet")).resolves.toMatchObject({
+      address: "GABC",
+      network: "testnet",
+    })
+    expect(attempts).toBe(2)
+  })
+
+  it("shares one import between calls made at the same time", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@creit.tech/xbull-wallet-connect",
+      () => {
+        attempts += 1
+        return xbullModule()
+      },
+      { virtual: true }
+    )
+
+    const { xbullAdapter: freshAdapter } = await import("./xbullAdapter")
+
+    const results = await Promise.all([
+      freshAdapter.connect("testnet"),
+      freshAdapter.connect("testnet"),
+    ])
+
+    expect(results.map(result => result.address)).toEqual(["GABC", "GABC"])
+    expect(attempts).toBe(1)
+  })
+
+  it("shares one failed import between calls made at the same time", async () => {
+    let attempts = 0
+    jest.doMock(
+      "@creit.tech/xbull-wallet-connect",
+      () => {
+        attempts += 1
+        throw new Error("Failed to fetch dynamically imported module")
+      },
+      { virtual: true }
+    )
+
+    const { xbullAdapter: freshAdapter } = await import("./xbullAdapter")
+
+    const results = await Promise.allSettled([
+      freshAdapter.connect("testnet"),
+      freshAdapter.connect("testnet"),
+    ])
+
+    expect(results.map(result => result.status)).toEqual(["rejected", "rejected"])
+    expect(attempts).toBe(1)
+  })
+})

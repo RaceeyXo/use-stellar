@@ -254,6 +254,28 @@ The workflow will then:
 
 ---
 
+## Branch protection
+
+A pull request is merged into `dev` or `main` only when:
+
+- **These checks pass**, by their names on the pull request:
+  - Code quality
+  - Unit tests (React 18)
+  - Unit tests (React 19)
+  - Build SDK
+  - Build demo app
+  - Expo example (iOS and Android bundles)
+- **The branch is up to date with `dev`.** If GitHub shows "This branch is out
+  of date", merge the latest `dev` into your branch (or rebase onto it) and
+  push, so CI runs again on the combined code. Two PRs that each pass can
+  still break `dev` together; this catches that.
+
+A pull request with a failing check is not merged, so fix CI on your branch
+before asking for review. If keeping branches up to date becomes a burden, we
+may switch to a merge queue.
+
+---
+
 ## Need help?
 
 Open a [GitHub Discussion](../../discussions) or comment on the issue you are working on. No question is too basic.

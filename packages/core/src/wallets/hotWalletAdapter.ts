@@ -47,6 +47,9 @@ async function loadHotWallet(): Promise<HotWalletSdk> {
         hotWalletResolved = sdk
         return sdk
       } catch {
+        // Drop the rejected promise so a later call retries the import
+        // instead of replaying this failure until the page is reloaded.
+        hotWalletPromise = null
         throw new WalletAdapterError(
           "wallet_unavailable",
           'Package "@hot-wallet/sdk" is not installed. ' +
