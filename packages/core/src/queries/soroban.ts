@@ -6,6 +6,7 @@ import {
   TransactionBuilder,
   BASE_FEE,
   Account,
+  StrKey,
 } from "@stellar/stellar-sdk"
 import { createStellarError } from "../errors"
 import type { ContractCallOptions, ContractSpecLike, NetworkConfig } from "../types"
@@ -98,9 +99,9 @@ export function createSorobanServer(
   })
 }
 
-/** Validates a contract ID is a C-prefixed 56-character Stellar address. */
+/** Validates a contract ID with the StrKey checksum. */
 export function isValidContractId(id: string): boolean {
-  return typeof id === "string" && /^C[A-Z2-7]{55}$/.test(id)
+  return typeof id === "string" && StrKey.isValidContract(id)
 }
 
 function buildSpecArgs(

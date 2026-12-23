@@ -8,6 +8,7 @@ jest.mock("@stellar/stellar-sdk", () => ({
   Horizon: {
     Server: jest.fn(),
   },
+  StrKey: jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk").StrKey,
 }))
 
 jest.mock("../utils", () => {
