@@ -7,6 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Svelte: ESM only, built with `svelte-package`.** The package ships
+  `*.svelte.js` rune modules for the app's Svelte compiler, as Svelte libraries
+  do, and drops the CommonJS build and the `createStellarSvelte` placeholder.
+  `svelte` 5.40 or later is now a peer dependency. Tests moved from Jest to
+  Vitest so runes compile.
 - Vue: `useManagerOffer` is deprecated. It is a misspelt alias of
   `useManageOffer` (the same function) and will be removed in a future major
   version; use `useManageOffer` (#604).
@@ -40,6 +45,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Svelte: the first runes.** `@use-stellar/svelte` now has a runtime
+  context (`setStellarContext`, `getStellarRuntime`, `createStellarRuntime`)
+  with reactive network and wallet state, an internal query adapter over core's
+  `QueryObserver`, `useWallet` with silent session restore, `useSendPayment`,
+  `useAddTrustline`, `usePathPayment`, `useSorobanContract` and
+  `useContractEvents`. Nothing touches the network or a wallet during
+  server rendering, and each `setStellarContext` call gets its own runtime, so
+  SvelteKit requests never share state. (#463, #464, #467, #468, #469, #470)
+- **Core: `createWalletConnectionController` and `detectPlatform` from
+  `use-stellar/core`**, so adapters reuse the React provider's wallet state
+  machine instead of copying it.
 - **Vue: write composables.** `useSetOptions`, `useManageData`,
   `useFeeBump`, `useCreateClaimableBalance`, `useClaimClaimableBalance` and
   `useAccountMerge`, with the same names, options and results as the React

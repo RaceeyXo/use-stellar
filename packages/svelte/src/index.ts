@@ -1,20 +1,43 @@
-// packages/svelte/src/index.ts — Svelte 5 runes for the Stellar network.
+// @use-stellar/svelte: Svelte 5 runes for the Stellar network.
 //
-// A scaffold: the runes land in follow-up issues. Everything here comes from
-// the React-free `use-stellar/core` entry, so importing this package never
-// loads React.
+// Everything comes from the React-free `use-stellar/core` entry, so importing
+// this package never loads React. The `.svelte.js` modules hold runes and are
+// compiled by the app's own Svelte toolchain (SvelteKit or vite-plugin-svelte).
 
 export { DEFAULT_STALE_TIME, DEFAULT_GC_TIME } from "use-stellar/core"
 export type { QueryConfig } from "use-stellar/core"
-/**
- * Svelte entry for @use-stellar/svelte.
- * The package does not import React. Runes-based stores land with the
- * adapter; this module is the published surface CI builds, tests, and packs.
- */
-export const STELLAR_SVELTE_NETWORK = "testnet" as const
 
-export function createStellarSvelte(options?: { network?: "testnet" }): {
-  network: "testnet"
-} {
-  return { network: options?.network ?? "testnet" }
-}
+export { createStellarRuntime, getStellarRuntime, setStellarContext } from "./runtime.svelte.js"
+export type {
+  StellarContextOptions,
+  StellarRuntime,
+  SvelteQueryConfig,
+  SvelteStellarNetwork,
+} from "./runtime.svelte.js"
+
+export { useWallet } from "./wallet.svelte.js"
+export type { UseWalletReturn } from "./wallet.svelte.js"
+
+export { useSendPayment, useAddTrustline, usePathPayment } from "./actions.svelte.js"
+export type {
+  UseSendPaymentReturn,
+  UseAddTrustlineReturn,
+  UsePathPaymentReturn,
+} from "./actions.svelte.js"
+
+export {
+  ANONYMOUS_SIMULATION_SOURCE,
+  useSorobanContract,
+  useContractEvents,
+} from "./soroban.svelte.js"
+export type {
+  UseSorobanContractOptions,
+  UseSorobanContractReturn,
+  UseContractEventsOptions,
+  UseContractEventsReturn,
+} from "./soroban.svelte.js"
+
+export type { MaybeGetter } from "./internal/getter.js"
+
+/** The network the package defaults to. Every example and test uses it. */
+export const STELLAR_SVELTE_NETWORK = "testnet" as const
