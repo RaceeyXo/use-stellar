@@ -30,6 +30,16 @@ const hooks: HookCard[] = [
     href: "/demo/soroban",
   },
   {
+    name: "useSorobanWrite",
+    desc: "Call a contract method that changes state",
+    href: "/demo/soroban-write",
+  },
+  {
+    name: "useContractEvents",
+    desc: "Watch contract events as they arrive",
+    href: "/demo/events",
+  },
+  {
     name: "useClaimableBalance",
     desc: "Fetch claimable balances — airdrops, vesting, escrow",
     href: "/demo/claimable",
