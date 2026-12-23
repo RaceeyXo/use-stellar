@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react"
+import { signMessage as signMessageAction } from "../actions/signMessage"
 import { useStellarContext } from "../context/StellarProvider"
-import { createStellarError, toStellarError } from "../errors"
-import { getWalletAdapter } from "../wallets"
+import { toStellarError } from "../errors"
 import type { SignedMessage, StellarError, UseSignMessageReturn } from "../types"
 
 /**
@@ -36,25 +36,7 @@ export function useSignMessage(): UseSignMessageReturn {
       setError(null)
       setResult(null)
       try {
-        if (!wallet.connected || !wallet.address || !wallet.wallet) {
-          throw createStellarError(
-            "WALLET_NOT_CONNECTED",
-            "Wallet not connected. Call connect() first."
-          )
-        }
-        const adapter = getWalletAdapter(wallet.wallet)
-        if (!adapter.signMessage) {
-          throw createStellarError(
-            "WALLET_UNSUPPORTED",
-            `${adapter.metadata.name} cannot sign messages.`
-          )
-        }
-        const signature = await adapter.signMessage(message, {
-          address: wallet.address,
-          network,
-          networkPassphrase: networkConfig.networkPassphrase,
-        })
-        const signed: SignedMessage = { message, address: wallet.address, signature }
+        const signed = await signMessageAction({ message, wallet, network, networkConfig })
         if (id === operation.current) setResult(signed)
         return signed
       } catch (err) {
