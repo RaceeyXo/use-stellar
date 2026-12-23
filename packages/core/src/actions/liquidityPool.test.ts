@@ -8,6 +8,7 @@ let submitResponse: Record<string, unknown> = {}
 let submitError: unknown = null
 let browser = true
 let canSign = true
+let accountBalances: { asset_type?: string; liquidity_pool_id?: string; balance?: string }[] = []
 
 jest.mock("@stellar/stellar-sdk", () => {
   class MockTransactionBuilder {
@@ -49,7 +50,7 @@ jest.mock("../utils", () => ({
   canSignTransactions: () => canSign,
   getHorizonServer: () => ({
     fetchBaseFee: async () => 100,
-    loadAccount: async () => ({ accountId: () => source }),
+    loadAccount: async () => ({ accountId: () => source, balances: accountBalances }),
     submitTransaction: async () => {
       if (submitError) throw submitError
       return submitResponse
@@ -130,6 +131,7 @@ describe("actions/liquidityPool", () => {
     submitError = null
     browser = true
     canSign = true
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: POOL_ID }]
     onlineManager.setOnline(true)
   })
 
@@ -249,6 +251,7 @@ describe("actions/liquidityPool — phases", () => {
     submitResponse = { successful: true, hash: "abc123" }
     submitError = null
     browser = true
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: POOL_ID }]
     onlineManager.setOnline(true)
   })
 
@@ -274,6 +277,7 @@ describe("actions/liquidityPool — pool share trustline", () => {
     submitError = null
     browser = true
     canSign = true
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: POOL_ID }]
     __mockSignTransaction.mockClear()
     onlineManager.setOnline(true)
   })
@@ -303,6 +307,40 @@ describe("actions/liquidityPool — pool share trustline", () => {
     expect(() => toLiquidityPoolAsset(pair)).toThrow(
       expect.objectContaining({ code: "VALIDATION_ERROR" })
     )
+  })
+
+  it("refuses a deposit without the pool share trustline before signing (#701)", async () => {
+    accountBalances = [{ asset_type: "native" }]
+    const error = await depositLiquidity(runtime(), deposit).catch(e => e)
+    expect(error).toMatchObject({
+      code: "NO_TRUSTLINE",
+      message: expect.stringContaining(POOL_ID),
+    })
+    expect(error.message).toContain("addTrustline({ pool: { assetA, assetB } })")
+    expect(__mockSignTransaction).not.toHaveBeenCalled()
+  })
+
+  it("does not count a trustline for a different pool", async () => {
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: "ff".repeat(32) }]
+    await expect(depositLiquidity(runtime(), deposit)).rejects.toMatchObject({
+      code: "NO_TRUSTLINE",
+    })
+    expect(__mockSignTransaction).not.toHaveBeenCalled()
+  })
+
+  it("deposits when the account trusts the pool's shares", async () => {
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: POOL_ID }]
+    await expect(depositLiquidity(runtime(), deposit)).resolves.toMatchObject({
+      status: "success",
+    })
+    expect(__mockSignTransaction).toHaveBeenCalled()
+  })
+
+  it("leaves withdrawals unaffected by a missing pool share trustline", async () => {
+    accountBalances = [{ asset_type: "native" }]
+    await expect(withdrawLiquidity(runtime(), withdraw)).resolves.toMatchObject({
+      status: "success",
+    })
   })
 
   it("returns NO_TRUSTLINE when a deposit fails for a missing pool share trustline", async () => {

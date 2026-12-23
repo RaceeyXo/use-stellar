@@ -167,6 +167,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Liquidity pool deposit without the share trustline.** `depositLiquidity`
+  and `useLiquidityPool`'s deposit now refuse with `NO_TRUSTLINE` before the
+  wallet opens, using the account record already loaded for the sequence
+  number, instead of asking for a signature on a transaction that can only
+  fail. (#701)
 - **`useSorobanWrite` on React Native.** `invoke()` rejected every call on
   native because it required a browser `window`; it now accepts React Native,
   like the payment hooks. Its offline check also works when no query hook is

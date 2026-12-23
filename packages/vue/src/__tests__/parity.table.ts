@@ -110,6 +110,13 @@ export const ACCOUNT_RECORD = {
       asset_issuer: OTHER,
       balance: "5.0000000",
     },
+    // Pool share trustline for the liquidity-pool deposit row: the deposit is
+    // refused before signing without it (#701).
+    {
+      asset_type: "liquidity_pool_shares",
+      liquidity_pool_id: POOL_ID,
+      balance: "10.0000000",
+    },
   ],
 }
 

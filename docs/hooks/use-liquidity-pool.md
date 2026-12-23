@@ -119,7 +119,7 @@ A `LiquidityPool` has these fields:
 
 ## Add a pool share trustline first
 
-Your account must trust a pool's shares before its first deposit. Without that trustline the deposit fails with `NO_TRUSTLINE`. You add it once per pool, and it locks 0.5 XLM of reserve while it exists.
+Your account must trust a pool's shares before its first deposit. `deposit` checks this against the account it already loads and refuses the deposit with `NO_TRUSTLINE` **before the wallet opens**, so you never sign a transaction that cannot succeed. You add it once per pool, and it locks 0.5 XLM of reserve while it exists.
 
 `useAddTrustline` handles issued assets only, so build this one with `@stellar/stellar-sdk` and sign it with the connected wallet. A pool is identified by its two assets in order (XLM first, then the rest by code) and its fee, which is 30 basis points for every pool today.
 
@@ -382,7 +382,7 @@ interface UseLiquidityPoolActionsReturn {
 | `WRONG_NETWORK`        | The wallet is on a different network from the provider.                                                                   | Switch the wallet to testnet.                                                                        |
 | `VALIDATION_ERROR`     | `deposit` or `withdraw` ran during server rendering.                                                                      | Call them from a client-side event handler, inside a `"use client"` component.                       |
 | `NETWORK_ERROR`        | You are offline, or Horizon could not be reached. Nothing was signed.                                                     | Reconnect and try again.                                                                             |
-| `NO_TRUSTLINE`         | The account has no trustline to the pool shares, or to one of the pool's assets.                                          | Add the trustlines first. See [Add a pool share trustline first](#add-a-pool-share-trustline-first). |
+| `NO_TRUSTLINE`         | A deposit was refused before signing because the account has no trustline to the pool shares, or one of the pool's assets; the network's `op_no_trust` maps here too. | Add the trustlines first. See [Add a pool share trustline first](#add-a-pool-share-trustline-first). |
 | `INSUFFICIENT_BALANCE` | The account holds less than the deposit needs, or fewer shares than `amount`.                                             | Lower the amounts.                                                                                   |
 | `TRANSACTION_FAILED`   | The pool price left your `minPrice`–`maxPrice` band, or a withdrawal fell below a minimum. `result.status` is `"failed"`. | Read the pool again, then widen the band or lower the minimums.                                      |
 | `TX_TIMEOUT`           | Horizon timed out before it confirmed the transaction. `result.status` is `"pending"`.                                    | Look up `result.hash` with `useTransaction` before you try again.                                    |

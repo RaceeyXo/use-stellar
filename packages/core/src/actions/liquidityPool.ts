@@ -124,12 +124,34 @@ export function isLiquidityPoolSubmissionFailure(error: unknown): boolean {
 }
 
 /**
+ * True when the account trusts the pool's shares. Horizon lists such a
+ * trustline as a balance with `asset_type: "liquidity_pool_shares"` and the
+ * pool's id. An unknown balance shape does not block (same fail-open contract
+ * as the claimable-balance check).
+ */
+function hasPoolShareTrustline(balances: unknown, poolId: string): boolean {
+  if (!Array.isArray(balances)) return true
+  const target = poolId.toLowerCase()
+  return balances.some(
+    (balance: { asset_type?: string; liquidity_pool_id?: string }) =>
+      balance.asset_type === "liquidity_pool_shares" &&
+      typeof balance.liquidity_pool_id === "string" &&
+      balance.liquidity_pool_id.toLowerCase() === target
+  )
+}
+
+/**
  * Builds, signs, and submits one liquidity pool operation through the
  * connected wallet. Shared by {@link depositLiquidity} and
  * {@link withdrawLiquidity}, which differ only by operation.
  *
+ * With `requirePoolShareTrustline`, the account record loaded for the
+ * sequence number is also checked for a trustline to the pool's shares, so an
+ * impossible deposit is refused before the wallet opens.
+ *
  * @throws {StellarError} on every non-success path: `WALLET_NOT_CONNECTED`,
- *         `VALIDATION_ERROR` (not in a browser), `NETWORK_ERROR` when offline, a mapped submission
+ *         `VALIDATION_ERROR` (not in a browser), `NETWORK_ERROR` when offline,
+ *         `NO_TRUSTLINE` for an untrusted pool deposit, a mapped submission
  *         error (marked, see {@link isLiquidityPoolSubmissionFailure}), or any
  *         mapped network error. An abort rethrows the original error.
  */
@@ -137,7 +159,8 @@ async function submitPoolOperation(
   runtime: LiquidityPoolRuntime,
   poolId: string,
   operation: xdr.Operation,
-  feeOptions: FeeOptions
+  feeOptions: FeeOptions,
+  requirePoolShareTrustline = false
 ): Promise<TransactionResult> {
   const { network, networkConfig, wallet, queryStore, onPhase } = runtime
 
@@ -165,6 +188,17 @@ async function submitPoolOperation(
     onPhase?.("building")
     const server = getHorizonServer(networkConfig)
     const sourceAcc = await server.loadAccount(wallet.address)
+
+    // Refuse a deposit that cannot succeed before the wallet opens: the same
+    // account record is reused, so this costs no extra request (#701).
+    if (requirePoolShareTrustline && !hasPoolShareTrustline(sourceAcc.balances, poolId)) {
+      throw createStellarError(
+        "NO_TRUSTLINE",
+        `The account has no trustline for the shares of pool ${poolId}. ` +
+          "Add one with addTrustline({ pool: { assetA, assetB } }) before depositing."
+      )
+    }
+
     const { networkPassphrase } = networkConfig
     const fee = await resolveFee(asFeeSource(server), feeOptions)
 
@@ -210,8 +244,10 @@ async function submitPoolOperation(
 
 /**
  * Deposits into an AMM liquidity pool. See {@link submitPoolOperation} for the
- * error contract. An account without a trustline for the pool's shares fails
- * with `NO_TRUSTLINE`; create one with `addTrustline({ pool: { assetA, assetB } })`.
+ * error contract. An account without a trustline for the pool's shares is
+ * refused with `NO_TRUSTLINE` before the wallet opens (the network's
+ * `op_no_trust` still maps to `NO_TRUSTLINE` if the trustline is removed in
+ * between); create one with `addTrustline({ pool: { assetA, assetB } })`.
  */
 export function depositLiquidity(
   runtime: LiquidityPoolRuntime,
@@ -227,7 +263,8 @@ export function depositLiquidity(
       minPrice,
       maxPrice,
     }),
-    feeOptions
+    feeOptions,
+    true
   )
 }
 
