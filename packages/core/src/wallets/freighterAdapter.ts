@@ -21,6 +21,10 @@ interface FreighterApi {
     xdr: string,
     options: { networkPassphrase: string; address: string }
   ) => Promise<{ signedTxXdr: string; error?: { message: string } }>
+  signAuthEntry: (
+    entryXdr: string,
+    options: { networkPassphrase: string; address: string }
+  ) => Promise<{ signedAuthEntry: string | null; error?: { message: string } }>
   WatchWalletChanges: new (interval: number) => {
     watch: (
       cb: (params: {
@@ -244,5 +248,26 @@ export const freighterAdapter: WalletAdapter = {
     }
 
     return signedTransaction.signedTxXdr
+  },
+
+  async signAuthEntry(preimageXdr, options) {
+    const freighter = await loadFreighter()
+    const signed = await freighter.signAuthEntry(preimageXdr, {
+      networkPassphrase: options.networkPassphrase,
+      address: options.address,
+    })
+
+    if (signed.error) {
+      throw new WalletAdapterError("wallet_sign_failed", signed.error.message)
+    }
+
+    if (!signed.signedAuthEntry) {
+      throw new WalletAdapterError(
+        "wallet_sign_failed",
+        "Freighter did not return a signed authorization entry."
+      )
+    }
+
+    return signed.signedAuthEntry
   },
 }

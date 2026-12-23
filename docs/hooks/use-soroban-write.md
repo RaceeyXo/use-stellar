@@ -55,7 +55,7 @@ A contract call that changes state is a transaction. `invoke` runs five steps:
 
 The value the function returns is decoded with `scValToNative` and resolved as `result`.
 
-If the contract needs a signature from an account other than the source account, this hook only collects the source account's signature. Multi-party `signAuthEntry` signing is not supported yet.
+Some calls also need the approval of an account other than the one paying, such as the other side of an atomic swap. See [Calls that need another account to sign](#calls-that-need-another-account-to-sign).
 
 ## Converting arguments
 
@@ -134,6 +134,102 @@ const label = phase === "signing" ? "Check your wallet…" : phase === "idle" ? 
 ```
 
 A rejected signature returns `phase` to `"idle"`. Only the latest call moves `phase`: a call abandoned by `reset()` or replaced by a newer call is ignored. The Vue composable exposes the same `phase` as a `Ref<SubmissionPhase>`.
+
+## Calls that need another account to sign
+
+A contract can require approval from several accounts. For example, a swap moves tokens out of two accounts, so both must agree. The connected wallet signs the transaction itself. Every other account signs an **authorization entry**: a signed approval of just that call.
+
+After simulating, `invoke()` finds the entries that belong to an account other than the connected wallet. For each one it:
+
+1. calls your `signAuthEntry` callback, if you passed one;
+2. otherwise asks the connected wallet, when its adapter supports `signAuthEntry` (Freighter does) and holds that account's key;
+3. otherwise records the account as missing.
+
+If any account is missing, `invoke()` throws `SIGNING_FAILED` before anything is signed or sent. The message names every missing account, and `err.missingSigners` lists them.
+
+Once every entry is signed, the call is simulated again, because checking the signatures changes the resource fee. Calls with no extra signer skip all of this and behave exactly as before.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `signAuthEntry` | `AuthEntrySigner` | — | Signs one entry. Resolve with the signed entry (or its base64 XDR), or `null` to let the wallet try. |
+| `authEntryExpiryLedgers` | `number` | `60` | Ledgers each signature stays valid, about five seconds each. Keep it short so a signature cannot be replayed later. |
+
+### Two-party example
+
+Alice is connected in her wallet and pays the fee. Bob's approval comes from your backend, which holds Bob's testnet key. Every address here is a testnet address.
+
+```tsx
+import { useSorobanWrite, type AuthEntrySignRequest } from "use-stellar"
+import { Address, nativeToScVal } from "@stellar/stellar-sdk"
+
+// A swap contract deployed on testnet.
+const SWAP_CONTRACT = "CAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQTD2L"
+const BOB = "GDVEU3DD4KOFECV66VIHWEZOYX4ZKR3WV27L464SIIPOU2IUI3JCZA57"
+
+// Bob's side. Your server checks the call and returns the signed entry as base64 XDR.
+async function signForBob(request: AuthEntrySignRequest): Promise<string | null> {
+  if (request.address !== BOB) return null
+  const response = await fetch("/api/sign-auth-entry", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      entry: request.entry.toXDR("base64"),
+      validUntilLedgerSeq: request.validUntilLedgerSeq,
+      networkPassphrase: request.networkPassphrase,
+    }),
+  })
+  const { signedEntry } = (await response.json()) as { signedEntry: string }
+  return signedEntry
+}
+
+function Swap({ alice }: { alice: string }) {
+  const { invoke, loading, error } = useSorobanWrite()
+
+  const swap = () =>
+    invoke({
+      contractId: SWAP_CONTRACT,
+      method: "swap",
+      args: [
+        new Address(alice).toScVal(),
+        new Address(BOB).toScVal(),
+        nativeToScVal(100, { type: "i128" }),
+        nativeToScVal(50, { type: "i128" }),
+      ],
+      signAuthEntry: signForBob,
+      authEntryExpiryLedgers: 30,
+    })
+
+  return (
+    <div>
+      <button onClick={swap} disabled={loading}>
+        Swap
+      </button>
+      {error?.code === "SIGNING_FAILED" && <p>{error.message}</p>}
+    </div>
+  )
+}
+```
+
+On the server, Bob's signature is one call to the SDK's `authorizeEntry`:
+
+```ts
+import { authorizeEntry, Keypair, xdr } from "@stellar/stellar-sdk"
+
+export async function signAuthEntryForBob(
+  entryXdr: string,
+  validUntilLedgerSeq: number,
+  networkPassphrase: string,
+  bobTestnetSecret: string
+): Promise<string> {
+  // Load the testnet secret from your server's environment. Never ship it to the browser.
+  const bob = Keypair.fromSecret(bobTestnetSecret)
+  const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryXdr, "base64")
+  const signed = await authorizeEntry(entry, bob, validUntilLedgerSeq, networkPassphrase)
+  return signed.toXDR("base64")
+}
+```
+
+If Bob's server is down or refuses, `signForBob` can return `null`. With no wallet able to sign for Bob, `invoke()` then throws `SIGNING_FAILED` naming Bob's address.
 
 ## What to do after `TX_TIMEOUT`
 
@@ -312,6 +408,7 @@ interface UseSorobanWriteReturn<T = unknown> {
 | `WALLET_UNSUPPORTED`        | The connected wallet has no registered adapter.                                         | Reconnect with a supported wallet.                                                          |
 | `WALLET_REQUEST_REJECTED`   | The user declined the signature.                                                        | Nothing was sent. Let the user try again.                                                   |
 | `SIGNING_FAILED`            | The wallet could not sign.                                                              | Reconnect the wallet and try again.                                                         |
+| `SIGNING_FAILED`            | Another account must authorize the call, and neither `signAuthEntry` nor the wallet could sign for it. The message names each account; `err.missingSigners` lists them. | Collect that account's signature. See [Calls that need another account to sign](#calls-that-need-another-account-to-sign). |
 | `TRANSACTION_FAILED`        | The RPC rejected the transaction, or it failed in the ledger. `error.hash` is set when there is one. | Read `error.message` for the result code, fix the cause, and call `invoke` again.  |
 | `TX_TIMEOUT`                | Polling stopped after `timeout`. The transaction may still land.                        | See [What to do after `TX_TIMEOUT`](#what-to-do-after-tx_timeout).                         |
 | `RATE_LIMITED`              | Horizon or the RPC rate-limited the request.                                            | Wait and try again.                                                                         |

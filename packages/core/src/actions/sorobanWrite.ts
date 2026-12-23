@@ -1,4 +1,14 @@
-import { rpc, Contract, TransactionBuilder, scValToNative, Account } from "@stellar/stellar-sdk"
+import {
+  rpc,
+  Contract,
+  TransactionBuilder,
+  scValToNative,
+  Account,
+  Address,
+  Operation,
+  authorizeEntry,
+  xdr,
+} from "@stellar/stellar-sdk"
 import { getHorizonServer, isBrowser } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError } from "../errors"
@@ -7,7 +17,9 @@ import { offlineError, onlineManager } from "../runtime/onlineManager"
 import { assertWalletNetwork, requireSorobanUrl } from "../runtime/network"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
 import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
+import type { WalletAdapter } from "../wallets/types"
 import type {
+  AuthEntrySigner,
   NetworkConfig,
   SorobanInvokeOptions,
   StellarNetwork,
@@ -19,6 +31,13 @@ import type {
 export const DEFAULT_SOROBAN_WRITE_TIMEOUT = 30000
 /** Delay between `getTransaction` polls while the transaction is not yet in a ledger. */
 export const SOROBAN_WRITE_POLL_INTERVAL = 2000
+/**
+ * Ledgers an authorization entry signed for another account stays valid, from
+ * the simulation's latest ledger. About five minutes at five seconds a ledger:
+ * long enough to collect the signatures, short enough that a leaked entry
+ * cannot be replayed later.
+ */
+export const DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS = 60
 
 /** The narrow view of the runtime {@link invokeContract} needs. */
 export interface SorobanWriteRuntime {
@@ -74,12 +93,26 @@ export async function invokeContract<T = unknown>(
   // Fail fast offline — a signed transaction is never queued for later.
   if (!onlineManager.isOnline()) throw offlineError()
 
-  const { contractId, method, args = [], fee, timeout = DEFAULT_SOROBAN_WRITE_TIMEOUT } = options
+  const {
+    contractId,
+    method,
+    args = [],
+    fee,
+    timeout = DEFAULT_SOROBAN_WRITE_TIMEOUT,
+    signAuthEntry,
+    authEntryExpiryLedgers = DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS,
+  } = options
   // The same check the read path (`simulateContractCall`) applies, before any network work.
   if (!isValidContractId(contractId)) {
     throw createStellarError(
       "VALIDATION_ERROR",
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
+    )
+  }
+  if (!Number.isInteger(authEntryExpiryLedgers) || authEntryExpiryLedgers <= 0) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `Invalid authEntryExpiryLedgers ${JSON.stringify(authEntryExpiryLedgers)}. Pass a positive whole number of ledgers.`
     )
   }
 
@@ -102,29 +135,44 @@ export async function invokeContract<T = unknown>(
     .build()
 
   // 2. Simulate transaction
-  const simResult = await server.simulateTransaction(tx)
-
-  if (rpc.Api.isSimulationError(simResult)) {
-    throw createStellarError("SIMULATION_FAILED", simResult.error, { raw: simResult })
-  }
-
-  if (rpc.Api.isSimulationRestore(simResult)) {
-    throw createStellarError("RESTORE_PREAMBLE_REQUIRED", undefined, { raw: simResult })
-  }
-
-  if (!rpc.Api.isSimulationSuccess(simResult)) {
-    throw createStellarError("SIMULATION_FAILED", "Simulation failed for an unknown reason.", {
-      raw: simResult,
-    })
-  }
-
-  // 3. Assemble: applies footprint and merges the simulation's minResourceFee
-  const assembledTx = rpc.assembleTransaction(tx, simResult).build()
+  let simResult = await server.simulateTransaction(tx)
+  assertSimulationSuccess(simResult)
 
   const adapter = getWalletAdapter(wallet.wallet)
   if (!adapter) {
     throw createStellarError("WALLET_UNSUPPORTED", `Wallet adapter not found: ${wallet.wallet}`)
   }
+
+  // 2b. Entries for accounts other than the source need their own signature.
+  // A call with none takes the original path unchanged.
+  let callTx = tx
+  const source = wallet.address
+  const authEntries = simResult.result?.auth ?? []
+  if (authEntries.some(entry => foreignSigner(entry, source) !== null)) {
+    const signedEntries = await signForeignEntries(authEntries, {
+      source,
+      validUntilLedgerSeq: simResult.latestLedger + authEntryExpiryLedgers,
+      networkPassphrase: networkConfig.networkPassphrase,
+      network: networkConfig.network,
+      signAuthEntry,
+      adapter,
+    })
+    const invocation = tx.operations[0] as Operation.InvokeHostFunction
+    callTx = new TransactionBuilder(new Account(wallet.address, accountInfo.sequence), {
+      fee: fee || "100",
+      networkPassphrase: networkConfig.networkPassphrase,
+    })
+      .addOperation(Operation.invokeHostFunction({ func: invocation.func, auth: signedEntries }))
+      .setTimeout(Math.floor(timeout / 1000) || 30)
+      .build()
+    // Signature verification changes the resources the call uses, so the
+    // fee from the first simulation would be too low.
+    simResult = await server.simulateTransaction(callTx)
+    assertSimulationSuccess(simResult)
+  }
+
+  // 3. Assemble: applies footprint and merges the simulation's minResourceFee
+  const assembledTx = rpc.assembleTransaction(callTx, simResult).build()
 
   // 4. Sign
   onPhase?.("signing")
@@ -196,4 +244,133 @@ export async function invokeContract<T = unknown>(
   invalidateAccountData(queryStore, networkConfig, network, [wallet.address])
 
   return { hash: txHash, result: decodedResult as T }
+}
+
+function assertSimulationSuccess(
+  simResult: rpc.Api.SimulateTransactionResponse
+): asserts simResult is rpc.Api.SimulateTransactionSuccessResponse {
+  if (rpc.Api.isSimulationError(simResult)) {
+    throw createStellarError("SIMULATION_FAILED", simResult.error, { raw: simResult })
+  }
+
+  if (rpc.Api.isSimulationRestore(simResult)) {
+    throw createStellarError("RESTORE_PREAMBLE_REQUIRED", undefined, { raw: simResult })
+  }
+
+  if (!rpc.Api.isSimulationSuccess(simResult)) {
+    throw createStellarError("SIMULATION_FAILED", "Simulation failed for an unknown reason.", {
+      raw: simResult,
+    })
+  }
+}
+
+/**
+ * The address an entry needs a signature from, or `null` when the transaction
+ * signature already covers it (source-account credentials, or the source's
+ * own address).
+ */
+function foreignSigner(entry: xdr.SorobanAuthorizationEntry, source: string): string | null {
+  const credentials = entry.credentials()
+  if (credentials.switch() !== xdr.SorobanCredentialsType.sorobanCredentialsAddress()) return null
+  const address = Address.fromScAddress(credentials.address().address()).toString()
+  return address === source ? null : address
+}
+
+function base64ToBytes(value: string): Uint8Array {
+  const binary = atob(value)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return bytes
+}
+
+/**
+ * Signs every entry that belongs to an account other than the source: first
+ * through the `signAuthEntry` callback, then through the wallet. Throws one
+ * error naming every account whose signature is still missing.
+ */
+async function signForeignEntries(
+  entries: xdr.SorobanAuthorizationEntry[],
+  context: {
+    source: string
+    validUntilLedgerSeq: number
+    networkPassphrase: string
+    network: StellarNetwork
+    signAuthEntry?: AuthEntrySigner
+    adapter: WalletAdapter
+  }
+): Promise<xdr.SorobanAuthorizationEntry[]> {
+  const { source, validUntilLedgerSeq, networkPassphrase, network, adapter } = context
+  const missing: string[] = []
+  const signed: xdr.SorobanAuthorizationEntry[] = []
+
+  for (const entry of entries) {
+    const address = foreignSigner(entry, source)
+    if (address === null) {
+      signed.push(entry)
+      continue
+    }
+
+    const fromCallback = await context.signAuthEntry?.({
+      address,
+      entry,
+      validUntilLedgerSeq,
+      networkPassphrase,
+    })
+    if (fromCallback) {
+      signed.push(
+        typeof fromCallback === "string"
+          ? xdr.SorobanAuthorizationEntry.fromXDR(fromCallback, "base64")
+          : fromCallback
+      )
+      continue
+    }
+
+    const walletSign = adapter.signAuthEntry
+    if (walletSign && address.startsWith("G")) {
+      let walletError: unknown
+      try {
+        signed.push(
+          await authorizeEntry(
+            entry,
+            async preimage => {
+              try {
+                const signature = await walletSign(preimage.toXDR("base64"), {
+                  address,
+                  network,
+                  networkPassphrase,
+                })
+                return { signature: base64ToBytes(signature), publicKey: address }
+              } catch (error) {
+                walletError = error
+                throw error
+              }
+            },
+            validUntilLedgerSeq,
+            networkPassphrase
+          )
+        )
+        continue
+      } catch (error) {
+        // A rejected prompt is the user's answer; a signature that does not
+        // verify means the wallet does not hold this account's key.
+        if (walletError) throw walletError
+        void error
+      }
+    }
+
+    missing.push(address)
+  }
+
+  if (missing.length > 0) {
+    const error = createStellarError(
+      "SIGNING_FAILED",
+      `This contract call also needs a signature from ${missing.join(", ")}. ` +
+        "Pass a signAuthEntry callback to invoke() that signs for " +
+        (missing.length === 1 ? "that account." : "those accounts."),
+      { raw: { missingSigners: missing } }
+    )
+    throw Object.assign(error, { missingSigners: missing })
+  }
+
+  return signed
 }

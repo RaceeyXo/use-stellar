@@ -490,7 +490,39 @@ funds on mainnet, and a payment to the wrong address cannot be reversed.
   sequence numbers stay correct even if you call `send()` multiple times
   in a row.
 
+## Sending to a federated name or muxed address
+
+`send()` passes `to` straight to the network. It does not look up a
+federated name like `alice*testanchor.stellar.org`, and it does not add
+the memo a federation server asks for. Resolve the recipient first with
+[`useResolveRecipient`](./use-resolve-recipient.md), show the result, and
+pass its `destination` and `memo`:
+
+```tsx
+import { useResolveRecipient, useSendPayment } from "use-stellar"
+
+function PayFederated({ input }: { input: string }) {
+  const { recipient } = useResolveRecipient({ input })
+  const { send } = useSendPayment()
+
+  if (!recipient) return null
+  return (
+    <button
+      onClick={() =>
+        send({ to: recipient.destination, memo: recipient.memo, asset: "XLM", amount: "5" })
+      }
+    >
+      Pay {recipient.destination}
+    </button>
+  )
+}
+```
+
+A payment sent without the memo a federation record asks for can arrive
+but never be credited to the right customer.
+
 ## Related hooks
 
 - [`useWallet`](./use-wallet.md) — connect a wallet before calling `send()`.
+- [`useResolveRecipient`](./use-resolve-recipient.md) — turn a pasted address or federated name into `to` and `memo`.
 - [`useAsset`](./use-asset.md) — look up asset metadata before sending an issued asset.
