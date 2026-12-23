@@ -12,7 +12,6 @@
     },
     "android": {
       "package": "org.usestellar.example"
-    },
-    "plugins": ["expo-linking"]
+    }
   }
 }
