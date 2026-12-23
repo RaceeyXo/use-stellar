@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { isBrowser } from "../utils"
 import { accountMerge } from "../actions/accountMerge"
 import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 import { toStellarError, type StellarError } from "../errors"
@@ -33,7 +32,6 @@ export function useAccountMerge(): UseAccountMergeReturn {
 
   const merge = useCallback(
     async (options: AccountMergeOptions) => {
-      if (!isBrowser()) return Promise.reject(new Error("SSR not supported"))
       setLoading(true)
       setError(null)
       setResult(null)

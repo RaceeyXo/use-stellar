@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { isBrowser } from "../utils"
 import { createClaimableBalance as createClaimableBalanceAction } from "../actions/createClaimableBalance"
 import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 import { toStellarError, type StellarError } from "../errors"
@@ -34,7 +33,6 @@ export function useCreateClaimableBalance(): UseCreateClaimableBalanceReturn {
 
   const createClaimableBalance = useCallback(
     async (options: CreateClaimableBalanceOptions) => {
-      if (!isBrowser()) return Promise.reject(new Error("SSR not supported"))
       setLoading(true)
       setError(null)
       setResult(null)

@@ -1,12 +1,16 @@
 import { Account, TransactionBuilder, Networks } from "@stellar/stellar-sdk"
 import { createAccount, type CreateAccountRuntime } from "./createAccount"
-import { getHorizonServer } from "../utils"
+import { canSignTransactions, getHorizonServer } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { onlineManager } from "../runtime/onlineManager"
 import { accountKey } from "../cache/keys"
 import { NETWORK_CONFIGS } from "../types"
 
-jest.mock("../utils", () => ({ ...jest.requireActual("../utils"), getHorizonServer: jest.fn() }))
+jest.mock("../utils", () => ({
+  ...jest.requireActual("../utils"),
+  getHorizonServer: jest.fn(),
+  canSignTransactions: jest.fn(() => true),
+}))
 jest.mock("../wallets", () => ({ getWalletAdapter: jest.fn() }))
 const source = "GCQXGSYENBXMSLQ6ZEUTKI472VRITITZXTWEQBOOLMBWD347CPC3XLZ5"
 const destination = "GDS3CXXLBJO6MK3W7HQ777S6Y4MNBCBR7BHKV44FS2QC5QKQPZ5EF4OO"
@@ -146,4 +150,15 @@ test("a failed submission refreshes nothing", async () => {
   )
   expect(invalidatePrefix).not.toHaveBeenCalled()
   expect(invalidate).not.toHaveBeenCalled()
+})
+
+// #735: a browser or React Native can sign; a server render cannot. The check
+// is the action's, so every adapter (React, React Native, Vue, Svelte) gets it.
+it("rejects during server rendering with VALIDATION_ERROR before building anything", async () => {
+  ;(canSignTransactions as jest.Mock).mockReturnValueOnce(false)
+  await expect(createAccount(runtime, options)).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+    message: expect.stringMatching(/only available in the browser or React Native/),
+  })
+  expect(getHorizonServer).not.toHaveBeenCalled()
 })

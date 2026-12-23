@@ -1,7 +1,6 @@
 import { onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from "vue"
 import {
   createClaimableBalance as createClaimableBalanceAction,
-  isBrowser,
   offlineError,
   onlineManager,
   toStellarError,
@@ -37,7 +36,6 @@ export function useCreateClaimableBalance(): UseCreateClaimableBalanceReturn {
   async function createClaimableBalance(
     options: CreateClaimableBalanceOptions
   ): Promise<CreateClaimableBalanceResult> {
-    if (!isBrowser()) throw new Error("SSR not supported")
     const id = ++operationId
     loading.value = true
     error.value = null

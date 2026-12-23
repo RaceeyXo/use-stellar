@@ -1,6 +1,6 @@
 import { TransactionBuilder, Operation, StrKey } from "@stellar/stellar-sdk"
 import { assertWalletNetwork } from "../runtime/network"
-import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
+import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT, canSignTransactions } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, isStellarError, toStellarError } from "../errors"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
@@ -35,6 +35,14 @@ export async function createAccount(
     onPhase?.("building")
     if (!wallet.connected || !wallet.address || !wallet.wallet) {
       throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected")
+    }
+    if (!canSignTransactions()) {
+      // Server rendering: browsers and React Native can sign, a server cannot.
+      throw createStellarError(
+        "VALIDATION_ERROR",
+        "Transaction signing is only available in the browser or React Native. " +
+          'Move your component to a "use client" boundary in Next.js / Remix.'
+      )
     }
     assertWalletNetwork(network, wallet)
     // Fail fast offline — a signed transaction is never queued for later.

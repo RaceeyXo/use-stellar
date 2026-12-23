@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { isBrowser } from "../utils"
 import { createAccount as createAccountAction } from "../actions/createAccount"
 import { useSubmissionPhase } from "./internal/useSubmissionPhase"
 import { toStellarError, type StellarError } from "../errors"
@@ -15,7 +14,6 @@ export function useCreateAccount(): UseCreateAccountReturn {
 
   const createAccount = useCallback(
     async (options: CreateAccountOptions) => {
-      if (!isBrowser()) return Promise.reject(new Error("SSR not supported"))
       setLoading(true)
       setError(null)
       setResult(null)

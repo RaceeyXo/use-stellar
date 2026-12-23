@@ -84,9 +84,29 @@ it("reset clears the state", async () => {
   expect(result.current.result).toBeNull()
 })
 
-it("refuses to run on the server", async () => {
+// #735: the hook used to reject with "SSR not supported" whenever isBrowser()
+// was false, which is also true on React Native. The platform check now lives
+// in the action (canSignTransactions), so the hook must not gate on isBrowser.
+it("reaches the action where isBrowser() is false (React Native)", async () => {
   ;(isBrowser as jest.Mock).mockReturnValue(false)
+  action.mockResolvedValue({ hash: "h", ledger: 1, successful: true })
   const { result } = renderHook(() => useCreateClaimableBalance())
-  await expect(result.current.createClaimableBalance(options)).rejects.toThrow("SSR")
-  expect(action).not.toHaveBeenCalled()
+  await act(async () => {
+    await result.current.createClaimableBalance(options)
+  })
+  expect(action).toHaveBeenCalledTimes(1)
+})
+
+it("stores the action's server-rendering refusal on error", async () => {
+  const refusal = Object.assign(new Error("only available in the browser or React Native"), {
+    code: "VALIDATION_ERROR",
+  })
+  action.mockRejectedValue(refusal)
+  const { result } = renderHook(() => useCreateClaimableBalance())
+  await act(async () => {
+    await expect(result.current.createClaimableBalance(options)).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+    })
+  })
+  expect(result.current.error).toMatchObject({ code: "VALIDATION_ERROR" })
 })

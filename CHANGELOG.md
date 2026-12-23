@@ -187,6 +187,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **React Native: `useAccountMerge`, `useCreateClaimableBalance` and
+  `useCreateAccount` work.** They rejected every call with "SSR not supported"
+  because they checked `isBrowser()`, which is false on React Native. The check
+  now lives in the core actions as `canSignTransactions()`, like `sendPayment`:
+  browsers and React Native submit, and a server render gets a typed
+  `VALIDATION_ERROR` on `error` instead of a bare `Error`. The Vue
+  `useAccountMerge` and `useCreateClaimableBalance` drop the same gate. (#735)
 - **Core: address and contract ID validation checks the checksum.**
   `isValidStellarAddress` and `isValidContractId` used regexes, so an address
   with one mistyped character, or with `0`, `1`, `8` or `9` (not in the base32
