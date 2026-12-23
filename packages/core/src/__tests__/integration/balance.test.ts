@@ -3,33 +3,10 @@ jest.unmock("@stellar/stellar-sdk")
  * @jest-environment node
  */
 import { Keypair, Horizon } from "@stellar/stellar-sdk"
+import { fundWithFriendbot } from "./helpers"
 
 // Increase timeout to 60 seconds to allow for network requests and ledger closures
 jest.setTimeout(60000)
-
-async function fundWithFriendbot(publicKey: string, retries = 3, delayMs = 2000): Promise<void> {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const response = await fetch(`https://friendbot.stellar.org?addr=${publicKey}`)
-      if (response.ok) {
-        return
-      }
-      const body = await response.text()
-      if (i === retries - 1) {
-        throw new Error(`Friendbot failed with status ${response.status}: ${body}`)
-      }
-      console.warn(`Friendbot failed (status ${response.status}), retrying in ${delayMs}ms...`)
-    } catch (err) {
-      if (i === retries - 1) {
-        throw err
-      }
-      const errMsg = err instanceof Error ? err.message : String(err)
-      console.warn(`Friendbot request failed with error: ${errMsg}, retrying in ${delayMs}ms...`)
-    }
-    await new Promise(resolve => setTimeout(resolve, delayMs))
-    delayMs *= 2 // backoff
-  }
-}
 
 describe("Integration: Balance", () => {
   const server = new Horizon.Server("https://horizon-testnet.stellar.org")

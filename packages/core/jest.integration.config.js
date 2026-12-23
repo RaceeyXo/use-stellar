@@ -1,7 +1,8 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  maxWorkers: 1,
+  // Independent files run in parallel, capped to stay within Friendbot's limits.
+  maxWorkers: 3,
   testMatch: [
     '**/__tests__/integration/**/*.test.ts'
   ],
