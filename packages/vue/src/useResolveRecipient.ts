@@ -1,4 +1,12 @@
-import { computed, ref, watch, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref } from "vue"
+import {
+  computed,
+  ref,
+  watch,
+  toValue,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue"
 import {
   detectRecipientKind,
   resolveRecipient,
@@ -45,7 +53,7 @@ export function useResolveRecipient(
 
   watch(
     [value, debounceMs, () => runtime.network, () => runtime.networkConfig],
-    ([inputValue, delay]) => {
+    ([inputValue, delay], _previous, onCleanup) => {
       const request = ++latest
       recipient.value = null
       error.value = null
@@ -56,8 +64,12 @@ export function useResolveRecipient(
       loading.value = true
       const controller = new AbortController()
       const timer = setTimeout(() => {
-        resolveRecipient(runtime.networkConfig, { input: inputValue }, { signal: controller.signal }).then(
-          (resolved) => {
+        resolveRecipient(
+          runtime.networkConfig,
+          { input: inputValue },
+          { signal: controller.signal }
+        ).then(
+          resolved => {
             if (request !== latest) return
             recipient.value = resolved
             loading.value = false
@@ -70,10 +82,12 @@ export function useResolveRecipient(
         )
       }, delay)
 
-      return () => {
+      // A newer input, or unmounting, cancels this one: its timer never fires
+      // and a request already sent is aborted.
+      onCleanup(() => {
         clearTimeout(timer)
         controller.abort()
-      }
+      })
     },
     { immediate: true }
   )

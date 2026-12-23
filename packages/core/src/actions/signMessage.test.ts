@@ -50,7 +50,11 @@ describe("signMessage action", () => {
       message: MESSAGE,
       wallet: walletState,
       network: "testnet",
-      networkConfig: { network: "testnet", networkPassphrase: PASSPHRASE, horizonUrl: "https://horizon-testnet.stellar.org" },
+      networkConfig: {
+        network: "testnet",
+        networkPassphrase: PASSPHRASE,
+        horizonUrl: "https://horizon-testnet.stellar.org",
+      },
     })
 
     expect(adapter.signMessage).toHaveBeenCalledWith(MESSAGE, {
@@ -69,7 +73,11 @@ describe("signMessage action", () => {
         message: MESSAGE,
         wallet: walletState,
         network: "testnet",
-        networkConfig: { network: "testnet", networkPassphrase: PASSPHRASE, horizonUrl: "https://horizon-testnet.stellar.org" },
+        networkConfig: {
+          network: "testnet",
+          networkPassphrase: PASSPHRASE,
+          horizonUrl: "https://horizon-testnet.stellar.org",
+        },
       })
     ).rejects.toMatchObject({ code: "WALLET_UNSUPPORTED" })
   })
@@ -81,7 +89,11 @@ describe("signMessage action", () => {
         message: MESSAGE,
         wallet: walletState,
         network: "testnet",
-        networkConfig: { network: "testnet", networkPassphrase: PASSPHRASE, horizonUrl: "https://horizon-testnet.stellar.org" },
+        networkConfig: {
+          network: "testnet",
+          networkPassphrase: PASSPHRASE,
+          horizonUrl: "https://horizon-testnet.stellar.org",
+        },
       })
     ).rejects.toMatchObject({ code: "WALLET_NOT_CONNECTED" })
     expect(adapter.signMessage).not.toHaveBeenCalled()
@@ -96,7 +108,11 @@ describe("signMessage action", () => {
         message: MESSAGE,
         wallet: walletState,
         network: "testnet",
-        networkConfig: { network: "testnet", networkPassphrase: PASSPHRASE, horizonUrl: "https://horizon-testnet.stellar.org" },
+        networkConfig: {
+          network: "testnet",
+          networkPassphrase: PASSPHRASE,
+          horizonUrl: "https://horizon-testnet.stellar.org",
+        },
       })
     ).rejects.toMatchObject({ code: "WALLET_REQUEST_REJECTED" })
   })

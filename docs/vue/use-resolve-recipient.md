@@ -45,7 +45,7 @@ const { recipient, kind, loading, error } = useResolveRecipient({ input })
 | Property | Type | Description |
 | --- | --- | --- |
 | `recipient` | `Ref<ResolvedRecipient \| null>` | Resolved recipient, or `null` when empty/loading/error. |
-| `kind` | `ComputedRef<"account" \| "muxed" \| "federation" \| "contract" \| null>` | Detected input kind. |
+| `kind` | `ComputedRef<"account" \| "muxed" \| "federation" \| "contract" \| "invalid" \| null>` | Detected from the input at once, without waiting for the network. `null` when the input is empty. |
 | `loading` | `Ref<boolean>` | `true` while resolving. |
 | `error` | `Ref<StellarError \| null>` | Resolution error, or `null`. |
 

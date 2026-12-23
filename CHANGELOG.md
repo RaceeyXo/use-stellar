@@ -37,6 +37,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Vue: `useOperations`, `useContractData`, `useResolveRecipient` and
+  `useSignMessage`**, with the same cache keys and error codes as the React
+  hooks. Message signing now lives in a framework-neutral `signMessage` action
+  in `use-stellar/core`, which the React hook also uses (#700).
 - **Message signing.** `useSignMessage` signs a SEP-53 message with the
   wallet (Freighter supported; other wallets give `WALLET_UNSUPPORTED`), and
   `verifyMessage` checks a signature with no wallet or network, so it runs on

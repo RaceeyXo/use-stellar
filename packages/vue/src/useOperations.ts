@@ -66,7 +66,8 @@ export function useOperations(options: UseOperationsOptions = {}): UseOperations
   const runtime = useStellarRuntime()
 
   const resolvedAddress = computed(() => {
-    const value = options.address === undefined ? runtime.walletAddress.value : toValue(options.address)
+    const value =
+      options.address === undefined ? runtime.walletAddress.value : toValue(options.address)
     return value?.trim() || null
   })
   const transactionHash = computed(() => toValue(options.transactionHash)?.trim() || null)
@@ -92,7 +93,9 @@ export function useOperations(options: UseOperationsOptions = {}): UseOperations
   )
 
   const pageState = shallowRef<PageState | null>(null)
-  const nav = computed(() => (pageState.value && pageState.value.identity === identity.value ? pageState.value : null))
+  const nav = computed(() =>
+    pageState.value && pageState.value.identity === identity.value ? pageState.value : null
+  )
   const requestRef = shallowRef(0)
 
   const query = useQuery<PageData>({
@@ -186,7 +189,9 @@ export function useOperations(options: UseOperationsOptions = {}): UseOperations
     }
   }
 
-  const error = computed<StellarError | null>(() => nav.value?.error ?? (query.error.value ? toStellarError(query.error.value) : null))
+  const error = computed<StellarError | null>(
+    () => nav.value?.error ?? (query.error.value ? toStellarError(query.error.value) : null)
+  )
   const operations = computed(() => nav.value?.operations ?? query.data.value?.operations ?? [])
 
   return {

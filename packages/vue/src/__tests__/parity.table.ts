@@ -9,6 +9,8 @@
 // `VUE_ONLY` with the reason it has no React twin): the contract test fails
 // otherwise, so a new composable cannot ship without a parity check.
 
+import { xdr } from "@stellar/stellar-sdk"
+
 /** A hook or composable, loosely typed: the table must not widen Vue's build root to core's sources. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyFn = (...args: any[]) => any
@@ -62,6 +64,7 @@ const FEDERATION_ADDRESS = "alice*testnet.example.org"
 const POOL_ID = "dd7b1ab831c273310ddbec6f97870aa83c2fbd78ce22aded37ecbf4f3380fac7"
 const CONTRACT_ID = "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR"
 const USDC = { code: "USDC", issuer: OTHER }
+const CONTRACT_DATA_KEY = xdr.ScVal.scvSymbol("COUNTER")
 
 /** The signer every write row uses; the contract test connects it on both sides. */
 export const PARITY_WALLET_ADDRESS = ACCOUNT
@@ -134,6 +137,79 @@ function actionRow(
 }
 
 export const PARITY_TABLE: ParityRow[] = [
+  {
+    vue: "useOperations",
+    react: "useOperations",
+    args: { address: ACCOUNT, limit: 5, order: "desc", maxRetries: 0 },
+    mockResponses: {
+      operations: {
+        records: [
+          {
+            id: "11",
+            paging_token: "11",
+            type: "payment",
+            type_i: 1,
+            source_account: OTHER,
+            created_at: "2026-01-01T00:00:00Z",
+            transaction_hash: "aa",
+            transaction_successful: true,
+            from: OTHER,
+            to: ACCOUNT,
+            asset_type: "native",
+            amount: "1.0000000",
+          },
+        ],
+      },
+    },
+    queryKey: n => ["operations", n.horizonUrl, n.network, "account", ACCOUNT, 5, "desc", ""],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.operations, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "operations") }),
+  },
+  {
+    vue: "useContractData",
+    react: "useContractData",
+    args: { contractId: CONTRACT_ID, key: CONTRACT_DATA_KEY, maxRetries: 0 },
+    mockResponses: {
+      getLedgerEntries: {
+        latestLedger: 1000,
+        entries: [
+          {
+            lastModifiedLedgerSeq: 900,
+            liveUntilLedgerSeq: 5000,
+            val: { contractData: () => ({ val: () => xdr.ScVal.scvU32(7) }) },
+          },
+        ],
+      },
+    },
+    queryKey: n => [
+      "contractData",
+      n.sorobanUrl ?? null,
+      n.network,
+      CONTRACT_ID,
+      CONTRACT_DATA_KEY.toXDR("base64"),
+      "persistent",
+    ],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.data, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "data") }),
+  },
+  {
+    vue: "useResolveRecipient",
+    react: "useResolveRecipient",
+    // No debounce, so both settle without waiting out the 300 ms default.
+    args: { input: OTHER, debounceMs: 0 },
+    mockResponses: {},
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.recipient, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "recipient") }),
+  },
   {
     vue: "useBalance",
     react: "useBalance",
@@ -369,6 +445,8 @@ export const PARITY_TABLE: ParityRow[] = [
 export const VUE_ONLY: Record<string, string> = {
   useStellarRuntime:
     "Vue's injection accessor for the plugin runtime; React reads context through StellarProvider.",
+  useSignMessage:
+    "React has useSignMessage too, but neither makes a Horizon or RPC request: both call the same core signMessage action, so the codes match by construction. useSignMessage.test.ts checks WALLET_UNSUPPORTED, WALLET_REQUEST_REJECTED and that a signature passes verifyMessage.",
   useNetwork:
     "React has useNetwork too, but neither makes a Horizon or RPC request, so a parity row would have nothing to compare. The Vue API also differs on purpose (switchNetwork, isMismatch); see docs/vue/use-network.md and useNetwork.test.ts.",
 }

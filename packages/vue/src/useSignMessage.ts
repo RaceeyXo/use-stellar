@@ -1,5 +1,10 @@
-import { ref, shallowRef, type Ref, type ShallowRef } from "vue"
-import { signMessage as signMessageAction, toStellarError, type SignedMessage, type StellarError } from "use-stellar/core"
+import { onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from "vue"
+import {
+  signMessage as signMessageAction,
+  toStellarError,
+  type SignedMessage,
+  type StellarError,
+} from "use-stellar/core"
 import { useStellarRuntime } from "./plugin"
 
 export interface UseSignMessageReturn {
@@ -20,6 +25,10 @@ export function useSignMessage(): UseSignMessageReturn {
   const error = shallowRef<StellarError | null>(null)
   const result = shallowRef<SignedMessage | null>(null)
   let operation = 0
+  // A result that arrives after the component unmounts is dropped.
+  onScopeDispose(() => {
+    operation += 1
+  })
 
   async function signMessage(message: string): Promise<SignedMessage | null> {
     const id = ++operation
