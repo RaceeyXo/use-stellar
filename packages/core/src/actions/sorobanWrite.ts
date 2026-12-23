@@ -9,7 +9,7 @@ import {
   authorizeEntry,
   xdr,
 } from "@stellar/stellar-sdk"
-import { getHorizonServer, isBrowser } from "../utils"
+import { getHorizonServer, canSignTransactions } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError } from "../errors"
 import { isValidContractId } from "../queries/soroban"
@@ -61,7 +61,7 @@ export interface SorobanWriteResult<T = unknown> {
  * Framework-neutral extraction of `useSorobanWrite`'s `invoke` callback, so the
  * React hook and the Vue composable share one implementation. Every failure is
  * thrown as a `StellarError`, with the same codes the hook always used:
- * - `VALIDATION_ERROR` outside a browser, `WALLET_NOT_CONNECTED`,
+ * - `VALIDATION_ERROR` outside a browser or React Native, `WALLET_NOT_CONNECTED`,
  *   `WRONG_NETWORK`, `NETWORK_ERROR` when offline, `WALLET_UNSUPPORTED`;
  * - `SIMULATION_FAILED` and `RESTORE_PREAMBLE_REQUIRED` from simulation;
  * - `TRANSACTION_FAILED` (with `.hash` when one exists) for a rejected send or
@@ -77,21 +77,8 @@ export async function invokeContract<T = unknown>(
   runtime: SorobanWriteRuntime,
   options: SorobanInvokeOptions
 ): Promise<SorobanWriteResult<T>> {
-  const { network, networkConfig, wallet, queryStore, onPhase } = runtime
-
-  if (!isBrowser()) {
-    throw createStellarError(
-      "VALIDATION_ERROR",
-      "Contract invocation is only available in the browser. " +
-        'Move your component to a "use client" boundary in Next.js / Remix.'
-    )
-  }
-  if (!wallet.connected || !wallet.address || !wallet.wallet) {
-    throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
-  }
-  assertWalletNetwork(network, wallet)
-  // Fail fast offline — a signed transaction is never queued for later.
-  if (!onlineManager.isOnline()) throw offlineError()
+  const { network, networkConfig, queryStore, onPhase } = runtime
+  const { address, walletType } = assertSorobanWriteReady(runtime)
 
   const {
     contractId,
@@ -120,8 +107,8 @@ export async function invokeContract<T = unknown>(
   const server = new rpc.Server(requireSorobanUrl(networkConfig))
   const horizon = getHorizonServer(networkConfig)
 
-  const accountInfo = await horizon.loadAccount(wallet.address)
-  const account = new Account(wallet.address, accountInfo.sequence)
+  const accountInfo = await horizon.loadAccount(address)
+  const account = new Account(address, accountInfo.sequence)
 
   const contract = new Contract(contractId)
 
@@ -138,15 +125,12 @@ export async function invokeContract<T = unknown>(
   let simResult = await server.simulateTransaction(tx)
   assertSimulationSuccess(simResult)
 
-  const adapter = getWalletAdapter(wallet.wallet)
-  if (!adapter) {
-    throw createStellarError("WALLET_UNSUPPORTED", `Wallet adapter not found: ${wallet.wallet}`)
-  }
+  const adapter = requireAdapter(walletType)
 
   // 2b. Entries for accounts other than the source need their own signature.
   // A call with none takes the original path unchanged.
   let callTx = tx
-  const source = wallet.address
+  const source = address
   const authEntries = simResult.result?.auth ?? []
   if (authEntries.some(entry => foreignSigner(entry, source) !== null)) {
     const signedEntries = await signForeignEntries(authEntries, {
@@ -158,7 +142,7 @@ export async function invokeContract<T = unknown>(
       adapter,
     })
     const invocation = tx.operations[0] as Operation.InvokeHostFunction
-    callTx = new TransactionBuilder(new Account(wallet.address, accountInfo.sequence), {
+    callTx = new TransactionBuilder(new Account(address, accountInfo.sequence), {
       fee: fee || "100",
       networkPassphrase: networkConfig.networkPassphrase,
     })
@@ -174,16 +158,94 @@ export async function invokeContract<T = unknown>(
   // 3. Assemble: applies footprint and merges the simulation's minResourceFee
   const assembledTx = rpc.assembleTransaction(callTx, simResult).build()
 
-  // 4. Sign
+  // 4–5. Sign, send and poll
+  const { hash: txHash, response } = await signSendAndPoll(assembledTx, {
+    server,
+    adapter,
+    address,
+    networkConfig,
+    timeout,
+    onPhase,
+  })
+
+  let decodedResult: unknown
+  const returnValue = response.returnValue
+
+  if (returnValue) {
+    try {
+      decodedResult = scValToNative(returnValue)
+    } catch {
+      decodedResult = returnValue // Fallback to raw XDR
+    }
+  }
+
+  // The call paid fees from the signer, and may have moved its balances.
+  invalidateAccountData(queryStore, networkConfig, network, [address])
+
+  return { hash: txHash, result: decodedResult as T }
+}
+
+/**
+ * The checks every Soroban write makes before any network work. Returns the
+ * signer's address and wallet type, narrowed to non-null.
+ */
+export function assertSorobanWriteReady({ network, wallet }: SorobanWriteRuntime): {
+  address: string
+  walletType: NonNullable<WalletState["wallet"]>
+} {
+  if (!canSignTransactions()) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      "Contract invocation is only available in the browser or React Native. " +
+        'Move your component to a "use client" boundary in Next.js / Remix.'
+    )
+  }
+  if (!wallet.connected || !wallet.address || !wallet.wallet) {
+    throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
+  }
+  assertWalletNetwork(network, wallet)
+  // Fail fast offline — a signed transaction is never queued for later.
+  if (!onlineManager.isOnline()) throw offlineError()
+  return { address: wallet.address, walletType: wallet.wallet }
+}
+
+/** The connected wallet's adapter, or `WALLET_UNSUPPORTED`. */
+export function requireAdapter(walletType: NonNullable<WalletState["wallet"]>): WalletAdapter {
+  const adapter = getWalletAdapter(walletType)
+  if (!adapter) {
+    throw createStellarError("WALLET_UNSUPPORTED", `Wallet adapter not found: ${walletType}`)
+  }
+  return adapter
+}
+
+/**
+ * Signs a prepared Soroban transaction, sends it and polls until it settles.
+ * Shared by {@link invokeContract} and `restoreContractData`.
+ *
+ * @throws {StellarError} `TRANSACTION_FAILED` for a rejected send or an
+ *         on-chain failure, `TX_TIMEOUT` with `.hash` when polling gives up.
+ */
+export async function signSendAndPoll(
+  tx: { toXDR: () => string },
+  context: {
+    server: rpc.Server
+    adapter: WalletAdapter
+    address: string
+    networkConfig: NetworkConfig
+    timeout: number
+    onPhase?: (phase: SubmissionPhase) => void
+  }
+): Promise<{ hash: string; response: rpc.Api.GetSuccessfulTransactionResponse }> {
+  const { server, adapter, address, networkConfig, timeout, onPhase } = context
+
   onPhase?.("signing")
-  const signedXdr = await adapter.signTransaction(assembledTx.toXDR(), {
-    address: wallet.address,
+  const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    address,
     network: networkConfig.network,
     networkPassphrase: networkConfig.networkPassphrase,
   })
   const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
 
-  // 5. Send & Poll
   onPhase?.("submitting")
   const sendResult = await server.sendTransaction(signedTx)
 
@@ -229,21 +291,7 @@ export async function invokeContract<T = unknown>(
     )
   }
 
-  let decodedResult: unknown
-  const returnValue = (txStatus as rpc.Api.GetSuccessfulTransactionResponse).returnValue
-
-  if (returnValue) {
-    try {
-      decodedResult = scValToNative(returnValue)
-    } catch {
-      decodedResult = returnValue // Fallback to raw XDR
-    }
-  }
-
-  // The call paid fees from the signer, and may have moved its balances.
-  invalidateAccountData(queryStore, networkConfig, network, [wallet.address])
-
-  return { hash: txHash, result: decodedResult as T }
+  return { hash: txHash, response: txStatus as rpc.Api.GetSuccessfulTransactionResponse }
 }
 
 function assertSimulationSuccess(

@@ -85,6 +85,24 @@ export interface UseSorobanWriteReturn<T = unknown> {
   reset: () => void
 }
 
+export interface SorobanRestoreOptions {
+  /** Inclusion fee in stroops (default "100"). The resource fee from the simulation is added to it. */
+  fee?: string
+  /** Poll timeout in ms before giving up and surfacing TX_TIMEOUT (default 30000). */
+  timeout?: number
+}
+
+/** Return value from the `useSorobanRestore` hook. */
+export interface UseSorobanRestoreReturn {
+  /** Restores the data named by the `RESTORE_PREAMBLE_REQUIRED` error `invoke()` threw. */
+  restore: (error: StellarError, options?: SorobanRestoreOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
 /**
  * Partial override for custom Horizon / Soroban RPC endpoints.
  * Pass this to `StellarProvider` to bypass the built-in SDF defaults.
@@ -1856,6 +1874,34 @@ export interface UseManageDataReturn {
   loading: boolean
   phase: SubmissionPhase
   error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/**
+ * Options for sending several operations in one transaction. `fee` and
+ * `feeMultiplier` set the rate per operation, so the total grows with the list.
+ */
+export interface SubmitOperationsOptions extends FeeOptions {
+  /** 1 to 100 operations built with the SDK's `Operation`, applied in order. */
+  operations: xdr.Operation[]
+  memo?: MemoInput
+}
+
+/** A failed batch. The extra fields are set when one operation caused the failure. */
+export type SubmitOperationsError = StellarError & {
+  /** Position in `operations`, from 0, of the first operation that failed. */
+  operationIndex?: number
+  /** Horizon's result code for it, such as `"op_underfunded"`. */
+  operationCode?: string
+}
+
+/** Return value from the `useSubmitOperations` hook. */
+export interface UseSubmitOperationsReturn {
+  submit: (options: SubmitOperationsOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: SubmitOperationsError | null
   result: TransactionResult | null
   reset: () => void
 }

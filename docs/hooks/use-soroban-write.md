@@ -347,6 +347,7 @@ function Claim({ contractId }: { contractId: string }) {
   }
 
   if (error?.code === "RESTORE_PREAMBLE_REQUIRED") {
+    // See useSorobanRestore for a component that does the restore.
     return <p>Part of this contract's storage is archived. Restore it, then try again.</p>
   }
 
@@ -401,10 +402,10 @@ interface UseSorobanWriteReturn<T = unknown> {
 | `VALIDATION_ERROR`          | No Soroban RPC URL is configured, which is the default on mainnet.                      | Set `networkConfig.sorobanUrl` on `StellarProvider`.                                        |
 | `WALLET_NOT_CONNECTED`      | No wallet is connected.                                                                 | Call `connect()` from `useWallet` first.                                                    |
 | `WRONG_NETWORK`             | The wallet is on a different network than `StellarProvider`.                           | Switch the wallet to testnet.                                                               |
-| `NETWORK_ERROR`             | The browser is offline, or Horizon or the RPC could not be reached.                     | Check the connection and try again.                                                         |
+| `NETWORK_ERROR`             | The device is offline, or Horizon or the RPC could not be reached.                     | Check the connection and try again.                                                         |
 | `ACCOUNT_NOT_FOUND`         | The connected account is not funded on this network.                                    | Fund it on testnet with Friendbot.                                                          |
 | `SIMULATION_FAILED`         | The call fails when simulated: a wrong method name, wrong argument types, or the contract panicked. | Read `error.message`, which carries the RPC's reason. Check the arguments against the contract. |
-| `RESTORE_PREAMBLE_REQUIRED` | Storage the call needs is archived.                                                     | Submit a `RestoreFootprint` transaction for it, then call `invoke` again.                   |
+| `RESTORE_PREAMBLE_REQUIRED` | Storage the call needs is archived.                                                     | Pass the error to [`useSorobanRestore`](./use-soroban-restore.md), then call `invoke` again. |
 | `WALLET_UNSUPPORTED`        | The connected wallet has no registered adapter.                                         | Reconnect with a supported wallet.                                                          |
 | `WALLET_REQUEST_REJECTED`   | The user declined the signature.                                                        | Nothing was sent. Let the user try again.                                                   |
 | `SIGNING_FAILED`            | The wallet could not sign.                                                              | Reconnect the wallet and try again.                                                         |
@@ -421,6 +422,7 @@ interface UseSorobanWriteReturn<T = unknown> {
 
 ## Related hooks
 
+- [`useSorobanRestore`](./use-soroban-restore.md) — restores archived data a call needs.
 - [`useSorobanContract`](./use-soroban-contract.md) — reads contract state by simulating a call.
 - [`useContractData`](./use-contract-data.md) — reads one contract storage entry directly.
 - [`useContractEvents`](./use-contract-events.md) — follows the events a contract emits.

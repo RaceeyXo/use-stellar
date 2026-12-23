@@ -40,6 +40,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useSubmitOperations`.** Sends 1 to 100 SDK operations in one
+  transaction with one signature, with the same checks as `useSendPayment`.
+  When one operation fails, the error carries `operationIndex` and
+  `operationCode`. `submitOperations` is the framework-neutral action. (#592)
+- **`useSorobanRestore`.** Restores archived contract data from the
+  `RESTORE_PREAMBLE_REQUIRED` error `useSorobanWrite` throws, as its own signed
+  transaction, never automatically; then call `invoke()` again.
+  `restoreContractData` shares signing, sending and polling with
+  `invokeContract`. (#591)
 - **`useToken`.** Reads a SEP-41 token's balance, raw as a bigint and
   formatted with the token's decimals without floating point, and its name,
   symbol and decimals, cached longer than the balance. `transfer`, `approve`
@@ -158,6 +167,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **`useSorobanWrite` on React Native.** `invoke()` rejected every call on
+  native because it required a browser `window`; it now accepts React Native,
+  like the payment hooks. Its offline check also works when no query hook is
+  mounted, because the hook keeps the connectivity signal attached. (#504)
+- **`usePaymentHistory` cursor change.** Changing `cursor` now starts a fresh
+  list, instead of mixing pages from the old and new windows. (#506)
 - **Website: error code and wallet list.** The landing page's error-handling
   example checked the internal `wallet_unavailable` code, which hooks never
   return; it now checks `WALLET_NOT_INSTALLED`. LOBSTR is listed, and the

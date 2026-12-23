@@ -4,7 +4,7 @@ import { renderHook, act } from "@testing-library/react"
 import { useSorobanWrite } from "./useSorobanWrite"
 import { rpc, xdr, TransactionBuilder, Networks, SorobanDataBuilder } from "@stellar/stellar-sdk"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isBrowser } from "../utils"
+import { getHorizonServer, canSignTransactions } from "../utils"
 import { getWalletAdapter } from "../wallets"
 
 jest.mock("../context/StellarProvider")
@@ -55,7 +55,7 @@ describe("useSorobanWrite", () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    ;(isBrowser as jest.Mock).mockReturnValue(true)
+    ;(canSignTransactions as jest.Mock).mockReturnValue(true)
     ;(useStellarContext as jest.Mock).mockReturnValue({
       network: "testnet",
       networkConfig: mockNetworkConfig,

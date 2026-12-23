@@ -241,6 +241,7 @@ Here are solutions to common integration and runtime errors:
 | Hook                        | Description                                                                        |
 | --------------------------- | ---------------------------------------------------------------------------------- |
 | `useSendPayment`            | Send XLM or any issued asset — builds, signs, and submits                          |
+| `useSubmitOperations`       | Send 1 to 100 operations in one transaction, with one signature                    |
 | `useFeeBump`                | Wrap a signed transaction in a fee bump paid by the connected wallet               |
 | `useAddTrustline`           | Open a trustline to an issued asset                                                |
 | `useRemoveTrustline`        | Remove an empty trustline, refusing one that still holds funds or offers           |
@@ -257,6 +258,8 @@ Here are solutions to common integration and runtime errors:
 | Hook                  | Description                                                      |
 | --------------------- | ---------------------------------------------------------------- |
 | `useSorobanContract`  | Simulate a read call on any deployed Soroban contract            |
+| `useSorobanWrite`     | Simulate, sign and submit a contract call                        |
+| `useSorobanRestore`   | Restore archived contract data a call needs, then call again     |
 | `useContractData`     | Read a contract storage entry and its expiry, without a call     |
 | `useToken`            | SEP-41 token balance and metadata, with transfer and approve     |
 | `useContractEvents`   | Read events emitted by a Soroban contract                        |
