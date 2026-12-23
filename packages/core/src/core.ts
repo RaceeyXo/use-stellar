@@ -345,6 +345,9 @@ export { submitOperations, MAX_OPERATIONS_PER_TRANSACTION } from "./actions/subm
 export type { SubmitOperationsRuntime } from "./actions/submitOperations"
 export type { SubmitOperationsError, SubmitOperationsOptions } from "./types"
 
+export { restoreContractData } from "./actions/sorobanRestore"
+export type { SorobanRestoreOptions } from "./types"
+
 export { resolveRecipient, detectRecipientKind, federationMemo } from "./queries/recipient"
 export type { RecipientKind, ResolvedRecipient } from "./types"
 export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"

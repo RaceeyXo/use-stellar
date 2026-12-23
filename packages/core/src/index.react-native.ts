@@ -176,6 +176,8 @@ export type {
   SubmitOperationsOptions,
   UseSubmitOperationsReturn,
 } from "./types"
+export { useSorobanRestore } from "./hooks/useSorobanRestore"
+export type { SorobanRestoreOptions, UseSorobanRestoreReturn } from "./types"
 export { useResolveRecipient, DEFAULT_RECIPIENT_DEBOUNCE_MS } from "./hooks/useResolveRecipient"
 export type {
   RecipientKind,

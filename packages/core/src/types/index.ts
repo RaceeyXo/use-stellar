@@ -85,6 +85,24 @@ export interface UseSorobanWriteReturn<T = unknown> {
   reset: () => void
 }
 
+export interface SorobanRestoreOptions {
+  /** Inclusion fee in stroops (default "100"). The resource fee from the simulation is added to it. */
+  fee?: string
+  /** Poll timeout in ms before giving up and surfacing TX_TIMEOUT (default 30000). */
+  timeout?: number
+}
+
+/** Return value from the `useSorobanRestore` hook. */
+export interface UseSorobanRestoreReturn {
+  /** Restores the data named by the `RESTORE_PREAMBLE_REQUIRED` error `invoke()` threw. */
+  restore: (error: StellarError, options?: SorobanRestoreOptions) => Promise<TransactionResult>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
 /**
  * Partial override for custom Horizon / Soroban RPC endpoints.
  * Pass this to `StellarProvider` to bypass the built-in SDF defaults.
