@@ -1,6 +1,6 @@
 import { Operation, StrKey, TransactionBuilder } from "@stellar/stellar-sdk"
 import { assertWalletNetwork } from "../runtime/network"
-import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT } from "../utils"
+import { getHorizonServer, DEFAULT_TRANSACTION_TIMEOUT, canSignTransactions } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError } from "../errors"
@@ -138,6 +138,14 @@ export async function accountMerge(
       throw createStellarError(
         "WALLET_NOT_CONNECTED",
         "Wallet not connected. Call connect() first."
+      )
+    }
+    if (!canSignTransactions()) {
+      // Server rendering: browsers and React Native can sign, a server cannot.
+      throw createStellarError(
+        "VALIDATION_ERROR",
+        "Transaction signing is only available in the browser or React Native. " +
+          'Move your component to a "use client" boundary in Next.js / Remix.'
       )
     }
     assertWalletNetwork(network, wallet)

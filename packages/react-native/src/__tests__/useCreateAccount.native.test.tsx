@@ -35,25 +35,9 @@ describe("useCreateAccount on React Native", () => {
     unmount()
   })
 
-  // On native there is no `window`, and `createAccount()` guards on `isBrowser()`
-  // (`typeof window !== "undefined"`), so it rejects with "SSR not supported" before
-  // it can reach any check below. That is a web-only API in a hook this package
-  // re-exports as working on native. Per the issue the hook is not patched here:
-  // this test records what happens today and will fail once the guard is fixed.
-  it("currently rejects with the web-only 'SSR not supported' guard", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useCreateAccount())
-
-    await act(async () => {
-      await expect(result.current.createAccount(OPTIONS)).rejects.toThrow("SSR not supported")
-    })
-
-    expect(mockHorizonServer.loadAccount).not.toHaveBeenCalled()
-    unmount()
-  })
-
-  // Desired native behaviour, which fails today because of the guard above: reach
-  // the wallet check and report WALLET_NOT_CONNECTED.
-  it.failing("rejects with WALLET_NOT_CONNECTED when no wallet is connected", async () => {
+  // #735: this hook used to reject with "SSR not supported" on native, because it
+  // gated on isBrowser(). It now reaches the wallet check like every other write.
+  it("rejects with WALLET_NOT_CONNECTED when no wallet is connected", async () => {
     const { result, unmount } = renderHookWithStellar(() => useCreateAccount())
 
     await act(async () => {
@@ -67,8 +51,9 @@ describe("useCreateAccount on React Native", () => {
   })
 
   // Desired native behaviour: fail fast while NetInfo reports offline, never queue.
-  // The hook has this check (`onlineManager`), but it sits behind the guard above
-  // and behind the wallet check, which a bare provider cannot satisfy.
+  // The action has this check (`onlineManager`), but it runs after the wallet
+  // check, which a bare provider cannot satisfy, so this still reports
+  // WALLET_NOT_CONNECTED. platformGuard.native.test.tsx covers a connected wallet.
   it.failing("fails fast while NetInfo reports offline and starts no request", async () => {
     const { result, unmount } = renderHookWithStellar(() => useCreateAccount())
     act(() => setOnline(false))

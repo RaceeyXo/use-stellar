@@ -12,6 +12,7 @@ import {
   DEFAULT_TRANSACTION_TIMEOUT,
   isNativeAsset,
   isIssuedAsset,
+  canSignTransactions,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
@@ -135,6 +136,14 @@ export async function createClaimableBalance(
       throw createStellarError(
         "WALLET_NOT_CONNECTED",
         "Wallet not connected. Call connect() first."
+      )
+    }
+    if (!canSignTransactions()) {
+      // Server rendering: browsers and React Native can sign, a server cannot.
+      throw createStellarError(
+        "VALIDATION_ERROR",
+        "Transaction signing is only available in the browser or React Native. " +
+          'Move your component to a "use client" boundary in Next.js / Remix.'
       )
     }
     assertWalletNetwork(network, wallet)

@@ -3,7 +3,7 @@
 import { renderHook, act } from "@testing-library/react"
 import { useCreateAccount } from "./useCreateAccount"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isBrowser } from "../utils"
+import { canSignTransactions, getHorizonServer, isBrowser } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { TransactionBuilder, Operation } from "@stellar/stellar-sdk"
 
@@ -53,6 +53,7 @@ describe("useCreateAccount", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     ;(isBrowser as jest.Mock).mockReturnValue(true)
+    ;(canSignTransactions as jest.Mock).mockReturnValue(true)
     ;(useStellarContext as jest.Mock).mockReturnValue({
       network: "testnet",
       networkConfig: mockNetworkConfig,

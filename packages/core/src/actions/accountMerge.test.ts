@@ -1,12 +1,16 @@
 import { Account, Networks, TransactionBuilder, type Transaction } from "@stellar/stellar-sdk"
 import { accountMerge, getAccountMergeBlockers, type AccountMergeRuntime } from "./accountMerge"
-import { getHorizonServer } from "../utils"
+import { canSignTransactions, getHorizonServer } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { onlineManager } from "../runtime/onlineManager"
 import { NETWORK_CONFIGS } from "../types"
 import { accountKey } from "../cache/keys"
 
-jest.mock("../utils", () => ({ ...jest.requireActual("../utils"), getHorizonServer: jest.fn() }))
+jest.mock("../utils", () => ({
+  ...jest.requireActual("../utils"),
+  getHorizonServer: jest.fn(),
+  canSignTransactions: jest.fn(() => true),
+}))
 jest.mock("../wallets", () => ({ getWalletAdapter: jest.fn() }))
 
 // Testnet addresses only.
@@ -243,4 +247,15 @@ test("honours the fee and the transaction timeout", async () => {
   const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET) as Transaction
   expect(String(tx.fee)).toBe("4321")
   expect(Number(tx.timeBounds!.maxTime) - Math.floor(Date.now() / 1000)).toBeGreaterThan(80)
+})
+
+// #735: a browser or React Native can sign; a server render cannot. The check
+// is the action's, so every adapter (React, React Native, Vue, Svelte) gets it.
+it("rejects during server rendering with VALIDATION_ERROR before building anything", async () => {
+  ;(canSignTransactions as jest.Mock).mockReturnValueOnce(false)
+  await expect(accountMerge(runtime, { destination })).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+    message: expect.stringMatching(/only available in the browser or React Native/),
+  })
+  expect(getHorizonServer).not.toHaveBeenCalled()
 })

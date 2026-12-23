@@ -1,7 +1,6 @@
 import { onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from "vue"
 import {
   accountMerge as accountMergeAction,
-  isBrowser,
   offlineError,
   onlineManager,
   toStellarError,
@@ -35,7 +34,6 @@ export function useAccountMerge(): UseAccountMergeReturn {
   const isCurrent = (id: number) => !disposed && id === operationId
 
   async function merge(options: AccountMergeOptions): Promise<AccountMergeResult> {
-    if (!isBrowser()) throw new Error("SSR not supported")
     const id = ++operationId
     loading.value = true
     error.value = null

@@ -3,13 +3,17 @@ import {
   createClaimableBalance,
   type CreateClaimableBalanceRuntime,
 } from "./createClaimableBalance"
-import { getHorizonServer } from "../utils"
+import { canSignTransactions, getHorizonServer } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { onlineManager } from "../runtime/onlineManager"
 import { NETWORK_CONFIGS, type CreateClaimableBalanceOptions } from "../types"
 import { accountKey, claimableBalanceKey } from "../cache/keys"
 
-jest.mock("../utils", () => ({ ...jest.requireActual("../utils"), getHorizonServer: jest.fn() }))
+jest.mock("../utils", () => ({
+  ...jest.requireActual("../utils"),
+  getHorizonServer: jest.fn(),
+  canSignTransactions: jest.fn(() => true),
+}))
 jest.mock("../wallets", () => ({ getWalletAdapter: jest.fn() }))
 
 // Testnet addresses only.
@@ -232,4 +236,15 @@ test("reports each submission phase", async () => {
   const phases: string[] = []
   await createClaimableBalance({ ...runtime, onPhase: p => phases.push(p) }, options())
   expect(phases).toEqual(["building", "signing", "submitting", "confirming"])
+})
+
+// #735: a browser or React Native can sign; a server render cannot. The check
+// is the action's, so every adapter (React, React Native, Vue, Svelte) gets it.
+it("rejects during server rendering with VALIDATION_ERROR before building anything", async () => {
+  ;(canSignTransactions as jest.Mock).mockReturnValueOnce(false)
+  await expect(createClaimableBalance(runtime, options())).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+    message: expect.stringMatching(/only available in the browser or React Native/),
+  })
+  expect(getHorizonServer).not.toHaveBeenCalled()
 })
