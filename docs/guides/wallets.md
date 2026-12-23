@@ -10,11 +10,13 @@ The following wallet adapters are registered and available in `use-stellar`. Eac
 | --- | --- | --- | --- | --- | --- | --- |
 | Freighter | `"freighter"` | web | any (via extension) | `@stellar/freighter-api` | ✓ | ✓ |
 | Albedo | `"albedo"` | web | testnet, mainnet | `@albedo-link/intent` | ✗ | ✗ |
+| Trezor | `"trezor"` | web | testnet, mainnet, futurenet | `@trezor/connect` | ✗ | ✗ |
 | WalletConnect | `"walletconnect"` | web, native | any (via chain ID) | `@walletconnect/sign-client` | ✓ | ✓ |
 
 **Unavailable** means the wallet's `isAvailable()` returned `false`. In practice:
 - **Freighter:** Extension not installed, `@stellar/freighter-api` not installed, not unlocked, or no session yet. `isAvailable()` returns `false` in each case; it does not throw.
 - **Albedo:** Never unavailable in a browser (web-popup based, no extension required). Unavailable on native/ReactNative.
+- **Trezor:** Available on the web once configured with `configureTrezorAdapter()` and `@trezor/connect` loads. Unavailable on native/ReactNative.
 - **WalletConnect:** Always available if the SignClient loads. Requires configuration (see below).
 
 The demo's wallet picker shows only available adapters and updates dynamically as availability changes.
@@ -301,6 +303,86 @@ WalletConnect works on **web and native platforms**. On web, users scan a QR cod
 ### Availability and autoconnect
 
 WalletConnect's `isAvailable()` always returns `true` if the SignClient loads successfully. It uses existing sessions for autoconnect: if a session was previously approved, `canAutoConnect()` returns `true` and `connect()` reconnects silently without a new QR code. On first connection, a new QR code is generated.
+
+## Trezor
+
+### What it is
+
+Trezor is a hardware wallet adapter for the web that derives Stellar accounts along standard BIP32 paths (`m/44'/148'/{accountIndex}'`) and keeps signing on the device.
+
+### Installation
+
+`@trezor/connect` is an **optional peer dependency** of `use-stellar`. Install it only if you support Trezor:
+
+```bash
+npm install @trezor/connect
+# or: pnpm add @trezor/connect  /  yarn add @trezor/connect
+```
+
+Until it is installed and configured, connecting to Trezor throws `wallet_unavailable`.
+
+### Configuration
+
+Call `configureTrezorAdapter()` once before connecting to provide Trezor Connect's manifest details and choose which Stellar account index to derive:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `email` | `string` | Required | Contact email shown in the Trezor Connect manifest. |
+| `appUrl` | `string` | Required | Application URL shown in the Trezor Connect manifest. |
+| `accountIndex` | `number` | `0` | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` up; negative or fractional values are rejected. |
+
+```tsx
+import type { ReactNode } from "react"
+import { configureTrezorAdapter, StellarProvider, useWallet } from "use-stellar"
+
+// Derive the 4th Stellar account (m/44'/148'/3') on testnet; omit accountIndex to use 0.
+configureTrezorAdapter({
+  email: "dev@myapp.example",
+  appUrl: "http://localhost:3000",
+  accountIndex: 3,
+})
+
+export function TrezorApp({ children }: { children: ReactNode }) {
+  return (
+    <StellarProvider network="testnet" transactionTimeout={120}>
+      {children}
+    </StellarProvider>
+  )
+}
+
+export function ConnectTrezor() {
+  const { connected, connecting, address, error, connect, disconnect } = useWallet()
+
+  if (connecting) {
+    return <button disabled>Connecting Trezor...</button>
+  }
+
+  if (connected) {
+    return (
+      <div>
+        <p>Connected to Trezor: {address}</p>
+        <button onClick={disconnect}>Disconnect</button>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <button onClick={() => connect("trezor")}>Connect Trezor</button>
+      {error && <p>Error connecting: {error.message}</p>}
+    </div>
+  )
+}
+```
+
+Give hardware confirmations enough time by raising `transactionTimeout` on `StellarProvider` (for example `120` seconds).
+
+### Account index and signing behavior
+
+- **Default account 0:** Omitting `accountIndex` derives `m/44'/148'/0'`, matching single-account hardware wallets.
+- **Whole numbers only:** Passing a negative number (such as `-1`) or a fractional number (such as `1.5`) throws a `WalletAdapterError` from `configureTrezorAdapter()`.
+- **Pinned connected account:** Signing always uses the account that was connected, even if you call `configureTrezorAdapter()` with a different `accountIndex` afterwards. To switch to another account on your Trezor, call `disconnect()`, update `accountIndex`, and call `connect("trezor")` again.
+- **Pre-sign address verification:** Before sending a transaction to Trezor for confirmation, `trezorAdapter.signTransaction()` checks that the derived address for the active path matches `options.address` and rejects mismatches with `wallet_sign_failed`.
 
 ## Future wallet support
 
