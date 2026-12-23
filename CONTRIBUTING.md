@@ -254,6 +254,20 @@ The workflow will then:
 
 ---
 
+## Branch protection
+
+Requirements for merging into `dev`:
+
+- **Required checks**: Code quality, Unit tests, Build SDK, Build demo app
+- **Branch must be up to date**: The head branch must be rebased against `dev` before merging to avoid conflicts and broken builds
+- **Status check**: All CI checks must pass before merging
+
+A PR with a failing required check cannot be merged into `dev`. Maintainers will enforce these rules via branch protection rules in repository settings.
+
+If up-to-date rebasing becomes a burden, a merge queue may be adopted.
+
+---
+
 ## Need help?
 
 Open a [GitHub Discussion](../../discussions) or comment on the issue you are working on. No question is too basic.
