@@ -20,6 +20,11 @@ export type { LiquidityPoolDepositOptions, LiquidityPoolWithdrawOptions }
  * wallet, using the same fee strategy as every other writing hook: the bid
  * comes from the network's current base fee, not the SDK's `BASE_FEE` minimum.
  *
+ * A deposit needs a trustline for the pool's shares. Without one, `error` is
+ * `NO_TRUSTLINE`; create it with
+ * `useAddTrustline().addTrustline({ pool: { assetA, assetB } })`, and get the
+ * pool id from `getLiquidityPoolId`.
+ *
  * A thin React adapter over the framework-neutral {@link depositLiquidity} and
  * {@link withdrawLiquidity} actions; it owns only the component state.
  */

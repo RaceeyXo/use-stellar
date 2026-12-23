@@ -21,6 +21,15 @@ export interface WalletAdapterSubscriptionFake {
   expectUnsubscribed: () => void
 }
 
+export interface WalletAdapterMessageSigningFake {
+  arrange: () => MaybePromise
+  message: string
+  /** The base64 signature the adapter must resolve with. */
+  signature: string
+  /** Optional: a failure the wallet reports while signing. */
+  rejected?: WalletAdapterErrorCase
+}
+
 export interface WalletAdapterConformanceFakes {
   reset: () => MaybePromise
   arrangeAvailable: () => MaybePromise
@@ -41,6 +50,8 @@ export interface WalletAdapterConformanceFakes {
   expectedResolvedNetwork?: WalletNetworkState
   expectedCanAutoConnect?: boolean
   subscription?: WalletAdapterSubscriptionFake
+  /** Required when the adapter implements the optional `signMessage`. */
+  messageSigning?: WalletAdapterMessageSigningFake
   expectSignRequest: (xdr: string, options: SignTransactionOptions) => void
 }
 
@@ -159,6 +170,36 @@ export function describeWalletAdapter(
     autoConnectTest("returns a boolean from optional auto-connect detection", async () => {
       await fakes.arrangeConnect()
       await expect(createAdapter().canAutoConnect!()).resolves.toBe(fakes.expectedCanAutoConnect)
+    })
+
+    const messageOptions = (): SignTransactionOptions => ({
+      address: fakes.expected.address,
+      network: fakes.expected.network,
+      networkPassphrase: fakes.expected.networkPassphrase,
+    })
+
+    test("declares message signing only with the fakes to test it", () => {
+      expect(Boolean(adapter.signMessage)).toBe(Boolean(fakes.messageSigning))
+    })
+
+    const signMessageTest = adapter.signMessage && fakes.messageSigning ? test : test.skip
+    signMessageTest("signs a message and returns the signature in base64", async () => {
+      await fakes.messageSigning!.arrange()
+      const signature = await createAdapter().signMessage!(
+        fakes.messageSigning!.message,
+        messageOptions()
+      )
+      expect(signature).toBe(fakes.messageSigning!.signature)
+      expect(signature).toMatch(/^[A-Za-z0-9+/]+={0,2}$/)
+    })
+
+    const signMessageRejectedTest =
+      adapter.signMessage && fakes.messageSigning?.rejected ? test : test.skip
+    signMessageRejectedTest("maps a message signing failure to a typed error", async () => {
+      await fakes.messageSigning!.rejected!.arrange()
+      await expect(
+        createAdapter().signMessage!(fakes.messageSigning!.message, messageOptions())
+      ).rejects.toMatchObject({ code: fakes.messageSigning!.rejected!.code })
     })
 
     const subscriptionTest = adapter.subscribe && fakes.subscription ? test : test.skip

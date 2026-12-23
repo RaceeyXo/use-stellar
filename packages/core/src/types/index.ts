@@ -497,12 +497,22 @@ export interface SendPaymentResult {
 }
 
 /**
- * Options for adding a trustline to an asset.
+ * The two assets of a constant product liquidity pool, in either order.
+ * `fee` is the pool fee in basis points; the protocol only supports 30.
  */
-export interface AddTrustlineOptions extends FeeOptions {
-  asset: IssuedAsset
-  limit?: string
+export interface LiquidityPoolPair {
+  assetA: NativeAsset | IssuedAsset
+  assetB: NativeAsset | IssuedAsset
+  fee?: number
 }
+
+/**
+ * Options for adding a trustline: either an issued asset, or the shares of a
+ * liquidity pool, which an account must trust before its first deposit.
+ */
+export type AddTrustlineOptions = FeeOptions & {
+  limit?: string
+} & ({ asset: IssuedAsset; pool?: never } | { pool: LiquidityPoolPair; asset?: never })
 
 /**
  * Return value from the `useAddTrustline` hook.
@@ -1403,4 +1413,77 @@ export interface UseSep12Return {
   submit: (fields: Record<string, Sep12FieldValue>) => Promise<string>
   /** Deletes the customer's data on the anchor. */
   remove: () => Promise<void>
+}
+
+/**
+ * Options for claiming one or more claimable balances in one transaction.
+ * `balanceId` is the 72-character hex id `useClaimableBalance` returns. A
+ * list holds at most 100 ids, the protocol's operation limit.
+ */
+export interface ClaimClaimableBalanceOptions extends FeeOptions {
+  balanceId: string | string[]
+}
+
+/** Return value from the `useClaimClaimableBalance` hook. */
+export interface UseClaimClaimableBalanceReturn {
+  claim: (options: ClaimClaimableBalanceOptions) => Promise<TransactionResult | null>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/**
+ * A signer to add, update or remove. `key` is a `G...` public key, a `T...`
+ * pre-authorized transaction hash or an `X...` SHA-256 hash. A `weight` of 0
+ * removes the signer.
+ */
+export interface SignerChange {
+  key: string
+  weight: number
+}
+
+/** Options for changing an account's signers, thresholds and home domain. */
+export interface SetOptionsOptions extends FeeOptions {
+  /** Signers to add, update or remove, one operation each. */
+  signers?: SignerChange[]
+  /** The weight of the account's own key, 0–255. 0 disables the master key. */
+  masterWeight?: number
+  /** The weight each operation category needs, 0–255. */
+  thresholds?: { low?: number; medium?: number; high?: number }
+  /** Up to 32 characters. An empty string clears it. */
+  homeDomain?: string
+  /**
+   * Submits a change that leaves the account unable to reach its high
+   * threshold. Such an account can never change its signers again. Only set
+   * this when that is what you want.
+   */
+  allowLockout?: boolean
+}
+
+/** Return value from the `useSetOptions` hook. */
+export interface UseSetOptionsReturn {
+  setOptions: (options: SetOptionsOptions) => Promise<TransactionResult | null>
+  loading: boolean
+  phase: SubmissionPhase
+  error: StellarError | null
+  result: TransactionResult | null
+  reset: () => void
+}
+
+/** A SEP-53 signed message. `signature` is always base64. */
+export interface SignedMessage {
+  message: string
+  address: string
+  signature: string
+}
+
+/** Return value from the `useSignMessage` hook. */
+export interface UseSignMessageReturn {
+  signMessage: (message: string) => Promise<SignedMessage | null>
+  loading: boolean
+  error: StellarError | null
+  result: SignedMessage | null
+  reset: () => void
 }

@@ -38,6 +38,9 @@ export interface SignTransactionOptions extends WalletNetworkDetails {
   address: string
 }
 
+/** The account and network a message is signed for. */
+export type SignMessageOptions = SignTransactionOptions
+
 /**
  * The network a wallet reports it is actually on, right now.
  *
@@ -77,6 +80,14 @@ export interface WalletAdapter {
   disconnect?: () => void | Promise<void>
   getNetworkDetails: (network: StellarNetwork) => Promise<WalletNetworkDetails>
   signTransaction: (xdr: string, options: SignTransactionOptions) => Promise<string>
+  /**
+   * Signs a plain message in the SEP-53 format and resolves with the
+   * signature in base64, whatever encoding the wallet returns.
+   *
+   * Adapters whose wallet cannot sign messages omit it; `useSignMessage` then
+   * reports `WALLET_UNSUPPORTED`.
+   */
+  signMessage?: (message: string, options: SignMessageOptions) => Promise<string>
   /**
    * Reports the network the wallet is currently on without asserting it is the
    * one the app asked for, and without prompting the user.

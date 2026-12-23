@@ -1,6 +1,6 @@
 # useAddTrustline
 
-Builds, signs, and submits a `changeTrust` transaction that establishes a trustline for an issued asset, allowing the connected account to hold it.
+Builds, signs, and submits a `changeTrust` transaction that establishes a trustline for an issued asset or for a liquidity pool's shares, allowing the connected account to hold it.
 
 ## Installation
 
@@ -53,7 +53,8 @@ function TrustUSDC() {
 
 | Field | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `asset` | `IssuedAsset` | Yes | The issued asset to trust. Must have both `code` and `issuer`. XLM is not valid here — a trustline for XLM makes no sense on Stellar. |
+| `asset` | `IssuedAsset` | One of `asset` or `pool` | The issued asset to trust. Must have both `code` and `issuer`. XLM is not valid here — a trustline for XLM makes no sense on Stellar. |
+| `pool` | `LiquidityPoolPair` | One of `asset` or `pool` | The two assets of a liquidity pool, `{ assetA, assetB }`, in either order. Trusts the pool's shares, which a first deposit needs. Each asset is `"XLM"` or `{ code, issuer }`. |
 | `limit` | `string` | No | The maximum amount of the asset this account is willing to hold. Omit to use the Stellar default (no effective limit). Pass `"0"` to remove an existing trustline. |
 
 ## Return values
@@ -185,7 +186,42 @@ function TrustlineManager() {
 }
 ```
 
-### Example 4 — handling errors and retrying
+### Example 4 — trust a liquidity pool's shares before a first deposit
+
+A deposit into a pool fails with `NO_TRUSTLINE` until the account trusts the pool's shares. Pass the pool's two assets in any order: they are sorted the way the protocol requires. `getLiquidityPoolId` gives the id `deposit` needs, the same for either order.
+
+```tsx
+import { getLiquidityPoolId, useAddTrustline, useLiquidityPoolActions } from "use-stellar"
+
+const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
+
+function FirstDeposit() {
+  const { addTrustline } = useAddTrustline()
+  const { deposit, loading, error } = useLiquidityPoolActions()
+
+  const handleClick = async () => {
+    await addTrustline({ pool: { assetA: "XLM", assetB: USDC } })
+    await deposit({
+      poolId: getLiquidityPoolId({ assetA: USDC, assetB: "XLM" }),
+      maxAmountA: "10",
+      maxAmountB: "1",
+      minPrice: "0.05",
+      maxPrice: "0.2",
+    })
+  }
+
+  return (
+    <div>
+      <button onClick={handleClick} disabled={loading}>
+        Deposit into the XLM/USDC pool
+      </button>
+      {error && <p>Error: {error.message}</p>}
+    </div>
+  )
+}
+```
+
+### Example 5 — handling errors and retrying
 
 ```tsx
 import { useAddTrustline, useWallet } from "use-stellar"
@@ -234,10 +270,19 @@ interface IssuedAsset {
   issuer: string
 }
 
-interface AddTrustlineOptions {
-  asset: IssuedAsset
-  limit?: string
+interface LiquidityPoolPair {
+  assetA: "XLM" | IssuedAsset
+  assetB: "XLM" | IssuedAsset
+  fee?: number // basis points; only 30 is supported
 }
+
+type AddTrustlineOptions = {
+  limit?: string
+  fee?: string
+  feeMultiplier?: number
+} & ({ asset: IssuedAsset } | { pool: LiquidityPoolPair })
+
+declare function getLiquidityPoolId(pair: LiquidityPoolPair): string
 
 interface TransactionResult {
   hash: string
@@ -264,7 +309,7 @@ interface UseAddTrustlineReturn {
 | `WALLET_NOT_CONNECTED` | `addTrustline()` was called before a wallet was connected, or no wallet adapter was selected. | Call `connect()` from `useWallet` first and check `wallet.connected` before calling `addTrustline()`. |
 | `WALLET_REQUEST_REJECTED` | The user rejected the transaction or closed the Freighter popup. | Treat this as a normal cancellation. Do not retry automatically. |
 | `WRONG_NETWORK` | The wallet's active network does not match the network set in `StellarProvider`. | Ask the user to switch their wallet's network to match, or call `refreshWalletNetwork()`. |
-| `VALIDATION_ERROR` | `asset` was XLM (trustlines only apply to issued assets), or `addTrustline()` was called outside a browser context (e.g. during server-side rendering in Next.js). | Pass a valid `IssuedAsset` with `code` and `issuer`. In Next.js, move the calling component behind a `"use client"` boundary. |
+| `VALIDATION_ERROR` | `asset` was XLM (trustlines only apply to issued assets), `pool` named the same asset twice or a fee other than 30, or `addTrustline()` was called outside a browser context (e.g. during server-side rendering in Next.js). | Pass a valid `IssuedAsset` with `code` and `issuer`. In Next.js, move the calling component behind a `"use client"` boundary. |
 | `ACCOUNT_NOT_FOUND` | The connected wallet address is not funded on this network. | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot). |
 | `TRANSACTION_FAILED` | The transaction was submitted but rejected by the network. | Inspect `error.raw` for the Horizon failure response. |
 | `NETWORK_ERROR` | A transport-level failure — offline, DNS, timeout, or CORS. | Check the user's network connection and retry. |
@@ -281,6 +326,7 @@ Call `reset()` immediately before starting a new `addTrustline()` call, as shown
 - The hook uses `BASE_FEE` (100 stroops) from `@stellar/stellar-sdk` as the transaction fee. This is hardcoded today. See [#9](https://github.com/RaceeyXo/use-stellar/issues/9) — fee handling is being revisited in a later wave.
 - The hook is browser-only. Transaction signing requires the wallet extension. Calling `addTrustline()` in a server component or during SSR throws immediately with `VALIDATION_ERROR`.
 - Each `addTrustline()` call loads the source account fresh from Horizon, so the sequence number is always current.
+- A pool share trustline counts as two subentries, so it raises the account's minimum XLM balance by 1 XLM.
 - Passing `limit: "0"` removes the trustline entirely (provided the account holds a zero balance of that asset). This is standard Stellar `changeTrust` behaviour.
 
 ## Related hooks

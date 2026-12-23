@@ -13,6 +13,7 @@ import { createStellarError, toStellarError, toSubmissionError } from "../errors
 // `use-stellar/core` entry.
 import { assertWalletNetwork } from "../runtime/network"
 import { invalidateAccountData, type InvalidatableStore } from "../cache/invalidation"
+import { toLiquidityPoolAsset } from "./liquidityPool"
 import type {
   AddTrustlineOptions,
   TransactionResult,
@@ -68,6 +69,10 @@ export function isPreflightError(error: unknown): boolean {
  * Builds, signs, and submits a `changeTrust` transaction to establish a
  * trustline for an asset, allowing an account to hold it.
  *
+ * Pass `{ pool: { assetA, assetB } }` instead of `asset` to trust a liquidity
+ * pool's shares, which a first deposit into that pool needs. The two assets
+ * may come in either order.
+ *
  * Framework-neutral extraction of `useAddTrustline`'s `addTrustline` callback.
  * Preserves verbatim: validation, fee resolution, transaction construction,
  * the transaction time bound, wallet signing against the runtime's resolved
@@ -109,7 +114,16 @@ export async function addTrustline(
     throw markPreflight(error as Error)
   }
 
-  if (!isIssuedAsset(options.asset)) {
+  let trustedAsset: StellarAsset | ReturnType<typeof toLiquidityPoolAsset>
+  if (options.pool) {
+    try {
+      trustedAsset = toLiquidityPoolAsset(options.pool)
+    } catch (error) {
+      throw markPreflight(error as Error)
+    }
+  } else if (isIssuedAsset(options.asset)) {
+    trustedAsset = new StellarAsset(options.asset.code, options.asset.issuer)
+  } else {
     throw markPreflight(
       createStellarError(
         "VALIDATION_ERROR",
@@ -122,7 +136,6 @@ export async function addTrustline(
 
   try {
     onPhase?.("building")
-    const stellarAsset = new StellarAsset(options.asset.code, options.asset.issuer)
     const server = getHorizonServer(networkConfig)
     const sourceAcc = await server.loadAccount(wallet.address)
     // Resolved once by the provider, so a signature can never be bound to
@@ -131,7 +144,7 @@ export async function addTrustline(
     const fee = await resolveFee(asFeeSource(server), options)
 
     const operation = Operation.changeTrust({
-      asset: stellarAsset,
+      asset: trustedAsset,
       limit: options.limit,
     })
 

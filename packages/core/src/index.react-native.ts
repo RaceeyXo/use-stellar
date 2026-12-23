@@ -127,6 +127,22 @@ export type {
   LiquidityPoolWithdrawOptions,
   UseLiquidityPoolActionsReturn,
 } from "./hooks/useLiquidityPoolActions"
+export { useSetOptions } from "./hooks/useSetOptions"
+export { useClaimClaimableBalance } from "./hooks/useClaimClaimableBalance"
+export { useSignMessage } from "./hooks/useSignMessage"
+export { verifyMessage, messageHash, SEP53_MESSAGE_PREFIX } from "./utils/verifyMessage"
+export { getLiquidityPoolId } from "./actions/liquidityPool"
+export type {
+  SetOptionsOptions,
+  SignerChange,
+  UseSetOptionsReturn,
+  ClaimClaimableBalanceOptions,
+  UseClaimClaimableBalanceReturn,
+  SignedMessage,
+  UseSignMessageReturn,
+  LiquidityPoolPair,
+} from "./types"
+export type { SignMessageOptions } from "./wallets/types"
 
 export * from "./hooks/useOrderBook"
 export type { OrderbookEntry, UseOrderbookOptions, UseOrderbookReturn } from "./types"
