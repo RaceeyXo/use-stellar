@@ -2,6 +2,7 @@ import { createStellarError, toStellarError } from "../errors"
 import { anchorQuoteKey } from "../cache/keys"
 import type { StellarErrorCode } from "../errors"
 import type { Sep38Fee, Sep38Quote, Sep38QuoteRequest, Sep38QuoteType } from "../types"
+import { stripTrailingSlashes } from "../utils/url"
 
 export { anchorQuoteKey }
 
@@ -112,7 +113,7 @@ export async function fetchSep38Quote(
   if (invalid) throw invalid
 
   const { type, request, token } = params
-  const base = params.quoteServer!.replace(/\/+$/, "")
+  const base = stripTrailingSlashes(params.quoteServer!)
   const context = request.context ?? "sep6"
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = `Bearer ${token}`

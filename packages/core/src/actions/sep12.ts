@@ -7,6 +7,7 @@ import type {
   Sep12ProvidedField,
   Sep12Status,
 } from "../types"
+import { stripTrailingSlashes } from "../utils/url"
 
 /**
  * Where to send SEP-12 requests: `AnchorInfo.kycServer` and a SEP-10 JWT.
@@ -34,7 +35,7 @@ function check(runtime: Sep12Runtime): { base: string; token: string } {
       "SEP-12 needs a SEP-10 token. Authenticate with useSep10Auth and pass its `token`."
     )
   }
-  return { base: runtime.kycServer.replace(/\/+$/, ""), token: runtime.token }
+  return { base: stripTrailingSlashes(runtime.kycServer), token: runtime.token }
 }
 
 function codeForStatus(status: number): StellarErrorCode {

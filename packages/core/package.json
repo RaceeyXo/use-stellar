@@ -139,7 +139,7 @@
     {
       "name": "CommonJS bundle",
       "path": "dist/index.js",
-      "limit": "36.5 kB",
+      "limit": "39 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]
@@ -147,7 +147,7 @@
     {
       "name": "ES module bundle",
       "path": "dist/index.mjs",
-      "limit": "35.5 kB",
+      "limit": "38 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]
@@ -155,7 +155,7 @@
     {
       "name": "React-free core without wallet SDKs",
       "path": "dist/core.mjs",
-      "limit": "24.75 kB",
+      "limit": "27 kB",
       "ignore": [
         "@stellar/stellar-sdk"
       ]

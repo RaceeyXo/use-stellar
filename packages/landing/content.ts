@@ -236,6 +236,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
     slugs: [
       "use-asset",
       "use-add-trustline",
+      "use-remove-trustline",
       "use-offers",
       "use-manage-offers",
       "use-orderbook",
@@ -257,7 +258,14 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
   },
   {
     name: "Wallets and anchors",
-    slugs: ["use-wallet", "use-sep10-auth", "use-anchor", "use-transaction-history"],
+    slugs: [
+      "use-wallet",
+      "use-sep10-auth",
+      "use-sep12",
+      "use-anchor",
+      "use-sep38-quote",
+      "use-transaction-history",
+    ],
   },
 ]
 

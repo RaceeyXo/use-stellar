@@ -37,6 +37,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useRemoveTrustline`** removes an empty trustline. A non-zero balance or
+  open offers are refused before the wallet is asked to sign; a missing
+  trustline is `NO_TRUSTLINE` (#583).
+- **`useSep12`** reads a customer's KYC status (SEP-12) and submits or deletes
+  their details, as multipart when a file is attached. Submitted values never
+  reach the cache, storage, logs or `error.raw` (#585).
+- **`useSep38Quote`** gets indicative prices and firm quotes (SEP-38), with
+  `expiresAt` and `expired`. `useAnchor` now returns `quoteServer` (#587).
 - **`useContractData` and `getContractData`** read one contract storage
   entry (persistent or temporary) with its `liveUntilLedger`, without calling
   a contract method. A missing entry is `data: null`; components reading the

@@ -132,6 +132,20 @@ test("a 504 exposes the transaction hash", async () => {
   expect(invalidate).not.toHaveBeenCalled()
 })
 
+test.each([
+  ["a non-zero balance", { balance: "5.0000000" }, /5\.0000000 TEST/],
+  ["open selling liabilities", { selling_liabilities: "2.0000000" }, /selling/],
+  ["open buying liabilities", { buying_liabilities: "3.0000000" }, /buying/],
+])("%s is refused before signing", async (_label, overrides, message) => {
+  balances = [{ asset_type: "native", balance: "100.0000000" }, line(overrides)]
+  await expect(removeTrustline(runtime, options)).rejects.toMatchObject({
+    code: "VALIDATION_ERROR",
+    message: expect.stringMatching(message),
+  })
+  expect(sign).not.toHaveBeenCalled()
+  expect(submit).not.toHaveBeenCalled()
+})
+
 test("XLM is refused", async () => {
   await expect(
     // @ts-expect-error - testing invalid input
