@@ -114,6 +114,8 @@ jest.mock("@stellar/stellar-sdk", () => {
   }
 
   return {
+    StrKey:
+      jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk").StrKey,
     xdr: mockXdr,
     Contract: MockContract,
     Account: MockAccount,
