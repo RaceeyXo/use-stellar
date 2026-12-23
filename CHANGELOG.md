@@ -7,6 +7,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- Vue: `useManagerOffer` is deprecated. It is a misspelt alias of
+  `useManageOffer` (the same function) and will be removed in a future major
+  version; use `useManageOffer` (#604).
 - **Tested on React 18 and 19.** CI runs the core suite on both. The demo
   moves to Next 16 and React 19, and linting moves to ESLint 10 with a flat
   `eslint.config.js` (#658, #681).
@@ -37,6 +40,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **SvelteKit demo** (`packages/svelte-demo`): Freighter connect, balances,
+  payment history and send payment on testnet, built in CI. Until the Svelte
+  adapter's runes API lands (#463–#470) it wires `use-stellar/core` directly
+  (#471).
 - **Vue: `useOperations`, `useContractData`, `useResolveRecipient` and
   `useSignMessage`**, with the same cache keys and error codes as the React
   hooks. Message signing now lives in a framework-neutral `signMessage` action

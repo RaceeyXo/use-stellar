@@ -182,3 +182,20 @@ jobs:
       - run: pnpm build:lib
       - name: Build Vue demo
         run: pnpm --filter @use-stellar/vue-demo build
+
+  svelte-demo:
+    name: Svelte demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:lib
+      - name: Type check Svelte demo
+        run: pnpm --filter @use-stellar/svelte-demo typecheck
+      - name: Build Svelte demo
+        run: pnpm --filter @use-stellar/svelte-demo build
