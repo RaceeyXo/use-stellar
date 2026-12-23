@@ -172,8 +172,8 @@ const { renderHook, act } = require("../../../core/node_modules/@testing-library
   renderHook: AnyFn
   act: AnyFn
 }
-const reactHook = (name: string): AnyFn =>
-  (require(`../../../core/src/hooks/${name}`) as Record<string, AnyFn>)[name]
+const reactHook = (name: string, file: string = name): AnyFn =>
+  (require(`../../../core/src/hooks/${file}`) as Record<string, AnyFn>)[name]
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const MockRpcServer = rpc.Server as unknown as jest.Mock
@@ -368,7 +368,7 @@ async function observeReact(row: ParityRow): Promise<Observation> {
     platform: { isBrowser: true, isReactNative: false, isServer: false },
     transactionTimeout: 30,
   }
-  const hook = reactHook(row.react)
+  const hook = reactHook(row.react, row.reactFile)
   const { result, unmount } = renderHook(() => row.callReact(hook, row.args))
   if (result.current.run) {
     await act(async () => {
