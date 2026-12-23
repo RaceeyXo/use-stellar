@@ -61,7 +61,7 @@
     {
       "name": "Svelte CommonJS bundle",
       "path": "dist/index.js",
-      "limit": "5 kB",
+      "limit": "1 kB",
       "ignore": [
         "use-stellar"
       ]

@@ -9,7 +9,7 @@
 // `VUE_ONLY` with the reason it has no React twin): the contract test fails
 // otherwise, so a new composable cannot ship without a parity check.
 
-import { xdr } from "@stellar/stellar-sdk"
+import { Keypair, WebAuth, xdr } from "@stellar/stellar-sdk"
 
 /** A hook or composable, loosely typed: the table must not widen Vue's build root to core's sources. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,6 +37,12 @@ export interface ParityRow {
   vue: string
   /** The React hook it mirrors, as exported from `packages/core/src/hooks/<react>.ts`. */
   react: string
+  /**
+   * The React hook must finish loading what the action depends on before the action
+   * runs (a hook that reads an anchor first, say). The harness lets React settle, and
+   * flush its state, before it calls `run`. Vue is not held back.
+   */
+  loadFirst?: boolean
   /** The hook's file name under `packages/core/src/hooks/`, when it differs from the export name. */
   reactFile?: string
   /** Shared input, mapped onto each framework's signature by `callReact` / `callVue`. */
@@ -69,6 +75,21 @@ const POOL_ID = "dd7b1ab831c273310ddbec6f97870aa83c2fbd78ce22aded37ecbf4f3380fac
 const CONTRACT_ID = "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR"
 const USDC = { code: "USDC", issuer: OTHER }
 const CONTRACT_DATA_KEY = xdr.ScVal.scvSymbol("COUNTER")
+
+const ANCHOR_DOMAIN = "anchor.example.org"
+const ANCHOR_SIGNER = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 7))
+const ANCHOR_TOML = {
+  SIGNING_KEY: ANCHOR_SIGNER.publicKey(),
+  WEB_AUTH_ENDPOINT: `https://${ANCHOR_DOMAIN}/auth`,
+  TRANSFER_SERVER_SEP0024: `https://${ANCHOR_DOMAIN}/sep24`,
+}
+const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015"
+/** A JWT whose `exp` is far in the future: only its payload is ever read. */
+const ANCHOR_JWT = [
+  Buffer.from('{"alg":"none"}').toString("base64url"),
+  Buffer.from(JSON.stringify({ sub: ACCOUNT, exp: 4_102_444_800 })).toString("base64url"),
+  "signature",
+].join(".")
 
 /** The signer every write row uses; the contract test connects it on both sides. */
 export const PARITY_WALLET_ADDRESS = ACCOUNT
@@ -801,6 +822,144 @@ export const PARITY_TABLE: ParityRow[] = [
     }),
     reactFile: "useManagerOffer",
   },
+  {
+    vue: "useAnchor",
+    react: "useAnchor",
+    // Known difference: the React hook keeps its result in component state and has no
+    // cache entry; the Vue composable caches under ["anchor", network, domain]. So this
+    // row compares requests, data and errors but declares no `queryKey`.
+    //
+    // Known difference: Vue's `useAnchor` goes through the shared query, which retries
+    // a rate-limited (429) request after the server's delay; the React hook reports it
+    // at once. So the row covers the outcomes that settle immediately in both.
+    errorStatuses: [404, 500],
+    args: { homeDomain: ANCHOR_DOMAIN },
+    mockResponses: { stellarToml: ANCHOR_TOML },
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.anchor, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "anchor") }),
+  },
+  {
+    vue: "useSep10Auth",
+    react: "useSep10Auth",
+    // Known difference: the React hook's `authenticate` uses the anchor its own
+    // `useAnchor` has loaded and refuses to run before it has ("Anchor configuration
+    // not loaded yet"); the Vue composable loads the anchor inside `authenticate`.
+    // `loadFirst` has React finish loading, as a user clicking a button would.
+    loadFirst: true,
+    args: { homeDomain: ANCHOR_DOMAIN },
+    mockResponses: {
+      stellarToml: ANCHOR_TOML,
+      // Functions: a SEP-10 challenge carries a nonce and an expiry, so each is built fresh.
+      sep10Challenge: () => ({
+        transaction: WebAuth.buildChallengeTx(
+          ANCHOR_SIGNER,
+          ACCOUNT,
+          ANCHOR_DOMAIN,
+          300,
+          TESTNET_PASSPHRASE,
+          ANCHOR_DOMAIN
+        ),
+      }),
+      sep10Token: () => ({ token: ANCHOR_JWT }),
+    },
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: { token: state.token, authenticated: state.authenticated },
+        error: state.error,
+        loading: state.loading,
+        run: () => state.authenticate(),
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: { token: state.token.value, authenticated: state.authenticated.value },
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+        run: () => state.authenticate(),
+      }
+    },
+  },
+  {
+    // React exports `useFriendbot` from `useFriendBot.ts`.
+    vue: "useFriendBot",
+    react: "useFriendbot",
+    reactFile: "useFriendBot",
+    args: { address: ACCOUNT },
+    mockResponses: { friendbot: {} },
+    callReact: (hook, args) => {
+      const state = hook()
+      return {
+        data: state.funded,
+        error: state.error,
+        loading: state.loading,
+        run: () => state.fund(args.address),
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable()
+      return {
+        read: () => ({
+          data: state.funded.value,
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+        run: () => state.fund(args.address),
+      }
+    },
+  },
+  {
+    vue: "useStreamPayments",
+    react: "useStreamPayments",
+    // The stream has no HTTP status of its own: every scenario is a dropped
+    // connection, which both report as a NETWORK_ERROR while they reconnect.
+    args: { address: ACCOUNT },
+    mockResponses: {
+      payments: {
+        records: [
+          {
+            id: "3",
+            paging_token: "3",
+            type: "payment",
+            created_at: "2026-01-03T00:00:00Z",
+            transaction_hash: "cc",
+            from: OTHER,
+            to: ACCOUNT,
+            asset_type: "native",
+            amount: "3.0000000",
+          },
+        ],
+      },
+    },
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: { payments: state.payments, connected: state.connected, cursor: state.cursor },
+        error: state.error,
+        loading: false,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: {
+            payments: state.payments.value,
+            connected: state.connected.value,
+            cursor: state.cursor.value,
+          },
+          error: state.error.value,
+          loading: false,
+        }),
+      }
+    },
+  },
   actionRow("useSendPayment", "useSendPayment", "send", { to: OTHER, asset: "XLM", amount: "1" }),
   actionRow("useAddTrustline", "useAddTrustline", "addTrustline", { asset: USDC }),
   actionRow("usePathPayment", "usePathPayment", "pathPayment", {
@@ -862,26 +1021,11 @@ export const VUE_ONLY: Record<string, string> = {
     "React has useNetwork too, but neither makes a Horizon or RPC request, so a parity row would have nothing to compare. The Vue API also differs on purpose (switchNetwork, isMismatch); see docs/vue/use-network.md and useNetwork.test.ts.",
 }
 
-const PENDING = "Merged before its parity row was written; needs a PARITY_TABLE row."
-
-/**
- * Composables that reached `dev` without a parity row. Each still needs a real
- * row in `PARITY_TABLE`; this list only keeps CI green meanwhile. Do not add to
- * it: a new composable must ship with its row (or a `VUE_ONLY` reason).
- * Remove an entry when its row lands.
- */
-export const PARITY_PENDING: Record<string, string> = {
-  useAnchor: PENDING,
-  useFriendBot: PENDING,
-  useSep10Auth: PENDING,
-  useStreamPayments: PENDING,
-}
-
 /** The `use*` composables `packageExports` lists that have neither a table row nor an exemption. */
 export function missingParityRows(
   packageExports: Record<string, unknown>,
   table: readonly ParityRow[] = PARITY_TABLE,
-  exempt: Record<string, string> = { ...VUE_ONLY, ...PARITY_PENDING }
+  exempt: Record<string, string> = VUE_ONLY
 ): string[] {
   const covered = new Set(table.map(row => row.vue))
   return Object.keys(packageExports)

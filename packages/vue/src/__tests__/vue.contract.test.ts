@@ -25,7 +25,14 @@ jest.mock("../../../core/src/context/StellarProvider", () => ({
   useStellarContext: () => mockReactContext.current,
 }))
 
-import { Federation, Horizon, rpc, SorobanDataBuilder, xdr } from "@stellar/stellar-sdk"
+import {
+  Federation,
+  Horizon,
+  rpc,
+  SorobanDataBuilder,
+  StellarToml,
+  xdr,
+} from "@stellar/stellar-sdk"
 import {
   NETWORK_CONFIGS,
   QueryStore,
@@ -37,7 +44,6 @@ import {
   ACCOUNT_RECORD,
   PARITY_TABLE,
   PARITY_WALLET_ADDRESS,
-  PARITY_PENDING,
   VUE_ONLY,
   missingParityRows,
   type AnyFn,
@@ -267,6 +273,58 @@ function respond(method: string, args: unknown[] = []): Promise<unknown> {
   return Promise.resolve(successValue(method))
 }
 
+interface StreamHandlers {
+  onmessage: (record: unknown) => void
+  onerror: (error: unknown) => void
+}
+
+/**
+ * A Horizon event stream: the scenario's records arrive as messages, or, for an
+ * error scenario, the connection drops. Delivered on a microtask, as a real
+ * stream's first event would be, never inside the `stream()` call itself.
+ */
+function runStream(root: string, handlers: StreamHandlers): void {
+  queueMicrotask(() => {
+    if (active.scenario.status !== null) return handlers.onerror(new Error("stream failed"))
+    const records = (active.responses[root] as { records?: unknown[] } | undefined)?.records ?? []
+    for (const record of records) handlers.onmessage(record)
+  })
+}
+
+/**
+ * `fetch`, for the code that talks to an anchor or Friendbot rather than to
+ * Horizon: a POST is the SEP-10 token exchange, a Friendbot URL is Friendbot,
+ * and any other GET is the SEP-10 challenge. A response value may be a function,
+ * called on each request, for a body that must be fresh (a challenge expires).
+ */
+function fakeFetch(input: unknown, init?: { method?: string }): Promise<unknown> {
+  const url = String(input)
+  const method = init?.method ?? "GET"
+  requests.push(`fetch ${method} ${url}`)
+  const route =
+    method === "POST" ? "sep10Token" : url.includes("friendbot") ? "friendbot" : "sep10Challenge"
+  const { scenario } = active
+  if (scenario.status !== null) {
+    return Promise.resolve({
+      ok: false,
+      status: scenario.status,
+      statusText: scenario.problem,
+      text: async () => JSON.stringify({ title: scenario.problem }),
+      json: async () => ({}),
+    })
+  }
+  const raw = active.responses[route]
+  if (raw === undefined) return Promise.reject(new Error(`No mock response for ${route}`))
+  const body = typeof raw === "function" ? (raw as () => unknown)() : raw
+  return Promise.resolve({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    text: async () => JSON.stringify(body),
+    json: async () => body,
+  })
+}
+
 /** A Horizon server double: direct methods respond; call-builder chains respond on `.call()`. */
 function fakeHorizonServer(): object {
   const chain = (root: string, segments: string[]): object =>
@@ -279,6 +337,11 @@ function fakeHorizonServer(): object {
             if (prop === "call") {
               requests.push([...segments, "call()"].join("."))
               return respond(root)
+            }
+            if (prop === "stream") {
+              requests.push([...segments, "stream()"].join("."))
+              runStream(root, args[0] as StreamHandlers)
+              return () => undefined
             }
             return chain(root, [...segments, `${prop}(${fmt(args)})`])
           }
@@ -381,6 +444,9 @@ async function observeReact(row: ParityRow): Promise<Observation> {
   }
   const hook = reactHook(row.react, row.reactFile)
   const { result, unmount } = renderHook(() => row.callReact(hook, row.args))
+  if (row.loadFirst) {
+    await act(async () => settle(() => ({ ...result.current, loading: false }), false))
+  }
   if (result.current.run) {
     await act(async () => {
       await result.current.run().catch(() => undefined)
@@ -430,8 +496,14 @@ async function observeVue(row: ParityRow): Promise<Observation> {
 
 describe("React and Vue parity for every composable pair (#502)", () => {
   const resolveFederation = jest.spyOn(Federation.Server, "resolve")
+  const resolveToml = jest.spyOn(StellarToml.Resolver, "resolve")
+  // The reconnect delay of a dropped stream is random; fixing it keeps the two
+  // frameworks from reconnecting at different moments inside one comparison.
+  const random = jest.spyOn(Math, "random")
+  const originalFetch = globalThis.fetch
 
   beforeAll(() => {
+    globalThis.fetch = fakeFetch as unknown as typeof fetch
     registerWalletAdapter(
       {
         metadata: { type: PARITY_WALLET, name: "Parity", supported: true },
@@ -451,13 +523,23 @@ describe("React and Vue parity for every composable pair (#502)", () => {
   beforeEach(() => {
     MockHorizonServer.mockImplementation(() => fakeHorizonServer())
     MockRpcServer.mockImplementation(() => fakeRpcServer())
+    random.mockReturnValue(0.999)
+    resolveToml.mockImplementation(domain => {
+      requests.push(`stellarToml.resolve(${fmt([domain])})`)
+      return respond("stellarToml") as ReturnType<typeof StellarToml.Resolver.resolve>
+    })
     resolveFederation.mockImplementation(address => {
       requests.push(`federation.resolve(${fmt([address])})`)
       return respond("resolveFederation") as ReturnType<typeof Federation.Server.resolve>
     })
   })
 
-  afterAll(() => resolveFederation.mockRestore())
+  afterAll(() => {
+    resolveFederation.mockRestore()
+    resolveToml.mockRestore()
+    random.mockRestore()
+    globalThis.fetch = originalFetch
+  })
 
   test("every exported Vue composable has a parity row", () => {
     expect(missingParityRows(vueExports as unknown as Record<string, unknown>)).toEqual([])
@@ -472,12 +554,9 @@ describe("React and Vue parity for every composable pair (#502)", () => {
     for (const name of Object.keys(VUE_ONLY)) expect(vueExports).toHaveProperty(name)
   })
 
-  test("pending parity entries name real exports that still lack a row", () => {
+  test("an exemption is not also a table row", () => {
     const covered = new Set(PARITY_TABLE.map(row => row.vue))
-    for (const name of Object.keys(PARITY_PENDING)) {
-      expect(vueExports).toHaveProperty(name)
-      expect(covered.has(name)).toBe(false)
-    }
+    for (const name of Object.keys(VUE_ONLY)) expect(covered.has(name)).toBe(false)
   })
 
   describe.each(PARITY_TABLE.map(row => [`${row.vue} ↔ React ${row.react}`, row] as const))(
