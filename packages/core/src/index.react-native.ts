@@ -76,6 +76,9 @@ export { useFeeStats } from "./hooks/useFeeStats"
 export { useAnchor } from "./hooks/useAnchor"
 export type { AnchorInfo, AnchorCurrency, UseAnchorOptions, UseAnchorReturn } from "./types"
 export { useTrades } from "./hooks/useTrades"
+export { useToken } from "./hooks/useToken"
+export { useTradeAggregations } from "./hooks/useTradeAggregations"
+export { formatTokenAmount, parseTokenAmount } from "./queries/token"
 // ...
 export * from "./hooks/useSep10Auth"
 export type { UseSep10AuthOptions, UseSep10AuthReturn } from "./types"
@@ -329,6 +332,14 @@ export type {
   NormalizedTrade,
   UseTradesOptions,
   UseTradesReturn,
+  TokenBalance,
+  TokenMetadata,
+  UseTokenOptions,
+  UseTokenReturn,
+  TradeAggregation,
+  TradeAggregationResolution,
+  UseTradeAggregationsOptions,
+  UseTradeAggregationsReturn,
 } from "./types"
 export type {
   RegisterWalletAdapterOptions,

@@ -1402,6 +1402,29 @@ const { trades: market } = useTrades({
 })
 ```
 
+#### useTradeAggregations
+
+OHLCV buckets for a market, for price charts. Prices stay strings.
+
+```tsx
+const { data: candles } = useTradeAggregations({
+  baseAsset: "XLM",
+  counterAsset: { code: "USDC", issuer: USDC_ISSUER },
+  resolution: 3600,
+  start: Date.now() - 24 * 60 * 60 * 1000,
+  end: Date.now(),
+})
+```
+
+#### useToken
+
+A SEP-41 token's balance, raw and formatted, and its name, symbol and decimals, with `transfer`, `approve` and `allowance`.
+
+```tsx
+const { balance, metadata, transfer } = useToken({ contractId: "C..." })
+await transfer("G...", "1.5")
+```
+
 #### useContractEvents
 
 Reads events emitted by a deployed Soroban contract.

@@ -139,6 +139,50 @@ export function tradesKey(
 }
 
 /**
+ * useTradeAggregations. `start` and `end` are milliseconds already rounded to
+ * the resolution, so a fresh `Date` on every render gives the same key.
+ */
+export function tradeAggregationsKey(
+  horizonUrl: string,
+  network: string,
+  baseAsset: string,
+  counterAsset: string,
+  resolution: number,
+  start: number,
+  end: number
+): readonly unknown[] {
+  return [
+    "tradeAggregations",
+    horizonUrl,
+    network,
+    baseAsset,
+    counterAsset,
+    resolution,
+    start,
+    end,
+  ] as const
+}
+
+/** useToken — one account's balance of a SEP-41 token. */
+export function tokenBalanceKey(
+  sorobanUrl: string | undefined,
+  network: string,
+  contractId: string,
+  address: string
+): readonly unknown[] {
+  return ["token", "balance", sorobanUrl ?? null, network, contractId, address] as const
+}
+
+/** useToken — a SEP-41 token's name, symbol and decimals. */
+export function tokenMetadataKey(
+  sorobanUrl: string | undefined,
+  network: string,
+  contractId: string
+): readonly unknown[] {
+  return ["token", "metadata", sorobanUrl ?? null, network, contractId] as const
+}
+
+/**
  * useSorobanContract
  *
  * `decoder` distinguishes a spec-aware call from a raw one: the same contract,

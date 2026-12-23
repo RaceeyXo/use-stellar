@@ -233,6 +233,7 @@ Here are solutions to common integration and runtime errors:
 | `useTransactionHistory` | Paginated transaction history for an account                      |
 | `useOperations`         | Every operation of an account or transaction, normalized by type  |
 | `useTrades`             | Trade history for an account or an asset pair                     |
+| `useTradeAggregations`  | OHLCV buckets for a market, for price charts                      |
 | `useTransaction`        | Fetch and watch a single transaction by hash                      |
 
 ### Moving value
@@ -257,6 +258,7 @@ Here are solutions to common integration and runtime errors:
 | --------------------- | ---------------------------------------------------------------- |
 | `useSorobanContract`  | Simulate a read call on any deployed Soroban contract            |
 | `useContractData`     | Read a contract storage entry and its expiry, without a call     |
+| `useToken`            | SEP-41 token balance and metadata, with transfer and approve     |
 | `useContractEvents`   | Read events emitted by a Soroban contract                        |
 | `useAnchor`           | Resolve an anchor's `stellar.toml` (SEP-1) from a home domain    |
 | `useSep12`            | Read and submit a customer's KYC details to an anchor (SEP-12)   |
@@ -784,6 +786,8 @@ Checked against the `dev` branch. Items marked **dev only** are merged but not y
 - [x] `useContractEvents` — poll contract events
 - [x] `useFriendbot`, `useLiquidityPool` and `useLiquidityPoolActions` — **dev only**
 - [x] `useContractData` — read contract storage and its expiry without a method call — **dev only**
+- [x] `useToken` — SEP-41 token balance, metadata, transfer, approve and allowance — **dev only**
+- [x] `useTradeAggregations` — OHLCV buckets for price charts — **dev only**
 - [x] React Native — `@use-stellar/react-native`, see [docs/react-native](./docs/react-native/installation.md)
 - [x] `@use-stellar/vue` — Vue 3 composables. 0.2.3 on npm has nine (`useBalance`, `useClaimableBalance`, `useAddTrustline`, `useContractEvents`, `usePathPayment`, `usePaymentHistory`, `usePayments`, `useSendPayment`, `useSorobanContract`); `dev` has 29, including the DEX, trustline, account creation, SEP-10 and Soroban write composables. See [docs/vue](./docs/vue/index.md).
 

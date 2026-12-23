@@ -1059,6 +1059,102 @@ export interface UseTradesReturn {
   refetch: () => void
 }
 
+// ── Token ─────────────────────────────────────────────────────────────────
+
+/** A SEP-41 token amount, raw and formatted. */
+export interface TokenBalance {
+  /** In the token's smallest unit. */
+  raw: bigint
+  /** Formatted with the token's decimals, with every decimal place kept. No floating point. */
+  formatted: string
+}
+
+/** A SEP-41 token's name, symbol and decimals. */
+export interface TokenMetadata {
+  name: string
+  symbol: string
+  decimals: number
+}
+
+export interface UseTokenOptions {
+  /** The SEP-41 token contract (a `C...` address). */
+  contractId: string
+  /** Whose balance to read. Defaults to the connected wallet. */
+  address?: string | null
+  /** How long the balance stays fresh, in ms. Name, symbol and decimals are kept longer. */
+  staleTime?: number
+  /** Set to `false` to skip loading. Default `true`. */
+  enabled?: boolean
+}
+
+export interface UseTokenReturn {
+  /** `null` until both the balance and the decimals have loaded. */
+  balance: TokenBalance | null
+  metadata: TokenMetadata | null
+  loading: boolean
+  error: StellarError | null
+  /** Reloads the balance and the metadata. */
+  refetch: () => void
+  /**
+   * Transfers a decimal `amount` (for example `"10.5"`) from the connected
+   * account to `to`, then refreshes both balances.
+   */
+  transfer: (to: string, amount: string) => Promise<{ hash: string }>
+  /**
+   * Lets `spender` transfer up to a decimal `amount` from the connected account.
+   * The approval lapses at `expirationLedger`, by default about one day from now.
+   */
+  approve: (
+    spender: string,
+    amount: string,
+    options?: { expirationLedger?: number }
+  ) => Promise<{ hash: string }>
+  /** Reads how much `spender` may still transfer from `owner` (default: the connected account). */
+  allowance: (spender: string, owner?: string) => Promise<TokenBalance>
+}
+
+// ── Trade aggregations ─────────────────────────────────────────────────────
+
+/** A bucket size Horizon's `/trade_aggregations` accepts, in seconds. */
+export type TradeAggregationResolution = 60 | 300 | 900 | 3600 | 86400 | 604800
+
+/** One OHLCV bucket. Prices are counter asset per base asset. Every number is a string. */
+export interface TradeAggregation {
+  /** Start of the bucket, ISO 8601. */
+  timestamp: string
+  open: string
+  high: string
+  low: string
+  close: string
+  /** Volume-weighted average price. */
+  average: string
+  /** Base asset traded in the bucket. */
+  baseVolume: string
+  /** Counter asset traded in the bucket. */
+  counterVolume: string
+  tradeCount: number
+}
+
+export interface UseTradeAggregationsOptions {
+  baseAsset: Asset
+  counterAsset: Asset
+  resolution: TradeAggregationResolution
+  /** Rounded down to the start of its bucket. */
+  start: Date | string | number
+  /** Rounded up to the end of its bucket, so the bucket in progress is included. */
+  end: Date | string | number
+  /** Set to `false` to skip loading. Default `true`. */
+  enabled?: boolean
+}
+
+export interface UseTradeAggregationsReturn {
+  /** Oldest first. Periods with no trades have no bucket. */
+  data: TradeAggregation[] | null
+  loading: boolean
+  error: StellarError | null
+  refetch: () => void
+}
+
 // ── Restored types ─────────────────────────────────────────────────────────
 // Dropped by a bad merge while `src/index.ts` still exported them.
 
