@@ -25,6 +25,8 @@ jest.mock("@stellar/stellar-sdk", () => {
     }
   }
   return {
+    // The real SDK, by file path, for the pool share asset and pool id.
+    ...jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js"),
     TransactionBuilder: MockTransactionBuilder,
     BASE_FEE: "100",
     Networks: { TESTNET: "Test SDF Network ; September 2015" },
@@ -72,7 +74,9 @@ const { __mockSignTransaction } = jest.requireMock("../wallets") as {
 
 import {
   depositLiquidity,
+  getLiquidityPoolId,
   isLiquidityPoolSubmissionFailure,
+  toLiquidityPoolAsset,
   withdrawLiquidity,
 } from "./liquidityPool"
 import { accountKey, liquidityPoolKey } from "../cache/keys"
@@ -257,5 +261,58 @@ describe("actions/liquidityPool — phases", () => {
       await run({ ...runtime(), onPhase: phase => phases.push(phase) })
       expect(phases).toEqual(["building", "signing", "submitting", "confirming"])
     }
+  })
+})
+
+describe("actions/liquidityPool — pool share trustline", () => {
+  const USDC = { code: "USDC", issuer: source }
+  const EURC = { code: "EURC", issuer: "GDX76CSVSJMYE7PMG2JI7CMERG4CK3UNKX4G6SXZJCY2NLJEWXA2XRSS" }
+
+  beforeEach(() => {
+    operations = []
+    submitResponse = { successful: true, hash: "abc123" }
+    submitError = null
+    browser = true
+    canSign = true
+    __mockSignTransaction.mockClear()
+    onlineManager.setOnline(true)
+  })
+
+  it("gives the same pool id for both asset orders", () => {
+    const forward = getLiquidityPoolId({ assetA: "XLM", assetB: USDC })
+    expect(forward).toMatch(/^[0-9a-f]{64}$/)
+    expect(getLiquidityPoolId({ assetA: USDC, assetB: "XLM" })).toBe(forward)
+    expect(getLiquidityPoolId({ assetA: USDC, assetB: EURC })).toBe(
+      getLiquidityPoolId({ assetA: EURC, assetB: USDC })
+    )
+    expect(getLiquidityPoolId({ assetA: USDC, assetB: EURC })).not.toBe(forward)
+  })
+
+  it("sorts the pool's assets the way the protocol requires", () => {
+    const pool = toLiquidityPoolAsset({ assetA: USDC, assetB: "XLM" })
+    expect(pool.assetA.isNative()).toBe(true)
+    expect(pool.assetB.getCode()).toBe("USDC")
+    expect(pool.fee).toBe(30)
+  })
+
+  it.each([
+    ["the same asset twice", { assetA: USDC, assetB: { ...USDC } }],
+    ["a fee other than 30", { assetA: "XLM" as const, assetB: USDC, fee: 10 }],
+    ["pool shares as a member", { assetA: "liquidity_pool_shares" as never, assetB: USDC }],
+  ])("refuses %s", (_name, pair) => {
+    expect(() => toLiquidityPoolAsset(pair)).toThrow(
+      expect.objectContaining({ code: "VALIDATION_ERROR" })
+    )
+  })
+
+  it("returns NO_TRUSTLINE when a deposit fails for a missing pool share trustline", async () => {
+    submitResponse = {
+      successful: false,
+      hash: "deadbeef",
+      extras: { result_codes: { transaction: "tx_failed", operations: ["op_no_trust"] } },
+    }
+    await expect(depositLiquidity(runtime(), deposit)).rejects.toMatchObject({
+      code: "NO_TRUSTLINE",
+    })
   })
 })

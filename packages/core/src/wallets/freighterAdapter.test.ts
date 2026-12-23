@@ -4,20 +4,30 @@ import {
   isConnected,
   requestAccess,
   signAuthEntry,
+  signMessage,
   signTransaction,
 } from "@stellar/freighter-api"
+import type { Keypair as SdkKeypair } from "@stellar/stellar-sdk"
 import { freighterAdapter } from "./freighterAdapter"
+import { messageHash, verifyMessage } from "../utils/verifyMessage"
 import { NETWORK_PASSPHRASES } from "./constants"
 import { describeWalletAdapter } from "./testing/conformance"
 
 const watch = jest.fn()
 const stop = jest.fn()
 
+// The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock,
+// which has no `hash` for SEP-53.
+jest.mock("@stellar/stellar-sdk", () =>
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+)
+
 jest.mock("@stellar/freighter-api", () => ({
   getNetworkDetails: jest.fn(),
   isAllowed: jest.fn(),
   isConnected: jest.fn(),
   requestAccess: jest.fn(),
+  signMessage: jest.fn(),
   signTransaction: jest.fn(),
   signAuthEntry: jest.fn(),
   WatchWalletChanges: jest.fn().mockImplementation(() => ({ watch, stop })),
@@ -29,6 +39,7 @@ const mockRequestAccess = jest.mocked(requestAccess)
 const mockGetNetworkDetails = jest.mocked(getNetworkDetails)
 const mockSignTransaction = jest.mocked(signTransaction)
 const mockSignAuthEntry = jest.mocked(signAuthEntry)
+const mockSignMessage = jest.mocked(signMessage)
 
 let walletChangeListener:
   ((change: { address: string; network: string; networkPassphrase: string }) => void) | undefined
@@ -112,6 +123,23 @@ describeWalletAdapter("Freighter", () => freighterAdapter, {
     },
     expectUnsubscribed() {
       expect(stop).toHaveBeenCalledTimes(1)
+    },
+  },
+  messageSigning: {
+    arrange() {
+      mockSignMessage.mockResolvedValue({ signedMessage: "c2lnbmVk", signerAddress: "GABC" })
+    },
+    message: "Sign in to example.com",
+    signature: "c2lnbmVk",
+    rejected: {
+      code: "wallet_sign_failed",
+      arrange() {
+        mockSignMessage.mockResolvedValue({
+          signedMessage: null,
+          signerAddress: "",
+          error: { message: "User declined access" },
+        } as never)
+      },
     },
   },
   expectSignRequest(xdr, options) {
@@ -211,6 +239,71 @@ describe("freighterAdapter", () => {
     await expect(
       freighterAdapter.signAuthEntry!("preimage-xdr", authOptions)
     ).rejects.toMatchObject({ code: "wallet_sign_failed" })
+  })
+})
+
+describe("freighterAdapter — message signing", () => {
+  const { Keypair } = jest.requireActual(
+    "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+  ) as {
+    Keypair: typeof SdkKeypair
+  }
+  // A fixed throwaway testnet seed, so the test is deterministic.
+  const signer = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 9))
+  const address = signer.publicKey()
+  const message = "example.com wants you to sign in.\nNonce: 7f3c9a"
+  const options = {
+    address,
+    network: "testnet" as const,
+    networkPassphrase: NETWORK_PASSPHRASES.testnet,
+  }
+
+  // What Freighter does: sign the SEP-53 hash with the account key.
+  function freighterSigns(asBytes: boolean) {
+    mockSignMessage.mockImplementation(async (text: string) => {
+      const signature = signer.sign(Buffer.from(messageHash(text)))
+      return {
+        signedMessage: asBytes ? signature : signature.toString("base64"),
+        signerAddress: address,
+      } as never
+    })
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks()
+  })
+
+  it("signs a message that verifyMessage accepts", async () => {
+    freighterSigns(false)
+    const signature = await freighterAdapter.signMessage!(message, options)
+
+    expect(mockSignMessage).toHaveBeenCalledWith(message, {
+      address,
+      networkPassphrase: NETWORK_PASSPHRASES.testnet,
+    })
+    expect(verifyMessage({ message, address, signature })).toBe(true)
+  })
+
+  it("returns base64 when an older Freighter returns raw bytes", async () => {
+    freighterSigns(true)
+    const signature = await freighterAdapter.signMessage!(message, options)
+
+    expect(signature).toBe(signer.sign(Buffer.from(messageHash(message))).toString("base64"))
+    expect(verifyMessage({ message, address, signature })).toBe(true)
+  })
+
+  it("refuses a signature from another account", async () => {
+    mockSignMessage.mockResolvedValue({ signedMessage: "c2lnbmVk", signerAddress: "GOTHER" })
+    await expect(freighterAdapter.signMessage!(message, options)).rejects.toMatchObject({
+      code: "wallet_sign_failed",
+    })
+  })
+
+  it("fails when Freighter returns no signature", async () => {
+    mockSignMessage.mockResolvedValue({ signedMessage: null, signerAddress: address } as never)
+    await expect(freighterAdapter.signMessage!(message, options)).rejects.toMatchObject({
+      code: "wallet_sign_failed",
+    })
   })
 })
 

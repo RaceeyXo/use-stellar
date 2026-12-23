@@ -94,7 +94,25 @@ export {
   depositLiquidity,
   withdrawLiquidity,
   isLiquidityPoolSubmissionFailure,
+  getLiquidityPoolId,
+  toLiquidityPoolAsset,
 } from "./actions/liquidityPool"
+export {
+  setOptions,
+  isSetOptionsSubmissionFailure,
+  buildSetOptionsOperations,
+  toAccountSigningState,
+  applySetOptions,
+  canReachHighThreshold,
+} from "./actions/setOptions"
+export type { SetOptionsRuntime, AccountSigningState } from "./actions/setOptions"
+export {
+  claimClaimableBalance,
+  isClaimSubmissionFailure,
+  MAX_CLAIMS_PER_TRANSACTION,
+} from "./actions/claimClaimableBalance"
+export type { ClaimClaimableBalanceRuntime } from "./actions/claimClaimableBalance"
+export { verifyMessage, messageHash, SEP53_MESSAGE_PREFIX } from "./utils/verifyMessage"
 export type {
   LiquidityPoolRuntime,
   LiquidityPoolDepositOptions,
@@ -141,6 +159,7 @@ export type { PersistedWalletSession, WalletSessionStorage } from "./runtime/wal
 export type { SessionStorageAdapter } from "./types"
 export { WalletAdapterError } from "./wallets/types"
 export type {
+  SignMessageOptions,
   SignTransactionOptions,
   WalletAdapter,
   WalletAdapterErrorCode,
@@ -269,6 +288,11 @@ export type {
   SorobanInvokeOptions,
   SubmissionPhase,
   ClaimPredicate,
+  SetOptionsOptions,
+  SignerChange,
+  ClaimClaimableBalanceOptions,
+  SignedMessage,
+  LiquidityPoolPair,
 } from "./types"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
 export * from "./queries/account"

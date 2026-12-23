@@ -24,6 +24,10 @@ import type {
  * await addTrustline({
  *   asset: { code: "USDC", issuer: "G..." }
  * })
+ *
+ * @example
+ * // Trust a liquidity pool's shares before a first deposit, in either order.
+ * await addTrustline({ pool: { assetA: "XLM", assetB: { code: "USDC", issuer: "G..." } } })
  */
 export function useAddTrustline(): UseAddTrustlineReturn {
   const { network, networkConfig, wallet, queryStore, transactionTimeout } = useStellarContext()
