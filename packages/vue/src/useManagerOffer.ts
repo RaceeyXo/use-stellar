@@ -88,5 +88,10 @@ export function useManageOffer(): UseManageOfferReturn {
   })
   return { createOffer, updateOffer, cancelOffer, loading, error, result, phase, reset }
 }
-/** Compatibility spelling retained for the original issue/API name. */
+/**
+ * Compatibility spelling retained for the original issue/API name: the same
+ * function as `useManageOffer`. React never exported this name.
+ *
+ * @deprecated Use `useManageOffer`.
+ */
 export const useManagerOffer = useManageOffer

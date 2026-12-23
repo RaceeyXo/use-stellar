@@ -234,7 +234,7 @@ function successValue(method: string): unknown {
   return value
 }
 
-function respond(method: string): Promise<unknown> {
+function respond(method: string, args: unknown[] = []): Promise<unknown> {
   const { scenario } = active
   if (scenario.status !== null) {
     return Promise.reject(
@@ -252,6 +252,17 @@ function respond(method: string): Promise<unknown> {
   }
   if (!(method in active.responses) && method !== "loadAccount") {
     return Promise.reject(new Error(`No mock response for ${method}`))
+  }
+  // A function response sees the call's arguments: it throws to reject, and
+  // returns nothing to fall through to the method's normal success value.
+  const response = active.responses[method]
+  if (typeof response === "function") {
+    try {
+      const out = (response as (args: unknown[]) => unknown)(args)
+      if (out !== undefined) return Promise.resolve(out)
+    } catch (failure) {
+      return Promise.reject(failure)
+    }
   }
   return Promise.resolve(successValue(method))
 }
@@ -283,7 +294,7 @@ function fakeHorizonServer(): object {
         return (...args: unknown[]) => {
           if (direct.has(prop)) {
             requests.push(`${prop}(${fmt(args)})`)
-            return respond(prop)
+            return respond(prop, args)
           }
           return chain(prop, [`${prop}(${fmt(args)})`])
         }
