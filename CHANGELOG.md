@@ -133,6 +133,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- The HOT and xBull adapters retry their wallet code after a failed import,
+  instead of replaying the same error until the page is reloaded (#610).
 - **`MEMO_REQUIRED` is raised.** The SDK's `AccountRequiresMemoError`
   (SEP-29) used to arrive as `UNKNOWN`. It now maps to `MEMO_REQUIRED`, naming
   the account that needs the memo, before anything is submitted (#655).
