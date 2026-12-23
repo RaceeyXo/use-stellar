@@ -66,6 +66,19 @@ export function paymentsKey(
   return ["payments", horizonUrl, network, address, limit, order, cursor ?? ""] as const
 }
 
+/** useOperations — scoped to an account or to one transaction */
+export function operationsKey(
+  horizonUrl: string,
+  network: string,
+  scope: "account" | "transaction",
+  id: string,
+  limit: number,
+  order: string,
+  cursor: string | undefined
+): readonly unknown[] {
+  return ["operations", horizonUrl, network, scope, id, limit, order, cursor ?? ""] as const
+}
+
 /** usePaymentPaths */
 export function paymentPathsKey(
   horizonUrl: string,

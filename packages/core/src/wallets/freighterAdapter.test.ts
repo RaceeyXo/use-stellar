@@ -191,6 +191,33 @@ describe("freighterAdapter — missing optional peer", () => {
     })
     await expect(freshAdapter.connect("testnet")).rejects.toThrow("@stellar/freighter-api")
   })
+
+  it("isAvailable returns false instead of throwing when the SDK is not installed", async () => {
+    jest.resetModules()
+    jest.doMock("@stellar/freighter-api", () => {
+      throw new Error("Cannot find module '@stellar/freighter-api'")
+    })
+
+    const { freighterAdapter: freshAdapter } = await import("./freighterAdapter")
+
+    await expect(freshAdapter.isAvailable()).resolves.toBe(false)
+  })
+})
+
+describe("freighterAdapter — isAvailable", () => {
+  beforeEach(() => {
+    jest.resetAllMocks()
+  })
+
+  it("returns false when the extension call rejects", async () => {
+    mockIsConnected.mockRejectedValue(new Error("extension crashed"))
+    await expect(freighterAdapter.isAvailable()).resolves.toBe(false)
+  })
+
+  it("returns true when the extension is connected", async () => {
+    mockIsConnected.mockResolvedValue({ isConnected: true })
+    await expect(freighterAdapter.isAvailable()).resolves.toBe(true)
+  })
 })
 
 describe("freighterAdapter — native runtime", () => {
