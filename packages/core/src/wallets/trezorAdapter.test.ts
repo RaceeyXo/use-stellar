@@ -119,6 +119,8 @@ describe("trezorAdapter", () => {
       Number.NaN,
       Number.POSITIVE_INFINITY,
       Number.NEGATIVE_INFINITY,
+      2 ** 31,
+      Number.MAX_SAFE_INTEGER,
     ])("rejects invalid accountIndex %p", invalidIndex => {
       expect(() => {
         configureTrezorAdapter({
@@ -127,6 +129,16 @@ describe("trezorAdapter", () => {
           accountIndex: invalidIndex,
         })
       }).toThrow(/whole number from 0 up/i)
+    })
+
+    it("accepts the largest hardened index, 2^31 - 1", () => {
+      expect(() =>
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: 2 ** 31 - 1,
+        })
+      ).not.toThrow()
     })
 
     it("rejects non-numeric accountIndex values and preserves prior valid config", async () => {

@@ -40,6 +40,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Trezor: choose the account.** `configureTrezorAdapter({ accountIndex })`
+  connects with `m/44'/148'/{accountIndex}'` (default `0`). Signing stays on
+  the account that was connected even if the index changes later, and the
+  derived address is checked against the signer before the device signs
+  (#598).
 - **SvelteKit demo** (`packages/svelte-demo`): Freighter connect, balances,
   payment history and send payment on testnet, built in CI. Until the Svelte
   adapter's runes API lands (#463–#470) it wires `use-stellar/core` directly

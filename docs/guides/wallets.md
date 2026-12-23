@@ -329,7 +329,7 @@ Call `configureTrezorAdapter()` once before connecting to provide Trezor Connect
 | --- | --- | --- | --- |
 | `email` | `string` | Required | Contact email shown in the Trezor Connect manifest. |
 | `appUrl` | `string` | Required | Application URL shown in the Trezor Connect manifest. |
-| `accountIndex` | `number` | `0` | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` up; negative or fractional values are rejected. |
+| `accountIndex` | `number` | `0` | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` to `2147483647` (the largest hardened BIP32 index); anything else is rejected. |
 
 ```tsx
 import type { ReactNode } from "react"

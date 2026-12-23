@@ -25,7 +25,7 @@ export interface TrezorAdapterConfig {
   appUrl: string
   /**
    * BIP32 Stellar account index used to derive `m/44'/148'/{accountIndex}'`.
-   * Accepts whole numbers from `0` up; defaults to `0`.
+   * Accepts whole numbers from `0` to `2147483647` (2^31 - 1); defaults to `0`.
    */
   accountIndex?: number
 }
@@ -79,15 +79,24 @@ let trezorResolved: TrezorConnectApi | null = null
 let trezorConfig: ResolvedTrezorConfig | null = null
 let connectedAccount: ConnectedTrezorAccount | null = null
 
+/** The largest hardened BIP32 index: `m/44'/148'/{n}'` needs n < 2^31. */
+const MAX_ACCOUNT_INDEX = 0x7fffffff
+
 function resolveAccountIndex(accountIndex: unknown = 0): number {
-  if (typeof accountIndex !== "number" || !Number.isSafeInteger(accountIndex) || accountIndex < 0) {
+  if (
+    typeof accountIndex !== "number" ||
+    !Number.isInteger(accountIndex) ||
+    accountIndex < 0 ||
+    accountIndex > MAX_ACCOUNT_INDEX
+  ) {
     throw new WalletAdapterError(
       "wallet_unavailable",
-      "Trezor accountIndex must be a whole number from 0 up."
+      `Trezor accountIndex must be a whole number from 0 up to ${MAX_ACCOUNT_INDEX}.`
     )
   }
 
-  return accountIndex === 0 ? 0 : accountIndex
+  // `+ 0` turns -0 into 0, so the path never reads "m/44'/148'/-0'".
+  return accountIndex + 0
 }
 
 /**
