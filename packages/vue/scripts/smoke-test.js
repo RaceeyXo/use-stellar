@@ -53,11 +53,9 @@ try {
     )}\n`
   )
 
-  // Deliberately avoid peer auto-installation: importing the Vue adapter must
-  // work when React and React DOM are genuinely absent from node_modules.
   run(
     "npm",
-    ["install", "--legacy-peer-deps", "--ignore-scripts", "--no-audit", "--no-fund"],
+    ["install", "--ignore-scripts", "--no-audit", "--no-fund"],
     fixtureDir
   )
 

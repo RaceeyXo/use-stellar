@@ -31,6 +31,8 @@ pnpm add use-stellar
 yarn add use-stellar
 ```
 
+React is an optional peer dependency so non-React adapters can use the React-free `use-stellar/core` entry without installing React. The main `use-stellar` entry exports React hooks and requires React 18 or later.
+
 If you import `@stellar/stellar-sdk` directly in your own code, add it as well:
 
 ```bash

@@ -46,9 +46,7 @@ fs.writeFileSync(
     2
   )
 )
-// As in the Vue smoke test: skip peer auto-installation, so the import below
-// is checked with React and React DOM genuinely absent from node_modules.
-run("npm", ["install", "--legacy-peer-deps", "--ignore-scripts", "--no-audit", "--no-fund"], fixtureDir)
+run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], fixtureDir)
 
 const check = `
 const assert = require("node:assert/strict");
