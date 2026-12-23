@@ -41,3 +41,30 @@ const stellar = createStellarSvelte({ network: "testnet" })
 ```
 
 See [docs/svelte/getting-started.md](../../docs/svelte/getting-started.md).
+
+## SvelteKit & SSR Safety
+
+SvelteKit executes component code on the server before hydrating in the browser. Because module-level variables on the server are shared across incoming requests, **never instantiate the Stellar runtime or wallet state at module scope**. Doing so can leak one user's session or account state into another user's rendered response.
+
+Instead, create the context inside your root `src/routes/+layout.svelte` using Svelte's `setContext` so every SSR request gets an isolated runtime:
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import { setContext } from "svelte"
+  import { createStellarSvelte, useWallet } from "@use-stellar/svelte"
+
+  let { children } = $props()
+
+  // Created per-component / per-request — never at module scope
+  const stellar = createStellarSvelte({ network: "testnet" })
+  const wallet = useWallet({
+    network: stellar.network,
+    autoConnect: true, // Browser-only; safely skipped during SSR
+  })
+
+  setContext("stellar-runtime", stellar)
+  setContext("stellar-wallet", wallet)
+</script>
+
+{@render children()}
