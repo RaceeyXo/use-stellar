@@ -321,9 +321,7 @@ describe("actions/liquidityPool — pool share trustline", () => {
   })
 
   it("does not count a trustline for a different pool", async () => {
-    accountBalances = [
-      { asset_type: "liquidity_pool_shares", liquidity_pool_id: "ff".repeat(32) },
-    ]
+    accountBalances = [{ asset_type: "liquidity_pool_shares", liquidity_pool_id: "ff".repeat(32) }]
     await expect(depositLiquidity(runtime(), deposit)).rejects.toMatchObject({
       code: "NO_TRUSTLINE",
     })
