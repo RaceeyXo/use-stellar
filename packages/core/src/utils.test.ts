@@ -67,6 +67,15 @@ describe("isValidStellarAddress", () => {
   const VALID = "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5"
 
   it("accepts a valid G address", () => expect(isValidStellarAddress(VALID)).toBe(true))
+  it("rejects an address with one changed character", () =>
+    expect(isValidStellarAddress(VALID.slice(0, -1) + "4")).toBe(false))
+  it.each(["0", "1", "8", "9"])("rejects an address containing %s", char =>
+    expect(isValidStellarAddress(VALID.slice(0, 10) + char + VALID.slice(11))).toBe(false)
+  )
+  it("rejects non-string input", () => {
+    expect(isValidStellarAddress(null as unknown as string)).toBe(false)
+    expect(isValidStellarAddress(123 as unknown as string)).toBe(false)
+  })
   it("rejects an S (secret) key", () =>
     expect(isValidStellarAddress("S" + VALID.slice(1))).toBe(false))
   it("rejects an address too short", () => expect(isValidStellarAddress("GABC")).toBe(false))

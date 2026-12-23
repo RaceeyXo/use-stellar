@@ -88,6 +88,8 @@ jest.mock("@stellar/stellar-sdk", () => {
   }
 
   return {
+    StrKey:
+      jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk").StrKey,
     xdr: mockXdr,
     Contract: MockContract,
     Account: MockAccount,
@@ -356,6 +358,21 @@ describe("argsKey", () => {
 describe("isValidContractId", () => {
   it("accepts a well-formed contract id", () => {
     expect(isValidContractId(VALID_CONTRACT_ID)).toBe(true)
+  })
+
+  it("rejects a contract id with one changed character", () => {
+    expect(isValidContractId(VALID_CONTRACT_ID.slice(0, -1) + "N")).toBe(false)
+  })
+
+  it.each(["0", "1", "8", "9"])("rejects a contract id containing %s", char => {
+    expect(
+      isValidContractId(VALID_CONTRACT_ID.slice(0, 10) + char + VALID_CONTRACT_ID.slice(11))
+    ).toBe(false)
+  })
+
+  it("rejects non-string input", () => {
+    expect(isValidContractId(null as unknown as string)).toBe(false)
+    expect(isValidContractId(123 as unknown as string)).toBe(false)
   })
 
   it("rejects a malformed id", () => {

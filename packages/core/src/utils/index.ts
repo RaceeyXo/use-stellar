@@ -1,4 +1,4 @@
-import { Horizon } from "@stellar/stellar-sdk"
+import { Horizon, StrKey } from "@stellar/stellar-sdk"
 import type { Asset, Balance, NetworkConfig, StellarNetwork, IssuedAsset } from "../types"
 import { NETWORK_CONFIGS } from "../types"
 
@@ -163,7 +163,7 @@ export function parseHorizonBalance(raw: Horizon.HorizonApi.BalanceLine): Balanc
  * @returns True if the address is a valid Stellar address, false otherwise
  */
 export function isValidStellarAddress(address: string): boolean {
-  return /^G[A-Z0-9]{55}$/.test(address)
+  return typeof address === "string" && StrKey.isValidEd25519PublicKey(address)
 }
 
 export function shortenAddress(address: string, chars = 6): string {

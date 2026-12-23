@@ -11,6 +11,7 @@ jest.mock("@stellar/stellar-sdk", () => ({
       resolve: jest.fn(),
     },
   },
+  StrKey: jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk").StrKey,
 }))
 
 // `isBrowser` is mocked rather than having the SSR test delete `global.window`:
