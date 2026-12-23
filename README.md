@@ -231,12 +231,13 @@ Here are solutions to common integration and runtime errors:
 
 ### Moving value
 
-| Hook              | Description                                                               |
-| ----------------- | ------------------------------------------------------------------------- |
-| `useSendPayment`  | Send XLM or any issued asset — builds, signs, and submits                 |
-| `useAddTrustline` | Open a trustline to an issued asset                                       |
-| `usePaymentPaths` | Quote a conversion: discover strict-send / strict-receive paths and rates |
-| `usePathPayment`  | Execute a path payment — Stellar's built-in swap, with a slippage bound   |
+| Hook                 | Description                                                               |
+| -------------------- | ------------------------------------------------------------------------- |
+| `useSendPayment`     | Send XLM or any issued asset — builds, signs, and submits                 |
+| `useAddTrustline`    | Open a trustline to an issued asset                                       |
+| `useRemoveTrustline` | Remove an empty trustline, refusing one that still holds funds or offers  |
+| `usePaymentPaths`    | Quote a conversion: discover strict-send / strict-receive paths and rates |
+| `usePathPayment`     | Execute a path payment — Stellar's built-in swap, with a slippage bound   |
 
 ### Soroban and anchors
 
@@ -246,6 +247,8 @@ Here are solutions to common integration and runtime errors:
 | `useContractData`     | Read a contract storage entry and its expiry, without a call     |
 | `useContractEvents`   | Read events emitted by a Soroban contract                        |
 | `useAnchor`           | Resolve an anchor's `stellar.toml` (SEP-1) from a home domain    |
+| `useSep12`            | Read and submit a customer's KYC details to an anchor (SEP-12)   |
+| `useSep38Quote`       | Get indicative prices and firm quotes from an anchor (SEP-38)    |
 | `useFederationLookup` | Resolve a federated address (`name*domain.com`) to an account ID |
 
 ---

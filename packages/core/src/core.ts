@@ -26,6 +26,7 @@ export {
   assetKey,
   claimableBalanceKey,
   federationKey,
+  anchorQuoteKey,
   sorobanContractKey,
   tradesKey,
   liquidityPoolKey,
@@ -59,12 +60,20 @@ export {
   isPreflightError as isAddTrustlinePreflightError,
 } from "./actions/addTrustline"
 export type { AddTrustlineRuntime } from "./actions/addTrustline"
+export {
+  removeTrustline,
+  RemoveTrustlineAbortedError,
+  isPreflightError as isRemoveTrustlinePreflightError,
+} from "./actions/removeTrustline"
+export type { RemoveTrustlineRuntime } from "./actions/removeTrustline"
 export { pathPayment, isPathPaymentPreflightError } from "./actions/pathPayment"
 export type { PathPaymentRuntime } from "./actions/pathPayment"
 export { fundWithFriendbot } from "./actions/friendbot"
 export type { FriendbotRuntime } from "./actions/friendbot"
 export { authenticateSep10, decodeSep10Expiry } from "./actions/sep10Auth"
 export type { Sep10AuthRuntime, Sep10AuthOptions } from "./actions/sep10Auth"
+export { getSep12Customer, putSep12Customer, deleteSep12Customer } from "./actions/sep12"
+export type { Sep12Runtime } from "./actions/sep12"
 export { offlineError, onlineManager } from "./runtime/onlineManager"
 export { focusManager } from "./runtime/focusManager"
 export {
@@ -235,6 +244,20 @@ export type {
   ContractDataEntry,
   UseContractEventsOptions,
   AddTrustlineOptions,
+  RemoveTrustlineOptions,
+  Sep12Customer,
+  Sep12CustomerQuery,
+  Sep12FieldDescription,
+  Sep12FieldType,
+  Sep12FieldValue,
+  Sep12ProvidedField,
+  Sep12ProvidedFieldStatus,
+  Sep12Status,
+  Sep38Context,
+  Sep38Fee,
+  Sep38Quote,
+  Sep38QuoteRequest,
+  Sep38QuoteType,
   PathPaymentOptions,
   PaymentPath,
   UsePaymentPathsOptions,
@@ -253,6 +276,8 @@ export * from "./queries/federation"
 export { fetchLiquidityPool, toLiquidityPool } from "./queries/liquidityPool"
 export * from "./queries/payments"
 export * from "./queries/anchor"
+export { fetchSep38Quote, validateSep38Request, sep10Subject } from "./queries/anchorQuotes"
+export type { FetchSep38QuoteParams } from "./queries/anchorQuotes"
 export * from "./queries/offers"
 export * from "./queries/orderBook"
 export * from "./queries/paymentStream"

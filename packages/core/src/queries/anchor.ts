@@ -122,6 +122,11 @@ export async function fetchAnchorInfo(
     const kycServer =
       typeof toml.KYC_SERVER === "string" && toml.KYC_SERVER.trim() ? toml.KYC_SERVER.trim() : null
 
+    const quoteServer =
+      typeof toml.ANCHOR_QUOTE_SERVER === "string" && toml.ANCHOR_QUOTE_SERVER.trim()
+        ? toml.ANCHOR_QUOTE_SERVER.trim()
+        : null
+
     const currencies: AnchorCurrency[] = []
     if (Array.isArray(toml.CURRENCIES)) {
       for (const curr of toml.CURRENCIES) {
@@ -157,6 +162,7 @@ export async function fetchAnchorInfo(
       transferServer,
       transferServerSep24,
       kycServer,
+      quoteServer,
       currencies,
       raw: toml,
     }
