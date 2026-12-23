@@ -316,6 +316,150 @@ export const PARITY_TABLE: ParityRow[] = [
       }
     },
   },
+  {
+    vue: "useAccountExists",
+    react: "useAccountExists",
+    args: { address: ACCOUNT, maxRetries: 0 },
+    // The React hook has no `maxRetries` option, so a 429 or 500 would be retried
+    // with backoff; the contract run only covers the outcomes that settle at once.
+    // A 404 is not an error here: both sides report `exists: false`.
+    errorStatuses: [404],
+    mockResponses: { loadAccount: ACCOUNT_RECORD },
+    queryKey: n => ["account", n.horizonUrl, n.network, ACCOUNT],
+    callReact: (hook, args) => {
+      const state = hook({ address: args.address })
+      return {
+        data: { exists: state.exists, reason: state.reason },
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: { exists: state.exists.value, reason: state.reason.value },
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
+  {
+    vue: "useAsset",
+    react: "useAsset",
+    args: { code: "USDC", issuer: OTHER, maxRetries: 0 },
+    mockResponses: {
+      assets: {
+        records: [
+          {
+            asset_code: "USDC",
+            asset_issuer: OTHER,
+            home_domain: "example.org",
+            accounts: { authorized: 3, authorized_to_maintain_liabilities: 0, unauthorized: 1 },
+            balances: {
+              authorized: "100.0000000",
+              authorized_to_maintain_liabilities: "0.0000000",
+              unauthorized: "5.0000000",
+            },
+            claimable_balances_amount: "0.0000000",
+            liquidity_pools_amount: "0.0000000",
+            contracts_amount: "0.0000000",
+            flags: { auth_required: false, auth_revocable: true, auth_immutable: false },
+          },
+        ],
+      },
+    },
+    queryKey: n => ["asset", n.horizonUrl, n.network, "USDC", OTHER],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.asset, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "asset") }),
+  },
+  {
+    vue: "useFeeStats",
+    react: "useFeeStats",
+    args: {},
+    // The React hook has no `maxRetries` option (see useAccountExists above).
+    errorStatuses: [404],
+    mockResponses: {
+      feeStats: {
+        last_ledger_base_fee: "100",
+        fee_charged: { mode: "100", p10: "100", p50: "100", p90: "200", p95: "300", p99: "400" },
+      },
+    },
+    queryKey: n => ["feeStats", n.horizonUrl, n.network],
+    // `suggested` is a function and `lastUpdated` a clock reading, so compare the
+    // loaded numbers and what `suggested` derives from them.
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: state.baseFee
+          ? {
+              baseFee: state.baseFee,
+              percentiles: state.percentiles,
+              isSurging: state.isSurging,
+              low: state.suggested("low"),
+              normal: state.suggested("normal"),
+              high: state.suggested("high"),
+            }
+          : null,
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: state.baseFee.value
+            ? {
+                baseFee: state.baseFee.value,
+                percentiles: state.percentiles.value,
+                isSurging: state.isSurging.value,
+                low: state.suggested("low"),
+                normal: state.suggested("normal"),
+                high: state.suggested("high"),
+              }
+            : null,
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
+  {
+    vue: "useTrades",
+    react: "useTrades",
+    args: { address: ACCOUNT, limit: 5, order: "desc", maxRetries: 0 },
+    // The React hook has no `maxRetries` option (see useAccountExists above).
+    errorStatuses: [404],
+    mockResponses: { trades: { records: [], next: async () => ({}), prev: async () => ({}) } },
+    queryKey: n => ["trades", n.horizonUrl, n.network, ACCOUNT, "", "", 5, "desc"],
+    callReact: (hook, args) => {
+      const state = hook({ address: args.address, limit: args.limit, order: args.order })
+      return {
+        data: { trades: state.trades, hasNext: state.hasNext, hasPrev: state.hasPrev },
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: {
+            trades: state.trades.value,
+            hasNext: state.hasNext.value,
+            hasPrev: state.hasPrev.value,
+          },
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
   actionRow("useSendPayment", "useSendPayment", "send", { to: OTHER, asset: "XLM", amount: "1" }),
   actionRow("useAddTrustline", "useAddTrustline", "addTrustline", { asset: USDC }),
   actionRow("usePathPayment", "usePathPayment", "pathPayment", {
@@ -382,11 +526,8 @@ const PENDING = "Merged before its parity row was written; needs a PARITY_TABLE 
  * Remove an entry when its row lands.
  */
 export const PARITY_PENDING: Record<string, string> = {
-  useAccountExists: PENDING,
   useAnchor: PENDING,
-  useAsset: PENDING,
   useCreateAccount: PENDING,
-  useFeeStats: PENDING,
   useFriendBot: PENDING,
   useManageOffer: PENDING,
   useManagerOffer: PENDING,
@@ -395,7 +536,6 @@ export const PARITY_PENDING: Record<string, string> = {
   usePaymentPaths: PENDING,
   useSep10Auth: PENDING,
   useStreamPayments: PENDING,
-  useTrades: PENDING,
   useTransaction: PENDING,
   useTransactionHistory: PENDING,
 }
