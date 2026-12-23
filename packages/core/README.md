@@ -74,6 +74,7 @@ Before installing `use-stellar`, make sure your project meets these requirements
 | React | 18 or later |
 | TypeScript (optional) | 5.0 or later |
 
+`react` is an optional peer dependency so non-React adapters can use the React-free `use-stellar/core` entry without installing React. The main `use-stellar` entry exports React hooks and requires React 18 or later.
 `react-dom` is an optional peer: it is only needed on the web, so a React Native app does not have to install it.
 
 Read hooks (`useBalance`, `useAccount`, `usePayments`, …) need no wallet at all — pass an `address`. Connecting and signing need a wallet; see [Supported wallets](#supported-wallets).
