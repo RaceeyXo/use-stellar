@@ -133,6 +133,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- `react` is now an optional peer dependency of `use-stellar`, so installing
+  `@use-stellar/vue` or `@use-stellar/svelte` no longer pulls React into the
+  app. The React hooks entry still needs React 18 or later (#602).
 - The HOT and xBull adapters retry their wallet code after a failed import,
   instead of replaying the same error until the page is reloaded (#610).
 - **`MEMO_REQUIRED` is raised.** The SDK's `AccountRequiresMemoError`
