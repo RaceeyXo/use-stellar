@@ -37,9 +37,10 @@ export function usePaymentHistory({
   const assetFilter = isIssuedAsset(asset) ? `${asset.code}-${asset.issuer}` : String(asset)
 
   // 1. Reset state when query parameters change. The key uses the resolved
-  // address (the wallet's when `address` is omitted), the network and the
-  // Horizon URL, so an account or network switch starts a clean list.
-  const queryParamsKey = `${networkConfig.horizonUrl}-${network}-${resolvedAddress}-${limit}-${order}-${direction}-${assetFilter}`
+  // address (the wallet's when `address` is omitted), the network, the Horizon
+  // URL and the cursor, so an account, network or cursor change starts a clean
+  // list instead of mixing pages from two windows.
+  const queryParamsKey = `${networkConfig.horizonUrl}-${network}-${resolvedAddress}-${limit}-${order}-${direction}-${assetFilter}-${cursor ?? ""}`
   const keyRef = useRef(queryParamsKey)
   keyRef.current = queryParamsKey
   // The list is stored with the key it was collected for. On the render where

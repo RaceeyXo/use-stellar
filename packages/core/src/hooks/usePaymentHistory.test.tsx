@@ -229,6 +229,35 @@ describe("usePaymentHistory", () => {
     expect(result.current.payments).toEqual([])
   })
 
+  it("starts a fresh list when the cursor changes mid-accumulation", async () => {
+    const page = (id: string) =>
+      [{ id, direction: "incoming", asset: "XLM" }] as NormalizedPayment[]
+    const pages: Record<string, NormalizedPayment[]> = { a: page("old"), b: page("new") }
+    mockUsePayments.mockImplementation(({ cursor } = {}) => ({
+      payments: pages[cursor ?? "a"],
+      loading: false,
+      error: null,
+      isStale: false,
+      refetch: jest.fn(),
+      // Never settles, so accumulation is still running when the cursor changes.
+      fetchNext: jest.fn(() => new Promise<void>(() => undefined)),
+      fetchPrev: jest.fn(async () => {}),
+      hasNext: cursor === "a",
+      hasPrev: false,
+    }))
+
+    const { result, rerender } = renderHook(
+      ({ cursor }) => usePaymentHistory({ address: TESTNET_ACCOUNT, cursor }),
+      { wrapper, initialProps: { cursor: "a" } }
+    )
+    await waitFor(() => expect(result.current.payments.map(p => p.id)).toEqual(["old"]))
+    expect(result.current.loading).toBe(true)
+
+    rerender({ cursor: "b" })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.payments.map(p => p.id)).toEqual(["new"])
+  })
+
   it("stops accumulating after unmount", async () => {
     const fetchNext = installPagingSource([
       {
