@@ -212,13 +212,14 @@ Here are solutions to common integration and runtime errors:
 
 ### Reading account state
 
-| Hook                  | Description                                                            |
-| --------------------- | ---------------------------------------------------------------------- |
-| `useBalance`          | XLM or any asset balance for an address, with optional polling         |
-| `useAccount`          | Full account info — balances, sequence, signers, thresholds            |
-| `useAccountExists`    | Whether an account is funded on the network, without throwing on a 404 |
-| `useAsset`            | Asset metadata — supply, issuer, home domain, flags                    |
-| `useClaimableBalance` | Claimable balances available to an account                             |
+| Hook                  | Description                                                               |
+| --------------------- | ------------------------------------------------------------------------- |
+| `useBalance`          | XLM or any asset balance for an address, with optional polling            |
+| `useAccount`          | Full account info — balances, sequence, signers, thresholds               |
+| `useAccountExists`    | Whether an account is funded on the network, without throwing on a 404    |
+| `useResolveRecipient` | Resolve a G, M or federated address, with the memo `useSendPayment` takes |
+| `useAsset`            | Asset metadata — supply, issuer, home domain, flags                       |
+| `useClaimableBalance` | Claimable balances available to an account                                |
 
 ### History
 
@@ -236,12 +237,14 @@ Here are solutions to common integration and runtime errors:
 | Hook                        | Description                                                                |
 | --------------------------- | -------------------------------------------------------------------------- |
 | `useSendPayment`            | Send XLM or any issued asset — builds, signs, and submits                  |
+| `useFeeBump`                | Wrap a signed transaction in a fee bump paid by the connected wallet       |
 | `useAddTrustline`           | Open a trustline to an issued asset                                        |
 | `useRemoveTrustline`        | Remove an empty trustline, refusing one that still holds funds or offers   |
 | `usePaymentPaths`           | Quote a conversion: discover strict-send / strict-receive paths and rates  |
 | `usePathPayment`            | Execute a path payment — Stellar's built-in swap, with a slippage bound    |
 | `useCreateClaimableBalance` | Send funds that one to ten claimants can claim later, with time conditions |
 | `useAccountMerge`           | Close an account and move its XLM, after checking nothing blocks the merge |
+| `useManageData`             | Set, update or remove an account data entry (64-byte limits)               |
 
 ### Soroban and anchors
 

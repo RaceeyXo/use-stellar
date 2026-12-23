@@ -3,6 +3,7 @@ import {
   isAllowed,
   isConnected,
   requestAccess,
+  signAuthEntry,
   signTransaction,
 } from "@stellar/freighter-api"
 import { freighterAdapter } from "./freighterAdapter"
@@ -18,6 +19,7 @@ jest.mock("@stellar/freighter-api", () => ({
   isConnected: jest.fn(),
   requestAccess: jest.fn(),
   signTransaction: jest.fn(),
+  signAuthEntry: jest.fn(),
   WatchWalletChanges: jest.fn().mockImplementation(() => ({ watch, stop })),
 }))
 
@@ -26,6 +28,7 @@ const mockIsAllowed = jest.mocked(isAllowed)
 const mockRequestAccess = jest.mocked(requestAccess)
 const mockGetNetworkDetails = jest.mocked(getNetworkDetails)
 const mockSignTransaction = jest.mocked(signTransaction)
+const mockSignAuthEntry = jest.mocked(signAuthEntry)
 
 let walletChangeListener:
   ((change: { address: string; network: string; networkPassphrase: string }) => void) | undefined
@@ -174,6 +177,40 @@ describe("freighterAdapter", () => {
         networkPassphrase: NETWORK_PASSPHRASES.testnet,
       })
     ).resolves.toBe("signed-xdr")
+  })
+
+  const authOptions = {
+    address: "GABC",
+    network: "testnet" as const,
+    networkPassphrase: NETWORK_PASSPHRASES.testnet,
+  }
+
+  it("signs authorization entries through Freighter", async () => {
+    mockSignAuthEntry.mockResolvedValue({ signedAuthEntry: "c2lnbmF0dXJl", signerAddress: "GABC" })
+
+    await expect(freighterAdapter.signAuthEntry!("preimage-xdr", authOptions)).resolves.toBe(
+      "c2lnbmF0dXJl"
+    )
+    expect(mockSignAuthEntry).toHaveBeenCalledWith("preimage-xdr", {
+      address: "GABC",
+      networkPassphrase: NETWORK_PASSPHRASES.testnet,
+    })
+  })
+
+  it("maps a refused or empty authorization entry signature to wallet_sign_failed", async () => {
+    mockSignAuthEntry.mockResolvedValue({
+      signedAuthEntry: null,
+      signerAddress: "",
+      error: { message: "Rejected", code: -4 },
+    })
+    await expect(
+      freighterAdapter.signAuthEntry!("preimage-xdr", authOptions)
+    ).rejects.toMatchObject({ code: "wallet_sign_failed", message: "Rejected" })
+
+    mockSignAuthEntry.mockResolvedValue({ signedAuthEntry: null, signerAddress: "GABC" })
+    await expect(
+      freighterAdapter.signAuthEntry!("preimage-xdr", authOptions)
+    ).rejects.toMatchObject({ code: "wallet_sign_failed" })
   })
 })
 

@@ -218,13 +218,16 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-balance",
       "use-create-account",
       "use-account-merge",
+      "use-manage-data",
       "use-federation-lookup",
+      "use-resolve-recipient",
     ],
   },
   {
     name: "Payments",
     slugs: [
       "use-send-payment",
+      "use-fee-bump",
       "use-path-payment",
       "use-payment-paths",
       "use-payments",

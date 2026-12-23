@@ -104,6 +104,7 @@ export {
   invokeContract,
   DEFAULT_SOROBAN_WRITE_TIMEOUT,
   SOROBAN_WRITE_POLL_INTERVAL,
+  DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS,
 } from "./actions/sorobanWrite"
 export type { SorobanWriteRuntime, SorobanWriteResult } from "./actions/sorobanWrite"
 export { fetchTradesPage, assetToKey, normalizeTrade } from "./queries/trades"
@@ -305,6 +306,18 @@ export type { AccountMergeBlocker, AccountMergeOptions, AccountMergeResult } fro
 export { fetchOperationsPage, normalizeOperation } from "./queries/operations"
 export type { FetchOperationsPageParams, OperationsPageResult } from "./queries/operations"
 export type { NormalizedOperation, RawOperationRecord } from "./types"
+
+export { feeBump, innerFeeRate } from "./actions/feeBump"
+export type { FeeBumpRuntime } from "./actions/feeBump"
+export type { FeeBumpOptions, FeeBumpResult } from "./types"
+
+export { manageData, MAX_DATA_ENTRY_BYTES } from "./actions/manageData"
+export type { ManageDataRuntime } from "./actions/manageData"
+export type { ManageDataOptions } from "./types"
+
+export { resolveRecipient, detectRecipientKind, federationMemo } from "./queries/recipient"
+export type { RecipientKind, ResolvedRecipient } from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
 
 export { manageOffer, createOffer, updateOffer, cancelOffer } from "./actions/manageOffer"
 export type { ManageOfferRuntime } from "./actions/manageOffer"

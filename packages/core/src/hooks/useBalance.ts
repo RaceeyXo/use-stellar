@@ -3,6 +3,7 @@ import { useStellarContext } from "../context/StellarProvider"
 import { getHorizonServer, parseHorizonBalance } from "../utils"
 import { toStellarError } from "../errors"
 import { useQuery, accountKey } from "../cache"
+import { decodeDataEntries } from "../queries/account"
 import type { AccountInfo, Asset, Balance, StellarError } from "../types"
 import { focusManager } from "../runtime/focusManager"
 
@@ -119,6 +120,7 @@ export function useBalance({
           weight: sig.weight,
           type: sig.type,
         })),
+        data: decodeDataEntries(raw.data_attr),
       } satisfies AccountInfo
     },
     store: queryStore,

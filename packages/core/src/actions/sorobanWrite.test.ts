@@ -1,9 +1,24 @@
-import { rpc, xdr, TransactionBuilder, Networks, SorobanDataBuilder } from "@stellar/stellar-sdk"
+import { createHash } from "crypto"
+import {
+  rpc,
+  xdr,
+  TransactionBuilder,
+  Networks,
+  SorobanDataBuilder,
+  Address,
+  Keypair,
+  authorizeEntry,
+} from "@stellar/stellar-sdk"
 import { getHorizonServer, isBrowser } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { accountKey } from "../cache/keys"
 import { onlineManager } from "../runtime/onlineManager"
-import { invokeContract, type SorobanWriteRuntime } from "./sorobanWrite"
+import {
+  invokeContract,
+  DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS,
+  type SorobanWriteRuntime,
+} from "./sorobanWrite"
+import type { AuthEntrySignRequest } from "../types"
 
 jest.mock("../utils")
 jest.mock("../wallets")
@@ -220,5 +235,223 @@ describe("actions/sorobanWrite", () => {
       }
     )
     expect(phases).toEqual(["building", "signing", "(sign)", "submitting", "confirming", "(poll)"])
+  })
+})
+
+describe("actions/sorobanWrite — authorization from other accounts", () => {
+  // Throwaway testnet key, seeded from 32 bytes of 0x07. Plays the other side of a swap.
+  const OTHER_SECRET = "SADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP54X"
+  const OTHER = "GDVEU3DD4KOFECV66VIHWEZOYX4ZKR3WV27L464SIIPOU2IUI3JCZA57"
+  const LATEST_LEDGER = 1000
+
+  function entryFor(address: string | null): xdr.SorobanAuthorizationEntry {
+    const credentials =
+      address === null
+        ? xdr.SorobanCredentials.sorobanCredentialsSourceAccount()
+        : xdr.SorobanCredentials.sorobanCredentialsAddress(
+            new xdr.SorobanAddressCredentials({
+              address: new Address(address).toScAddress(),
+              nonce: new xdr.Int64(7),
+              signatureExpirationLedger: 0,
+              signature: xdr.ScVal.scvVoid(),
+            })
+          )
+    return new xdr.SorobanAuthorizationEntry({
+      credentials,
+      rootInvocation: new xdr.SorobanAuthorizedInvocation({
+        function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+          new xdr.InvokeContractArgs({
+            contractAddress: new Address(CONTRACT_ID).toScAddress(),
+            functionName: "swap",
+            args: [],
+          })
+        ),
+        subInvocations: [],
+      }),
+    })
+  }
+
+  function simulateWith(auth: xdr.SorobanAuthorizationEntry[]) {
+    jest.spyOn(rpc.Api, "isSimulationSuccess").mockReturnValue(true)
+    jest.spyOn(rpc.Api, "isSimulationError").mockReturnValue(false)
+    jest.spyOn(rpc.Api, "isSimulationRestore").mockReturnValue(false)
+    mockSimulateTransaction.mockResolvedValue({
+      transactionData: new SorobanDataBuilder().build(),
+      minResourceFee: "100",
+      events: [],
+      latestLedger: LATEST_LEDGER,
+      result: { auth, retval: xdr.ScVal.scvVoid() },
+    })
+  }
+
+  /** The auth entries attached to the n-th simulated transaction. */
+  function simulatedAuth(call: number): xdr.SorobanAuthorizationEntry[] {
+    const tx = mockSimulateTransaction.mock.calls[call][0]
+    return tx.operations[0].auth ?? []
+  }
+
+  function signedAddress(entry: xdr.SorobanAuthorizationEntry) {
+    return entry.credentials().address()
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.restoreAllMocks()
+    onlineManager.setOnline(true)
+    ;(isBrowser as jest.Mock).mockReturnValue(true)
+    ;(getHorizonServer as jest.Mock).mockReturnValue({
+      loadAccount: jest.fn().mockResolvedValue({ sequence: "123" }),
+    })
+    ;(getWalletAdapter as jest.Mock).mockReturnValue({ signTransaction: mockSignTransaction })
+    mockAssembleTransaction.mockReturnValue({ build: () => ({ toXDR: () => "assembled-xdr" }) })
+    mockSignTransaction.mockResolvedValue("signed-xdr")
+    mockSendTransaction.mockResolvedValue({ status: "PENDING", hash: "tx-hash" })
+    mockGetTransaction.mockResolvedValue({ status: rpc.Api.GetTransactionStatus.SUCCESS })
+    jest
+      .spyOn(TransactionBuilder, "fromXDR")
+      .mockReturnValue({ toXDR: () => "signed-xdr" } as unknown as ReturnType<
+        typeof TransactionBuilder.fromXDR
+      >)
+  })
+
+  it("signs one extra signer through the callback, then simulates again", async () => {
+    simulateWith([entryFor(null), entryFor(OTHER)])
+    const signAuthEntry = jest.fn(async (request: AuthEntrySignRequest) =>
+      authorizeEntry(
+        request.entry,
+        Keypair.fromSecret(OTHER_SECRET),
+        request.validUntilLedgerSeq,
+        request.networkPassphrase
+      )
+    )
+
+    await expect(
+      invokeContract(runtime(), { contractId: CONTRACT_ID, method: "swap", signAuthEntry })
+    ).resolves.toEqual({ hash: "tx-hash", result: undefined })
+
+    expect(signAuthEntry).toHaveBeenCalledTimes(1)
+    expect(signAuthEntry.mock.calls[0][0]).toMatchObject({
+      address: OTHER,
+      validUntilLedgerSeq: LATEST_LEDGER + DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS,
+      networkPassphrase: Networks.TESTNET,
+    })
+
+    expect(mockSimulateTransaction).toHaveBeenCalledTimes(2)
+    const resimulated = simulatedAuth(1)
+    expect(resimulated).toHaveLength(2)
+    expect(resimulated[0].credentials().switch()).toBe(
+      xdr.SorobanCredentialsType.sorobanCredentialsSourceAccount()
+    )
+    const signed = signedAddress(resimulated[1])
+    expect(signed.signatureExpirationLedger()).toBe(
+      LATEST_LEDGER + DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS
+    )
+    expect(signed.signature().switch()).not.toBe(xdr.ScValType.scvVoid())
+    // The resimulated transaction, not the first one, is assembled and signed.
+    expect(mockAssembleTransaction.mock.calls[0][0]).toBe(mockSimulateTransaction.mock.calls[1][0])
+    expect(mockSignTransaction).toHaveBeenCalledWith("assembled-xdr", expect.anything())
+  })
+
+  it("asks the wallet adapter when no callback signs the entry", async () => {
+    simulateWith([entryFor(OTHER)])
+    const keypair = Keypair.fromSecret(OTHER_SECRET)
+    const walletSignAuthEntry = jest.fn(async (preimageXdr: string) => {
+      const digest = createHash("sha256").update(Buffer.from(preimageXdr, "base64")).digest()
+      return keypair.sign(digest).toString("base64")
+    })
+    ;(getWalletAdapter as jest.Mock).mockReturnValue({
+      signTransaction: mockSignTransaction,
+      signAuthEntry: walletSignAuthEntry,
+    })
+
+    await invokeContract(runtime(), {
+      contractId: CONTRACT_ID,
+      method: "swap",
+      signAuthEntry: async () => null,
+    })
+
+    expect(walletSignAuthEntry).toHaveBeenCalledWith(expect.any(String), {
+      address: OTHER,
+      network: "testnet",
+      networkPassphrase: Networks.TESTNET,
+    })
+    expect(signedAddress(simulatedAuth(1)[0]).signature().switch()).not.toBe(
+      xdr.ScValType.scvVoid()
+    )
+  })
+
+  it("accepts a signed entry returned as base64 XDR and honours a custom expiry", async () => {
+    simulateWith([entryFor(OTHER)])
+    await invokeContract(runtime(), {
+      contractId: CONTRACT_ID,
+      method: "swap",
+      authEntryExpiryLedgers: 12,
+      signAuthEntry: async request =>
+        (
+          await authorizeEntry(
+            request.entry,
+            Keypair.fromSecret(OTHER_SECRET),
+            request.validUntilLedgerSeq,
+            request.networkPassphrase
+          )
+        ).toXDR("base64"),
+    })
+    expect(signedAddress(simulatedAuth(1)[0]).signatureExpirationLedger()).toBe(LATEST_LEDGER + 12)
+  })
+
+  it("fails with an error that names the account whose signature is missing", async () => {
+    simulateWith([entryFor(OTHER)])
+    const error = await invokeContract(runtime(), {
+      contractId: CONTRACT_ID,
+      method: "swap",
+    }).catch(e => e)
+    expect(error.code).toBe("SIGNING_FAILED")
+    expect(error.message).toContain(OTHER)
+    expect(error.missingSigners).toEqual([OTHER])
+    expect(mockSignTransaction).not.toHaveBeenCalled()
+    expect(mockSendTransaction).not.toHaveBeenCalled()
+  })
+
+  it("treats a wallet signature that does not verify as missing", async () => {
+    simulateWith([entryFor(OTHER)])
+    ;(getWalletAdapter as jest.Mock).mockReturnValue({
+      signTransaction: mockSignTransaction,
+      signAuthEntry: jest.fn().mockResolvedValue(Buffer.alloc(64).toString("base64")),
+    })
+    await expect(
+      invokeContract(runtime(), { contractId: CONTRACT_ID, method: "swap" })
+    ).rejects.toMatchObject({ code: "SIGNING_FAILED", missingSigners: [OTHER] })
+  })
+
+  it("rethrows a rejected wallet prompt for an auth entry", async () => {
+    simulateWith([entryFor(OTHER)])
+    const rejected = new Error("User declined")
+    ;(getWalletAdapter as jest.Mock).mockReturnValue({
+      signTransaction: mockSignTransaction,
+      signAuthEntry: jest.fn().mockRejectedValue(rejected),
+    })
+    await expect(
+      invokeContract(runtime(), { contractId: CONTRACT_ID, method: "swap" })
+    ).rejects.toBe(rejected)
+  })
+
+  it("leaves a call whose entries all belong to the source exactly as before", async () => {
+    simulateWith([entryFor(null), entryFor(ADDRESS)])
+    const signAuthEntry = jest.fn()
+    await invokeContract(runtime(), { contractId: CONTRACT_ID, method: "swap", signAuthEntry })
+    expect(signAuthEntry).not.toHaveBeenCalled()
+    expect(mockSimulateTransaction).toHaveBeenCalledTimes(1)
+    expect(mockAssembleTransaction.mock.calls[0][0]).toBe(mockSimulateTransaction.mock.calls[0][0])
+  })
+
+  it.each([0, -1, 1.5])("rejects authEntryExpiryLedgers %p", async authEntryExpiryLedgers => {
+    await expect(
+      invokeContract(runtime(), {
+        contractId: CONTRACT_ID,
+        method: "swap",
+        authEntryExpiryLedgers,
+      })
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+    expect(mockSimulateTransaction).not.toHaveBeenCalled()
   })
 })
