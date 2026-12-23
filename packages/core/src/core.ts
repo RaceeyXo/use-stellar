@@ -28,6 +28,7 @@ export {
   federationKey,
   sorobanContractKey,
   tradesKey,
+  tradeAggregationsKey,
   serializeKey,
 } from "./cache/keys"
 export {
@@ -37,6 +38,31 @@ export {
   simulateContractCall,
 } from "./queries/soroban"
 export type { SimulateContractCallOptions } from "./queries/soroban"
+export {
+  readTokenBalance,
+  readTokenDecimals,
+  readTokenSymbol,
+  readTokenName,
+  readTokenAllowance,
+  readTokenMetadata,
+  formatBalance,
+  parseBalance,
+  tokenBalanceKey,
+  tokenMetadataKey,
+  TOKEN_METADATA_STALE_TIME,
+} from "./queries/token"
+export { transfer as tokenTransfer, approve as tokenApprove } from "./actions/tokenTransfer"
+export type {
+  TokenTransferOptions,
+  TokenApproveOptions,
+  TokenTransferRuntime,
+} from "./actions/tokenTransfer"
+export {
+  fetchTradeAggregations,
+  roundToResolution,
+  isSupportedResolution,
+  SUPPORTED_RESOLUTIONS,
+} from "./queries/tradeAggregations"
 export {
   createContractEventPoller,
   DEFAULT_BUFFER_SIZE,
@@ -160,6 +186,14 @@ export type {
   UseContractEventsOptions,
   AddTrustlineOptions,
   PathPaymentOptions,
+  TokenBalance,
+  TokenMetadata,
+  UseTokenOptions,
+  UseTokenReturn,
+  TradeAggregation,
+  TradeAggregationResolution,
+  UseTradeAggregationsOptions,
+  UseTradeAggregationsReturn,
 } from "./types"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
 export * from "./queries/account"
