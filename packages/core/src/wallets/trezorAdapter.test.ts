@@ -58,12 +58,13 @@ function signedFixture(networkPassphrase: string = NETWORK_PASSPHRASES.testnet) 
 }
 
 describe("trezorAdapter", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     // Not `jest.resetModules()` here: the adapter is imported once at the top,
     // and a reset would hand its next import of `@trezor/connect` a fresh mock
     // instance — not the `mockTrezorConnect` these tests configure. Tests that
     // need a fresh adapter reset and re-import it themselves.
     jest.resetAllMocks()
+    await trezorAdapter.disconnect?.()
   })
 
   describe("configuration", () => {
@@ -92,6 +93,88 @@ describe("trezorAdapter", () => {
           appUrl: "https://example.com",
         })
       }).not.toThrow()
+    })
+
+    it("accepts whole accountIndex values from 0 up", () => {
+      expect(() => {
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: 0,
+        })
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: 3,
+        })
+      }).not.toThrow()
+    })
+
+    it.each([
+      -1,
+      -3,
+      1.5,
+      0.25,
+      -0.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      2 ** 31,
+      Number.MAX_SAFE_INTEGER,
+    ])("rejects invalid accountIndex %p", invalidIndex => {
+      expect(() => {
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: invalidIndex,
+        })
+      }).toThrow(/whole number from 0 up/i)
+    })
+
+    it("accepts the largest hardened index, 2^31 - 1", () => {
+      expect(() =>
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: 2 ** 31 - 1,
+        })
+      ).not.toThrow()
+    })
+
+    it("rejects non-numeric accountIndex values and preserves prior valid config", async () => {
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 3,
+      })
+
+      expect(() => {
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: "3" as unknown as number,
+        })
+      }).toThrow(/whole number from 0 up/i)
+
+      expect(() => {
+        configureTrezorAdapter({
+          email: "contact@example.com",
+          appUrl: "https://example.com",
+          accountIndex: null as unknown as number,
+        })
+      }).toThrow(/whole number from 0 up/i)
+
+      mockTrezorConnect.init.mockResolvedValue(undefined)
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5" },
+      })
+
+      await trezorAdapter.connect("testnet")
+      expect(mockTrezorConnect.stellarGetAddress).toHaveBeenCalledWith({
+        path: "m/44'/148'/3'",
+        showOnTrezor: true,
+      })
     })
   })
 
@@ -170,6 +253,35 @@ describe("trezorAdapter", () => {
       })
     })
 
+    it("connects with accountIndex 3 using path m/44'/148'/3'", async () => {
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 3,
+      })
+
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: {
+          address: "GDX76CSVSJMYE7PMG2JI7CMERG4CK3UNKX4G6SXZJCY2NLJEWXA2XRSS",
+          serializedPath: "m/44'/148'/3'",
+        },
+      })
+
+      const result = await trezorAdapter.connect("testnet")
+
+      expect(result).toEqual({
+        address: "GDX76CSVSJMYE7PMG2JI7CMERG4CK3UNKX4G6SXZJCY2NLJEWXA2XRSS",
+        wallet: "trezor",
+        network: "testnet",
+        networkPassphrase: NETWORK_PASSPHRASES.testnet,
+      })
+      expect(mockTrezorConnect.stellarGetAddress).toHaveBeenCalledWith({
+        path: "m/44'/148'/3'",
+        showOnTrezor: true,
+      })
+    })
+
     it("throws wallet_access_rejected when user cancels on device", async () => {
       mockTrezorConnect.stellarGetAddress.mockResolvedValue({
         success: false,
@@ -229,6 +341,10 @@ describe("trezorAdapter", () => {
 
     it("signs a transaction and returns a valid signed XDR", async () => {
       const fixture = signedFixture()
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: fixture.address },
+      })
       mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
         success: true,
         payload: fixture.trezorPayload,
@@ -243,11 +359,213 @@ describe("trezorAdapter", () => {
       const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
       expect(signedTx.signatures).toHaveLength(1)
       expect(signedTx.signatures[0].signature().toString("base64")).toBe(fixture.signatureBase64)
+      expect(mockTrezorConnect.stellarGetAddress).toHaveBeenCalledWith({
+        path: "m/44'/148'/0'",
+        showOnTrezor: false,
+      })
+      expect(mockTrezorConnect.stellarSignTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: "m/44'/148'/0'",
+        })
+      )
+    })
+
+    it("connects and signs with m/44'/148'/3' when accountIndex is 3", async () => {
+      const account3 = signedFixture()
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 3,
+      })
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: account3.address },
+      })
+      mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
+        success: true,
+        payload: account3.trezorPayload,
+      })
+
+      const connection = await trezorAdapter.connect("testnet")
+      expect(connection.address).toBe(account3.address)
+
+      const signedXdr = await trezorAdapter.signTransaction(account3.xdr, {
+        address: account3.address,
+        network: "testnet",
+        networkPassphrase: NETWORK_PASSPHRASES.testnet,
+      })
+
+      const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
+      expect(signedTx.signatures).toHaveLength(1)
+      expect(mockTrezorConnect.stellarGetAddress).toHaveBeenNthCalledWith(1, {
+        path: "m/44'/148'/3'",
+        showOnTrezor: true,
+      })
+      expect(mockTrezorConnect.stellarGetAddress).toHaveBeenNthCalledWith(2, {
+        path: "m/44'/148'/3'",
+        showOnTrezor: false,
+      })
+      expect(mockTrezorConnect.stellarSignTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: "m/44'/148'/3'",
+          networkPassphrase: NETWORK_PASSPHRASES.testnet,
+        })
+      )
+    })
+
+    it("keeps signing with the connected account even if accountIndex changes afterwards", async () => {
+      const account3 = signedFixture()
+      const account0 = signedFixture()
+
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 3,
+      })
+      mockTrezorConnect.stellarGetAddress.mockImplementation(async ({ path }) => ({
+        success: true,
+        payload: {
+          address: path === "m/44'/148'/3'" ? account3.address : account0.address,
+        },
+      }))
+      mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
+        success: true,
+        payload: account3.trezorPayload,
+      })
+
+      await trezorAdapter.connect("testnet")
+
+      // Mutate configuration after connect without reconnecting
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 0,
+      })
+
+      // Signing for the connected account still uses path m/44'/148'/3'
+      const signedXdr = await trezorAdapter.signTransaction(account3.xdr, {
+        address: account3.address,
+        network: "testnet",
+        networkPassphrase: NETWORK_PASSPHRASES.testnet,
+      })
+      const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
+      expect(signedTx.signatures).toHaveLength(1)
+      expect(mockTrezorConnect.stellarSignTransaction).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          path: "m/44'/148'/3'",
+        })
+      )
+
+      // Attempting to sign with another account's address does not switch accounts
+      mockTrezorConnect.stellarSignTransaction.mockClear()
+      await expect(
+        trezorAdapter.signTransaction(account0.xdr, {
+          address: account0.address,
+          network: "testnet",
+          networkPassphrase: NETWORK_PASSPHRASES.testnet,
+        })
+      ).rejects.toMatchObject({ code: "wallet_sign_failed" })
+      expect(mockTrezorConnect.stellarSignTransaction).not.toHaveBeenCalled()
+    })
+
+    it("uses updated accountIndex only after disconnect and reconnect", async () => {
+      const account0 = signedFixture()
+      const account3 = signedFixture()
+
+      mockTrezorConnect.stellarGetAddress.mockImplementation(async ({ path }) => ({
+        success: true,
+        payload: {
+          address: path === "m/44'/148'/3'" ? account3.address : account0.address,
+        },
+      }))
+      mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
+        success: true,
+        payload: account3.trezorPayload,
+      })
+
+      await trezorAdapter.connect("testnet")
+      await trezorAdapter.disconnect?.()
+
+      configureTrezorAdapter({
+        email: "contact@example.com",
+        appUrl: "https://example.com",
+        accountIndex: 3,
+      })
+
+      const reconnected = await trezorAdapter.connect("testnet")
+      expect(reconnected.address).toBe(account3.address)
+
+      await trezorAdapter.signTransaction(account3.xdr, {
+        address: account3.address,
+        network: "testnet",
+        networkPassphrase: NETWORK_PASSPHRASES.testnet,
+      })
+
+      expect(mockTrezorConnect.stellarSignTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: "m/44'/148'/3'",
+        })
+      )
+    })
+
+    it("rejects before signing when derived device address does not match options.address", async () => {
+      const expected = signedFixture()
+      const other = signedFixture()
+
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: other.address },
+      })
+
+      await expect(
+        trezorAdapter.signTransaction(expected.xdr, {
+          address: expected.address,
+          network: "testnet",
+          networkPassphrase: NETWORK_PASSPHRASES.testnet,
+        })
+      ).rejects.toMatchObject({
+        code: "wallet_sign_failed",
+      })
+
+      expect(mockTrezorConnect.stellarSignTransaction).not.toHaveBeenCalled()
+    })
+
+    it("rejects before signing when connected device address changes between connect and sign", async () => {
+      const original = signedFixture()
+      const swappedDevice = signedFixture()
+
+      mockTrezorConnect.stellarGetAddress
+        .mockResolvedValueOnce({
+          success: true,
+          payload: { address: original.address },
+        })
+        .mockResolvedValueOnce({
+          success: true,
+          payload: { address: swappedDevice.address },
+        })
+
+      await trezorAdapter.connect("testnet")
+
+      await expect(
+        trezorAdapter.signTransaction(original.xdr, {
+          address: original.address,
+          network: "testnet",
+          networkPassphrase: NETWORK_PASSPHRASES.testnet,
+        })
+      ).rejects.toMatchObject({
+        code: "wallet_sign_failed",
+      })
+
+      expect(mockTrezorConnect.stellarSignTransaction).not.toHaveBeenCalled()
     })
 
     it("rejects a signature that is not from the signing account", async () => {
       const fixture = signedFixture()
       const other = signedFixture()
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: fixture.address },
+      })
       mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
         success: true,
         payload: other.trezorPayload,
@@ -264,6 +582,10 @@ describe("trezorAdapter", () => {
 
     it("passes the exact network passphrase to Trezor", async () => {
       const fixture = signedFixture()
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: fixture.address },
+      })
       mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
         success: true,
         payload: fixture.trezorPayload,
@@ -302,6 +624,10 @@ describe("trezorAdapter", () => {
         .setTimeout(300)
         .build()
 
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: publicKey },
+      })
       mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
         success: false,
         payload: {
@@ -340,6 +666,10 @@ describe("trezorAdapter", () => {
         .setTimeout(300)
         .build()
 
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: publicKey },
+      })
       mockTrezorConnect.stellarSignTransaction.mockRejectedValue(new Error("User rejected signing"))
 
       await expect(
@@ -373,6 +703,10 @@ describe("trezorAdapter", () => {
         .setTimeout(300)
         .build()
 
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: publicKey },
+      })
       mockTrezorConnect.stellarSignTransaction.mockRejectedValue(
         new Error("Network passphrase mismatch")
       )
@@ -596,6 +930,10 @@ describe("trezorAdapter", () => {
 
     it("signTransaction returns a valid XDR string", async () => {
       const fixture = signedFixture()
+      mockTrezorConnect.stellarGetAddress.mockResolvedValue({
+        success: true,
+        payload: { address: fixture.address },
+      })
       mockTrezorConnect.stellarSignTransaction.mockResolvedValue({
         success: true,
         payload: fixture.trezorPayload,

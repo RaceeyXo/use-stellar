@@ -23,6 +23,22 @@ export interface TrezorAdapterConfig {
    * Required by Trezor Connect for manifest identification.
    */
   appUrl: string
+  /**
+   * BIP32 Stellar account index used to derive `m/44'/148'/{accountIndex}'`.
+   * Accepts whole numbers from `0` to `2147483647` (2^31 - 1); defaults to `0`.
+   */
+  accountIndex?: number
+}
+
+interface ResolvedTrezorConfig {
+  email: string
+  appUrl: string
+  accountIndex: number
+}
+
+interface ConnectedTrezorAccount {
+  address: string
+  path: string
 }
 
 /** The subset of `@trezor/connect` this adapter uses. */
@@ -60,21 +76,48 @@ interface TrezorConnectApi {
 
 let trezorPromise: Promise<TrezorConnectApi> | null = null
 let trezorResolved: TrezorConnectApi | null = null
-let trezorConfig: TrezorAdapterConfig | null = null
+let trezorConfig: ResolvedTrezorConfig | null = null
+let connectedAccount: ConnectedTrezorAccount | null = null
+
+/** The largest hardened BIP32 index: `m/44'/148'/{n}'` needs n < 2^31. */
+const MAX_ACCOUNT_INDEX = 0x7fffffff
+
+function resolveAccountIndex(accountIndex: unknown = 0): number {
+  if (
+    typeof accountIndex !== "number" ||
+    !Number.isInteger(accountIndex) ||
+    accountIndex < 0 ||
+    accountIndex > MAX_ACCOUNT_INDEX
+  ) {
+    throw new WalletAdapterError(
+      "wallet_unavailable",
+      `Trezor accountIndex must be a whole number from 0 up to ${MAX_ACCOUNT_INDEX}.`
+    )
+  }
+
+  // `+ 0` turns -0 into 0, so the path never reads "m/44'/148'/-0'".
+  return accountIndex + 0
+}
 
 /**
  * Sets the Trezor adapter configuration.
  *
  * Must be called before using the Trezor adapter. Trezor Connect requires
- * manifest details (email and appUrl) to identify the integrating application.
+ * manifest details (email and appUrl) to identify the integrating application,
+ * and optionally accepts a Stellar BIP32 `accountIndex` (defaulting to `0`).
  *
- * @param config - Configuration with email and appUrl for Trezor Connect manifest
- * @throws {WalletAdapterError} if config is missing required fields
+ * Changing `accountIndex` affects future `connect()` calls; any currently
+ * connected account continues signing with the path it connected under until
+ * disconnected or reconnected.
+ *
+ * @param config - Configuration with email, appUrl, and optional accountIndex
+ * @throws {WalletAdapterError} if config is missing required fields or accountIndex is invalid
  *
  * @example
  * configureTrezorAdapter({
  *   email: "contact@myapp.com",
- *   appUrl: "https://myapp.com"
+ *   appUrl: "https://myapp.com",
+ *   accountIndex: 0
  * })
  */
 export function configureTrezorAdapter(config: TrezorAdapterConfig): void {
@@ -94,7 +137,13 @@ export function configureTrezorAdapter(config: TrezorAdapterConfig): void {
     )
   }
 
-  trezorConfig = config
+  const accountIndex = resolveAccountIndex(config.accountIndex)
+
+  trezorConfig = {
+    email: config.email,
+    appUrl: config.appUrl,
+    accountIndex,
+  }
 }
 
 /**
@@ -226,7 +275,34 @@ function hexToBase64(hex: string): string {
  * where account defaults to 0 and can be customized.
  */
 function derivePath(accountIndex: number = 0): string {
-  return `m/44'/148'/${accountIndex}'`
+  const index = resolveAccountIndex(accountIndex)
+  return `m/44'/148'/${index}'`
+}
+
+async function getTrezorAddress(
+  trezor: TrezorConnectApi,
+  path: string,
+  showOnTrezor: boolean
+): Promise<string> {
+  const result = await trezor.stellarGetAddress({
+    path,
+    showOnTrezor,
+  })
+
+  if (!result.success) {
+    const error = result.payload as { error?: string }
+    throw new Error(error?.error || "Failed to get Trezor address")
+  }
+
+  const payload = result.payload as { address?: string }
+  if (!payload.address) {
+    throw new WalletAdapterError(
+      showOnTrezor ? "wallet_access_rejected" : "wallet_sign_failed",
+      "Trezor did not return a wallet address."
+    )
+  }
+
+  return payload.address
 }
 
 async function getTrezorNetworkDetails(network: StellarNetwork): Promise<WalletNetworkDetails> {
@@ -279,34 +355,23 @@ export const trezorAdapter: WalletAdapter = {
       const networkDetails = await getTrezorNetworkDetails(network)
 
       const trezor = await loadTrezor()
-      const path = derivePath(0) // Use default account 0
+      const path = derivePath(trezorConfig?.accountIndex ?? 0)
+      const address = await getTrezorAddress(trezor, path, true)
 
-      const result = await trezor.stellarGetAddress({
-        path,
-        showOnTrezor: true,
-      })
-
-      if (!result.success) {
-        const error = result.payload as { error?: string }
-        throw new Error(error?.error || "Failed to get Trezor address")
-      }
-
-      const payload = result.payload as { address?: string }
-      if (!payload.address) {
-        throw new WalletAdapterError(
-          "wallet_access_rejected",
-          "Trezor did not return a wallet address."
-        )
-      }
+      connectedAccount = { address, path }
 
       return {
-        address: payload.address,
+        address,
         wallet: "trezor",
         ...networkDetails,
       }
     } catch (err) {
       throw mapTrezorError(err)
     }
+  },
+
+  async disconnect(): Promise<void> {
+    connectedAccount = null
   },
 
   async getNetworkDetails(network: StellarNetwork): Promise<WalletNetworkDetails> {
@@ -316,13 +381,42 @@ export const trezorAdapter: WalletAdapter = {
   async signTransaction(xdr: string, options: SignTransactionOptions): Promise<string> {
     try {
       const trezor = await loadTrezor()
-      const path = derivePath(0) // Use default account 0
 
       // Validate network passphrase is provided
       if (!options.networkPassphrase) {
         throw new WalletAdapterError(
           "wallet_sign_failed",
           "Network passphrase is required for signing but was not provided."
+        )
+      }
+
+      if (!options.address) {
+        throw new WalletAdapterError(
+          "wallet_sign_failed",
+          "Signing address is required but was not provided."
+        )
+      }
+
+      // Sign with the connected account even if configureTrezorAdapter() changed
+      // accountIndex afterwards. Reject requests targeting a different address.
+      if (connectedAccount && connectedAccount.address !== options.address) {
+        throw new WalletAdapterError(
+          "wallet_sign_failed",
+          `Trezor is connected to ${connectedAccount.address}, not ${options.address}. Reconnect Trezor to switch accounts.`
+        )
+      }
+
+      const path = connectedAccount
+        ? connectedAccount.path
+        : derivePath(trezorConfig?.accountIndex ?? 0)
+
+      // Check the derived address before asking the device to sign so a swapped
+      // device, wrong passphrase, or mismatched account fails fast.
+      const derivedAddress = await getTrezorAddress(trezor, path, false)
+      if (derivedAddress !== options.address) {
+        throw new WalletAdapterError(
+          "wallet_sign_failed",
+          `Trezor derived address ${derivedAddress} for ${path}, which does not match ${options.address}.`
         )
       }
 
