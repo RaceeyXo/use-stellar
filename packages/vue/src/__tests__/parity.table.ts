@@ -33,6 +33,8 @@ export interface ParityRow {
   vue: string
   /** The React hook it mirrors, as exported from `packages/core/src/hooks/<react>.ts`. */
   react: string
+  /** The hook's file name under `packages/core/src/hooks/`, when it differs from the export name. */
+  reactFile?: string
   /** Shared input, mapped onto each framework's signature by `callReact` / `callVue`. */
   args: Record<string, unknown>
   mockResponses: MockResponses
@@ -460,6 +462,180 @@ export const PARITY_TABLE: ParityRow[] = [
       }
     },
   },
+  {
+    vue: "useOffers",
+    react: "useOffers",
+    // The React hook has no `maxRetries` option, so a 429 or 500 would be retried
+    // with backoff; the contract run only covers the outcomes that settle at once.
+    errorStatuses: [404],
+    args: { address: ACCOUNT, limit: 5, order: "desc" },
+    mockResponses: {
+      offers: {
+        records: [
+          {
+            id: 7,
+            seller: ACCOUNT,
+            selling: { asset_type: "native" },
+            buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: OTHER },
+            amount: "10.0000000",
+            price_r: { n: 1, d: 4 },
+            price: "0.2500000",
+          },
+        ],
+        next: async () => ({}),
+        prev: async () => ({}),
+      },
+    },
+    queryKey: n => ["offers", n.horizonUrl, n.network, ACCOUNT, 5, "desc", undefined],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: { offers: state.offers, hasNext: state.hasNext, hasPrev: state.hasPrev },
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: {
+            offers: state.offers.value,
+            hasNext: state.hasNext.value,
+            hasPrev: state.hasPrev.value,
+          },
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
+  {
+    vue: "useOrderBook",
+    react: "useOrderbook",
+    // The React export is spelt `useOrderbook`; its file is `useOrderBook.ts`.
+    reactFile: "useOrderBook",
+    // The React hook has no `maxRetries` option (see useOffers above).
+    errorStatuses: [404],
+    args: { selling: "XLM", buying: USDC, limit: 20 },
+    mockResponses: {
+      orderbook: {
+        bids: [{ price: "0.2000000", amount: "5.0000000", price_r: { n: 1, d: 5 } }],
+        asks: [{ price: "0.2500000", amount: "8.0000000", price_r: { n: 1, d: 4 } }],
+      },
+    },
+    queryKey: n => ["orderbook", n.horizonUrl, n.network, "XLM", `USDC:${OTHER}`, 20],
+    // `lastUpdated` is a clock reading, so it is left out of the comparison.
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: state.asks.length
+          ? {
+              bids: state.bids,
+              asks: state.asks,
+              spread: state.spread,
+              midPrice: state.midPrice,
+            }
+          : null,
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: state.data.value
+            ? {
+                bids: state.bids.value,
+                asks: state.asks.value,
+                spread: state.data.value.spread,
+                midPrice: state.data.value.midPrice,
+              }
+            : null,
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
+  {
+    vue: "useTransaction",
+    react: "useTransaction",
+    // A 404 is not an error here: both sides report `status: "not_found"`.
+    args: { hash: "ab".repeat(32), maxRetries: 0 },
+    mockResponses: {
+      transactions: {
+        hash: "ab".repeat(32),
+        successful: true,
+        ledger: 123,
+        created_at: "2026-01-01T00:00:00Z",
+        fee_charged: "100",
+        envelope_xdr: "AAAA",
+      },
+    },
+    queryKey: n => ["transaction", n.horizonUrl, n.network, "ab".repeat(32)],
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return { data: state.transaction, error: state.error, loading: state.loading }
+    },
+    callVue: (composable, args) => ({ read: vueRead(composable(args), "transaction") }),
+  },
+  {
+    vue: "usePaymentPaths",
+    react: "usePaymentPaths",
+    // The React hook has no `maxRetries` option (see useOffers above).
+    //
+    // Known difference: `watch` / `interval` polling exists only in the React hook;
+    // the Vue composable fetches once. The row compares a single fetch.
+    errorStatuses: [404],
+    args: {
+      mode: "strictSend",
+      sourceAsset: "XLM",
+      sourceAmount: "10",
+      destinationAsset: USDC,
+    },
+    mockResponses: {
+      strictSendPaths: {
+        records: [
+          {
+            source_amount: "10.0000000",
+            destination_amount: "2.0000000",
+            path: [],
+          },
+        ],
+      },
+    },
+    queryKey: n => [
+      "paymentPaths",
+      n.horizonUrl,
+      n.network,
+      "strictSend",
+      "native",
+      `USDC:${OTHER}`,
+      "10",
+      "",
+    ],
+    // `lastUpdated` is a clock reading, so it is left out of the comparison.
+    callReact: (hook, args) => {
+      const state = hook(args)
+      return {
+        data: state.paths.length ? state.paths : null,
+        error: state.error,
+        loading: state.loading,
+      }
+    },
+    callVue: (composable, args) => {
+      const state = composable(args)
+      return {
+        read: () => ({
+          data: state.paths.value.length ? state.paths.value : null,
+          error: state.error.value,
+          loading: state.loading.value,
+        }),
+      }
+    },
+  },
   actionRow("useSendPayment", "useSendPayment", "send", { to: OTHER, asset: "XLM", amount: "1" }),
   actionRow("useAddTrustline", "useAddTrustline", "addTrustline", { asset: USDC }),
   actionRow("usePathPayment", "usePathPayment", "pathPayment", {
@@ -531,12 +707,8 @@ export const PARITY_PENDING: Record<string, string> = {
   useFriendBot: PENDING,
   useManageOffer: PENDING,
   useManagerOffer: PENDING,
-  useOffers: PENDING,
-  useOrderBook: PENDING,
-  usePaymentPaths: PENDING,
   useSep10Auth: PENDING,
   useStreamPayments: PENDING,
-  useTransaction: PENDING,
   useTransactionHistory: PENDING,
 }
 
