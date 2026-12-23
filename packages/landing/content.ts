@@ -15,18 +15,28 @@ export const hero = {
   install: "pnpm add use-stellar",
 }
 
+/** Every wallet with an adapter in packages/core/src/wallets. Copy that counts wallets reads this list. */
+export const wallets = [
+  "Freighter",
+  "Albedo",
+  "xBull",
+  "Rabet",
+  "HOT",
+  "LOBSTR",
+  "Trezor",
+  "WalletConnect",
+]
+
 export type StackLayerIcon = "wallet" | "send" | "coins" | "contract" | "provider"
 
 /** The hero's exploded stack, top layer first. Each layer lights up in turn. */
 export const stackLayers: { hook: string; caption: string; icon: StackLayerIcon }[] = [
-  { hook: "useWallet", caption: "seven wallet adapters", icon: "wallet" },
+  { hook: "useWallet", caption: `${wallets.length} wallet adapters`, icon: "wallet" },
   { hook: "useSendPayment", caption: "build, sign and submit", icon: "send" },
   { hook: "useBalance", caption: "cached and deduplicated", icon: "coins" },
   { hook: "useSorobanContract", caption: "contract reads and writes", icon: "contract" },
   { hook: "StellarProvider", caption: "one provider, any network", icon: "provider" },
 ]
-
-export const wallets = ["Freighter", "Albedo", "xBull", "Rabet", "HOT", "Trezor", "WalletConnect"]
 
 export const stats = [
   { value: String(wallets.length), label: "Wallet adapters behind one useWallet()" },
@@ -72,7 +82,7 @@ export const features: {
   {
     key: "wallet",
     hook: "useWallet",
-    title: "One hook, seven wallets",
+    title: `One hook, ${wallets.length} wallets`,
     body: "Connect any supported wallet. Status, address, network and adapter errors come back typed.",
     href: "/docs/guides/wallets",
   },
@@ -125,7 +135,7 @@ const { invoke } = useSorobanWrite()`,
 export function Providers({ children }) {
   return <StellarProvider>{children}</StellarProvider>
 }`,
-  types: `if (error?.code === "wallet_unavailable") {
+  types: `if (error?.code === "WALLET_NOT_INSTALLED") {
   promptInstall()
 }`,
 }
@@ -248,6 +258,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-manage-offers",
       "use-orderbook",
       "use-trades",
+      "use-trade-aggregations",
       "use-liquidity-pool",
       "use-claimable-balance",
       "use-create-claimable-balance",
@@ -260,6 +271,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
       "use-soroban-contract",
       "use-soroban-write",
       "use-contract-data",
+      "use-token",
       "use-contract-events",
       "use-network",
       "use-fee-stats",

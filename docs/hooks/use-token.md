@@ -1,6 +1,8 @@
 # useToken
 
-Reads a SEP-41 token's balance and metadata (`name`, `symbol`, `decimals`) and exposes `transfer` and `approve` write actions.
+Reads a SEP-41 token's balance and its name, symbol and decimals, and provides `transfer`, `approve` and `allowance`.
+
+SEP-41 is the standard interface of Soroban token contracts, including the contract behind every classic asset (the Stellar Asset Contract).
 
 ## Installation
 
@@ -23,11 +25,12 @@ function TokenBalance({ contractId }: { contractId: string }) {
   const { balance, metadata, loading, error } = useToken({ contractId })
 
   if (loading) return <p>Loading...</p>
-  if (error) return <p>Error: {error.message}</p>
+  if (error) return <p>{error.message}</p>
+  if (!balance || !metadata) return <p>Connect a wallet to see your balance.</p>
 
   return (
     <p>
-      {metadata?.symbol} balance: {balance?.formatted ?? "0"}
+      {balance.formatted} {metadata.symbol}
     </p>
   )
 }
@@ -37,115 +40,130 @@ function TokenBalance({ contractId }: { contractId: string }) {
 
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `contractId` | `string` | Yes | — | The SEP-41 token contract ID (a C-prefixed 56-character Stellar address). |
-| `address` | `string` | No | Connected wallet | The account whose balance to read. |
-| `staleTime` | `number` | No | Provider default | Override the stale time for the balance query, in ms. |
+| `contractId` | `string` | Yes | — | The token contract, a `C...` address. |
+| `address` | `string \| null` | No | Connected wallet | Whose balance to read: an account (`G...`) or a contract (`C...`). |
+| `staleTime` | `number` | No | Provider default | How long the balance stays fresh, in ms. |
+| `enabled` | `boolean` | No | `true` | Set to `false` to skip loading. |
 
 ## Return values
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `balance` | `{ raw: bigint; formatted: string } \| null` | The balance as a raw bigint (smallest unit) and a formatted decimal string. `null` while loading or after an error. |
-| `metadata` | `{ name: string; symbol: string; decimals: number } \| null` | The token's `name`, `symbol` and `decimals`. |
-| `loading` | `boolean` | `true` while the balance or metadata is loading. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `refetch` | `() => void` | Re-fetches the balance and metadata. |
-| `transfer` | `(to: string, amount: string) => Promise<{ hash: string }>` | Transfers `amount` (human-readable, e.g. `"10.5"`) to `to`. |
-| `approve` | `(spender: string, amount: string) => Promise<{ hash: string }>` | Approves `spender` to transfer up to `amount` on the caller's behalf. |
+| `balance` | `{ raw: bigint; formatted: string } \| null` | `raw` is in the token's smallest unit. `formatted` applies the decimals and keeps every decimal place. `null` until both the balance and the decimals have loaded, or when there is no address. |
+| `metadata` | `{ name: string; symbol: string; decimals: number } \| null` | Cached for ten minutes, longer than the balance, and shared by every component reading the same token. |
+| `loading` | `boolean` | `true` while the balance or the metadata is loading. |
+| `error` | `StellarError \| null` | See [Errors](#errors). |
+| `refetch` | `() => void` | Reloads the balance and the metadata. |
+| `transfer` | `(to: string, amount: string) => Promise<{ hash: string }>` | Sends a decimal `amount`, such as `"10.5"`, from the connected account, then refreshes the balances of the sender and the recipient. |
+| `approve` | `(spender: string, amount: string, options?: { expirationLedger?: number }) => Promise<{ hash: string }>` | Lets `spender` transfer up to `amount` from the connected account until `expirationLedger`, by default about one day (17,280 ledgers) from now. `"0"` removes an approval. |
+| `allowance` | `(spender: string, owner?: string) => Promise<{ raw: bigint; formatted: string }>` | How much `spender` may still transfer from `owner`, by default the connected account. |
+
+`transfer`, `approve` and `allowance` need the decimals, so they reject until `metadata` has loaded. `transfer` and `approve` sign and submit through the same path as [`useSorobanWrite`](./use-soroban-write.md).
+
+## Amounts
+
+Amounts are never floating point. `transfer("1.5")` on a token with 7 decimals sends exactly `15000000n`. An amount with more decimal places than the token has is rejected with a `VALIDATION_ERROR`, never rounded, so a typed amount is never changed without notice.
+
+The conversions are exported for your own use:
+
+```ts
+import { formatTokenAmount, parseTokenAmount } from "use-stellar"
+
+formatTokenAmount(15000000n, 7) // "1.5000000"
+parseTokenAmount("1.5", 7) // 15000000n
+```
 
 ## Examples
 
-### Example 1 — the connected user's token balance
+### Example 1 — a transfer form
 
 ```tsx
-import { useToken, useWallet } from "use-stellar"
+import { useState } from "react"
+import { useToken } from "use-stellar"
 
-function MyBalance({ contractId }: { contractId: string }) {
-  const { address, connected } = useWallet()
-  const { balance, metadata, loading } = useToken({ contractId, address })
+function SendToken({ contractId }: { contractId: string }) {
+  const { balance, metadata, transfer } = useToken({ contractId })
+  const [to, setTo] = useState("")
+  const [amount, setAmount] = useState("")
+  const [status, setStatus] = useState("")
 
-  if (!connected) return <p>Connect a wallet to see your balance.</p>
-  if (loading) return <p>Loading...</p>
+  async function send() {
+    try {
+      const { hash } = await transfer(to, amount)
+      setStatus(`Sent. Transaction ${hash}`)
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err))
+    }
+  }
 
   return (
-    <p>
-      {metadata?.symbol}: {balance?.formatted ?? "0"}
-    </p>
+    <div>
+      <p>
+        Balance: {balance?.formatted ?? "…"} {metadata?.symbol}
+      </p>
+      <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="G... or C..." />
+      <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1.5" />
+      <button onClick={send} disabled={!metadata}>
+        Send
+      </button>
+      <p>{status}</p>
+    </div>
   )
 }
 ```
 
-### Example 2 — transferring tokens
+The balance shown updates on its own after a successful transfer.
+
+### Example 2 — approve a spender, then check the allowance
 
 ```tsx
 import { useToken } from "use-stellar"
 
-function Send({ contractId }: { contractId: string }) {
-  const { transfer, loading, error } = useToken({ contractId })
+function ApproveDex({ contractId, dex }: { contractId: string; dex: string }) {
+  const { approve, allowance } = useToken({ contractId })
 
-  const onSend = async () => {
-    const { hash } = await transfer("GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", "10.5")
-    console.log("Sent", hash)
+  async function approveAndCheck() {
+    await approve(dex, "100")
+    const left = await allowance(dex)
+    console.log(`The DEX may spend ${left.formatted}`)
   }
 
-  if (error) return <p>Error: {error.message}</p>
-
-  return <button onClick={onSend} disabled={loading}>Send 10.5</button>
+  return <button onClick={approveAndCheck}>Approve 100</button>
 }
 ```
 
-### Example 3 — handling errors and retrying
-
-```tsx
-import { useToken } from "use-stellar"
-
-function WithRetry({ contractId }: { contractId: string }) {
-  const { metadata, error, refetch } = useToken({ contractId })
-
-  if (error) {
-    return (
-      <div>
-        <p>Something went wrong: {error.message}</p>
-        <button onClick={refetch}>Try again</button>
-      </div>
-    )
-  }
-
-  return <p>{metadata?.symbol ?? "loading..."}</p>
-}
-```
-
-## TypeScript
+### Example 3 — without React
 
 ```ts
-interface UseTokenReturn {
-  balance: { raw: bigint; formatted: string } | null
-  metadata: { name: string; symbol: string; decimals: number } | null
-  loading: boolean
-  error: StellarError | null
-  refetch: () => void
-  transfer: (to: string, amount: string) => Promise<{ hash: string }>
-  approve: (spender: string, amount: string) => Promise<{ hash: string }>
+import { readTokenBalance, readTokenMetadata, formatTokenAmount } from "use-stellar/core"
+
+const network = {
+  sorobanUrl: "https://soroban-testnet.stellar.org",
+  networkPassphrase: "Test SDF Network ; September 2015",
 }
+const contractId = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+
+const { decimals, symbol } = await readTokenMetadata(network, { contractId })
+const raw = await readTokenBalance(network, {
+  contractId,
+  address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+})
+console.log(`${formatTokenAmount(raw, decimals)} ${symbol}`)
 ```
 
-## Common errors
+## Errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `Contract "..." does not appear to be a SEP-41 token` | The contract does not implement `symbol`/`decimals`, so it is not a SEP-41 token. | Verify the contract ID is correct for this network. |
-| `Invalid contract ID "..."` | The id is not a C-prefixed 56-character Stellar address. | Check the contract address for this network. |
-| `Wallet not connected` | A transfer or approve ran before a wallet was connected. | Call `connect()` from `useWallet` first. |
+| Code | When |
+| :--- | :--- |
+| `VALIDATION_ERROR` | The contract ID or an address is malformed, an amount is not a plain decimal number or has more decimal places than the token, a transfer amount is not above zero, or the decimals have not loaded yet. |
+| `SIMULATION_FAILED` | The contract is not a SEP-41 token: its `name`, `symbol` or `decimals` call fails or returns the wrong type. The message says so and names the contract. |
+| `WALLET_NOT_CONNECTED` | `transfer` or `approve` without a connected wallet, or `allowance` with no owner and no wallet. |
+| `NETWORK_ERROR` | The Soroban RPC server could not be reached. It is reported as is, not as "not a token". |
 
-## Notes
-
-- The balance is returned both as a raw bigint (the token's smallest unit) and as a formatted decimal string derived from `decimals`. No floating-point arithmetic is used, so very large values stay exact.
-- `name`, `symbol` and `decimals` are cached longer than the balance, since they change rarely.
-- A successful `transfer` invalidates the balance cache so the displayed balance refreshes.
-- `amount` is a human-readable string (e.g. `"10.5"`) and is converted to raw units using the token's decimals.
-- Every example uses testnet. Never hardcode a mainnet contract ID.
+`transfer` and `approve` can also fail with any error [`useSorobanWrite`](./use-soroban-write.md) reports, such as `WALLET_REQUEST_REJECTED` or `TRANSACTION_FAILED`.
 
 ## Related hooks
 
-- [`useSorobanContract`](./use-soroban-contract.md) — call any read-only Soroban contract function directly.
-- [`useSendPayment`](./use-send-payment.md) — send a Stellar payment.
+- [`useSorobanWrite`](./use-soroban-write.md): call any contract method.
+- [`useSorobanContract`](./use-soroban-contract.md): read any contract method.
+- [`useBalance`](./use-balance.md): classic balances from Horizon.

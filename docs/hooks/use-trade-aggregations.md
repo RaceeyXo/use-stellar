@@ -1,6 +1,6 @@
 # useTradeAggregations
 
-Fetches trade-aggregation (OHLCV) buckets for a Stellar market from Horizon's `/trade_aggregations` endpoint, so you can build price charts without many requests.
+Loads OHLCV buckets (open, high, low, close and volume) for a market from Horizon's `/trade_aggregations`, for price charts.
 
 ## Installation
 
@@ -19,19 +19,23 @@ import { useTradeAggregations } from "use-stellar"
 ```tsx
 import { useTradeAggregations } from "use-stellar"
 
-function PriceChart({ baseAsset, counterAsset }: { baseAsset: Asset; counterAsset: Asset }) {
+const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
+
+function LastDay() {
   const { data, loading, error } = useTradeAggregations({
-    baseAsset,
-    counterAsset,
-    resolution: 3600, // 1 hour
-    start: new Date("2024-06-01T00:00:00Z"),
-    end: new Date("2024-06-02T00:00:00Z"),
+    baseAsset: "XLM",
+    counterAsset: USDC,
+    resolution: 3600,
+    start: Date.now() - 24 * 60 * 60 * 1000,
+    end: Date.now(),
   })
 
   if (loading) return <p>Loading...</p>
-  if (error) return <p>Error: {error.message}</p>
+  if (error) return <p>{error.message}</p>
+  if (!data?.length) return <p>No trades in the last day.</p>
 
-  return <p>{data?.length ?? 0} buckets</p>
+  const last = data[data.length - 1]
+  return <p>Last hour closed at {last.close} USDC per XLM</p>
 }
 ```
 
@@ -39,141 +43,147 @@ function PriceChart({ baseAsset, counterAsset }: { baseAsset: Asset; counterAsse
 
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `baseAsset` | `Asset` | Yes | — | The base asset of the market (e.g. `"XLM"`). |
-| `counterAsset` | `Asset` | Yes | — | The counter asset of the market (e.g. `{ code: "USDC", issuer: "..." }`). |
-| `resolution` | `60 \| 300 \| 900 \| 3600 \| 86400 \| 604800` | Yes | — | Bucket resolution in seconds. Any other value is a type error and a `VALIDATION_ERROR`. |
-| `start` | `Date \| string` | Yes | — | Start of the time range (inclusive). |
-| `end` | `Date \| string` | Yes | — | End of the time range (exclusive). |
+| `baseAsset` | `Asset` | Yes | — | `"XLM"` or `{ code, issuer }`. Prices are in counter asset per base asset. |
+| `counterAsset` | `Asset` | Yes | — | The asset prices are quoted in. |
+| `resolution` | `60 \| 300 \| 900 \| 3600 \| 86400 \| 604800` | Yes | — | Bucket size in seconds: 1 minute, 5 minutes, 15 minutes, 1 hour, 1 day or 1 week. |
+| `start` | `Date \| string \| number` | Yes | — | Rounded down to the start of its bucket. |
+| `end` | `Date \| string \| number` | Yes | — | Rounded up to the end of its bucket, so the bucket in progress is included. |
+| `enabled` | `boolean` | No | `true` | Set to `false` to skip loading. |
+
+Any other `resolution` is a type error, and a `VALIDATION_ERROR` at runtime.
 
 ## Return values
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `data` | `TradeAggregation[] \| null` | The buckets, newest-first order is not guaranteed. `null` while loading or after an error. |
-| `loading` | `boolean` | `true` while the request is in flight. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `refetch` | `() => void` | Re-runs the request. |
+| `data` | `TradeAggregation[] \| null` | Buckets, oldest first. |
+| `loading` | `boolean` | `true` while loading. |
+| `error` | `StellarError \| null` | See [Errors](#errors). |
+| `refetch` | `() => void` | Reloads the range. |
 
-## Examples
+Each `TradeAggregation` is:
 
-### Example 1 — the common case: hourly buckets for a day
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `timestamp` | `string` | Start of the bucket, ISO 8601. |
+| `open`, `high`, `low`, `close` | `string` | Prices in counter asset per base asset. |
+| `average` | `string` | Volume-weighted average price. |
+| `baseVolume` | `string` | Base asset traded. |
+| `counterVolume` | `string` | Counter asset traded. |
+| `tradeCount` | `number` | Trades in the bucket. |
 
-```tsx
-import { useTradeAggregations } from "use-stellar"
+Prices and volumes are strings, as Horizon sends them, so no precision is lost. Convert them with `Number()` only where you draw.
 
-const USDC = { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }
+## Stable requests
 
-function HourlyChart() {
-  const { data, loading } = useTradeAggregations({
-    baseAsset: "XLM",
-    counterAsset: USDC,
-    resolution: 3600,
-    start: new Date("2024-06-01T00:00:00Z"),
-    end: new Date("2024-06-02T00:00:00Z"),
-  })
+The range is rounded out to whole buckets before it becomes the cache key. Passing `new Date()` or `Date.now()` on every render gives the same key until a new bucket starts, so it does not start a new request each render. Components showing the same market, resolution and range share one request.
 
-  if (loading) return <p>Loading...</p>
+## Empty periods
 
-  return (
-    <ul>
-      {data?.map(bucket => (
-        <li key={bucket.timestamp}>
-          {bucket.timestamp}: {bucket.close}
-        </li>
-      ))}
-    </ul>
-  )
+Horizon returns no bucket for a period with no trades. A day with trades only between 09:00 and 11:00, at a 1-hour resolution, gives two buckets, not twenty-four. A market with no trades in the range gives an empty array.
+
+For a chart with evenly spaced bars, fill the gaps yourself. A common choice is a flat bar at the previous close with zero volume:
+
+```ts
+import type { TradeAggregation } from "use-stellar"
+
+function fillGaps(buckets: TradeAggregation[], resolutionSeconds: number): TradeAggregation[] {
+  const step = resolutionSeconds * 1000
+  const filled: TradeAggregation[] = []
+  for (const bucket of buckets) {
+    const previous = filled[filled.length - 1]
+    if (previous) {
+      for (let t = Date.parse(previous.timestamp) + step; t < Date.parse(bucket.timestamp); t += step) {
+        const close = previous.close
+        filled.push({
+          timestamp: new Date(t).toISOString(),
+          open: close,
+          high: close,
+          low: close,
+          close,
+          average: close,
+          baseVolume: "0",
+          counterVolume: "0",
+          tradeCount: 0,
+        })
+      }
+    }
+    filled.push(bucket)
+  }
+  return filled
 }
 ```
 
-### Example 2 — passing the data to a chart library
+## Passing the data to a chart library
 
-The hook returns raw arrays of buckets with prices as strings. No chart library is added as a dependency — map the data into whatever charting library you prefer.
+use-stellar does not depend on a chart library. Map the buckets to the shape yours expects. Most candlestick charts take a time and four numbers:
 
 ```tsx
 import { useTradeAggregations } from "use-stellar"
-// import { Line } from "react-chartjs-2"  // your own chart dependency, not provided by use-stellar
 
-const USDC = { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }
+const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
 
-function Chart() {
+interface Candle {
+  time: number
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+function useCandles(): Candle[] {
   const { data } = useTradeAggregations({
     baseAsset: "XLM",
     counterAsset: USDC,
-    resolution: 3600,
-    start: new Date("2024-06-01T00:00:00Z"),
-    end: new Date("2024-06-02T00:00:00Z"),
+    resolution: 900,
+    start: Date.now() - 6 * 60 * 60 * 1000,
+    end: Date.now(),
   })
-
-  const labels = data?.map(b => b.timestamp) ?? []
-  const closes = data?.map(b => Number(b.close)) ?? []
-
-  return <div>Feed `labels` and `closes` into your chart library.</div>
+  return (data ?? []).map((bucket) => ({
+    // Seconds since the epoch, the time format many chart libraries use.
+    time: Date.parse(bucket.timestamp) / 1000,
+    open: Number(bucket.open),
+    high: Number(bucket.high),
+    low: Number(bucket.low),
+    close: Number(bucket.close),
+  }))
 }
 ```
 
-### Example 3 — handling errors and retrying
+Pass the result to your chart's candlestick series. For a volume histogram, map `baseVolume` the same way.
 
-```tsx
-import { useTradeAggregations } from "use-stellar"
-
-function WithRetry({ baseAsset, counterAsset }: { baseAsset: Asset; counterAsset: Asset }) {
-  const { data, error, refetch } = useTradeAggregations({
-    baseAsset,
-    counterAsset,
-    resolution: 3600,
-    start: new Date("2024-06-01T00:00:00Z"),
-    end: new Date("2024-06-02T00:00:00Z"),
-  })
-
-  if (error) {
-    return (
-      <div>
-        <p>Something went wrong: {error.message}</p>
-        <button onClick={refetch}>Try again</button>
-      </div>
-    )
-  }
-
-  return <p>{data?.length ?? 0} buckets</p>
-}
-```
-
-## TypeScript
+## Without React
 
 ```ts
-interface TradeAggregation {
-  timestamp: string
-  open: string
-  high: string
-  low: string
-  close: string
-  volume: string
-}
+import { fetchTradeAggregations } from "use-stellar/core"
 
-interface UseTradeAggregationsReturn {
-  data: TradeAggregation[] | null
-  loading: boolean
-  error: StellarError | null
-  refetch: () => void
-}
+const buckets = await fetchTradeAggregations(
+  {
+    network: "testnet",
+    networkPassphrase: "Test SDF Network ; September 2015",
+    horizonUrl: "https://horizon-testnet.stellar.org",
+  },
+  {
+    baseAsset: "XLM",
+    counterAsset: { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" },
+    resolution: 86400,
+    start: "2026-01-01T00:00:00Z",
+    end: "2026-02-01T00:00:00Z",
+  }
+)
 ```
 
-## Common errors
+`fetchTradeAggregations` follows every Horizon page.
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `Unsupported resolution "..."` | The resolution is not one Horizon supports. | Use one of `60`, `300`, `900`, `3600`, `86400` or `604800` seconds. |
-| `Invalid contract ID` / network errors | See Horizon error mapping. | Verify the assets and network, and retry. |
+## Errors
 
-## Notes
-
-- The time range is rounded down to the resolution boundary before it enters the cache key. Passing a fresh `Date` on every render does not trigger a new request, because the rounded start and end are identical.
-- Empty periods return an empty array (`data` is `[]`, not an error). Horizon has no bucket for a period with no trades.
-- Prices and volume are kept as strings — no floating point — so chart values stay exact.
-- Every example uses testnet. Never hardcode a mainnet address or asset issuer.
+| Code | When |
+| :--- | :--- |
+| `VALIDATION_ERROR` | An unsupported resolution, an invalid date, an `end` before `start`, or a range of more than 10,000 buckets (use a shorter range or a larger resolution). No request is made. |
+| `NETWORK_ERROR` | Horizon could not be reached. |
+| `RATE_LIMITED` | Horizon is limiting requests. The query retries after the delay Horizon gives. |
 
 ## Related hooks
 
-- [`useTrades`](./use-trades.md) — individual trades, if you need more detail than buckets.
-- [`useToken`](./use-token.md) — read and transfer SEP-41 tokens.
+- [`useTrades`](./use-trades.md): individual fills.
+- [`useOrderbook`](./use-orderbook.md): open offers.

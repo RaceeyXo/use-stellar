@@ -1,15 +1,9 @@
-import { useCallback, useMemo } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { useQuery } from "../cache"
 import { tradeAggregationsKey } from "../cache/keys"
-import { assetToKey } from "../queries/trades"
-import {
-  fetchTradeAggregations,
-  isSupportedResolution,
-  roundToResolution,
-  SUPPORTED_RESOLUTIONS,
-} from "../queries/tradeAggregations"
 import { createStellarError, toStellarError } from "../errors"
+import { assetToKey } from "../queries/trades"
+import { fetchTradeAggregations, roundTradeAggregationRange } from "../queries/tradeAggregations"
 import type {
   StellarError,
   TradeAggregation,
@@ -17,25 +11,37 @@ import type {
   UseTradeAggregationsReturn,
 } from "../types"
 
+function rangeOrError(
+  start: UseTradeAggregationsOptions["start"],
+  end: UseTradeAggregationsOptions["end"],
+  resolution: UseTradeAggregationsOptions["resolution"]
+): { start: number; end: number } | StellarError {
+  try {
+    return roundTradeAggregationRange(start, end, resolution)
+  } catch (err) {
+    return toStellarError(err) ?? createStellarError("VALIDATION_ERROR", String(err))
+  }
+}
+
 /**
- * Fetches trade-aggregation (OHLCV) buckets for a market from Horizon's
- * `/trade_aggregations` endpoint, with a shared cache key so components trading
- * the same pair at the same resolution share one request.
+ * Loads OHLCV buckets for a market from Horizon's `/trade_aggregations`, for
+ * charts. Components asking for the same market, resolution and range share
+ * one request.
  *
- * The time range is rounded to the resolution before it enters the cache key,
- * so passing a fresh `Date` on every render does not trigger a new request.
- * Prices are kept as strings — no floating point.
+ * The range is rounded out to whole buckets before it becomes the cache key,
+ * so passing `new Date()` on every render does not start a new request.
+ * Prices and volumes stay strings. Periods with no trades have no bucket.
  *
- * Supported resolutions are 60, 300, 900, 3600, 86400 and 604800 seconds; any
- * other value is a type error and surfaces as a `VALIDATION_ERROR`.
+ * A resolution Horizon does not support is a type error, and at runtime a
+ * `VALIDATION_ERROR`, as is an invalid or reversed range.
  *
  * @example
- * const { data, loading } = useTradeAggregations({
+ * const { data } = useTradeAggregations({
  *   baseAsset: "XLM",
- *   counterAsset: { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" },
+ *   counterAsset: { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" },
  *   resolution: 3600,
- *   start: new Date("2024-01-01T00:00:00Z"),
- *   end: new Date("2024-01-02T00:00:00Z"),
+ *   start: Date.now() - 24 * 60 * 60 * 1000,
+ *   end: Date.now(),
  * })
  */
 export function useTradeAggregations({
@@ -44,62 +50,44 @@ export function useTradeAggregations({
   resolution,
   start,
   end,
+  enabled = true,
 }: UseTradeAggregationsOptions): UseTradeAggregationsReturn {
   const { network, networkConfig, queryStore } = useStellarContext()
 
-  const resolutionError = useMemo<StellarError | null>(() => {
-    if (!isSupportedResolution(resolution)) {
-      return createStellarError(
-        "VALIDATION_ERROR",
-        `Unsupported resolution "${resolution}". Supported resolutions are ${SUPPORTED_RESOLUTIONS.join(
-          ", "
-        )} seconds.`
+  const range = rangeOrError(start, end, resolution)
+  const rangeError = "code" in range ? range : null
+  const valid = rangeError ? null : (range as { start: number; end: number })
+
+  const queryKey = valid
+    ? tradeAggregationsKey(
+        networkConfig.horizonUrl,
+        network,
+        assetToKey(baseAsset),
+        assetToKey(counterAsset),
+        resolution,
+        valid.start,
+        valid.end
       )
-    }
-    return null
-  }, [resolution])
+    : (["tradeAggregations", "disabled"] as const)
 
-  if (resolutionError) {
-    return { data: null, loading: false, error: resolutionError, refetch: () => {} }
-  }
-
-  // Round to the resolution boundary so a fresh Date each render yields the
-  // same cache key and does not re-fetch.
-  const roundedStart = useMemo(() => roundToResolution(start, resolution), [start, resolution])
-  const roundedEnd = useMemo(() => roundToResolution(end, resolution), [end, resolution])
-
-  const baseAssetKey = assetToKey(baseAsset)
-  const counterAssetKey = assetToKey(counterAsset)
-
-  const queryKey = tradeAggregationsKey(
-    networkConfig.horizonUrl,
-    network,
-    baseAssetKey,
-    counterAssetKey,
-    resolution,
-    roundedStart.toISOString(),
-    roundedEnd.toISOString()
-  )
-
-  const {
-    data,
-    loading,
-    error: rawError,
-    refetch,
-  } = useQuery<TradeAggregation[]>({
+  const { data, loading, error, refetch } = useQuery<TradeAggregation[]>({
     queryKey,
-    queryFn: async () =>
+    queryFn: () =>
       fetchTradeAggregations(networkConfig, {
         baseAsset,
         counterAsset,
         resolution,
-        start: roundedStart,
-        end: roundedEnd,
+        start: valid!.start,
+        end: valid!.end,
       }),
     store: queryStore,
+    enabled: enabled && valid !== null,
   })
 
-  const error = rawError ? toStellarError(rawError) : null
-
-  return { data, loading, error, refetch }
+  return {
+    data: rangeError ? null : data,
+    loading: rangeError ? false : loading,
+    error: rangeError ?? (error ? toStellarError(error) : null),
+    refetch,
+  }
 }

@@ -1,140 +1,149 @@
-import { renderHook, waitFor, act } from "@testing-library/react"
-import React from "react"
-import { StellarProvider } from "../context/StellarProvider"
-import { useTradeAggregations } from "./useTradeAggregations"
-
-jest.mock("../queries/tradeAggregations", () => {
-  const actual = jest.requireActual("../queries/tradeAggregations")
-  return {
-    ...actual,
-    fetchTradeAggregations: jest.fn(),
-  }
-})
-
+/**
+ * The store is real, so request sharing and the stable key are the store's
+ * genuine behaviour. Only the Horizon request is mocked.
+ */
+import { renderHook, waitFor } from "@testing-library/react"
+import { QueryStore } from "../cache"
 import { fetchTradeAggregations } from "../queries/tradeAggregations"
+import { useTradeAggregations } from "./useTradeAggregations"
+import type { TradeAggregationResolution } from "../types"
 
-const mockFetchTradeAggregations = fetchTradeAggregations as jest.Mock
+let mockQueryStore = new QueryStore()
 
-const XLM = "XLM" as const
-const USDC = { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }
-
-const MOCK_PAGE = {
-  records: [
-    {
-      timestamp: "2024-06-01T12:00:00Z",
-      open: "0.2500000",
-      high: "0.2600000",
-      low: "0.2400000",
-      close: "0.2550000",
-      volume: "1000.0000000",
+jest.mock("../context/StellarProvider", () => ({
+  useStellarContext: () => ({
+    network: "testnet",
+    networkConfig: {
+      network: "testnet",
+      networkPassphrase: "Test SDF Network ; September 2015",
+      horizonUrl: "https://horizon-testnet.stellar.org",
     },
-  ],
-}
+    queryStore: mockQueryStore,
+  }),
+}))
+jest.mock("../queries/tradeAggregations", () => ({
+  ...jest.requireActual("../queries/tradeAggregations"),
+  fetchTradeAggregations: jest.fn(),
+}))
 
-function Wrapper({ children }: { children: React.ReactNode }) {
-  return React.createElement(StellarProvider, { network: "testnet", children })
+const mockFetch = fetchTradeAggregations as jest.Mock
+
+const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
+const HOUR = 3_600_000
+const NOW = Date.UTC(2026, 0, 1, 12, 20)
+const BUCKET = {
+  timestamp: "2026-01-01T11:00:00.000Z",
+  open: "0.1",
+  high: "0.2",
+  low: "0.1",
+  close: "0.2",
+  average: "0.15",
+  baseVolume: "10",
+  counterVolume: "1.5",
+  tradeCount: 3,
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
-  mockFetchTradeAggregations.mockResolvedValue(MOCK_PAGE)
+  mockQueryStore = new QueryStore()
+  mockFetch.mockReset().mockResolvedValue([BUCKET])
 })
 
-function renderAggregations(options: Partial<{
-  baseAsset: Asset
-  counterAsset: Asset
-  resolution: number
-  start: Date | string
-  end: Date | string
-}> = {}) {
-  return renderHook(
-    () =>
+describe("useTradeAggregations", () => {
+  it("loads the buckets for the rounded range", async () => {
+    const { result } = renderHook(() =>
       useTradeAggregations({
-        baseAsset: XLM,
+        baseAsset: "XLM",
         counterAsset: USDC,
         resolution: 3600,
-        start: new Date("2024-06-01T00:00:00Z"),
-        end: new Date("2024-06-02T00:00:00Z"),
-        ...options,
-      }),
-    { wrapper }
-  )
-}
-
-describe("useTradeAggregations — resolutions", () => {
-  it("fetches for a supported resolution and keeps prices as strings", async () => {
-    const { result } = renderAggregations({ resolution: 3600 })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(1)
-    const [_config, opts] = mockFetchTradeAggregations.mock.calls[0]
-    expect(opts.resolution).toBe(3600)
-    expect(result.current.data).toHaveLength(1)
-    expect(typeof result.current.data![0].close).toBe("string")
+        start: NOW - 2 * HOUR,
+        end: NOW,
+      })
+    )
+    await waitFor(() => expect(result.current.data).toEqual([BUCKET]))
     expect(result.current.error).toBeNull()
-  })
-
-  it("returns an empty array for an empty period", async () => {
-    mockFetchTradeAggregations.mockResolvedValue({ records: [] })
-
-    const { result } = renderAggregations({ resolution: 86400 })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    expect(result.current.data).toEqual([])
-    expect(result.current.error).toBeNull()
-  })
-
-  it("surfaces a VALIDATION_ERROR for an unsupported resolution without fetching", async () => {
-    const { result } = renderAggregations({ resolution: 120 as never })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    expect(result.current.error?.code).toBe("VALIDATION_ERROR")
-    expect(result.current.data).toBeNull()
-    expect(mockFetchTradeAggregations).not.toHaveBeenCalled()
-  })
-})
-
-describe("useTradeAggregations — cache stability", () => {
-  it("does not re-fetch when a new Date is passed on each render", async () => {
-    const { result, rerender } = renderAggregations()
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(1)
-
-    rerender({
+    expect(mockFetch).toHaveBeenCalledWith(expect.anything(), {
+      baseAsset: "XLM",
+      counterAsset: USDC,
       resolution: 3600,
-      start: new Date("2024-06-01T00:00:01Z"),
-      end: new Date("2024-06-02T00:00:01Z"),
+      start: Date.UTC(2026, 0, 1, 10),
+      end: Date.UTC(2026, 0, 1, 13),
     })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(1)
   })
 
-  it("re-fetches when the resolution changes", async () => {
-    const { result, rerender } = renderAggregations({ resolution: 3600 })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(1)
-
-    rerender({ resolution: 86400 })
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(2)
+  it("does not start a new request when a fresh Date is passed on every render", async () => {
+    let tick = 0
+    const { result, rerender } = renderHook(() =>
+      useTradeAggregations({
+        baseAsset: "XLM",
+        counterAsset: USDC,
+        resolution: 3600,
+        start: new Date(NOW - 2 * HOUR + tick * 1000),
+        end: new Date(NOW + tick * 1000),
+      })
+    )
+    await waitFor(() => expect(result.current.data).not.toBeNull())
+    for (tick = 1; tick <= 5; tick++) rerender()
+    await waitFor(() => expect(result.current.data).not.toBeNull())
+    expect(mockFetch).toHaveBeenCalledTimes(1)
   })
 
-  it("refetch re-runs the request", async () => {
-    const { result } = renderAggregations()
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(1)
+  it("shares one request between components showing the same market", async () => {
+    const options = {
+      baseAsset: "XLM" as const,
+      counterAsset: USDC,
+      resolution: 900 as const,
+      start: NOW - HOUR,
+      end: NOW,
+    }
+    const a = renderHook(() => useTradeAggregations(options))
+    const b = renderHook(() => useTradeAggregations({ ...options, start: NOW - HOUR + 1000 }))
+    await waitFor(() => expect(a.result.current.data).not.toBeNull())
+    await waitFor(() => expect(b.result.current.data).not.toBeNull())
+    expect(mockFetch).toHaveBeenCalledTimes(1)
+  })
 
-    await act(async () => {
-      result.current.refetch()
-    })
+  it("gives a VALIDATION_ERROR and no request for an unsupported resolution", () => {
+    const { result } = renderHook(() =>
+      useTradeAggregations({
+        baseAsset: "XLM",
+        counterAsset: USDC,
+        // @ts-expect-error 120 seconds is not a resolution Horizon supports
+        resolution: 120,
+        start: NOW - HOUR,
+        end: NOW,
+      })
+    )
+    expect(result.current.error?.code).toBe("VALIDATION_ERROR")
+    expect(result.current.loading).toBe(false)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
 
-    await waitFor(() => expect(mockFetchTradeAggregations).toHaveBeenCalledTimes(2))
+  it("gives a VALIDATION_ERROR for a reversed range", () => {
+    const { result } = renderHook(() =>
+      useTradeAggregations({
+        baseAsset: "XLM",
+        counterAsset: USDC,
+        resolution: 60 as TradeAggregationResolution,
+        start: NOW,
+        end: NOW - HOUR,
+      })
+    )
+    expect(result.current.error?.message).toMatch(/end must not be before start/)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it("does nothing while disabled", () => {
+    const { result } = renderHook(() =>
+      useTradeAggregations({
+        baseAsset: "XLM",
+        counterAsset: USDC,
+        resolution: 3600,
+        start: NOW - HOUR,
+        end: NOW,
+        enabled: false,
+      })
+    )
+    expect(result.current.data).toBeNull()
+    expect(mockFetch).not.toHaveBeenCalled()
   })
 })

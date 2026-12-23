@@ -40,6 +40,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useToken`.** Reads a SEP-41 token's balance, raw as a bigint and
+  formatted with the token's decimals without floating point, and its name,
+  symbol and decimals, cached longer than the balance. `transfer`, `approve`
+  and `allowance` go through `invokeContract`; a transfer refreshes the
+  balances of the sender and the recipient. A contract that is not a token
+  gives a `SIMULATION_FAILED` error that says so. `formatTokenAmount` and
+  `parseTokenAmount` are exported; an amount with more decimal places than the
+  token is rejected, not rounded. (#593)
+- **`useTradeAggregations`.** OHLCV buckets from Horizon's
+  `/trade_aggregations` for price charts, following every page. Only the
+  resolutions Horizon supports type-check. The range is rounded out to whole
+  buckets, so passing `new Date()` on every render does not start a new
+  request. (#594)
 - **Trezor: choose the account.** `configureTrezorAdapter({ accountIndex })`
   connects with `m/44'/148'/{accountIndex}'` (default `0`). Signing stays on
   the account that was connected even if the index changes later, and the
@@ -145,6 +158,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Website: error code and wallet list.** The landing page's error-handling
+  example checked the internal `wallet_unavailable` code, which hooks never
+  return; it now checks `WALLET_NOT_INSTALLED`. LOBSTR is listed, and the
+  wallet count is computed from the list. (#595)
 - `react` is now an optional peer dependency of `use-stellar`, so installing
   `@use-stellar/vue` or `@use-stellar/svelte` no longer pulls React into the
   app. The React hooks entry still needs React 18 or later (#602).

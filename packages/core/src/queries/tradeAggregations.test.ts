@@ -1,173 +1,177 @@
-/**
- * Tests for the framework-neutral trade-aggregations query in {@link ./tradeAggregations}.
- *
- * The whole SDK is mocked so no real network call is made, mirroring
- * `queries/soroban.test.ts`.
- */
-
-const mockTradeAggregationsCall = jest.fn()
-let mockTradeAggregationsResult: { records: unknown[] } = { records: [] }
-
-jest.mock("@stellar/stellar-sdk", () => {
-  class MockAsset {
-    constructor(public readonly code: string, public readonly issuer: string) {}
-    static native() {
-      return new MockAsset("native", "")
-    }
-  }
-
-  return {
-    Asset: MockAsset,
-    Horizon: {
-      Server: jest.fn().mockImplementation(() => ({
-        tradeAggregations: () => ({
-          call: mockTradeAggregationsCall,
-        }),
-      })),
-      ServerApi: {},
-    },
-  }
-})
-
+import { getHorizonServer } from "../utils"
 import {
   fetchTradeAggregations,
-  isSupportedResolution,
-  roundToResolution,
+  MAX_TRADE_AGGREGATION_BUCKETS,
+  roundTradeAggregationRange,
   SUPPORTED_RESOLUTIONS,
 } from "./tradeAggregations"
-import type { NetworkConfig } from "../types"
+import type { NetworkConfig, TradeAggregationResolution } from "../types"
 
-const networkConfig: NetworkConfig = {
+jest.mock("../utils", () => ({
+  ...jest.requireActual("../utils"),
+  getHorizonServer: jest.fn(),
+}))
+
+const mockGetHorizonServer = getHorizonServer as jest.Mock
+
+const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }
+const NETWORK = {
   network: "testnet",
-  horizonUrl: "https://horizon-testnet.stellar.org",
-  sorobanUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: "Test SDF Network ; September 2015",
+  horizonUrl: "https://horizon-testnet.stellar.org",
+} as NetworkConfig
+const HOUR = 3_600_000
+const T0 = Date.UTC(2026, 0, 1)
+
+function record(timestamp: number, i = 0) {
+  return {
+    timestamp: String(timestamp),
+    trade_count: String(i + 1),
+    base_volume: `${i}.0000000`,
+    counter_volume: `${i * 2}.0000000`,
+    avg: "0.1000000",
+    open: "0.1000000",
+    high: "0.1200000",
+    low: "0.0900000",
+    close: "0.1100000",
+  }
 }
 
-const XLM = "XLM" as const
-const USDC = { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }
+/** A Horizon builder whose pages are the given record lists, in order. */
+function horizonWithPages(pages: ReturnType<typeof record>[][]) {
+  const pageAt = (n: number): { records: unknown[]; next: jest.Mock } => ({
+    records: pages[n] ?? [],
+    next: jest.fn(async () => pageAt(n + 1)),
+  })
+  const builder = { limit: jest.fn(), call: jest.fn(async () => pageAt(0)) }
+  builder.limit.mockReturnValue(builder)
+  const server = { tradeAggregation: jest.fn((..._args: unknown[]) => builder) }
+  mockGetHorizonServer.mockReturnValue(server)
+  return { server, builder }
+}
 
-beforeEach(() => {
-  jest.clearAllMocks()
-  mockTradeAggregationsResult = { records: [] }
-  mockTradeAggregationsCall.mockResolvedValue(mockTradeAggregationsResult)
-})
+beforeEach(() => mockGetHorizonServer.mockReset())
 
-describe("isSupportedResolution", () => {
-  it("accepts each resolution Horizon supports", () => {
-    for (const resolution of SUPPORTED_RESOLUTIONS) {
-      expect(isSupportedResolution(resolution)).toBe(true)
-    }
+describe("roundTradeAggregationRange", () => {
+  it("rounds the start down and the end up to whole buckets", () => {
+    expect(roundTradeAggregationRange(T0 + 10 * 60_000, T0 + 2 * HOUR + 1, 3600)).toEqual({
+      start: T0,
+      end: T0 + 3 * HOUR,
+    })
   })
 
-  it("rejects unsupported resolutions", () => {
-    expect(isSupportedResolution(1)).toBe(false)
-    expect(isSupportedResolution(120)).toBe(false)
-    expect(isSupportedResolution("3600")).toBe(false)
-  })
-})
-
-describe("roundToResolution", () => {
-  it("rounds down to the resolution boundary", () => {
-    const d = roundToResolution("2024-06-01T12:07:30.000Z", 3600)
-    expect(d.toISOString()).toBe("2024-06-01T12:00:00.000Z")
+  it("gives the same range for any moment inside the same buckets", () => {
+    const a = roundTradeAggregationRange(new Date(T0 + 1000), new Date(T0 + HOUR + 5000), 3600)
+    const b = roundTradeAggregationRange(new Date(T0 + 50_000), new Date(T0 + HOUR + 90_000), 3600)
+    expect(a).toEqual(b)
   })
 
-  it("keeps already-aligned moments unchanged", () => {
-    const d = roundToResolution("2024-06-01T12:00:00.000Z", 3600)
-    expect(d.toISOString()).toBe("2024-06-01T12:00:00.000Z")
+  it("covers at least one bucket when start and end are equal", () => {
+    expect(roundTradeAggregationRange(T0, T0, 60)).toEqual({ start: T0, end: T0 + 60_000 })
   })
 
-  it("rounds to 1 minute for resolution 60", () => {
-    const d = roundToResolution("2024-06-01T12:07:30.999Z", 60)
-    expect(d.toISOString()).toBe("2024-06-01T12:07:00.000Z")
+  it("accepts ISO strings", () => {
+    expect(roundTradeAggregationRange("2026-01-01T00:30:00Z", "2026-01-01T00:30:00Z", 900)).toEqual(
+      {
+        start: T0 + 30 * 60_000,
+        end: T0 + 45 * 60_000,
+      }
+    )
+  })
+
+  it.each(SUPPORTED_RESOLUTIONS)("accepts a resolution of %p seconds", resolution => {
+    expect(() => roundTradeAggregationRange(T0, T0 + 1, resolution)).not.toThrow()
+  })
+
+  it.each([0, 30, 120, 7200, "3600"])("rejects a resolution of %p", resolution => {
+    expect(() =>
+      roundTradeAggregationRange(T0, T0 + HOUR, resolution as unknown as TradeAggregationResolution)
+    ).toThrow(expect.objectContaining({ code: "VALIDATION_ERROR" }))
+  })
+
+  it("rejects invalid dates, a reversed range and too many buckets", () => {
+    const bad = expect.objectContaining({ code: "VALIDATION_ERROR" })
+    expect(() => roundTradeAggregationRange("not a date", T0, 60)).toThrow(bad)
+    expect(() => roundTradeAggregationRange(T0 + HOUR, T0, 60)).toThrow(bad)
+    expect(() =>
+      roundTradeAggregationRange(T0, T0 + (MAX_TRADE_AGGREGATION_BUCKETS + 1) * 60_000, 60)
+    ).toThrow(/more than 10000 buckets/)
+    expect(() =>
+      roundTradeAggregationRange(T0, T0 + MAX_TRADE_AGGREGATION_BUCKETS * 60_000, 60)
+    ).not.toThrow()
   })
 })
 
 describe("fetchTradeAggregations", () => {
-  it("returns each bucket as a TradeAggregation with prices kept as strings", async () => {
-    mockTradeAggregationsResult = {
-      records: [
-        {
-          timestamp: "2024-06-01T12:00:00Z",
-          open: "0.2500000",
-          high: "0.2600000",
-          low: "0.2400000",
-          close: "0.2550000",
-          volume: "1000.0000000",
-        },
-        {
-          timestamp: "2024-06-01T13:00:00Z",
-          open: "0.2550000",
-          high: "0.2700000",
-          low: "0.2500000",
-          close: "0.2650000",
-          volume: "1200.5000000",
-        },
-      ],
-    }
-
-    const data = await fetchTradeAggregations(networkConfig, {
-      baseAsset: XLM,
+  it("asks Horizon for the rounded range in milliseconds and keeps prices as strings", async () => {
+    const { server, builder } = horizonWithPages([[record(T0), record(T0 + HOUR, 1)]])
+    const buckets = await fetchTradeAggregations(NETWORK, {
+      baseAsset: "XLM",
       counterAsset: USDC,
       resolution: 3600,
-      start: new Date("2024-06-01T12:00:00Z"),
-      end: new Date("2024-06-01T14:00:00Z"),
+      start: T0 + 5,
+      end: T0 + HOUR + 5,
     })
 
-    expect(data).toHaveLength(2)
-    expect(data[0]).toEqual({
-      timestamp: "2024-06-01T12:00:00Z",
-      open: "0.2500000",
-      high: "0.2600000",
-      low: "0.2400000",
-      close: "0.2550000",
-      volume: "1000.0000000",
-    })
-    expect(typeof data[0].close).toBe("string")
+    const [base, counter, start, end, resolution, offset] = server.tradeAggregation.mock
+      .calls[0] as [{ isNative(): boolean }, { getCode(): string }, ...number[]]
+    expect(base.isNative()).toBe(true)
+    expect(counter.getCode()).toBe("USDC")
+    expect([start, end, resolution, offset]).toEqual([T0, T0 + 2 * HOUR, HOUR, 0])
+    expect(builder.limit).toHaveBeenCalledWith(200)
+    expect(buckets).toEqual([
+      {
+        timestamp: "2026-01-01T00:00:00.000Z",
+        open: "0.1000000",
+        high: "0.1200000",
+        low: "0.0900000",
+        close: "0.1100000",
+        average: "0.1000000",
+        baseVolume: "0.0000000",
+        counterVolume: "0.0000000",
+        tradeCount: 1,
+      },
+      expect.objectContaining({ timestamp: "2026-01-01T01:00:00.000Z", tradeCount: 2 }),
+    ])
   })
 
-  it("rounds the time range to the resolution before requesting", async () => {
-    await fetchTradeAggregations(networkConfig, {
-      baseAsset: XLM,
+  it("follows every page", async () => {
+    const full = Array.from({ length: 200 }, (_, i) => record(T0 + i * 60_000, i))
+    horizonWithPages([full, [record(T0 + 200 * 60_000)]])
+    const buckets = await fetchTradeAggregations(NETWORK, {
+      baseAsset: "XLM",
       counterAsset: USDC,
-      resolution: 3600,
-      start: new Date("2024-06-01T12:07:30Z"),
-      end: new Date("2024-06-01T13:59:59Z"),
+      resolution: 60,
+      start: T0,
+      end: T0 + 300 * 60_000,
     })
-
-    const [_base, _counter, options] = mockTradeAggregationsCall.mock.calls[0]
-    expect(options.startTime).toBe("2024-06-01T12:00:00.000Z")
-    expect(options.endTime).toBe("2024-06-01T13:00:00.000Z")
-    expect(options.resolution).toBe("3600")
+    expect(buckets).toHaveLength(201)
   })
 
-  it("uses each supported resolution", async () => {
-    for (const resolution of SUPPORTED_RESOLUTIONS) {
-      await fetchTradeAggregations(networkConfig, {
-        baseAsset: XLM,
-        counterAsset: USDC,
-        resolution,
-        start: new Date("2024-06-01T00:00:00Z"),
-        end: new Date("2024-06-02T00:00:00Z"),
-      })
-      expect(mockTradeAggregationsCall).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.objectContaining({ resolution: String(resolution) })
-      )
-    }
-  })
-
-  it("throws VALIDATION_ERROR for an unsupported resolution", async () => {
+  it("returns an empty list when nothing traded", async () => {
+    horizonWithPages([[]])
     await expect(
-      fetchTradeAggregations(networkConfig, {
-        baseAsset: XLM,
+      fetchTradeAggregations(NETWORK, {
+        baseAsset: "XLM",
         counterAsset: USDC,
-        resolution: 120 as unknown as never,
-        start: new Date("2024-06-01T00:00:00Z"),
-        end: new Date("2024-06-02T00:00:00Z"),
+        resolution: 86400,
+        start: T0,
+        end: T0,
+      })
+    ).resolves.toEqual([])
+  })
+
+  it("rejects an unsupported resolution without a request", async () => {
+    horizonWithPages([[]])
+    await expect(
+      fetchTradeAggregations(NETWORK, {
+        baseAsset: "XLM",
+        counterAsset: USDC,
+        resolution: 120 as TradeAggregationResolution,
+        start: T0,
+        end: T0 + HOUR,
       })
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+    expect(mockGetHorizonServer).not.toHaveBeenCalled()
   })
 })

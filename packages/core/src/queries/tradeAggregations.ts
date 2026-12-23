@@ -1,94 +1,128 @@
-import { Horizon } from "@stellar/stellar-sdk"
 import { getHorizonServer } from "../utils"
 import { createStellarError } from "../errors"
 import { assetToSdkAsset } from "./trades"
-import type { NetworkConfig, TradeAggregation, TradeAggregationResolution } from "../types"
+import type { Asset, NetworkConfig, TradeAggregation, TradeAggregationResolution } from "../types"
 
-/** Every trade-aggregation resolution Horizon supports, in seconds. */
-export const SUPPORTED_RESOLUTIONS: TradeAggregationResolution[] = [
-  60, // 1 minute
-  300, // 5 minutes
-  900, // 15 minutes
-  3600, // 1 hour
-  86400, // 1 day
-  604800, // 1 week
-] as const
+/** Every bucket size Horizon's `/trade_aggregations` accepts, in seconds. */
+export const SUPPORTED_RESOLUTIONS: readonly TradeAggregationResolution[] = [
+  60, 300, 900, 3600, 86400, 604800,
+]
 
-/** True when `resolution` is one Horizon accepts as a trade-aggregation bucket. */
-export function isSupportedResolution(resolution: unknown): resolution is TradeAggregationResolution {
-  return typeof resolution === "number" && SUPPORTED_RESOLUTIONS.includes(
-    resolution as TradeAggregationResolution
-  )
+/** Records per Horizon request: the most Horizon returns in one page. */
+const PAGE_LIMIT = 200
+
+/** The most buckets one range may span. Past this, ask for a larger resolution. */
+export const MAX_TRADE_AGGREGATION_BUCKETS = 10_000
+
+/** True when `resolution` is one Horizon accepts. */
+export function isSupportedResolution(
+  resolution: unknown
+): resolution is TradeAggregationResolution {
+  return SUPPORTED_RESOLUTIONS.includes(resolution as TradeAggregationResolution)
+}
+
+function toMs(moment: Date | string | number): number {
+  return new Date(moment).getTime()
 }
 
 /**
- * Rounds a moment down to the nearest resolution boundary.
+ * Rounds a time range out to whole buckets: the start down and the end up, so
+ * the bucket in progress is included. Any `start` and `end` inside the same
+ * buckets give the same range, which is what keeps the cache key stable when a
+ * caller passes a fresh `Date` on every render.
  *
- * Rounding both ends of a range to the same boundary keeps the cache key
- * stable across renders even when a caller passes a fresh `Date` each time.
+ * @returns Milliseconds since the epoch.
+ * @throws {StellarError} `VALIDATION_ERROR` for an unsupported resolution, an
+ *   invalid date, an end before the start, or a range of more than
+ *   {@link MAX_TRADE_AGGREGATION_BUCKETS} buckets.
  */
-export function roundToResolution(
-  moment: Date | string,
+export function roundTradeAggregationRange(
+  start: Date | string | number,
+  end: Date | string | number,
   resolution: TradeAggregationResolution
-): Date {
-  const ms = new Date(moment).getTime()
-  const resolutionMs = resolution * 1000
-  return new Date(Math.floor(ms / resolutionMs) * resolutionMs)
+): { start: number; end: number } {
+  if (!isSupportedResolution(resolution)) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `Unsupported resolution ${String(resolution)}. Use one of ${SUPPORTED_RESOLUTIONS.join(", ")} seconds.`
+    )
+  }
+  const startMs = toMs(start)
+  const endMs = toMs(end)
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) {
+    throw createStellarError("VALIDATION_ERROR", "start and end must be valid dates.")
+  }
+  if (endMs < startMs) {
+    throw createStellarError("VALIDATION_ERROR", "end must not be before start.")
+  }
+  const size = resolution * 1000
+  const range = {
+    start: Math.floor(startMs / size) * size,
+    end: Math.max(Math.ceil(endMs / size) * size, Math.floor(startMs / size) * size + size),
+  }
+  if ((range.end - range.start) / size > MAX_TRADE_AGGREGATION_BUCKETS) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `That range spans more than ${MAX_TRADE_AGGREGATION_BUCKETS} buckets. ` +
+        "Use a shorter range or a larger resolution."
+    )
+  }
+  return range
 }
 
 export interface TradeAggregationsOptions {
   baseAsset: Asset
   counterAsset: Asset
   resolution: TradeAggregationResolution
-  start: Date | string
-  end: Date | string
+  start: Date | string | number
+  end: Date | string | number
 }
 
 /**
- * Fetches trade aggregations from Horizon's `/trade_aggregations` endpoint.
+ * Fetches OHLCV buckets for a market from Horizon's `/trade_aggregations`,
+ * following every page. Prices and volumes stay strings.
  *
- * Prices and volume are returned as strings — no floating point. The time
- * range is rounded to the resolution before the request so the cache key is
- * stable.
+ * Horizon returns no bucket for a period with no trades, so the result can
+ * have gaps.
  *
- * @throws {StellarError} `VALIDATION_ERROR` when `resolution` is not supported.
+ * @throws {StellarError} `VALIDATION_ERROR` for a bad resolution or range.
  */
 export async function fetchTradeAggregations(
-  networkConfig: Pick<NetworkConfig, "horizonUrl">,
+  networkConfig: NetworkConfig,
   options: TradeAggregationsOptions
 ): Promise<TradeAggregation[]> {
-  const { baseAsset, counterAsset, resolution, start, end } = options
-
-  if (!isSupportedResolution(resolution)) {
-    throw createStellarError(
-      "VALIDATION_ERROR",
-      `Unsupported resolution "${resolution}". Supported resolutions are ${SUPPORTED_RESOLUTIONS.join(
-        ", "
-      )} seconds.`
-    )
-  }
-
-  const roundedStart = roundToResolution(start, resolution)
-  const roundedEnd = roundToResolution(end, resolution)
-
+  const { resolution } = options
+  const range = roundTradeAggregationRange(options.start, options.end, resolution)
   const server = getHorizonServer(networkConfig)
-  const base = assetToSdkAsset(baseAsset)
-  const counter = assetToSdkAsset(counterAsset)
 
-  const page = await server
-    .tradeAggregations(base, counter, {
-      startTime: roundedStart.toISOString(),
-      endTime: roundedEnd.toISOString(),
-      resolution: String(resolution),
-    })
+  let page = await server
+    .tradeAggregation(
+      assetToSdkAsset(options.baseAsset),
+      assetToSdkAsset(options.counterAsset),
+      range.start,
+      range.end,
+      resolution * 1000,
+      0
+    )
+    .limit(PAGE_LIMIT)
     .call()
 
-  return page.records.map((record: Horizon.ServerApi.TradeAggregationRecord) => ({
-    timestamp: record.timestamp,
-    open: record.open,
-    high: record.high,
-    low: record.low,
-    close: record.close,
-    volume: record.volume,
-  }))
+  const buckets: TradeAggregation[] = []
+  for (;;) {
+    for (const record of page.records) {
+      buckets.push({
+        timestamp: new Date(Number(record.timestamp)).toISOString(),
+        open: record.open,
+        high: record.high,
+        low: record.low,
+        close: record.close,
+        average: record.avg,
+        baseVolume: record.base_volume,
+        counterVolume: record.counter_volume,
+        tradeCount: Number(record.trade_count),
+      })
+    }
+    if (page.records.length < PAGE_LIMIT) return buckets
+    page = await page.next()
+  }
 }

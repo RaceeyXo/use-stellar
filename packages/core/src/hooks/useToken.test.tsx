@@ -1,190 +1,182 @@
-import { renderHook, waitFor } from "@testing-library/react"
-import React from "react"
-import { StellarProvider } from "../context/StellarProvider"
+/**
+ * The store is real, so the refresh after a transfer is the store's genuine
+ * invalidation. Only the contract reads and the signed call are mocked.
+ */
+import { act, renderHook, waitFor } from "@testing-library/react"
+import { QueryStore } from "../cache"
+import { createStellarError } from "../errors"
+import { invokeContract } from "../actions/sorobanWrite"
+import { readTokenAllowance, readTokenBalance, readTokenMetadata } from "../queries/token"
 import { useToken } from "./useToken"
 
-// ── Mocks ─────────────────────────────────────────────────────────────────────
+const CONTRACT_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+const ME = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+const OTHER = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
 
-const mockUseQuery = jest.fn()
-const mockQueryStore = { invalidate: jest.fn() }
+let mockQueryStore = new QueryStore()
+let mockWallet: { connected: boolean; address: string | null; wallet: string | null } = {
+  connected: true,
+  address: ME,
+  wallet: "freighter",
+}
 
-jest.mock("../cache", () => ({
-  useQuery: mockUseQuery,
-  QueryStore: class {},
+jest.mock("../context/StellarProvider", () => ({
+  useStellarContext: () => ({
+    network: "testnet",
+    networkConfig: {
+      network: "testnet",
+      networkPassphrase: "Test SDF Network ; September 2015",
+      sorobanUrl: "https://soroban-testnet.stellar.org",
+      horizonUrl: "https://horizon-testnet.stellar.org",
+    },
+    wallet: mockWallet,
+    queryStore: mockQueryStore,
+  }),
 }))
-
-const mockReadTokenBalance = jest.fn()
-const mockReadTokenMetadata = jest.fn()
-const mockFormatBalance = jest.fn((raw: bigint, decimals: number) => `${raw / 10n ** BigInt(decimals)}`)
-const mockParseBalance = jest.fn((amount: string) => BigInt(amount.replace(".", "")))
-const mockTokenTransfer = jest.fn()
-const mockTokenApprove = jest.fn()
-
 jest.mock("../queries/token", () => ({
-  readTokenBalance: mockReadTokenBalance,
-  readTokenMetadata: mockReadTokenMetadata,
-  formatBalance: mockFormatBalance,
-  parseBalance: mockParseBalance,
-  tokenBalanceKey: jest.fn(() => ["token", "balance", "mock"]),
-  tokenMetadataKey: jest.fn(() => ["token", "metadata", "mock"]),
-  TOKEN_METADATA_STALE_TIME: 600_000,
+  ...jest.requireActual("../queries/token"),
+  readTokenMetadata: jest.fn(),
+  readTokenBalance: jest.fn(),
+  readTokenAllowance: jest.fn(),
+}))
+jest.mock("../actions/sorobanWrite", () => ({
+  ...jest.requireActual("../actions/sorobanWrite"),
+  invokeContract: jest.fn(),
 }))
 
-jest.mock("../actions/tokenTransfer", () => ({
-  transfer: mockTokenTransfer,
-  approve: mockTokenApprove,
-}))
-
-// ── Fixtures ──────────────────────────────────────────────────────────────────
-
-const CONTRACT_ID = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
-const TEST_ADDRESS = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
-
-const MOCK_BALANCE = BigInt("1234567")
-const MOCK_METADATA = { name: "USD Coin", symbol: "USDC", decimals: 7 }
-
-function Wrapper({ children }: { children: React.ReactNode }) {
-  return React.createElement(StellarProvider, { network: "testnet", children })
-}
-
-let useQueryCall = 0
-
-function balanceResult(overrides: Partial<{ data: bigint; loading: boolean; error: unknown }> = {}) {
-  return {
-    data: overrides.data ?? MOCK_BALANCE,
-    loading: overrides.loading ?? false,
-    error: overrides.error ?? null,
-    refetch: jest.fn(),
-  }
-}
-
-function metadataResult(overrides: Partial<{ data: { name: string; symbol: string; decimals: number }; loading: boolean; error: unknown }> = {}) {
-  return {
-    data: overrides.data ?? MOCK_METADATA,
-    loading: overrides.loading ?? false,
-    error: overrides.error ?? null,
-    refetch: jest.fn(),
-  }
-}
+const mockMetadata = readTokenMetadata as jest.Mock
+const mockBalance = readTokenBalance as jest.Mock
+const mockAllowance = readTokenAllowance as jest.Mock
+const mockInvoke = invokeContract as jest.Mock
 
 beforeEach(() => {
-  jest.clearAllMocks()
-  useQueryCall = 0
-  mockUseQuery.mockImplementation(() => {
-    useQueryCall += 1
-    return useQueryCall === 1 ? balanceResult() : metadataResult()
-  })
-  mockReadTokenBalance.mockResolvedValue(MOCK_BALANCE)
-  mockReadTokenMetadata.mockResolvedValue(MOCK_METADATA)
-  mockTokenTransfer.mockResolvedValue({ hash: "abc123" })
-  mockTokenApprove.mockResolvedValue({ hash: "def456" })
+  mockQueryStore = new QueryStore()
+  mockWallet = { connected: true, address: ME, wallet: "freighter" }
+  mockMetadata.mockReset().mockResolvedValue({ name: "USD Coin", symbol: "USDC", decimals: 7 })
+  mockBalance.mockReset().mockResolvedValue(125000000n)
+  mockAllowance.mockReset()
+  mockInvoke.mockReset().mockResolvedValue({ hash: "abc123", result: null })
 })
 
 describe("useToken", () => {
-  it("loads balance and metadata and formats the balance", async () => {
-    const { result } = renderHook(
-      () => useToken({ contractId: CONTRACT_ID, address: TEST_ADDRESS }),
-      { wrapper }
-    )
+  it("loads the connected wallet's balance, raw and formatted, and the metadata", async () => {
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.balance).not.toBeNull())
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    expect(result.current.balance).toEqual({ raw: MOCK_BALANCE, formatted: expect.any(String) })
-    expect(result.current.metadata).toEqual(MOCK_METADATA)
+    expect(result.current.balance).toEqual({ raw: 125000000n, formatted: "12.5000000" })
+    expect(result.current.metadata).toEqual({ name: "USD Coin", symbol: "USDC", decimals: 7 })
     expect(result.current.error).toBeNull()
-    expect(mockReadTokenBalance).toHaveBeenCalledTimes(1)
-    expect(mockReadTokenMetadata).toHaveBeenCalledTimes(1)
-  })
-
-  it("defaults the balance address to the connected wallet", async () => {
-    renderHook(() => useToken({ contractId: CONTRACT_ID }), { wrapper })
-
-    await waitFor(() => mockReadTokenBalance.mock.calls.length >= 1)
-
-    const call = mockReadTokenBalance.mock.calls[0][0]
-    expect(call.address).toBeDefined()
-  })
-
-  it("does not fetch when there is no contract id", () => {
-    renderHook(() => useToken({ contractId: "" }), { wrapper })
-
-    expect(mockReadTokenBalance).not.toHaveBeenCalled()
-    expect(mockReadTokenMetadata).not.toHaveBeenCalled()
-  })
-
-  it("surfaces metadata errors", async () => {
-    mockUseQuery.mockImplementation(() => {
-      useQueryCall += 1
-      return useQueryCall === 1 ? balanceResult() : { ...metadataResult(), error: new Error("boom") }
+    expect(mockBalance).toHaveBeenCalledWith(expect.anything(), {
+      contractId: CONTRACT_ID,
+      address: ME,
     })
-
-    const { result } = renderHook(
-      () => useToken({ contractId: CONTRACT_ID, address: TEST_ADDRESS }),
-      { wrapper }
-    )
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.error?.message).toBe("boom")
   })
 
-  it("transfer converts the amount and calls the action", async () => {
-    const { result } = renderHook(
-      () => useToken({ contractId: CONTRACT_ID, address: TEST_ADDRESS }),
-      { wrapper }
-    )
-    await waitFor(() => expect(result.current.loading).toBe(false))
+  it("reads another address when one is given", async () => {
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID, address: OTHER }))
+    await waitFor(() => expect(result.current.balance).not.toBeNull())
+    expect(mockBalance).toHaveBeenCalledWith(expect.anything(), {
+      contractId: CONTRACT_ID,
+      address: OTHER,
+    })
+  })
 
+  it("loads metadata but no balance when no wallet is connected", async () => {
+    mockWallet = { connected: false, address: null, wallet: null }
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.metadata).not.toBeNull())
+    expect(result.current.balance).toBeNull()
+    expect(mockBalance).not.toHaveBeenCalled()
+  })
+
+  it("shares the metadata between components", async () => {
+    const first = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    const second = renderHook(() => useToken({ contractId: CONTRACT_ID, address: OTHER }))
+    await waitFor(() => expect(first.result.current.metadata).not.toBeNull())
+    await waitFor(() => expect(second.result.current.metadata).not.toBeNull())
+    expect(mockMetadata).toHaveBeenCalledTimes(1)
+  })
+
+  it("reports a contract that is not a token", async () => {
+    mockMetadata.mockRejectedValue(
+      createStellarError(
+        "SIMULATION_FAILED",
+        `Contract "${CONTRACT_ID}" does not look like a SEP-41 token`
+      )
+    )
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(result.current.error).toMatchObject({
+      code: "SIMULATION_FAILED",
+      message: expect.stringContaining("SEP-41"),
+    })
+    expect(result.current.balance).toBeNull()
+  })
+
+  it("reports an invalid contract ID without a request", () => {
+    const { result } = renderHook(() => useToken({ contractId: "nope" }))
+    expect(result.current.error?.code).toBe("VALIDATION_ERROR")
+    expect(mockMetadata).not.toHaveBeenCalled()
+    expect(mockBalance).not.toHaveBeenCalled()
+  })
+
+  it("refreshes the balance after a transfer", async () => {
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.balance?.formatted).toBe("12.5000000"))
+
+    mockBalance.mockResolvedValue(100000000n)
+    let outcome: { hash: string } | undefined
     await act(async () => {
-      await result.current.transfer("GCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZ", "10.5")
+      outcome = await result.current.transfer(OTHER, "2.5")
     })
 
-    expect(mockTokenTransfer).toHaveBeenCalledTimes(1)
-    const [runtime, options] = mockTokenTransfer.mock.calls[0]
-    expect(options.contractId).toBe(CONTRACT_ID)
-    expect(options.from).toBe(TEST_ADDRESS)
-    expect(mockParseBalance).toHaveBeenCalledWith("10.5", MOCK_METADATA.decimals)
-    expect(mockQueryStore.invalidate).toHaveBeenCalled()
+    expect(outcome).toEqual({ hash: "abc123" })
+    expect(mockInvoke).toHaveBeenCalledWith(
+      expect.objectContaining({ network: "testnet" }),
+      expect.objectContaining({ contractId: CONTRACT_ID, method: "transfer" })
+    )
+    await waitFor(() => expect(result.current.balance?.formatted).toBe("10.0000000"))
   })
 
-  it("approve converts the amount and calls the action", async () => {
-    const { result } = renderHook(
-      () => useToken({ contractId: CONTRACT_ID, address: TEST_ADDRESS }),
-      { wrapper }
-    )
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    await act(async () => {
-      await result.current.approve("GCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZABCXYZ", "5")
+  it("rejects an amount with more decimals than the token, without signing", async () => {
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.metadata).not.toBeNull())
+    await expect(result.current.transfer(OTHER, "1.123456789")).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
     })
-
-    expect(mockTokenApprove).toHaveBeenCalledTimes(1)
-    const [runtime, options] = mockTokenApprove.mock.calls[0]
-    expect(options.contractId).toBe(CONTRACT_ID)
-    expect(options.from).toBe(TEST_ADDRESS)
-    expect(options.spender).toBeDefined()
+    expect(mockInvoke).not.toHaveBeenCalled()
   })
 
-  it("refetch re-runs both queries", async () => {
-    const refetchBalance = jest.fn()
-    const refetchMetadata = jest.fn()
-    mockUseQuery.mockImplementation(() => {
-      useQueryCall += 1
-      return useQueryCall === 1
-        ? { ...balanceResult(), refetch: refetchBalance }
-        : { ...metadataResult(), refetch: refetchMetadata }
-    })
+  it("refuses to transfer before the decimals are known", async () => {
+    mockMetadata.mockReturnValue(new Promise(() => {}))
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await expect(result.current.transfer(OTHER, "1")).rejects.toThrow(/decimals have not loaded/)
+  })
 
-    const { result } = renderHook(
-      () => useToken({ contractId: CONTRACT_ID, address: TEST_ADDRESS }),
-      { wrapper }
-    )
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
+  it("approves with an explicit expiry", async () => {
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.metadata).not.toBeNull())
     await act(async () => {
-      await result.current.refetch()
+      await result.current.approve(OTHER, "3", { expirationLedger: 99 })
     })
+    expect(mockInvoke).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ method: "approve" })
+    )
+  })
 
-    expect(refetchBalance).toHaveBeenCalledTimes(1)
-    expect(refetchMetadata).toHaveBeenCalledTimes(1)
+  it("reads an allowance, formatted", async () => {
+    mockAllowance.mockResolvedValue(30000000n)
+    const { result } = renderHook(() => useToken({ contractId: CONTRACT_ID }))
+    await waitFor(() => expect(result.current.metadata).not.toBeNull())
+    await expect(result.current.allowance(OTHER)).resolves.toEqual({
+      raw: 30000000n,
+      formatted: "3.0000000",
+    })
+    expect(mockAllowance).toHaveBeenCalledWith(expect.anything(), {
+      contractId: CONTRACT_ID,
+      owner: ME,
+      spender: OTHER,
+    })
   })
 })

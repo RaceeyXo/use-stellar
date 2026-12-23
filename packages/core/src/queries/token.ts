@@ -1,17 +1,17 @@
-import {
-  Address as StellarAddress,
-  xdr,
-} from "@stellar/stellar-sdk"
-import { createStellarError } from "../errors"
-import { simulateContractCall, isValidContractId } from "./soroban"
-import type { NetworkConfig, TokenBalance, TokenMetadata } from "../types"
+import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk"
+import { createStellarError, isStellarError } from "../errors"
+import { isValidContractId, simulateContractCall } from "./soroban"
+import type { NetworkConfig, TokenMetadata } from "../types"
+
+type TokenNetwork = Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">
 
 export interface TokenReadOptions {
+  /** The SEP-41 token contract (a `C...` address). */
   contractId: string
 }
 
 export interface TokenBalanceReadOptions extends TokenReadOptions {
-  /** The account whose balance to read. Defaults to the connected wallet when used via the hook. */
+  /** The account or contract whose balance to read. */
   address: string
 }
 
@@ -20,218 +20,217 @@ export interface TokenAllowanceReadOptions extends TokenReadOptions {
   spender: string
 }
 
-/** SEP-41 method names every token contract shares. */
-export const TOKEN_METHODS = {
-  balance: "balance",
-  decimals: "decimals",
-  symbol: "symbol",
-  name: "name",
-  allowance: "allowance",
-  transfer: "transfer",
-  approve: "approve",
-} as const
+/** How long name, symbol and decimals stay fresh. They change far less often than a balance. */
+export const TOKEN_METADATA_STALE_TIME = 10 * 60 * 1000
 
-/** How long metadata (name, symbol, decimals) is cached relative to the balance. */
-export const TOKEN_METADATA_STALE_TIME = 10 * 60 * 1000 // 10 minutes
+/** The most decimal places a token may report; more cannot be formatted sensibly. */
+const MAX_TOKEN_DECIMALS = 255
 
-function toAddressScVal(address: string): xdr.ScVal {
-  return new StellarAddress(address).toScVal()
-}
+const I128_MIN = -(2n ** 127n)
+const I128_MAX = 2n ** 127n - 1n
 
-function toAmountScVal(amount: bigint): xdr.ScVal {
-  // SEP-41 amounts are signed 128-bit integers.
-  return xdr.ScVal.scvI128(amount)
-}
-
-function toScValArgs(args: unknown[]): xdr.ScVal[] {
-  return args.map((arg, index) => {
-    if (arg instanceof xdr.ScVal) return arg
-    if (typeof arg === "string") return toAddressScVal(arg)
-    if (typeof arg === "bigint") return toAmountScVal(arg)
-    throw new Error(
-      `Token argument ${index} has unsupported type ${typeof arg}. ` +
-        "Pass an xdr.ScVal, an address string, or a bigint amount."
+/** A `G...` account or `C...` contract address as the `Address` argument SEP-41 methods take. */
+export function tokenAddressScVal(address: string): xdr.ScVal {
+  try {
+    return new Address(address).toScVal()
+  } catch {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `"${address}" is not a Stellar account (G...) or contract (C...) address.`
     )
-  })
+  }
 }
 
-async function readTokenField<T>(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenReadOptions & { method: string; args?: unknown[] }
-): Promise<T> {
-  const { contractId, method, args = [] } = options
+/** A raw amount as the `i128` argument SEP-41 methods take. */
+export function tokenAmountScVal(amount: bigint): xdr.ScVal {
+  if (amount < I128_MIN || amount > I128_MAX) {
+    throw createStellarError("VALIDATION_ERROR", `Amount ${amount} does not fit in an i128.`)
+  }
+  return nativeToScVal(amount, { type: "i128" })
+}
 
+function assertContractId(contractId: string): void {
   if (!isValidContractId(contractId)) {
     throw createStellarError(
       "VALIDATION_ERROR",
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
     )
   }
-
-  return simulateContractCall<T>(networkConfig, {
-    contractId,
-    method,
-    args: toScValArgs(args),
-  })
 }
 
-/** Reads the token's `decimals` (the number of decimal places the raw amount uses). */
+function assertDecimals(decimals: number): void {
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > MAX_TOKEN_DECIMALS) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `Token decimals must be a whole number from 0 to ${MAX_TOKEN_DECIMALS}, got ${decimals}.`
+    )
+  }
+}
+
+const NOT_A_TOKEN = "does not look like a SEP-41 token"
+
+function notATokenError(contractId: string, detail: string) {
+  return createStellarError(
+    "SIMULATION_FAILED",
+    `Contract "${contractId}" ${NOT_A_TOKEN}: ${detail}`
+  )
+}
+
+async function readTokenField(
+  networkConfig: TokenNetwork,
+  contractId: string,
+  method: string,
+  args: xdr.ScVal[] = []
+): Promise<unknown> {
+  assertContractId(contractId)
+  return simulateContractCall<unknown>(networkConfig, { contractId, method, args })
+}
+
+/** An `i128` read as a bigint. A contract that returns anything else is not a token. */
+function asAmount(contractId: string, method: string, value: unknown): bigint {
+  if (typeof value === "bigint") return value
+  throw notATokenError(contractId, `${method}() did not return an i128 amount.`)
+}
+
+/** Reads the number of decimal places the token's raw amounts use. */
 export async function readTokenDecimals(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenReadOptions
+  networkConfig: TokenNetwork,
+  { contractId }: TokenReadOptions
 ): Promise<number> {
-  return readTokenField(networkConfig, { ...options, method: TOKEN_METHODS.decimals, args: [] })
+  const value = await readTokenField(networkConfig, contractId, "decimals")
+  if (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= MAX_TOKEN_DECIMALS
+  ) {
+    return value
+  }
+  throw notATokenError(contractId, "decimals() did not return a whole number.")
 }
 
-/** Reads the token's `symbol`. */
+/** Reads the token's symbol. */
 export async function readTokenSymbol(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenReadOptions
+  networkConfig: TokenNetwork,
+  { contractId }: TokenReadOptions
 ): Promise<string> {
-  return readTokenField(networkConfig, { ...options, method: TOKEN_METHODS.symbol, args: [] })
+  const value = await readTokenField(networkConfig, contractId, "symbol")
+  if (typeof value === "string") return value
+  throw notATokenError(contractId, "symbol() did not return a string.")
 }
 
-/** Reads the token's `name` (optional in SEP-41, but commonly implemented). */
+/** Reads the token's name. */
 export async function readTokenName(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenReadOptions
+  networkConfig: TokenNetwork,
+  { contractId }: TokenReadOptions
 ): Promise<string> {
-  return readTokenField(networkConfig, { ...options, method: TOKEN_METHODS.name, args: [] })
+  const value = await readTokenField(networkConfig, contractId, "name")
+  if (typeof value === "string") return value
+  throw notATokenError(contractId, "name() did not return a string.")
 }
 
-/** Reads the balance of `address` as a raw bigint in the token's smallest unit. */
+/** Reads the balance of `address` in the token's smallest unit. */
 export async function readTokenBalance(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenBalanceReadOptions
+  networkConfig: TokenNetwork,
+  { contractId, address }: TokenBalanceReadOptions
 ): Promise<bigint> {
-  return readTokenField(networkConfig, {
-    ...options,
-    method: TOKEN_METHODS.balance,
-    args: [options.address],
-  })
+  const value = await readTokenField(networkConfig, contractId, "balance", [
+    tokenAddressScVal(address),
+  ])
+  return asAmount(contractId, "balance", value)
 }
 
-/** Reads the allowance `spender` may transfer on behalf of `owner`, as a raw bigint. */
+/** Reads how much `spender` may still transfer from `owner`, in the token's smallest unit. */
 export async function readTokenAllowance(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
-  options: TokenAllowanceReadOptions
+  networkConfig: TokenNetwork,
+  { contractId, owner, spender }: TokenAllowanceReadOptions
 ): Promise<bigint> {
-  return readTokenField(networkConfig, {
-    ...options,
-    method: TOKEN_METHODS.allowance,
-    args: [options.owner, options.spender],
-  })
+  const value = await readTokenField(networkConfig, contractId, "allowance", [
+    tokenAddressScVal(owner),
+    tokenAddressScVal(spender),
+  ])
+  return asAmount(contractId, "allowance", value)
 }
 
 /**
- * Reads the token's name, symbol and decimals in parallel.
+ * Reads the token's name, symbol and decimals.
  *
- * `symbol` and `decimals` are required by SEP-41, so a contract that cannot
- * answer them is treated as not-a-token and a clear error is thrown. `name`
- * is optional and falls back to the symbol when the contract omits it.
- *
- * Name, symbol and decimals change rarely, so callers should cache them longer
- * than the balance (see {@link TOKEN_METADATA_STALE_TIME}).
+ * A contract whose `name`, `symbol` or `decimals` call fails in simulation, or
+ * returns the wrong type, is reported as not being a SEP-41 token. Network
+ * errors are passed through unchanged, so an RPC outage is not mistaken for a
+ * contract that is not a token.
  *
  * @throws {StellarError} `SIMULATION_FAILED` when the contract is not a SEP-41 token.
  */
 export async function readTokenMetadata(
-  networkConfig: Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">,
+  networkConfig: TokenNetwork,
   options: TokenReadOptions
 ): Promise<TokenMetadata> {
-  let symbol: string
-  let decimals: number
   try {
-    ;[symbol, decimals] = await Promise.all([
+    const [name, symbol, decimals] = await Promise.all([
+      readTokenName(networkConfig, options),
       readTokenSymbol(networkConfig, options),
       readTokenDecimals(networkConfig, options),
     ])
+    return { name, symbol, decimals }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
+    if (
+      isStellarError(err) &&
+      err.code === "SIMULATION_FAILED" &&
+      !err.message.includes(NOT_A_TOKEN)
+    ) {
+      throw notATokenError(options.contractId, err.message)
+    }
+    throw err
+  }
+}
+
+/**
+ * Formats a raw amount with the token's decimals, using integer arithmetic only,
+ * so very large values stay exact. Every decimal place is kept.
+ *
+ * @example
+ * formatTokenAmount(12345678n, 7)  // "1.2345678"
+ * formatTokenAmount(0n, 18)        // "0.000000000000000000"
+ * formatTokenAmount(5n, 0)         // "5"
+ */
+export function formatTokenAmount(raw: bigint, decimals: number): string {
+  assertDecimals(decimals)
+  const sign = raw < 0n ? "-" : ""
+  const value = raw < 0n ? -raw : raw
+  if (decimals === 0) return `${sign}${value}`
+  const divisor = 10n ** BigInt(decimals)
+  const fraction = (value % divisor).toString().padStart(decimals, "0")
+  return `${sign}${value / divisor}.${fraction}`
+}
+
+/**
+ * Parses a decimal amount into the token's smallest unit, the inverse of
+ * {@link formatTokenAmount}.
+ *
+ * An amount with more decimal places than the token has is rejected rather
+ * than rounded, so a typed amount is never silently changed.
+ *
+ * @example
+ * parseTokenAmount("1.5", 7)   // 15000000n
+ * parseTokenAmount("10", 18)   // 10000000000000000000n
+ *
+ * @throws {StellarError} `VALIDATION_ERROR` for anything that is not a plain decimal number.
+ */
+export function parseTokenAmount(amount: string, decimals: number): bigint {
+  assertDecimals(decimals)
+  const match = /^(-)?(\d*)(?:\.(\d*))?$/.exec(amount.trim())
+  if (!match || (match[2] === "" && !match[3])) {
+    throw createStellarError("VALIDATION_ERROR", `"${amount}" is not a decimal amount.`)
+  }
+  const [, minus, whole, fraction = ""] = match
+  if (fraction.length > decimals) {
     throw createStellarError(
-      "SIMULATION_FAILED",
-      `Contract "${options.contractId}" does not appear to be a SEP-41 token ` +
-        `(could not read symbol/decimals): ${message}`
+      "VALIDATION_ERROR",
+      `"${amount}" has ${fraction.length} decimal places, but this token has ${decimals}.`
     )
   }
-
-  let name = symbol
-  try {
-    name = await readTokenName(networkConfig, options)
-  } catch {
-    name = symbol
-  }
-
-  return { name, symbol, decimals }
-}
-
-/**
- * Formats a raw token balance into a human-readable decimal string.
- *
- * No floating-point arithmetic is used, so very large values and edge cases
- * like 0, 7 and 18 decimals are exact.
- *
- * @example
- * formatBalance(1234567n, 7)   // "1.234567"
- * formatBalance(0n, 18)        // "0.000000000000000000"
- * formatBalance(5n, 0)         // "5"
- */
-export function formatBalance(raw: bigint, decimals: number): string {
-  if (decimals === 0) return raw.toString()
-  const sign = raw < 0 ? "-" : ""
-  const value = raw < 0 ? -raw : raw
-  const divisor = 10n ** BigInt(decimals)
-  const whole = value / divisor
-  const fraction = (value % divisor).toString().padStart(decimals, "0")
-  return `${sign}${whole}.${fraction}`
-}
-
-/**
- * Parses a human-readable amount string into a raw bigint in the token's
- * smallest unit, the inverse of {@link formatBalance}.
- *
- * @example
- * parseBalance("1.234567", 7)  // 1234567n
- * parseBalance("10", 18)       // 10000000000000000000n
- */
-export function parseBalance(formatted: string, decimals: number): bigint {
-  const sign = formatted.startsWith("-") ? -1n : 1n
-  const value = formatted.startsWith("-") ? formatted.slice(1) : formatted
-  const [whole, fraction = ""] = value.split(".")
-  const padded = (fraction + "0".repeat(decimals)).slice(0, decimals)
-  const wholePart = whole.length > 0 ? BigInt(whole) : 0n
-  const fractionPart = padded.length > 0 ? BigInt(padded) : 0n
-  return sign * (wholePart * (10n ** BigInt(decimals)) + fractionPart)
-}
-
-/** Cache key segment builders used by {@link useToken} and by cache invalidation after a transfer. */
-
-export function tokenBalanceKey(
-  sorobanUrl: string,
-  network: string,
-  contractId: string,
-  address: string
-): readonly unknown[] {
-  return ["token", "balance", sorobanUrl, network, contractId, address] as const
-}
-
-export function tokenMetadataKey(
-  sorobanUrl: string,
-  network: string,
-  contractId: string
-): readonly unknown[] {
-  return ["token", "metadata", sorobanUrl, network, contractId] as const
-}
-
-/**
- * Converts a human-readable amount string into the `xdr.ScVal` a SEP-41
- * `transfer`/`approve` call expects for its `amount` argument.
- */
-export function toTokenAmountScVal(amount: string, decimals: number): xdr.ScVal {
-  return toAmountScVal(parseBalance(amount, decimals))
-}
-
-/** Converts an address string into the `xdr.ScVal` a SEP-41 call expects. */
-export function toTokenAddressScVal(address: string): xdr.ScVal {
-  return toAddressScVal(address)
+  const raw =
+    BigInt(whole || "0") * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, "0") || "0")
+  return minus ? -raw : raw
 }

@@ -1,245 +1,109 @@
-import {
-  Contract,
-  TransactionBuilder,
-  Account,
-  Address,
-  BASE_FEE,
-  xdr,
-  SorobanRpc,
-} from "@stellar/stellar-sdk"
-import {
-  getHorizonServer,
-  canSignTransactions,
-  DEFAULT_TRANSACTION_TIMEOUT,
-} from "../utils"
-import { getWalletAdapter } from "../wallets"
+import { nativeToScVal } from "@stellar/stellar-sdk"
 import { createStellarError } from "../errors"
-import { tokenBalanceKey } from "../queries/token"
-import type {
-  NetworkConfig,
-  StellarNetwork,
-  WalletState,
-} from "../types"
+import { tokenBalanceKey } from "../cache/keys"
+import { createSorobanServer } from "../queries/soroban"
+import { tokenAddressScVal, tokenAmountScVal } from "../queries/token"
+import { invokeContract, type SorobanWriteRuntime } from "./sorobanWrite"
 
-/** The narrow view of the runtime {@link transfer} and {@link approve} need. */
-export interface TokenTransferRuntime {
-  network: StellarNetwork
-  networkConfig: NetworkConfig
-  wallet: WalletState
-  queryStore: { invalidate: (key: readonly unknown[]) => void }
-  /** Seconds the built transaction stays valid. Defaults to 30. */
-  transactionTimeout?: number
-}
+/** About one day of ledgers at five seconds each: how long an approval lasts by default. */
+export const DEFAULT_APPROVAL_LEDGERS = 17_280
+
+const U32_MAX = 2 ** 32 - 1
 
 export interface TokenTransferOptions {
+  /** The SEP-41 token contract (a `C...` address). */
   contractId: string
-  from: string
+  /** The recipient: a `G...` account or a `C...` contract. */
   to: string
-  /** Amount in the token's smallest unit (raw bigint). */
+  /** Amount in the token's smallest unit. Must be greater than zero. */
   amount: bigint
 }
 
 export interface TokenApproveOptions {
+  /** The SEP-41 token contract (a `C...` address). */
   contractId: string
-  from: string
+  /** Who may spend from the connected account. */
   spender: string
-  /** Amount in the token's smallest unit (raw bigint). */
+  /** Allowance in the token's smallest unit. `0n` removes an approval. */
   amount: bigint
+  /**
+   * The ledger after which the approval lapses. Defaults to the latest ledger
+   * plus {@link DEFAULT_APPROVAL_LEDGERS}.
+   */
+  expirationLedger?: number
 }
 
-function markPreflight<E extends object>(error: E): E {
-  return Object.assign(error, { isPreflightError: true as const })
-}
-
-export function isTokenPreflightError(error: unknown): boolean {
-  return Boolean(
-    error && typeof error === "object" && (error as { isPreflightError?: boolean }).isPreflightError
-  )
+function signerAddress(runtime: SorobanWriteRuntime): string {
+  if (!runtime.wallet.connected || !runtime.wallet.address) {
+    throw createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
+  }
+  return runtime.wallet.address
 }
 
 /**
- * Builds, simulates, signs, and submits a SEP-41 `transfer` or `approve`
- * invocation, then polls for the outcome and invalidates the caller's balance
- * cache so the balance refreshes after a successful transfer.
+ * Sends a SEP-41 `transfer` from the connected account, through
+ * {@link invokeContract}, then marks the cached token balances of the sender
+ * and the recipient stale so they refresh.
  *
- * Framework-neutral extraction of the token write path. Mirrors
- * {@link ../actions/sendPayment.sendPayment} and
- * {@link ../hooks/useSorobanWrite.useSorobanWrite}: validation, simulation,
- * resource-fee assembly, wallet signing, submission, polling, and cache
- * invalidation on success only.
- *
- * @throws {StellarError} always on any non-success path.
+ * @throws {StellarError} `VALIDATION_ERROR` for a non-positive amount or a bad
+ *   address, and whatever {@link invokeContract} throws.
  */
-export async function transfer(
-  runtime: TokenTransferRuntime,
-  options: TokenTransferOptions
+export async function transferToken(
+  runtime: SorobanWriteRuntime,
+  { contractId, to, amount }: TokenTransferOptions
 ): Promise<{ hash: string }> {
-  return submitTokenCall(runtime, {
-    contractId: options.contractId,
+  if (amount <= 0n) {
+    throw createStellarError("VALIDATION_ERROR", "A transfer amount must be greater than zero.")
+  }
+  const from = signerAddress(runtime)
+  const { hash } = await invokeContract(runtime, {
+    contractId,
     method: "transfer",
-    scArgs: [
-      toAddressScVal(options.from),
-      toAddressScVal(options.to),
-      toAmountScVal(options.amount),
-    ],
-    invalidateAddress: options.from,
+    args: [tokenAddressScVal(from), tokenAddressScVal(to), tokenAmountScVal(amount)],
   })
+  for (const address of new Set([from, to])) {
+    runtime.queryStore?.invalidate(
+      tokenBalanceKey(runtime.networkConfig.sorobanUrl, runtime.network, contractId, address)
+    )
+  }
+  return { hash }
 }
 
 /**
- * Builds, simulates, signs, and submits a SEP-41 `approve` invocation, then
- * polls for the outcome and invalidates the caller's balance cache.
+ * Sends a SEP-41 `approve` from the connected account, through
+ * {@link invokeContract}, letting `spender` transfer up to `amount` until
+ * `expirationLedger`.
  *
- * @throws {StellarError} always on any non-success path.
+ * @throws {StellarError} `VALIDATION_ERROR` for a negative amount, a bad
+ *   address or ledger, and whatever {@link invokeContract} throws.
  */
-export async function approve(
-  runtime: TokenTransferRuntime,
-  options: TokenApproveOptions
+export async function approveToken(
+  runtime: SorobanWriteRuntime,
+  { contractId, spender, amount, expirationLedger }: TokenApproveOptions
 ): Promise<{ hash: string }> {
-  return submitTokenCall(runtime, {
-    contractId: options.contractId,
+  if (amount < 0n) {
+    throw createStellarError("VALIDATION_ERROR", "An approval amount cannot be negative.")
+  }
+  const from = signerAddress(runtime)
+  const spenderArg = tokenAddressScVal(spender)
+  const amountArg = tokenAmountScVal(amount)
+
+  let ledger = expirationLedger
+  if (ledger === undefined) {
+    const latest = await createSorobanServer(runtime.networkConfig).getLatestLedger()
+    ledger = latest.sequence + DEFAULT_APPROVAL_LEDGERS
+  }
+  if (!Number.isInteger(ledger) || ledger < 0 || ledger > U32_MAX) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `expirationLedger must be a ledger number from 0 to ${U32_MAX}, got ${ledger}.`
+    )
+  }
+
+  const { hash } = await invokeContract(runtime, {
+    contractId,
     method: "approve",
-    scArgs: [
-      toAddressScVal(options.from),
-      toAddressScVal(options.spender),
-      toAmountScVal(options.amount),
-    ],
-    invalidateAddress: options.from,
+    args: [tokenAddressScVal(from), spenderArg, amountArg, nativeToScVal(ledger, { type: "u32" })],
   })
-}
-
-async function submitTokenCall(
-  runtime: TokenTransferRuntime,
-  options: {
-    contractId: string
-    method: "transfer" | "approve"
-    scArgs: xdr.ScVal[]
-    invalidateAddress: string
-  }
-): Promise<{ hash: string }> {
-  const { network, networkConfig, wallet, queryStore } = runtime
-
-  if (!wallet.connected || !wallet.address || !wallet.wallet) {
-    throw markPreflight(
-      createStellarError("WALLET_NOT_CONNECTED", "Wallet not connected. Call connect() first.")
-    )
-  }
-  if (!wallet.wallet) {
-    throw markPreflight(createStellarError("WALLET_NOT_CONNECTED", "No wallet adapter selected."))
-  }
-  if (!canSignTransactions()) {
-    throw markPreflight(
-      createStellarError(
-        "VALIDATION_ERROR",
-        "Contract invocation is only available in the browser or React Native. " +
-          'Move your component to a "use client" boundary in Next.js / Remix.'
-      )
-    )
-  }
-  if (wallet.walletNetwork && wallet.network !== wallet.walletNetwork) {
-    throw markPreflight(
-      createStellarError(
-        "WRONG_NETWORK",
-        `Network mismatch: Provider is on ${wallet.network} but wallet is on ${wallet.walletNetwork}. ` +
-          `Switch your wallet to ${wallet.network} or call refreshWalletNetwork() to update.`
-      )
-    )
-  }
-
-  const { contractId, method, scArgs, invalidateAddress } = options
-
-  const server = new SorobanRpc.Server(networkConfig.sorobanUrl, {
-    allowHttp: networkConfig.sorobanUrl.startsWith("http://"),
-  })
-  const horizon = getHorizonServer(networkConfig)
-  const accountInfo = await horizon.loadAccount(wallet.address)
-  const account = new Account(wallet.address, accountInfo.sequence)
-
-  const contract = new Contract(contractId)
-  const tx = new TransactionBuilder(account, {
-    fee: BASE_FEE.toString(),
-    networkPassphrase: networkConfig.networkPassphrase,
-  })
-    .addOperation(contract.call(method, ...scArgs))
-    .setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
-    .build()
-
-  const simResult = await server.simulateTransaction(tx)
-  if (SorobanRpc.Api.isSimulationError(simResult)) {
-    throw createStellarError("SIMULATION_FAILED", `Simulation error: ${simResult.error}`)
-  }
-  if (!SorobanRpc.Api.isSimulationSuccess(simResult)) {
-    throw createStellarError("SIMULATION_FAILED", "Simulation did not return a successful result.")
-  }
-
-  const assembledTx = SorobanRpc.assembleTransaction(tx, simResult).build()
-
-  const adapter = getWalletAdapter(wallet.wallet)
-  if (!adapter) {
-    throw createStellarError("WALLET_UNSUPPORTED", `Wallet adapter not found: ${wallet.wallet}`)
-  }
-
-  const signedXdr = await adapter.signTransaction(assembledTx.toXDR(), {
-    address: wallet.address,
-    network,
-    networkPassphrase: networkConfig.networkPassphrase,
-  })
-  const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
-
-  const sendResult = await server.sendTransaction(signedTx)
-  if (sendResult.errorResult) {
-    throw createStellarError(
-      "TRANSACTION_FAILED",
-      `Transaction submission failed: ${sendResult.errorResult.result().switch().name}`,
-      { raw: sendResult, hash: sendResult.hash }
-    )
-  }
-
-  const txHash = sendResult.hash
-  const startTime = Date.now()
-  const timeout = (runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT) * 1000
-
-  for (;;) {
-    if (Date.now() - startTime > timeout) {
-      throw createStellarError(
-        "TX_TIMEOUT",
-        `Transaction polling timed out after ${timeout}ms. The transaction may still ` +
-          `succeed — poll ${txHash} to determine the outcome.`,
-        { hash: txHash }
-      )
-    }
-
-    const txStatus = await server.getTransaction(txHash)
-    if (txStatus.status !== SorobanRpc.Api.GetTransactionStatus.NOT_FOUND) {
-      break
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 2000))
-  }
-
-  const txStatus = await server.getTransaction(txHash)
-  if (txStatus.status === SorobanRpc.Api.GetTransactionStatus.FAILED) {
-    throw createStellarError(
-      "TRANSACTION_FAILED",
-      `Transaction failed on-chain: ${(txStatus as { resultXdr?: unknown }).resultXdr}`,
-      { hash: txHash }
-    )
-  }
-
-  // Refresh the caller's balance so the balance shown after a transfer is fresh.
-  if (invalidateAddress) {
-    queryStore.invalidate(
-      tokenBalanceKey(networkConfig.sorobanUrl, network, contractId, invalidateAddress)
-    )
-  }
-
-  return { hash: txHash }
-}
-
-function toAddressScVal(address: string): xdr.ScVal {
-  return new Address(address).toScVal()
-}
-
-function toAmountScVal(amount: bigint): xdr.ScVal {
-  return xdr.ScVal.scvI128(amount)
+  return { hash }
 }

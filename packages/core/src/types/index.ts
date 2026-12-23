@@ -1061,24 +1061,15 @@ export interface UseTradesReturn {
 
 // ── Token ─────────────────────────────────────────────────────────────────
 
-/**
- * A token balance in both its raw on-chain form and a human-readable form.
- *
- * The raw value is in the token's smallest unit (e.g. stroops for XLM-equivalent
- * tokens). The formatted value divides by `decimals` using integer arithmetic
- * only — no floating point — so very large values stay exact.
- */
+/** A SEP-41 token amount, raw and formatted. */
 export interface TokenBalance {
-  /** Raw on-chain balance in the token's smallest unit. */
+  /** In the token's smallest unit. */
   raw: bigint
-  /** Balance formatted with the token's decimals as a decimal string. */
+  /** Formatted with the token's decimals, with every decimal place kept. No floating point. */
   formatted: string
 }
 
-/**
- * The SEP-41 metadata shared by every token contract: `name`, `symbol` and
- * `decimals`. These change rarely and are cached longer than the balance.
- */
+/** A SEP-41 token's name, symbol and decimals. */
 export interface TokenMetadata {
   name: string
   symbol: string
@@ -1086,73 +1077,78 @@ export interface TokenMetadata {
 }
 
 export interface UseTokenOptions {
-  /** The SEP-41 token contract ID (a C-prefixed 56-character Stellar address). */
+  /** The SEP-41 token contract (a `C...` address). */
   contractId: string
-  /** The account whose balance to read. Defaults to the connected wallet. */
+  /** Whose balance to read. Defaults to the connected wallet. */
   address?: string | null
-  /** Override the provider-level staleTime for the balance query (ms). */
+  /** How long the balance stays fresh, in ms. Name, symbol and decimals are kept longer. */
   staleTime?: number
+  /** Set to `false` to skip loading. Default `true`. */
+  enabled?: boolean
 }
 
 export interface UseTokenReturn {
-  /** The balance, both as a raw bigint and a formatted decimal string. */
+  /** `null` until both the balance and the decimals have loaded. */
   balance: TokenBalance | null
-  /** The token's name, symbol and decimals. */
   metadata: TokenMetadata | null
   loading: boolean
   error: StellarError | null
-  /** Re-fetches the balance and metadata. */
+  /** Reloads the balance and the metadata. */
   refetch: () => void
   /**
-   * Transfers `amount` (human-readable, e.g. `"10.5"`) to `to`.
-   * The amount is converted to raw units using the token's decimals.
+   * Transfers a decimal `amount` (for example `"10.5"`) from the connected
+   * account to `to`, then refreshes both balances.
    */
   transfer: (to: string, amount: string) => Promise<{ hash: string }>
   /**
-   * Approves `spender` to transfer up to `amount` on the caller's behalf.
-   * The amount is converted to raw units using the token's decimals.
+   * Lets `spender` transfer up to a decimal `amount` from the connected account.
+   * The approval lapses at `expirationLedger`, by default about one day from now.
    */
-  approve: (spender: string, amount: string) => Promise<{ hash: string }>
+  approve: (
+    spender: string,
+    amount: string,
+    options?: { expirationLedger?: number }
+  ) => Promise<{ hash: string }>
+  /** Reads how much `spender` may still transfer from `owner` (default: the connected account). */
+  allowance: (spender: string, owner?: string) => Promise<TokenBalance>
 }
 
 // ── Trade aggregations ─────────────────────────────────────────────────────
 
-/**
- * A trade-aggregation resolution, in seconds, as supported by Horizon's
- * `/trade_aggregations` endpoint.
- */
+/** A bucket size Horizon's `/trade_aggregations` accepts, in seconds. */
 export type TradeAggregationResolution = 60 | 300 | 900 | 3600 | 86400 | 604800
 
-/** One bucket of aggregated trade data from Horizon's `/trade_aggregations`. */
+/** One OHLCV bucket. Prices are counter asset per base asset. Every number is a string. */
 export interface TradeAggregation {
-  /** ISO-8601 start of the bucket, already rounded to the resolution. */
+  /** Start of the bucket, ISO 8601. */
   timestamp: string
-  /** Opening price (counter per base) for the bucket, as a string. */
   open: string
-  /** Highest price (counter per base) for the bucket, as a string. */
   high: string
-  /** Lowest price (counter per base) for the bucket, as a string. */
   low: string
-  /** Closing price (counter per base) for the bucket, as a string. */
   close: string
-  /** Volume of the base asset traded in the bucket, as a string. */
-  volume: string
+  /** Volume-weighted average price. */
+  average: string
+  /** Base asset traded in the bucket. */
+  baseVolume: string
+  /** Counter asset traded in the bucket. */
+  counterVolume: string
+  tradeCount: number
 }
 
 export interface UseTradeAggregationsOptions {
-  /** The base asset of the market (e.g. `"XLM"`). */
   baseAsset: Asset
-  /** The counter asset of the market (e.g. `{ code: "USDC", issuer: "..." }`). */
   counterAsset: Asset
-  /** Bucket resolution in seconds. Must be one of the supported resolutions. */
   resolution: TradeAggregationResolution
-  /** Start of the time range (inclusive). */
-  start: Date | string
-  /** End of the time range (exclusive). */
-  end: Date | string
+  /** Rounded down to the start of its bucket. */
+  start: Date | string | number
+  /** Rounded up to the end of its bucket, so the bucket in progress is included. */
+  end: Date | string | number
+  /** Set to `false` to skip loading. Default `true`. */
+  enabled?: boolean
 }
 
 export interface UseTradeAggregationsReturn {
+  /** Oldest first. Periods with no trades have no bucket. */
   data: TradeAggregation[] | null
   loading: boolean
   error: StellarError | null

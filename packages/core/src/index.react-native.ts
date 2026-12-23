@@ -78,6 +78,7 @@ export type { AnchorInfo, AnchorCurrency, UseAnchorOptions, UseAnchorReturn } fr
 export { useTrades } from "./hooks/useTrades"
 export { useToken } from "./hooks/useToken"
 export { useTradeAggregations } from "./hooks/useTradeAggregations"
+export { formatTokenAmount, parseTokenAmount } from "./queries/token"
 // ...
 export * from "./hooks/useSep10Auth"
 export type { UseSep10AuthOptions, UseSep10AuthReturn } from "./types"

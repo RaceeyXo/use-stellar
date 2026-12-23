@@ -33,6 +33,8 @@ export {
   liquidityPoolKey,
   contractDataKey,
   tradeAggregationsKey,
+  tokenBalanceKey,
+  tokenMetadataKey,
   serializeKey,
 } from "./cache/keys"
 export {
@@ -50,24 +52,27 @@ export {
   readTokenName,
   readTokenAllowance,
   readTokenMetadata,
-  formatBalance,
-  parseBalance,
-  tokenBalanceKey,
-  tokenMetadataKey,
+  formatTokenAmount,
+  parseTokenAmount,
+  tokenAddressScVal,
+  tokenAmountScVal,
   TOKEN_METADATA_STALE_TIME,
 } from "./queries/token"
-export { transfer as tokenTransfer, approve as tokenApprove } from "./actions/tokenTransfer"
 export type {
-  TokenTransferOptions,
-  TokenApproveOptions,
-  TokenTransferRuntime,
-} from "./actions/tokenTransfer"
+  TokenReadOptions,
+  TokenBalanceReadOptions,
+  TokenAllowanceReadOptions,
+} from "./queries/token"
+export { transferToken, approveToken, DEFAULT_APPROVAL_LEDGERS } from "./actions/tokenTransfer"
+export type { TokenTransferOptions, TokenApproveOptions } from "./actions/tokenTransfer"
 export {
   fetchTradeAggregations,
-  roundToResolution,
+  roundTradeAggregationRange,
   isSupportedResolution,
   SUPPORTED_RESOLUTIONS,
+  MAX_TRADE_AGGREGATION_BUCKETS,
 } from "./queries/tradeAggregations"
+export type { TradeAggregationsOptions } from "./queries/tradeAggregations"
 export {
   createContractEventPoller,
   DEFAULT_BUFFER_SIZE,
