@@ -239,6 +239,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
     name: "Payments",
     slugs: [
       "use-send-payment",
+      "use-submit-operations",
       "use-fee-bump",
       "use-path-payment",
       "use-payment-paths",
@@ -270,6 +271,7 @@ export const hookGroups: { name: string; slugs: string[] }[] = [
     slugs: [
       "use-soroban-contract",
       "use-soroban-write",
+      "use-soroban-restore",
       "use-contract-data",
       "use-token",
       "use-contract-events",
