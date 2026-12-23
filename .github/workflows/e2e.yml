@@ -46,11 +46,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Install Maestro
-        # A pinned release, so a new Maestro cannot change the result. The
+        # A pinned, checksummed release, so a new Maestro cannot change the result. The
         # installer script it replaces hid its own failures (`curl -s`) and the
         # step passed with no `maestro` on the PATH.
         run: |
           curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip"
+          # Checksum of that release file, so a replaced download fails here.
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | sha256sum -c -
           unzip -q maestro.zip -d "$HOME"
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
           "$HOME/maestro/bin/maestro" --version
