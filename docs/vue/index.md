@@ -39,6 +39,12 @@ These sign with the wallet connected to the runtime.
 | [`useSendPayment`](./use-send-payment.md)   | Sends a payment in XLM or an issued asset.              |
 | [`usePathPayment`](./use-path-payment.md)   | Pays in one asset while the recipient receives another. |
 | [`useAddTrustline`](./use-add-trustline.md) | Adds or removes a trustline to an issued asset.         |
+| [`useSetOptions`](./use-set-options.md) | Changes account signers, thresholds, and home domain. |
+| [`useManageData`](./use-manage-data.md) | Writes or removes account data entries. |
+| [`useFeeBump`](./use-fee-bump.md) | Wraps a signed transaction with a fee bump. |
+| [`useCreateClaimableBalance`](./use-create-claimable-balance.md) | Creates a claimable balance. |
+| [`useClaimClaimableBalance`](./use-claim-claimable-balance.md) | Claims one or more claimable balances. |
+| [`useAccountMerge`](./use-account-merge.md) | Closes an account and sends its XLM to a destination. |
 
 ## Signing
 

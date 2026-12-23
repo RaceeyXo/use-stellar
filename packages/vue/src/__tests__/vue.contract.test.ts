@@ -216,7 +216,9 @@ function successValue(method: string): unknown {
     // The SDK's own AccountResponse: the balance mapping reads its fields, and
     // TransactionBuilder uses its sequence methods.
     return new Horizon.AccountResponse(
-      ACCOUNT_RECORD as unknown as ConstructorParameters<typeof Horizon.AccountResponse>[0]
+      (value && typeof value !== "function" ? value : ACCOUNT_RECORD) as unknown as ConstructorParameters<
+        typeof Horizon.AccountResponse
+      >[0]
     )
   }
   if (value === "SIMULATION_SUCCESS") {
