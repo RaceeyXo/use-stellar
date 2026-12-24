@@ -406,7 +406,7 @@ export type { SorobanRestoreOptions } from "./types"
 
 export { resolveRecipient, detectRecipientKind, federationMemo } from "./queries/recipient"
 export type { RecipientKind, ResolvedRecipient } from "./types"
-export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest, AuthSigner } from "./types"
 
 export { manageOffer, createOffer, updateOffer, cancelOffer } from "./actions/manageOffer"
 export type { ManageOfferRuntime } from "./actions/manageOffer"

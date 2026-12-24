@@ -184,7 +184,7 @@ export type {
   UseResolveRecipientOptions,
   UseResolveRecipientReturn,
 } from "./types"
-export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest, AuthSigner } from "./types"
 export { useSetOptions } from "./hooks/useSetOptions"
 export { useClaimClaimableBalance } from "./hooks/useClaimClaimableBalance"
 export { useSignMessage } from "./hooks/useSignMessage"

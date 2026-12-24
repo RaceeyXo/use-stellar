@@ -49,11 +49,37 @@ export interface SorobanInvokeOptions {
    */
   signAuthEntry?: AuthEntrySigner
   /**
+   * Signers for addresses whose authorization is not an Ed25519 signature:
+   * a contract account that checks an ML-DSA (post-quantum, CAP-87),
+   * passkey or HSM signature in its `__check_auth`. Each entry the simulation
+   * says needs `address`'s approval is passed to that signer, which returns
+   * the signature as the contract expects it. Tried before `signAuthEntry`
+   * and the wallet.
+   */
+  authSigners?: AuthSigner[]
+  /**
    * How many ledgers a signed authorization entry stays valid, counted from
    * the simulation's latest ledger. Default
    * {@link DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS} (60, about five minutes).
    */
   authEntryExpiryLedgers?: number
+}
+
+/**
+ * Signs Soroban authorization entries for one address with any signature
+ * scheme (#741). `sign` receives the entry's 32-byte signing payload (the
+ * SHA-256 of its `HashIdPreimage`) and the entry, and returns either the
+ * signature bytes, written as `scvBytes`, or a complete `xdr.ScVal` written
+ * into the credentials exactly as given. The contract at `address` verifies
+ * it, for example with the ML-DSA host functions Protocol 30 adds.
+ */
+export interface AuthSigner {
+  /** The account or contract (`G...` or `C...`) this signer approves for. */
+  address: string
+  sign: (
+    payload: Uint8Array,
+    entry: xdr.SorobanAuthorizationEntry
+  ) => Promise<Uint8Array | xdr.ScVal> | Uint8Array | xdr.ScVal
 }
 
 /** What {@link AuthEntrySigner} receives for one authorization entry. */

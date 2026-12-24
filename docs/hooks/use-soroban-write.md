@@ -142,9 +142,10 @@ A contract can require approval from several accounts. For example, a swap moves
 
 After simulating, `invoke()` finds the entries that belong to an account other than the connected wallet. For each one it:
 
-1. calls your `signAuthEntry` callback, if you passed one;
-2. otherwise asks the connected wallet, when its adapter supports `signAuthEntry` (Freighter does) and holds that account's key;
-3. otherwise records the account as missing.
+1. uses the matching `authSigners` entry, if you passed one for that address (see [Authorising from a contract account](#authorising-from-a-contract-account-ml-dsa-passkeys-hsms));
+2. otherwise calls your `signAuthEntry` callback, if you passed one;
+3. otherwise asks the connected wallet, when its adapter supports `signAuthEntry` (Freighter does) and holds that account's key;
+4. otherwise records the account as missing.
 
 If any account is missing, `invoke()` throws `SIGNING_FAILED` before anything is signed or sent. The message names every missing account, and `err.missingSigners` lists them.
 
@@ -153,6 +154,7 @@ Once every entry is signed, the call is simulated again, because checking the si
 | Option                   | Type              | Default | Description                                                                                                         |
 | :----------------------- | :---------------- | :------ | :------------------------------------------------------------------------------------------------------------------ |
 | `signAuthEntry`          | `AuthEntrySigner` | —       | Signs one entry. Resolve with the signed entry (or its base64 XDR), or `null` to let the wallet try.                |
+| `authSigners`            | `AuthSigner[]`    | `[]`    | Per-address signers that return any signature scheme, for custom account contracts.                                 |
 | `authEntryExpiryLedgers` | `number`          | `60`    | Ledgers each signature stays valid, about five seconds each. Keep it short so a signature cannot be replayed later. |
 
 ### Two-party example
@@ -231,6 +233,61 @@ export async function signAuthEntryForBob(
 ```
 
 If Bob's server is down or refuses, `signForBob` can return `null`. With no wallet able to sign for Bob, `invoke()` then throws `SIGNING_FAILED` naming Bob's address.
+
+## Authorising from a contract account (ML-DSA, passkeys, HSMs)
+
+A custom account contract decides in its `__check_auth` what counts as a
+valid signature. Since Protocol 30 (CAP-87), Soroban can verify ML-DSA, the
+NIST post-quantum signature scheme, so an account contract can be held by a
+quantum-safe key. Its authorization entries need that signature, not an
+Ed25519 one, so neither the wallet nor `authorizeEntry` with a `Keypair` can
+produce it.
+
+Pass `authSigners`: one entry per address, each with a `sign` function. For
+every authorization entry the simulation says that address must approve,
+`sign` gets the entry's 32-byte signing payload and returns the signature.
+Return bytes, which are written as `scvBytes`, or a whole `xdr.ScVal` when
+the contract expects a structure; it goes into the entry exactly as given.
+The call is then simulated again with the signed entries, so the fee covers
+the contract's verification, before the wallet signs the transaction.
+
+```tsx
+import { useSorobanWrite } from "use-stellar"
+
+// Your ML-DSA-44 signer: a library, an HSM or a remote signing service.
+// ML-DSA-44 signatures are 2,420 bytes.
+declare function signWithMlDsa44(payload: Uint8Array): Promise<Uint8Array>
+
+// A testnet account contract whose __check_auth verifies ML-DSA-44.
+const VAULT = "CA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAXE"
+const POOL = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+
+function WithdrawFromVault() {
+  const { invoke, loading, error } = useSorobanWrite()
+
+  const withdraw = () =>
+    invoke({
+      contractId: POOL,
+      method: "withdraw",
+      authSigners: [{ address: VAULT, sign: payload => signWithMlDsa44(payload) }],
+    })
+
+  return (
+    <>
+      <button onClick={withdraw} disabled={loading}>
+        Withdraw
+      </button>
+      {error && <p>{error.message}</p>}
+    </>
+  )
+}
+```
+
+Entries for the connected wallet's own account are still covered by its
+transaction signature, and entries for other `G...` accounts still go to
+`signAuthEntry` and then the wallet. If any entry is left without a
+signature, `invoke` fails with `SIGNING_FAILED` before the wallet opens, and
+`error.missingSigners` lists the addresses.
 
 ## What to do after `TX_TIMEOUT`
 

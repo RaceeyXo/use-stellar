@@ -13,7 +13,7 @@ import {
 import { getHorizonServer, canSignTransactions } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError } from "../errors"
-import { isValidContractId } from "../queries/soroban"
+import { isScVal, isValidContractId } from "../queries/soroban"
 import { offlineError, onlineManager } from "../runtime/onlineManager"
 import { assertWalletNetwork, requireSorobanUrl } from "../runtime/network"
 // From the module itself, not the "../cache" index, which re-exports the React `useQuery`.
@@ -21,6 +21,7 @@ import { invalidateAccountData, type InvalidatableStore } from "../cache/invalid
 import type { WalletAdapter } from "../wallets/types"
 import type {
   AuthEntrySigner,
+  AuthSigner,
   NetworkConfig,
   SorobanInvokeOptions,
   StellarNetwork,
@@ -88,6 +89,7 @@ export async function invokeContract<T = unknown>(
     fee,
     timeout = DEFAULT_SOROBAN_WRITE_TIMEOUT,
     signAuthEntry,
+    authSigners = [],
     authEntryExpiryLedgers = DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS,
   } = options
   // The same check the read path (`simulateContractCall`) applies, before any network work.
@@ -96,6 +98,18 @@ export async function invokeContract<T = unknown>(
       "VALIDATION_ERROR",
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
     )
+  }
+  for (const signer of authSigners) {
+    if (
+      !signer ||
+      typeof signer.sign !== "function" ||
+      !(StrKey.isValidEd25519PublicKey(signer.address) || StrKey.isValidContract(signer.address))
+    ) {
+      throw createStellarError(
+        "VALIDATION_ERROR",
+        `Invalid authSigners entry for ${JSON.stringify(signer?.address)}. Each needs a G... or C... address and a sign function.`
+      )
+    }
   }
   if (!Number.isInteger(authEntryExpiryLedgers) || authEntryExpiryLedgers <= 0) {
     throw createStellarError(
@@ -149,6 +163,7 @@ export async function invokeContract<T = unknown>(
       networkPassphrase: networkConfig.networkPassphrase,
       network: networkConfig.network,
       signAuthEntry,
+      authSigners,
       adapter,
     })
     const invocation = tx.operations[0] as Operation.InvokeHostFunction
@@ -354,6 +369,7 @@ async function signForeignEntries(
     networkPassphrase: string
     network: StellarNetwork
     signAuthEntry?: AuthEntrySigner
+    authSigners: AuthSigner[]
     adapter: WalletAdapter
   }
 ): Promise<xdr.SorobanAuthorizationEntry[]> {
@@ -365,6 +381,26 @@ async function signForeignEntries(
     const address = foreignSigner(entry, source)
     if (address === null) {
       signed.push(entry)
+      continue
+    }
+
+    const authSigner = context.authSigners.find(signer => signer.address === address)
+    if (authSigner) {
+      signed.push(
+        await authorizeEntry(
+          entry,
+          async (_preimage, payload) => {
+            const signature = await authSigner.sign(payload, entry)
+            return {
+              signatureScVal: isScVal(signature) ? signature : xdr.ScVal.scvBytes(signature),
+              address,
+            }
+          },
+          validUntilLedgerSeq,
+          networkPassphrase,
+          address
+        )
+      )
       continue
     }
 
@@ -423,7 +459,7 @@ async function signForeignEntries(
     const error = createStellarError(
       "SIGNING_FAILED",
       `This contract call also needs a signature from ${missing.join(", ")}. ` +
-        "Pass a signAuthEntry callback to invoke() that signs for " +
+        "Pass an authSigners entry or a signAuthEntry callback to invoke() that signs for " +
         (missing.length === 1 ? "that account." : "those accounts."),
       { raw: { missingSigners: missing } }
     )

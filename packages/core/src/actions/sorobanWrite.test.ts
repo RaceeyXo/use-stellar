@@ -331,6 +331,108 @@ describe("actions/sorobanWrite — authorization from other accounts", () => {
       >)
   })
 
+  describe("authSigners: non-Ed25519 contract-account signatures (#741)", () => {
+    // A custom account contract whose __check_auth verifies ML-DSA (CAP-87).
+    const SMART_ACCOUNT = "CA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAXE"
+    // ML-DSA-44 signatures are 2,420 bytes.
+    const mlDsaSignature = Uint8Array.from({ length: 2420 }, (_, i) => (i * 31 + 7) % 256)
+
+    function signatureOf(entry: xdr.SorobanAuthorizationEntry): xdr.ScVal {
+      return signedAddress(entry).signature
+    }
+
+    it("writes a 2,420-byte signature verbatim, keeps the wallet for its own entries, and simulates again", async () => {
+      simulateWith([entryFor(ADDRESS), entryFor(SMART_ACCOUNT), entryFor(OTHER)])
+      const sign = jest.fn(async (payload: Uint8Array, _entry: xdr.SorobanAuthorizationEntry) => {
+        expect(payload).toHaveLength(32)
+        return mlDsaSignature
+      })
+      const keypair = Keypair.fromSecret(OTHER_SECRET)
+      const walletSignAuthEntry = jest.fn(async (preimageXdr: string) => {
+        const digest = createHash("sha256").update(Buffer.from(preimageXdr, "base64")).digest()
+        return Buffer.from(keypair.sign(digest)).toString("base64")
+      })
+      ;(getWalletAdapter as jest.Mock).mockReturnValue({
+        signTransaction: mockSignTransaction,
+        signAuthEntry: walletSignAuthEntry,
+      })
+
+      await expect(
+        invokeContract(runtime(), {
+          contractId: CONTRACT_ID,
+          method: "swap",
+          authSigners: [{ address: SMART_ACCOUNT, sign }],
+        })
+      ).resolves.toEqual({ hash: "tx-hash", result: undefined })
+
+      expect(sign).toHaveBeenCalledTimes(1)
+      expect(sign.mock.calls[0][1]).toBeDefined()
+      expect(mockSimulateTransaction).toHaveBeenCalledTimes(2)
+      const [own, smart, other] = simulatedAuth(1)
+
+      const smartSignature = signatureOf(smart)
+      if (smartSignature.type !== "scvBytes") throw new Error(smartSignature.type)
+      const written = smartSignature.bytes.toBytes()
+      expect(written).toHaveLength(2420)
+      expect(Buffer.from(written).equals(Buffer.from(mlDsaSignature))).toBe(true)
+
+      // The wallet still signs: its own entry through the transaction
+      // signature, another G... account's through signAuthEntry.
+      expect(signatureOf(own).type).toBe("scvVoid")
+      expect(walletSignAuthEntry).toHaveBeenCalledTimes(1)
+      expect(walletSignAuthEntry).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ address: OTHER })
+      )
+      expect(signatureOf(other).type).not.toBe("scvVoid")
+      expect(mockSignTransaction).toHaveBeenCalledWith("assembled-xdr", expect.anything())
+      expect(mockAssembleTransaction.mock.calls[0][0]).toBe(
+        mockSimulateTransaction.mock.calls[1][0]
+      )
+    })
+
+    it("writes a returned ScVal into the credentials unchanged", async () => {
+      simulateWith([entryFor(SMART_ACCOUNT)])
+      const custom = xdr.ScVal.scvVec([
+        xdr.ScVal.scvSymbol("ml_dsa_44"),
+        xdr.ScVal.scvBytes(mlDsaSignature),
+      ])
+
+      await invokeContract(runtime(), {
+        contractId: CONTRACT_ID,
+        method: "swap",
+        authSigners: [{ address: SMART_ACCOUNT, sign: () => custom }],
+      })
+
+      expect(signatureOf(simulatedAuth(1)[0]).toXdr("base64")).toBe(custom.toXdr("base64"))
+    })
+
+    it("names every address that still has no signer", async () => {
+      simulateWith([entryFor(SMART_ACCOUNT), entryFor(OTHER)])
+      const error = await invokeContract(runtime(), {
+        contractId: CONTRACT_ID,
+        method: "swap",
+      }).catch(caught => caught)
+      expect(error).toMatchObject({
+        code: "SIGNING_FAILED",
+        missingSigners: [SMART_ACCOUNT, OTHER],
+      })
+      expect(error.message).toContain("authSigners")
+      expect(mockSignTransaction).not.toHaveBeenCalled()
+    })
+
+    it("rejects a malformed signer before simulating", async () => {
+      await expect(
+        invokeContract(runtime(), {
+          contractId: CONTRACT_ID,
+          method: "swap",
+          authSigners: [{ address: "not-an-address", sign: async () => mlDsaSignature }],
+        })
+      ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+      expect(mockSimulateTransaction).not.toHaveBeenCalled()
+    })
+  })
+
   it("signs one extra signer through the callback, then simulates again", async () => {
     simulateWith([entryFor(null), entryFor(OTHER)])
     const signAuthEntry = jest.fn(async (request: AuthEntrySignRequest) =>
