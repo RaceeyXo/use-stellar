@@ -31,12 +31,12 @@ function Example() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to fetch balances for. Defaults to the connected wallet. |
-| `asset` | `Asset` | No | `"XLM"` | The asset to filter and return in `balance`. Can be `"XLM"` or an object specifying a custom issued asset. |
-| `watch` | `boolean` | No | `false` | When set to `true`, automatically re-fetches the balances on an interval. |
-| `interval` | `number` | No | `10000` | The polling interval in milliseconds when `watch` is `true`. Defaults to `10000` (10 seconds). |
+| Parameter  | Type             | Required | Default                  | Description                                                                                                |
+| :--------- | :--------------- | :------- | :----------------------- | :--------------------------------------------------------------------------------------------------------- |
+| `address`  | `string \| null` | No       | Connected wallet address | The Stellar address to fetch balances for. Defaults to the connected wallet.                               |
+| `asset`    | `Asset`          | No       | `"XLM"`                  | The asset to filter and return in `balance`. Can be `"XLM"` or an object specifying a custom issued asset. |
+| `watch`    | `boolean`        | No       | `false`                  | When set to `true`, automatically re-fetches the balances on an interval.                                  |
+| `interval` | `number`         | No       | `10000`                  | The polling interval in milliseconds when `watch` is `true`. Defaults to `10000` (10 seconds).             |
 
 ### asset
 
@@ -62,31 +62,32 @@ Specify a custom issued token by passing an object containing both the asset cod
 ```
 
 Both fields are required:
-* `code` (e.g., `"USDC"`): The alphanumeric code of the asset.
-* `issuer` (e.g., `"GBEQQBQZ7YLVNCW6IVJ4H2JCKV3GDGGTURZIBDCHB2SEBXDFJJZPV5VV"`): The Stellar public key of the issuing account.
+
+- `code` (e.g., `"USDC"`): The alphanumeric code of the asset.
+- `issuer` (e.g., `"GBEQQBQZ7YLVNCW6IVJ4H2JCKV3GDGGTURZIBDCHB2SEBXDFJJZPV5VV"`): The Stellar public key of the issuing account.
 
 ### watch
 
 The `watch` parameter enables automatic, background polling to keep the account balances up to date.
 
-* **Purpose:** Allows real-time or periodically updated balance indicators without requiring manual page reloads or user actions.
-* **Behaviour:** When enabled, the hook sets up a periodic timer that re-runs the balance fetching logic.
-* **Polling interval:** Controlled by the `interval` parameter. If you pass an interval value that is less than or equal to `0`, the hook automatically overrides it to the default of `10000` ms (10 seconds) to prevent busy-looping.
-* **Automatic polling:** Uses a `setInterval` in a React `useEffect` hook. To avoid state updates on unmounted components or stale polling cycles, any in-flight requests are tracked with a monotonic ID and ignored if they resolve after the hook or network configurations change.
-* **Default behaviour:** Disabled (`false`).
-* **When to use it:** Enable `watch` on transaction confirmation screens, user dashboards, or navigation headers where the balance must reflect active on-chain payments or transfers.
+- **Purpose:** Allows real-time or periodically updated balance indicators without requiring manual page reloads or user actions.
+- **Behaviour:** When enabled, the hook sets up a periodic timer that re-runs the balance fetching logic.
+- **Polling interval:** Controlled by the `interval` parameter. If you pass an interval value that is less than or equal to `0`, the hook automatically overrides it to the default of `10000` ms (10 seconds) to prevent busy-looping.
+- **Automatic polling:** Uses a `setInterval` in a React `useEffect` hook. To avoid state updates on unmounted components or stale polling cycles, any in-flight requests are tracked with a monotonic ID and ignored if they resolve after the hook or network configurations change.
+- **Default behaviour:** Disabled (`false`).
+- **When to use it:** Enable `watch` on transaction confirmation screens, user dashboards, or navigation headers where the balance must reflect active on-chain payments or transfers.
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `balance` | `string \| null` | The balance of the asset requested in the `asset` option. `null` if the trustline is missing, the account is not found, or during the initial load. |
-| `balances` | `Balance[]` | An array of all balances held by the address. Each element represents a specific asset balance. |
-| `loading` | `boolean` | `true` while a fetch is actively in progress. |
-| `error` | `StellarError \| null` | A typed `StellarError` object if the request failed, otherwise `null`. |
-| `lastUpdated` | `Date \| null` | A timestamp indicating when the balances were last successfully fetched. |
-| `isStale` | `boolean` | `true` when `error` is set but `balances` still holds data from a previous successful fetch. See [Stale-while-revalidate](#stale-while-revalidate) below. |
-| `refetch` | `() => void` | A function you can call to manually re-fetch the balances. |
+| Property      | Type                   | Description                                                                                                                                               |
+| :------------ | :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `balance`     | `string \| null`       | The balance of the asset requested in the `asset` option. `null` if the trustline is missing, the account is not found, or during the initial load.       |
+| `balances`    | `Balance[]`            | An array of all balances held by the address. Each element represents a specific asset balance.                                                           |
+| `loading`     | `boolean`              | `true` while a fetch is actively in progress.                                                                                                             |
+| `error`       | `StellarError \| null` | A typed `StellarError` object if the request failed, otherwise `null`.                                                                                    |
+| `lastUpdated` | `Date \| null`         | A timestamp indicating when the balances were last successfully fetched.                                                                                  |
+| `isStale`     | `boolean`              | `true` when `error` is set but `balances` still holds data from a previous successful fetch. See [Stale-while-revalidate](#stale-while-revalidate) below. |
+| `refetch`     | `() => void`           | A function you can call to manually re-fetch the balances.                                                                                                |
 
 ## Stale-while-revalidate
 
@@ -95,13 +96,13 @@ matters most with `watch: true`, which polls public Horizon on an interval —
 Horizon rate-limits aggressively, so a transient failure (e.g. a `429`) is a
 realistic, recurring event for any dashboard with more than one hook mounted.
 
-* **A failed fetch keeps the last known-good `balances` and `lastUpdated` in
+- **A failed fetch keeps the last known-good `balances` and `lastUpdated` in
   place.** Only `error` is set, and `isStale` flips to `true`. The balance you
   were already showing is stale, not wrong — keep rendering it, with the error
   surfaced as a warning if you want one.
-* **A successful fetch clears `error`, flips `isStale` back to `false`, and
+- **A successful fetch clears `error`, flips `isStale` back to `false`, and
   replaces `balances`/`lastUpdated` as normal.**
-* **Changing `address` (or the network) clears `balances` immediately**, before
+- **Changing `address` (or the network) clears `balances` immediately**, before
   the new fetch resolves — the old data belongs to a different account, so it
   is never shown, even briefly, under the new query.
 
@@ -200,9 +201,7 @@ export function PollingBalanceComponent() {
     <div>
       <h3>Live Balance</h3>
       <p>{balance ?? "0"} XLM</p>
-      {lastUpdated && (
-        <small>Last updated: {lastUpdated.toLocaleTimeString()}</small>
-      )}
+      {lastUpdated && <small>Last updated: {lastUpdated.toLocaleTimeString()}</small>}
     </div>
   )
 }
@@ -249,14 +248,16 @@ export function AllBalancesComponent() {
             if (entry.asset === "liquidity_pool_shares") {
               return (
                 <li key={index}>
-                  <strong>LP Shares</strong> ({entry.liquidityPoolId.slice(0, 8)}...): {entry.balance}
+                  <strong>LP Shares</strong> ({entry.liquidityPoolId.slice(0, 8)}...):{" "}
+                  {entry.balance}
                 </li>
               )
             }
 
             return (
               <li key={index}>
-                <strong>{entry.asset.code}</strong> (by {entry.asset.issuer.slice(0, 8)}...): {entry.balance}
+                <strong>{entry.asset.code}</strong> (by {entry.asset.issuer.slice(0, 8)}...):{" "}
+                {entry.balance}
               </li>
             )
           })}
@@ -289,9 +290,9 @@ interface UseBalanceReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `"The requested account or resource could not be found on the ledger."` | The specified Stellar address has not been funded or activated. | Fund the account address using Friendbot or send XLM to activate it. |
+| Error message                                                                 | Cause                                                                                 | Fix                                                                                                         |
+| :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
+| `"The requested account or resource could not be found on the ledger."`       | The specified Stellar address has not been funded or activated.                       | Fund the account address using Friendbot or send XLM to activate it.                                        |
 | `"Unable to reach the Stellar network. Check your connection and try again."` | The Horizon server is unreachable due to a network connection or configuration issue. | Verify your internet connection and check that `StellarProvider` has the correct network URL configuration. |
 
 ## No Trustline Behaviour
@@ -299,9 +300,10 @@ interface UseBalanceReturn {
 If the requested account exists on the ledger but has not established a trustline for the specified custom issued asset, the hook does **not** throw an error.
 
 Instead:
-* The `error` return value remains `null`.
-* The `balance` return value is returned as `null`.
-* The custom asset is omitted from the `balances` list.
+
+- The `error` return value remains `null`.
+- The `balance` return value is returned as `null`.
+- The custom asset is omitted from the `balances` list.
 
 This is the standard behavior because the account does not yet trust or hold any balance of the issued asset. You should verify whether a trustline exists by inspecting the `balances` array before initiating a transaction with that asset.
 

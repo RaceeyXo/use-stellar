@@ -72,7 +72,8 @@ function DebugPanel() {
 
   return (
     <pre>
-      Horizon: {networkConfig.horizonUrl}{"\n"}
+      Horizon: {networkConfig.horizonUrl}
+      {"\n"}
       Soroban: {networkConfig.sorobanUrl}
     </pre>
   )
@@ -122,18 +123,18 @@ function BalanceCard({ balanceData }: Props) {
 
 Every hook exports its own return interface:
 
-| Hook                  | Return-type interface           |
-| --------------------- | ------------------------------- |
-| `useWallet`           | `UseWalletReturn`               |
-| `useBalance`          | `UseBalanceReturn`              |
-| `useAccount`          | `UseAccountReturn`              |
-| `useSendPayment`      | `UseSendPaymentReturn`          |
-| `useTransaction`      | `UseTransactionReturn`          |
-| `useNetwork`          | `UseNetworkReturn`              |
-| `useAsset`            | `UseAssetReturn`                |
-| `useSorobanContract`  | `UseSorobanContractReturn`      |
-| `usePayments`         | `UsePaymentsReturn`             |
-| `useClaimableBalance` | `UseClaimableBalanceReturn`     |
+| Hook                  | Return-type interface       |
+| --------------------- | --------------------------- |
+| `useWallet`           | `UseWalletReturn`           |
+| `useBalance`          | `UseBalanceReturn`          |
+| `useAccount`          | `UseAccountReturn`          |
+| `useSendPayment`      | `UseSendPaymentReturn`      |
+| `useTransaction`      | `UseTransactionReturn`      |
+| `useNetwork`          | `UseNetworkReturn`          |
+| `useAsset`            | `UseAssetReturn`            |
+| `useSorobanContract`  | `UseSorobanContractReturn`  |
+| `usePayments`         | `UsePaymentsReturn`         |
+| `useClaimableBalance` | `UseClaimableBalanceReturn` |
 
 Each return interface includes the `StellarError | null` error type rather than
 a raw string. You can branch on `error.code` for fine-grained handling.
@@ -446,9 +447,7 @@ function SendForm() {
     }
   }
 
-  return (
-    <button onClick={() => send({ to: "G…", asset: "XLM", amount: "1" })}>Send</button>
-  )
+  return <button onClick={() => send({ to: "G…", asset: "XLM", amount: "1" })}>Send</button>
 }
 ```
 
@@ -592,13 +591,13 @@ import type { NormalizedPayment } from "use-stellar"
 
 function PaymentRow({ payment }: { payment: NormalizedPayment }) {
   const arrow = payment.direction === "incoming" ? "↓" : "↑"
-  const amount = payment.direction === "incoming"
-    ? `+${payment.amount}`
-    : `-${payment.amount}`
+  const amount = payment.direction === "incoming" ? `+${payment.amount}` : `-${payment.amount}`
 
   return (
     <tr>
-      <td>{arrow} {amount}</td>
+      <td>
+        {arrow} {amount}
+      </td>
       <td>{typeof payment.asset === "string" ? payment.asset : payment.asset.code}</td>
       <td>{new Date(payment.createdAt).toLocaleDateString()}</td>
     </tr>
@@ -615,7 +614,12 @@ together. Import the return-type interfaces to keep the composition type-safe:
 
 ```tsx
 import { useWallet, useBalance, useSendPayment } from "use-stellar"
-import type { UseWalletReturn, UseBalanceReturn, UseSendPaymentReturn, StellarError } from "use-stellar"
+import type {
+  UseWalletReturn,
+  UseBalanceReturn,
+  UseSendPaymentReturn,
+  StellarError,
+} from "use-stellar"
 
 interface UsePaymentFlowReturn {
   wallet: UseWalletReturn

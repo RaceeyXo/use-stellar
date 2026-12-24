@@ -46,25 +46,25 @@ This hook takes no parameters.
 
 `setData(name, value, fee?)` and `removeData(name, fee?)` take:
 
-| Parameter | Type         | Required            | Default | Description                                                     |
-| --------- | ------------ | ------------------- | ------- | --------------------------------------------------------------- |
-| `name`    | `string`     | Yes                 | —       | The entry's name. At most 64 bytes.                             |
-| `value`   | `string`     | Yes, for `setData`  | —       | The entry's value as UTF-8 text. At most 64 bytes, not empty.   |
-| `fee`     | `FeeOptions` | No                  | —       | `{ fee }` or `{ feeMultiplier }`, the same as every write hook. |
+| Parameter | Type         | Required           | Default | Description                                                     |
+| --------- | ------------ | ------------------ | ------- | --------------------------------------------------------------- |
+| `name`    | `string`     | Yes                | —       | The entry's name. At most 64 bytes.                             |
+| `value`   | `string`     | Yes, for `setData` | —       | The entry's value as UTF-8 text. At most 64 bytes, not empty.   |
+| `fee`     | `FeeOptions` | No                 | —       | `{ fee }` or `{ feeMultiplier }`, the same as every write hook. |
 
 The limits count **bytes**, not characters. `"€"` is one character but three bytes, so a value of 22 euro signs (66 bytes) is refused.
 
 ## Return values
 
-| Property     | Type                                                                   | Description                                                  |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `setData`    | `(name: string, value: string, fee?: FeeOptions) => Promise<TransactionResult>` | Creates or updates an entry. Throws on failure.     |
-| `removeData` | `(name: string, fee?: FeeOptions) => Promise<TransactionResult>`       | Deletes an entry. Throws on failure.                         |
-| `loading`    | `boolean`                                                              | `true` while a write is in flight.                           |
-| `phase`      | `SubmissionPhase`                                                      | Which step the write is on.                                  |
-| `error`      | `StellarError \| null`                                                 | The last failure, otherwise `null`.                          |
-| `result`     | `TransactionResult \| null`                                            | The last result. `status: "pending"` after a 504.            |
-| `reset`      | `() => void`                                                           | Clears `error`, `result` and `phase`.                        |
+| Property     | Type                                                                            | Description                                       |
+| ------------ | ------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `setData`    | `(name: string, value: string, fee?: FeeOptions) => Promise<TransactionResult>` | Creates or updates an entry. Throws on failure.   |
+| `removeData` | `(name: string, fee?: FeeOptions) => Promise<TransactionResult>`                | Deletes an entry. Throws on failure.              |
+| `loading`    | `boolean`                                                                       | `true` while a write is in flight.                |
+| `phase`      | `SubmissionPhase`                                                               | Which step the write is on.                       |
+| `error`      | `StellarError \| null`                                                          | The last failure, otherwise `null`.               |
+| `result`     | `TransactionResult \| null`                                                     | The last result. `status: "pending"` after a 504. |
+| `reset`      | `() => void`                                                                    | Clears `error`, `result` and `phase`.             |
 
 ### Reading entries
 
@@ -155,15 +155,15 @@ interface UseManageDataReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                      | Fix                                                   |
-| ------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
-| `VALIDATION_ERROR`        | The name or value is over 64 bytes, or empty.              | Shorten it. Use `removeData()` to delete an entry.    |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                    | Call `connect()` from `useWallet` first.              |
-| `WRONG_NETWORK`           | The wallet is on a different network than the provider.    | Switch the wallet to testnet.                         |
-| `NETWORK_ERROR`           | The device is offline.                                     | Reconnect and try again. Nothing was signed.          |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                           | Nothing was submitted.                                |
-| `TX_TIMEOUT`              | Horizon returned 504. `err.hash` is set.                   | Poll `useTransaction(err.hash)` before retrying.      |
-| `LOW_RESERVE`             | Each new entry raises the account's minimum balance.       | Fund the account with more XLM on testnet.            |
+| Error code                | Cause                                                   | Fix                                                |
+| ------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| `VALIDATION_ERROR`        | The name or value is over 64 bytes, or empty.           | Shorten it. Use `removeData()` to delete an entry. |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                 | Call `connect()` from `useWallet` first.           |
+| `WRONG_NETWORK`           | The wallet is on a different network than the provider. | Switch the wallet to testnet.                      |
+| `NETWORK_ERROR`           | The device is offline.                                  | Reconnect and try again. Nothing was signed.       |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                        | Nothing was submitted.                             |
+| `TX_TIMEOUT`              | Horizon returned 504. `err.hash` is set.                | Poll `useTransaction(err.hash)` before retrying.   |
+| `LOW_RESERVE`             | Each new entry raises the account's minimum balance.    | Fund the account with more XLM on testnet.         |
 
 ## Notes
 

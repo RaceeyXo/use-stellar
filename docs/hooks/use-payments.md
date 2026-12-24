@@ -43,41 +43,41 @@ function PaymentList() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to fetch payments for. Defaults to the connected wallet address. |
-| `limit` | `number` | No | `10` | Number of payment records to fetch per page. |
-| `order` | `"asc" \| "desc"` | No | `"desc"` | Sort order. `"desc"` returns the most recent payments first. |
-| `cursor` | `string` | No | `undefined` | A Horizon paging token. When provided, the first page starts from this cursor position. |
+| Parameter | Type              | Required | Default                  | Description                                                                             |
+| :-------- | :---------------- | :------- | :----------------------- | :-------------------------------------------------------------------------------------- |
+| `address` | `string \| null`  | No       | Connected wallet address | The Stellar address to fetch payments for. Defaults to the connected wallet address.    |
+| `limit`   | `number`          | No       | `10`                     | Number of payment records to fetch per page.                                            |
+| `order`   | `"asc" \| "desc"` | No       | `"desc"`                 | Sort order. `"desc"` returns the most recent payments first.                            |
+| `cursor`  | `string`          | No       | `undefined`              | A Horizon paging token. When provided, the first page starts from this cursor position. |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `payments` | `NormalizedPayment[]` | The current page of normalized payment records. Empty array while loading, on error, or when no address is available. |
-| `loading` | `boolean` | `true` while any fetch (initial, next page, previous page) is in flight. |
-| `error` | `StellarError \| null` | Set when a request fails. `null` on success. |
-| `refetch` | `() => void` | Re-runs the initial query from scratch. Resets pagination to the first page. |
-| `fetchNext` | `() => Promise<void>` | Fetches the next page. Does nothing if there is no next page. |
-| `fetchPrev` | `() => Promise<void>` | Fetches the previous page. Does nothing if there is no previous page. |
-| `hasNext` | `boolean` | `true` if there is likely a next page. See [Pagination behaviour](#pagination-behaviour). |
-| `hasPrev` | `boolean` | `true` if there is a previous page to go back to. |
+| Property    | Type                   | Description                                                                                                           |
+| :---------- | :--------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `payments`  | `NormalizedPayment[]`  | The current page of normalized payment records. Empty array while loading, on error, or when no address is available. |
+| `loading`   | `boolean`              | `true` while any fetch (initial, next page, previous page) is in flight.                                              |
+| `error`     | `StellarError \| null` | Set when a request fails. `null` on success.                                                                          |
+| `refetch`   | `() => void`           | Re-runs the initial query from scratch. Resets pagination to the first page.                                          |
+| `fetchNext` | `() => Promise<void>`  | Fetches the next page. Does nothing if there is no next page.                                                         |
+| `fetchPrev` | `() => Promise<void>`  | Fetches the previous page. Does nothing if there is no previous page.                                                 |
+| `hasNext`   | `boolean`              | `true` if there is likely a next page. See [Pagination behaviour](#pagination-behaviour).                             |
+| `hasPrev`   | `boolean`              | `true` if there is a previous page to go back to.                                                                     |
 
 ### `NormalizedPayment` shape
 
 Six Horizon operation types are fetched by this hook (`payment`, `create_account`, `account_merge`, `path_payment_strict_receive`, `path_payment_strict_send`, `invoke_host_function`). All are normalized into the same shape:
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `string` | The operation ID from Horizon. |
-| `txHash` | `string` | The hash of the transaction this operation belongs to. |
-| `type` | `string` | The raw Horizon operation type string (e.g. `"payment"`, `"create_account"`). |
-| `from` | `string` | The sending account address. |
-| `to` | `string` | The receiving account address. |
-| `amount` | `string` | The amount transferred, as a string. `"0"` for `account_merge` operations. |
-| `asset` | `Asset` | The asset transferred. `"XLM"` for native, or `{ code, issuer }` for issued assets. |
-| `direction` | `"incoming" \| "outgoing"` | Whether the payment was received by or sent from the queried address. |
-| `createdAt` | `string` | ISO 8601 timestamp from Horizon. |
+| Field       | Type                       | Description                                                                         |
+| :---------- | :------------------------- | :---------------------------------------------------------------------------------- |
+| `id`        | `string`                   | The operation ID from Horizon.                                                      |
+| `txHash`    | `string`                   | The hash of the transaction this operation belongs to.                              |
+| `type`      | `string`                   | The raw Horizon operation type string (e.g. `"payment"`, `"create_account"`).       |
+| `from`      | `string`                   | The sending account address.                                                        |
+| `to`        | `string`                   | The receiving account address.                                                      |
+| `amount`    | `string`                   | The amount transferred, as a string. `"0"` for `account_merge` operations.          |
+| `asset`     | `Asset`                    | The asset transferred. `"XLM"` for native, or `{ code, issuer }` for issued assets. |
+| `direction` | `"incoming" \| "outgoing"` | Whether the payment was received by or sent from the queried address.               |
+| `createdAt` | `string`                   | ISO 8601 timestamp from Horizon.                                                    |
 
 ## Examples
 
@@ -87,8 +87,9 @@ Six Horizon operation types are fetched by this hook (`payment`, `create_account
 import { usePayments, formatAssetCode } from "use-stellar"
 
 function PaymentHistory() {
-  const { payments, loading, error, hasNext, hasPrev, fetchNext, fetchPrev, refetch } =
-    usePayments({ limit: 10 })
+  const { payments, loading, error, hasNext, hasPrev, fetchNext, fetchPrev, refetch } = usePayments(
+    { limit: 10 }
+  )
 
   if (loading) return <p>Loading…</p>
 
@@ -108,10 +109,8 @@ function PaymentHistory() {
       <ul>
         {payments.map(p => (
           <li key={p.id}>
-            <span>{p.direction === "incoming" ? "↓ Received" : "↑ Sent"}</span>
-            {" "}
-            <strong>{p.amount}</strong>{" "}
-            {formatAssetCode(p.asset)}
+            <span>{p.direction === "incoming" ? "↓ Received" : "↑ Sent"}</span>{" "}
+            <strong>{p.amount}</strong> {formatAssetCode(p.asset)}
             {" — "}
             <small>{new Date(p.createdAt).toLocaleString()}</small>
           </li>
@@ -149,8 +148,7 @@ function AddressPayments() {
     <ul>
       {payments.map(p => (
         <li key={p.id}>
-          {p.direction}: {p.amount}{" "}
-          {formatAssetCode(p.asset)}
+          {p.direction}: {p.amount} {formatAssetCode(p.asset)}
         </li>
       ))}
     </ul>
@@ -254,7 +252,7 @@ interface NormalizedPayment {
   from: string
   to: string
   amount: string
-  asset: Asset  // "XLM" | { code: string; issuer: string }
+  asset: Asset // "XLM" | { code: string; issuer: string }
   direction: "incoming" | "outgoing"
   createdAt: string
 }
@@ -273,11 +271,11 @@ interface UsePaymentsReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
+| Error code          | Cause                                                               | Fix                                                                                       |
+| :------------------ | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------- |
 | `ACCOUNT_NOT_FOUND` | The address has no operations on this network (account not funded). | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot). |
-| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()`. |
-| `RATE_LIMITED` | Horizon returned a 429. | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop. |
+| `NETWORK_ERROR`     | Horizon was unreachable — offline, DNS failure, or timeout.         | Check the network connection and call `refetch()`.                                        |
+| `RATE_LIMITED`      | Horizon returned a 429.                                             | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop.                 |
 
 ## Notes
 

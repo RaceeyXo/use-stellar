@@ -435,6 +435,19 @@ export type Balance =
       }
       balance: string
       limit: string
+      /**
+       * The issuer has authorized this trustline to send and receive. `false`
+       * for a trustline that is frozen or not yet approved (regulated assets).
+       * Undefined when Horizon did not say.
+       */
+      authorized?: boolean
+      /**
+       * The trustline may keep its existing offers but not send or receive:
+       * the issuer has partly revoked it.
+       */
+      authorizedToMaintainLiabilities?: boolean
+      /** The issuer can claw this balance back (CAP-35). */
+      clawbackEnabled?: boolean
     }
   | {
       asset: "liquidity_pool_shares"

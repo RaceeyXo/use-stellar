@@ -37,29 +37,29 @@ const { operations, loading, error, fetchNext, hasNext } = useOperations({ addre
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `address` | `MaybeRefOrGetter<string \| null \| undefined>` | No | connected wallet | Account whose operations to list. |
-| `transactionHash` | `MaybeRefOrGetter<string \| null \| undefined>` | No | — | List operations for one transaction instead. Wins over `address`. |
-| `limit` | `MaybeRefOrGetter<number \| undefined>` | No | `10` | Records per page. |
-| `order` | `MaybeRefOrGetter<"asc" \| "desc" \| undefined>` | No | `"desc"` | Sort order. |
-| `cursor` | `MaybeRefOrGetter<string \| undefined>` | No | — | Starting cursor. |
-| `staleTime` | `MaybeRefOrGetter<number \| undefined>` | No | provider default | Time in ms before cached data is considered stale. |
-| `maxRetries` | `MaybeRefOrGetter<number \| undefined>` | No | `3` | Automatic retries on retriable failures. Set `0` to disable. |
+| Parameter         | Type                                             | Required | Default          | Description                                                       |
+| ----------------- | ------------------------------------------------ | -------- | ---------------- | ----------------------------------------------------------------- |
+| `address`         | `MaybeRefOrGetter<string \| null \| undefined>`  | No       | connected wallet | Account whose operations to list.                                 |
+| `transactionHash` | `MaybeRefOrGetter<string \| null \| undefined>`  | No       | —                | List operations for one transaction instead. Wins over `address`. |
+| `limit`           | `MaybeRefOrGetter<number \| undefined>`          | No       | `10`             | Records per page.                                                 |
+| `order`           | `MaybeRefOrGetter<"asc" \| "desc" \| undefined>` | No       | `"desc"`         | Sort order.                                                       |
+| `cursor`          | `MaybeRefOrGetter<string \| undefined>`          | No       | —                | Starting cursor.                                                  |
+| `staleTime`       | `MaybeRefOrGetter<number \| undefined>`          | No       | provider default | Time in ms before cached data is considered stale.                |
+| `maxRetries`      | `MaybeRefOrGetter<number \| undefined>`          | No       | `3`              | Automatic retries on retriable failures. Set `0` to disable.      |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `operations` | `ComputedRef<NormalizedOperation[]>` | Operations on the current page. |
-| `loading` | `ComputedRef<boolean>` | `true` while loading. |
-| `error` | `ComputedRef<StellarError \| null>` | Error from the last request, or `null`. |
-| `isStale` | `ComputedRef<boolean>` | `true` when an error is shown while previous operations remain. |
-| `refetch` | `() => Promise<void>` | Refetch the current page. |
-| `fetchNext` | `() => Promise<void>` | Load the next page. |
-| `fetchPrev` | `() => Promise<void>` | Load the previous page. |
-| `hasNext` | `ComputedRef<boolean>` | Whether a next page exists. |
-| `hasPrev` | `ComputedRef<boolean>` | Whether a previous page exists. |
+| Property     | Type                                 | Description                                                     |
+| ------------ | ------------------------------------ | --------------------------------------------------------------- |
+| `operations` | `ComputedRef<NormalizedOperation[]>` | Operations on the current page.                                 |
+| `loading`    | `ComputedRef<boolean>`               | `true` while loading.                                           |
+| `error`      | `ComputedRef<StellarError \| null>`  | Error from the last request, or `null`.                         |
+| `isStale`    | `ComputedRef<boolean>`               | `true` when an error is shown while previous operations remain. |
+| `refetch`    | `() => Promise<void>`                | Refetch the current page.                                       |
+| `fetchNext`  | `() => Promise<void>`                | Load the next page.                                             |
+| `fetchPrev`  | `() => Promise<void>`                | Load the previous page.                                         |
+| `hasNext`    | `ComputedRef<boolean>`               | Whether a next page exists.                                     |
+| `hasPrev`    | `ComputedRef<boolean>`               | Whether a previous page exists.                                 |
 
 ## Examples
 
@@ -123,10 +123,10 @@ const { operations, error, isStale, fetchNext, hasNext } = useOperations({
 
 ## Common errors
 
-| Code | When it happens | What to do |
-| --- | --- | --- |
+| Code               | When it happens                                       | What to do                                            |
+| ------------------ | ----------------------------------------------------- | ----------------------------------------------------- |
 | `VALIDATION_ERROR` | Neither `address` nor `transactionHash` is available. | Pass an address/transaction hash or connect a wallet. |
-| `HORIZON_ERROR` | Horizon request failed. | Check network/Horizon config and retry. |
+| `HORIZON_ERROR`    | Horizon request failed.                               | Check network/Horizon config and retry.               |
 
 ## Related
 

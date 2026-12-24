@@ -48,6 +48,43 @@ describe("queries/asset", () => {
     expect(res.supply).toBe("1000")
   })
 
+  it("reports whether the issuer can claw the asset back (#743)", async () => {
+    MOCK_CALL.mockResolvedValueOnce({
+      records: [
+        {
+          asset_code: "MGUSD",
+          asset_issuer: "G123",
+          flags: {
+            auth_required: true,
+            auth_revocable: true,
+            auth_immutable: false,
+            auth_clawback_enabled: true,
+          },
+        },
+      ],
+    })
+    const regulated = await fetchAsset(mockConfig, { code: "MGUSD", issuer: "G123" })
+    expect(regulated.flags).toEqual({
+      authRequired: true,
+      authRevocable: true,
+      authImmutable: false,
+      authClawbackEnabled: true,
+    })
+
+    // An older Horizon that leaves the flag out reads as no clawback.
+    MOCK_CALL.mockResolvedValueOnce({
+      records: [
+        {
+          asset_code: "USDC",
+          asset_issuer: "G123",
+          flags: { auth_required: false, auth_revocable: false, auth_immutable: true },
+        },
+      ],
+    })
+    const plain = await fetchAsset(mockConfig, { code: "USDC", issuer: "G123" })
+    expect(plain.flags.authClawbackEnabled).toBe(false)
+  })
+
   it("adds up supply and holders from the fields current Horizon returns", async () => {
     MOCK_CALL.mockResolvedValueOnce({
       records: [

@@ -66,12 +66,12 @@ function WalletStatus() {
 
 ### Supported `WalletType` values
 
-| Value | Type | Status | Description |
-| --- | --- | --- | --- |
-| `"freighter"` | `WalletType` | Supported | Connects to the Freighter browser extension. This is the default when you call `connect()` with no argument. |
-| `"albedo"` | `WalletType` | Supported | Connects via the Albedo web popup. No browser extension required. |
-| `"lobstr"` | `WalletType` | Not yet implemented | Accepted by the type system, but `connect("lobstr")` currently rejects with the message `"LOBSTR is not supported yet."` |
-| `"rabet"` | `WalletType` | Not yet implemented | Accepted by the type system, but `connect("rabet")` currently rejects with the message `"Rabet is not supported yet."` |
+| Value         | Type         | Status              | Description                                                                                                              |
+| ------------- | ------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `"freighter"` | `WalletType` | Supported           | Connects to the Freighter browser extension. This is the default when you call `connect()` with no argument.             |
+| `"albedo"`    | `WalletType` | Supported           | Connects via the Albedo web popup. No browser extension required.                                                        |
+| `"lobstr"`    | `WalletType` | Not yet implemented | Accepted by the type system, but `connect("lobstr")` currently rejects with the message `"LOBSTR is not supported yet."` |
+| `"rabet"`     | `WalletType` | Not yet implemented | Accepted by the type system, but `connect("rabet")` currently rejects with the message `"Rabet is not supported yet."`   |
 
 ```ts
 type WalletType = "freighter" | "lobstr" | "albedo" | "rabet"
@@ -87,20 +87,20 @@ await connect() // same as connect("freighter")
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `connected` | `boolean` | `true` once a wallet has connected successfully. |
-| `connecting` | `boolean` | `true` while a `connect()` call is in flight. |
-| `address` | `string \| null` | The connected Stellar public key (starts with `G`), or `null` if no wallet is connected. |
-| `network` | `StellarNetwork \| null` | The network your `StellarProvider` is configured for (`"testnet"` or `"mainnet"`), or `null` before the first connection. |
-| `wallet` | `WalletType \| null` | Which wallet type is connected, or `null` if none is. |
-| `walletName` | `string \| null` | A human-readable name for the connected wallet, e.g. `"Freighter"`. `null` if none is connected. |
-| `error` | `StellarError \| null` | The error from the most recent `connect()` call, or `null`. See [Common errors](#common-errors). |
-| `walletNetwork` | `StellarNetwork \| null` | The network the wallet extension itself reports it is on. `null` until a connection or `refreshWalletNetwork()` call succeeds. |
-| `connect` | `(wallet?: WalletType) => Promise<void>` | Opens the given wallet and requests access. Defaults to `"freighter"` when called with no argument. Never throws — check `error` instead. |
-| `disconnect` | `() => void` | Clears the connection state. Does not revoke access inside the wallet extension itself; the user can always reconnect. |
-| `refreshWalletNetwork` | `() => Promise<void>` | Re-reads the wallet's current network and updates `walletNetwork`. Useful after the user switches networks inside Freighter without reloading your app. No-op if no wallet is connected. |
-| `isNetworkMismatch` | `boolean` | `true` when `walletNetwork` and `network` disagree — for example, your app expects `testnet` but the wallet is on `mainnet`. |
+| Property               | Type                                     | Description                                                                                                                                                                              |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connected`            | `boolean`                                | `true` once a wallet has connected successfully.                                                                                                                                         |
+| `connecting`           | `boolean`                                | `true` while a `connect()` call is in flight.                                                                                                                                            |
+| `address`              | `string \| null`                         | The connected Stellar public key (starts with `G`), or `null` if no wallet is connected.                                                                                                 |
+| `network`              | `StellarNetwork \| null`                 | The network your `StellarProvider` is configured for (`"testnet"` or `"mainnet"`), or `null` before the first connection.                                                                |
+| `wallet`               | `WalletType \| null`                     | Which wallet type is connected, or `null` if none is.                                                                                                                                    |
+| `walletName`           | `string \| null`                         | A human-readable name for the connected wallet, e.g. `"Freighter"`. `null` if none is connected.                                                                                         |
+| `error`                | `StellarError \| null`                   | The error from the most recent `connect()` call, or `null`. See [Common errors](#common-errors).                                                                                         |
+| `walletNetwork`        | `StellarNetwork \| null`                 | The network the wallet extension itself reports it is on. `null` until a connection or `refreshWalletNetwork()` call succeeds.                                                           |
+| `connect`              | `(wallet?: WalletType) => Promise<void>` | Opens the given wallet and requests access. Defaults to `"freighter"` when called with no argument. Never throws — check `error` instead.                                                |
+| `disconnect`           | `() => void`                             | Clears the connection state. Does not revoke access inside the wallet extension itself; the user can always reconnect.                                                                   |
+| `refreshWalletNetwork` | `() => Promise<void>`                    | Re-reads the wallet's current network and updates `walletNetwork`. Useful after the user switches networks inside Freighter without reloading your app. No-op if no wallet is connected. |
+| `isNetworkMismatch`    | `boolean`                                | `true` when `walletNetwork` and `network` disagree — for example, your app expects `testnet` but the wallet is on `mainnet`.                                                             |
 
 ## Examples
 
@@ -263,13 +263,13 @@ interface UseWalletReturn extends WalletState {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| --- | --- | --- |
-| `"Freighter wallet is not installed or could not be detected."` (`error.code === "WALLET_NOT_INSTALLED"`) | The Freighter browser extension is missing, disabled, or not yet unlocked. | Install it from [freighter.app](https://www.freighter.app), unlock it, and try `connect("freighter")` again. |
-| `"The request was rejected in the wallet."` (`error.code === "WALLET_REQUEST_REJECTED"`) | The user closed the Freighter popup or clicked **Reject** on the access request. | Call `connect()` again. There is nothing to fix in your code — this is a normal user action. |
-| `"Wrong network. Switch Freighter to testnet and try again."` | `StellarProvider` is configured for one network (e.g. `testnet`) but Freighter is set to another (e.g. `mainnet`). | Open Freighter, go to **Settings → Preferences → Active Network**, and select the same network your `StellarProvider` uses. Then reconnect. |
-| `"use-stellar: No StellarProvider found. Wrap your app in <StellarProvider> before using any use-stellar hooks."` | `useWallet()` was called outside of a `<StellarProvider>` tree. | Wrap your application (or the relevant part of it) in `<StellarProvider>`. |
-| `"LOBSTR is not supported yet."` / `"Rabet is not supported yet."` | `connect("lobstr")` or `connect("rabet")` was called. Both are declared in the `WalletType` union but have no working adapter yet. | Use `"freighter"` or `"albedo"` until support lands. Track progress in the project's open issues. |
+| Error message                                                                                                     | Cause                                                                                                                              | Fix                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"Freighter wallet is not installed or could not be detected."` (`error.code === "WALLET_NOT_INSTALLED"`)         | The Freighter browser extension is missing, disabled, or not yet unlocked.                                                         | Install it from [freighter.app](https://www.freighter.app), unlock it, and try `connect("freighter")` again.                                |
+| `"The request was rejected in the wallet."` (`error.code === "WALLET_REQUEST_REJECTED"`)                          | The user closed the Freighter popup or clicked **Reject** on the access request.                                                   | Call `connect()` again. There is nothing to fix in your code — this is a normal user action.                                                |
+| `"Wrong network. Switch Freighter to testnet and try again."`                                                     | `StellarProvider` is configured for one network (e.g. `testnet`) but Freighter is set to another (e.g. `mainnet`).                 | Open Freighter, go to **Settings → Preferences → Active Network**, and select the same network your `StellarProvider` uses. Then reconnect. |
+| `"use-stellar: No StellarProvider found. Wrap your app in <StellarProvider> before using any use-stellar hooks."` | `useWallet()` was called outside of a `<StellarProvider>` tree.                                                                    | Wrap your application (or the relevant part of it) in `<StellarProvider>`.                                                                  |
+| `"LOBSTR is not supported yet."` / `"Rabet is not supported yet."`                                                | `connect("lobstr")` or `connect("rabet")` was called. Both are declared in the `WalletType` union but have no working adapter yet. | Use `"freighter"` or `"albedo"` until support lands. Track progress in the project's open issues.                                           |
 
 The wrong-network error above is worth a closer look: unlike the other rows,
 it is **not** currently tagged with a dedicated error code. Check

@@ -56,14 +56,14 @@ async function increment() {
 
 ## Return values
 
-| Property  | Type                                       | Description                                                            |
-| --------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| `invoke`  | `(options) => Promise<{ hash, result }>`   | Resolves like the React hook and throws the `StellarError` on failure. |
-| `loading` | `Ref<boolean>`                             | `true` while the latest call is running.                               |
-| `error`   | `ShallowRef<StellarError \| null>`         | The latest failure, or `null`.                                         |
-| `result`  | `ShallowRef<SorobanWriteState<T> \| null>` | `{ hash, status, result }` for the latest call, see below.             |
+| Property  | Type                                       | Description                                                                                    |
+| --------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `invoke`  | `(options) => Promise<{ hash, result }>`   | Resolves like the React hook and throws the `StellarError` on failure.                         |
+| `loading` | `Ref<boolean>`                             | `true` while the latest call is running.                                                       |
+| `error`   | `ShallowRef<StellarError \| null>`         | The latest failure, or `null`.                                                                 |
+| `result`  | `ShallowRef<SorobanWriteState<T> \| null>` | `{ hash, status, result }` for the latest call, see below.                                     |
 | `phase`   | `Ref<SubmissionPhase>`                     | `"building"` (simulation), `"signing"`, `"submitting"`, `"confirming"` (polling), or `"idle"`. |
-| `reset`   | `() => void`                               | Clears state and ignores any in-flight call.                           |
+| `reset`   | `() => void`                               | Clears state and ignores any in-flight call.                                                   |
 
 ## State after each outcome
 

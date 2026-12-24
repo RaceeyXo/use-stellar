@@ -45,22 +45,22 @@ function PendingFunds() {
 
 `useClaimClaimableBalance` takes no parameters. Call the `claim` function it returns with a `ClaimClaimableBalanceOptions` object.
 
-| Field           | Type                 | Required | Default | Description                                                                                   |
-| --------------- | -------------------- | -------- | ------- | --------------------------------------------------------------------------------------------- |
-| `balanceId`     | `string \| string[]` | Yes      | —       | One balance id, or up to 100. Use the `id` from `useClaimableBalance`: 72 hex characters.     |
-| `fee`           | `string`             | No       | —       | Exact fee per operation, in stroops.                                                          |
-| `feeMultiplier` | `number`             | No       | `10`    | Multiplier applied to the network's base fee.                                                 |
+| Field           | Type                 | Required | Default | Description                                                                               |
+| --------------- | -------------------- | -------- | ------- | ----------------------------------------------------------------------------------------- |
+| `balanceId`     | `string \| string[]` | Yes      | —       | One balance id, or up to 100. Use the `id` from `useClaimableBalance`: 72 hex characters. |
+| `fee`           | `string`             | No       | —       | Exact fee per operation, in stroops.                                                      |
+| `feeMultiplier` | `number`             | No       | `10`    | Multiplier applied to the network's base fee.                                             |
 
 ## Return values
 
-| Property  | Type                                                                          | Description                                                                         |
-| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Property  | Type                                                                            | Description                                                                               |
+| --------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `claim`   | `(options: ClaimClaimableBalanceOptions) => Promise<TransactionResult \| null>` | Builds, signs and submits the claim. Resolves `null` on failure, which also sets `error`. |
-| `loading` | `boolean`                                                                     | `true` from building until Horizon answers.                                         |
-| `phase`   | `SubmissionPhase`                                                             | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`.             |
-| `error`   | `StellarError \| null`                                                        | The error from the latest call, or `null`.                                          |
-| `result`  | `TransactionResult \| null`                                                   | The latest result. On a 504 it holds the hash with `status: "pending"`.             |
-| `reset`   | `() => void`                                                                  | Clears `error`, `result` and `phase`.                                               |
+| `loading` | `boolean`                                                                       | `true` from building until Horizon answers.                                               |
+| `phase`   | `SubmissionPhase`                                                               | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`.                   |
+| `error`   | `StellarError \| null`                                                          | The error from the latest call, or `null`.                                                |
+| `result`  | `TransactionResult \| null`                                                     | The latest result. On a 504 it holds the hash with `status: "pending"`.                   |
+| `reset`   | `() => void`                                                                    | Clears `error`, `result` and `phase`.                                                     |
 
 ## Examples
 
@@ -167,17 +167,17 @@ interface UseClaimClaimableBalanceReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                                         | Fix                                                                       |
-| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `NO_TRUSTLINE`            | A balance holds an issued asset the account does not trust. Checked before the wallet opens. | Add a trustline with `useAddTrustline`, then claim again.                 |
-| `VALIDATION_ERROR`        | No id, more than 100 ids, a repeated id, or an id that is not 72 hex characters.              | Pass ids from `useClaimableBalance`, at most 100 at a time.               |
-| `NOT_FOUND`               | A balance does not exist, or was already claimed.                                             | Refetch `useClaimableBalance`.                                            |
-| `WALLET_NOT_CONNECTED`    | `claim()` ran before a wallet was connected.                                                  | Call `connect()` from `useWallet` first.                                  |
-| `WRONG_NETWORK`           | The wallet is on another network than `StellarProvider`.                                      | Ask the user to switch the wallet to testnet.                             |
-| `NETWORK_ERROR`           | The device is offline, or Horizon cannot be reached.                                          | Check the connection and try again.                                       |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                                              | Treat it as a cancellation.                                               |
+| Error code                | Cause                                                                                                 | Fix                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `NO_TRUSTLINE`            | A balance holds an issued asset the account does not trust. Checked before the wallet opens.          | Add a trustline with `useAddTrustline`, then claim again.         |
+| `VALIDATION_ERROR`        | No id, more than 100 ids, a repeated id, or an id that is not 72 hex characters.                      | Pass ids from `useClaimableBalance`, at most 100 at a time.       |
+| `NOT_FOUND`               | A balance does not exist, or was already claimed.                                                     | Refetch `useClaimableBalance`.                                    |
+| `WALLET_NOT_CONNECTED`    | `claim()` ran before a wallet was connected.                                                          | Call `connect()` from `useWallet` first.                          |
+| `WRONG_NETWORK`           | The wallet is on another network than `StellarProvider`.                                              | Ask the user to switch the wallet to testnet.                     |
+| `NETWORK_ERROR`           | The device is offline, or Horizon cannot be reached.                                                  | Check the connection and try again.                               |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                                                      | Treat it as a cancellation.                                       |
 | `TRANSACTION_FAILED`      | The network refused the claim, for example because its time condition has passed (`op_cannot_claim`). | Check `isClaimable(balance, address)` before offering the button. |
-| `TX_TIMEOUT`              | Horizon answered 504. The claim may still land.                                               | Poll `result.hash` with `useTransaction` before trying again.             |
+| `TX_TIMEOUT`              | Horizon answered 504. The claim may still land.                                                       | Poll `result.hash` with `useTransaction` before trying again.     |
 
 ## Notes
 

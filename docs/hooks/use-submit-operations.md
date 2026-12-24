@@ -59,35 +59,35 @@ function PayTeam() {
 
 This hook takes no parameters. `submit` takes one options object:
 
-| Option          | Type              | Required | Default | Description                                                          |
-| --------------- | ----------------- | -------- | ------- | -------------------------------------------------------------------- |
-| `operations`    | `xdr.Operation[]` | Yes      | —       | 1 to 100 operations from the SDK's `Operation`, applied in order.    |
-| `memo`          | `MemoInput`       | No       | —       | One memo for the whole transaction.                                  |
-| `fee`           | `string`          | No       | —       | Exact fee in stroops **per operation**.                              |
+| Option          | Type              | Required | Default | Description                                                           |
+| --------------- | ----------------- | -------- | ------- | --------------------------------------------------------------------- |
+| `operations`    | `xdr.Operation[]` | Yes      | —       | 1 to 100 operations from the SDK's `Operation`, applied in order.     |
+| `memo`          | `MemoInput`       | No       | —       | One memo for the whole transaction.                                   |
+| `fee`           | `string`          | No       | —       | Exact fee in stroops **per operation**.                               |
 | `feeMultiplier` | `number`          | No       | `10`    | Multiplies the network's base fee, per operation. Ignored with `fee`. |
 
 ### What it costs
 
 The fee is charged for each operation. The total is the fee per operation times the number of operations:
 
-| Operations | Base fee | `feeMultiplier` | Most you can pay                     |
-| ---------- | -------- | --------------- | ------------------------------------ |
-| 1          | 100      | 10              | 1,000 stroops (0.0001 XLM)           |
-| 2          | 100      | 10              | 2,000 stroops (0.0002 XLM)           |
-| 100        | 100      | 10              | 100,000 stroops (0.01 XLM)           |
+| Operations | Base fee | `feeMultiplier` | Most you can pay           |
+| ---------- | -------- | --------------- | -------------------------- |
+| 1          | 100      | 10              | 1,000 stroops (0.0001 XLM) |
+| 2          | 100      | 10              | 2,000 stroops (0.0002 XLM) |
+| 100        | 100      | 10              | 100,000 stroops (0.01 XLM) |
 
 This is a maximum. When the network is quiet it takes only the base fee, 100 stroops per operation. A transaction that fails in the ledger still pays its fee.
 
 ## Return values
 
-| Property  | Type                                                             | Description                                                     |
-| --------- | ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| `submit`  | `(options: SubmitOperationsOptions) => Promise<TransactionResult>` | Sends the operations. Rejects with a `StellarError` on failure. |
-| `loading` | `boolean`                                                        | `true` from the call until it settles.                          |
-| `phase`   | `SubmissionPhase`                                                | Which step the submission is on.                                |
-| `error`   | `SubmitOperationsError \| null`                                  | The last failure. See [Which operation failed](#which-operation-failed). |
-| `result`  | `TransactionResult \| null`                                      | The last result. `status: "pending"` after a 504.               |
-| `reset`   | `() => void`                                                     | Clears `loading`, `error`, `result` and `phase`.                |
+| Property  | Type                                                               | Description                                                              |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `submit`  | `(options: SubmitOperationsOptions) => Promise<TransactionResult>` | Sends the operations. Rejects with a `StellarError` on failure.          |
+| `loading` | `boolean`                                                          | `true` from the call until it settles.                                   |
+| `phase`   | `SubmissionPhase`                                                  | Which step the submission is on.                                         |
+| `error`   | `SubmitOperationsError \| null`                                    | The last failure. See [Which operation failed](#which-operation-failed). |
+| `result`  | `TransactionResult \| null`                                        | The last result. `status: "pending"` after a 504.                        |
+| `reset`   | `() => void`                                                       | Clears `loading`, `error`, `result` and `phase`.                         |
 
 ### Which operation failed
 
@@ -197,17 +197,17 @@ interface UseSubmitOperationsReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                      | Fix                                                             |
-| ------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| `VALIDATION_ERROR`        | `operations` is empty or has more than 100 entries.        | Split a longer list into several transactions.                  |
-| `INVALID_MEMO`            | The memo is too long or malformed.                         | Keep a text memo within 28 bytes.                               |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                    | Call `connect()` from `useWallet` first.                        |
-| `WRONG_NETWORK`           | The wallet is on a different network than the provider.    | Switch the wallet to testnet.                                   |
-| `NETWORK_ERROR`           | The device is offline, or Horizon could not be reached.    | Reconnect and try again.                                        |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                           | Nothing was submitted.                                          |
-| `INSUFFICIENT_BALANCE`    | An operation spends more than the account holds.           | Read `operationIndex` to find it.                               |
-| `SIGNING_FAILED`          | An operation has a `source` other than the connected account. | Leave `source` out. Only the connected wallet signs.         |
-| `TX_TIMEOUT`              | Horizon returned 504. The transaction may still land.      | Poll `useTransaction(error.hash)` before you submit again.      |
+| Error code                | Cause                                                         | Fix                                                        |
+| ------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| `VALIDATION_ERROR`        | `operations` is empty or has more than 100 entries.           | Split a longer list into several transactions.             |
+| `INVALID_MEMO`            | The memo is too long or malformed.                            | Keep a text memo within 28 bytes.                          |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                       | Call `connect()` from `useWallet` first.                   |
+| `WRONG_NETWORK`           | The wallet is on a different network than the provider.       | Switch the wallet to testnet.                              |
+| `NETWORK_ERROR`           | The device is offline, or Horizon could not be reached.       | Reconnect and try again.                                   |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                              | Nothing was submitted.                                     |
+| `INSUFFICIENT_BALANCE`    | An operation spends more than the account holds.              | Read `operationIndex` to find it.                          |
+| `SIGNING_FAILED`          | An operation has a `source` other than the connected account. | Leave `source` out. Only the connected wallet signs.       |
+| `TX_TIMEOUT`              | Horizon returned 504. The transaction may still land.         | Poll `useTransaction(error.hash)` before you submit again. |
 
 ## Notes
 

@@ -3,6 +3,7 @@ import {
   getHorizonServer,
   isNativeAsset,
   isIssuedAsset,
+  assertCanSendAsset,
   canSignTransactions,
   DEFAULT_TRANSACTION_TIMEOUT,
 } from "../utils"
@@ -203,6 +204,7 @@ export async function sendPayment(
     const stellarAsset = toStellarAsset(options.asset)
     const server = getHorizonServer(networkConfig)
     const sourceAcc = await server.loadAccount(wallet.address)
+    assertCanSendAsset(sourceAcc, isIssuedAsset(options.asset) ? options.asset : "XLM")
     // Resolved once by the provider, so a signature can never be bound to
     // a network the caller did not configure.
     const { networkPassphrase } = networkConfig

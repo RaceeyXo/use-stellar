@@ -15,6 +15,7 @@ import {
   canSignTransactions,
   isIssuedAsset,
   isNativeAsset,
+  assertCanSendAsset,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { isValidMuxedContractAddress } from "../utils/muxedContract"
@@ -222,6 +223,7 @@ export async function pathPayment(
     const { networkPassphrase } = networkConfig
     const fee = await resolveFee(asFeeSource(server), options)
     const sendAsset = toStellarAsset(options.sendAsset, "sendAsset")
+    assertCanSendAsset(sourceAccount, isIssuedAsset(options.sendAsset) ? options.sendAsset : "XLM")
     const destAsset = toStellarAsset(options.destAsset, "destAsset")
     const path = (options.path ?? []).map((asset, index) => toStellarAsset(asset, `path[${index}]`))
 

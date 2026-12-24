@@ -12,12 +12,12 @@ The Stellar network environment.
 type StellarNetwork = "testnet" | "mainnet" | "futurenet" | "custom"
 ```
 
-| Value | Description |
-| --- | --- |
-| `"testnet"` | SDF Testnet — use for development and testing |
-| `"mainnet"` | Production network — use for real transactions |
-| `"futurenet"` | SDF Futurenet — where new protocol features land before testnet |
-| `"custom"` | Any other network: a local standalone/quickstart node, or a private deployment. Ships no defaults, so `networkConfig` must supply the endpoints **and** the passphrase. |
+| Value         | Description                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"testnet"`   | SDF Testnet — use for development and testing                                                                                                                           |
+| `"mainnet"`   | Production network — use for real transactions                                                                                                                          |
+| `"futurenet"` | SDF Futurenet — where new protocol features land before testnet                                                                                                         |
+| `"custom"`    | Any other network: a local standalone/quickstart node, or a private deployment. Ships no defaults, so `networkConfig` must supply the endpoints **and** the passphrase. |
 
 ### `NetworkConfig`
 
@@ -33,14 +33,15 @@ interface NetworkConfig {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `network` | `StellarNetwork` | The network identifier |
-| `horizonUrl` | `string` | Horizon API endpoint URL for this network |
-| `sorobanUrl` | `string` | Soroban RPC endpoint URL for this network |
-| `networkPassphrase` | `string` | The passphrase every transaction is signed against. Mixed into the transaction hash, which is what binds a signature to one network. |
+| Field               | Type             | Description                                                                                                                          |
+| ------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `network`           | `StellarNetwork` | The network identifier                                                                                                               |
+| `horizonUrl`        | `string`         | Horizon API endpoint URL for this network                                                                                            |
+| `sorobanUrl`        | `string`         | Soroban RPC endpoint URL for this network                                                                                            |
+| `networkPassphrase` | `string`         | The passphrase every transaction is signed against. Mixed into the transaction hash, which is what binds a signature to one network. |
 
 **Example:**
+
 ```typescript
 const testnetConfig: NetworkConfig = {
   network: "testnet",
@@ -62,10 +63,10 @@ interface CustomNetworkConfig {
 }
 ```
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `horizonUrl` | `string` | Yes | Horizon API endpoint |
-| `sorobanUrl` | `string` | Yes | Soroban RPC endpoint |
+| Field               | Type     | Required                    | Description                                                                                                                                                                               |
+| ------------------- | -------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `horizonUrl`        | `string` | Yes                         | Horizon API endpoint                                                                                                                                                                      |
+| `sorobanUrl`        | `string` | Yes                         | Soroban RPC endpoint                                                                                                                                                                      |
 | `networkPassphrase` | `string` | Only for `network="custom"` | Optional for `testnet`, `mainnet`, and `futurenet`, whose passphrases are known. Required for `"custom"` — the provider throws at render without it, rather than signing against a guess. |
 
 ### `NETWORK_PASSPHRASES`
@@ -100,12 +101,12 @@ Supported wallet providers.
 type WalletType = "freighter" | "lobstr" | "albedo" | "rabet"
 ```
 
-| Value | Status | Description |
-| --- | --- | --- |
-| `"freighter"` | ✅ Supported | Freighter browser extension |
-| `"lobstr"` | ✅ Supported | LOBSTR browser extension |
-| `"albedo"` | Open | Albedo wallet (contributions welcome) |
-| `"rabet"` | Open | Rabet wallet (contributions welcome) |
+| Value         | Status       | Description                           |
+| ------------- | ------------ | ------------------------------------- |
+| `"freighter"` | ✅ Supported | Freighter browser extension           |
+| `"lobstr"`    | ✅ Supported | LOBSTR browser extension              |
+| `"albedo"`    | Open         | Albedo wallet (contributions welcome) |
+| `"rabet"`     | Open         | Rabet wallet (contributions welcome)  |
 
 ### `WalletState`
 
@@ -124,18 +125,19 @@ interface WalletState {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `connected` | `boolean` | Whether a wallet is currently connected |
-| `connecting` | `boolean` | Whether a wallet connection is in progress |
-| `address` | `string \| null` | The connected wallet's public address (starts with `G`), or `null` if not connected |
-| `network` | `StellarNetwork \| null` | The network configured in `StellarProvider` |
-| `wallet` | `WalletType \| null` | The type of wallet currently connected, or `null` if not connected |
-| `error` | `StellarError \| null` | The most recent wallet error, or `null` if no error |
+| Field           | Type                     | Description                                                                                                         |
+| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `connected`     | `boolean`                | Whether a wallet is currently connected                                                                             |
+| `connecting`    | `boolean`                | Whether a wallet connection is in progress                                                                          |
+| `address`       | `string \| null`         | The connected wallet's public address (starts with `G`), or `null` if not connected                                 |
+| `network`       | `StellarNetwork \| null` | The network configured in `StellarProvider`                                                                         |
+| `wallet`        | `WalletType \| null`     | The type of wallet currently connected, or `null` if not connected                                                  |
+| `error`         | `StellarError \| null`   | The most recent wallet error, or `null` if no error                                                                 |
 | `walletNetwork` | `StellarNetwork \| null` | The actual network that the connected wallet extension is set to (may differ from `network` if there is a mismatch) |
-| `walletName` | `string \| null` | Human-readable name of the connected wallet provider |
+| `walletName`    | `string \| null`         | Human-readable name of the connected wallet provider                                                                |
 
 **Example:**
+
 ```typescript
 const state: WalletState = {
   connected: true,
@@ -172,12 +174,13 @@ interface IssuedAsset {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `code` | `string` | Asset code (e.g., `"USDC"`) |
+| Field    | Type     | Description                         |
+| -------- | -------- | ----------------------------------- |
+| `code`   | `string` | Asset code (e.g., `"USDC"`)         |
 | `issuer` | `string` | Stellar address of the asset issuer |
 
 **Example:**
+
 ```typescript
 const usdc: IssuedAsset = {
   code: "USDC",
@@ -196,10 +199,10 @@ interface LiquidityPoolAsset {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `asset` | `"liquidity_pool_shares"` | Type marker for liquidity pool shares |
-| `liquidityPoolId` | `string` | The unique ID of the liquidity pool |
+| Field             | Type                      | Description                           |
+| ----------------- | ------------------------- | ------------------------------------- |
+| `asset`           | `"liquidity_pool_shares"` | Type marker for liquidity pool shares |
+| `liquidityPoolId` | `string`                  | The unique ID of the liquidity pool   |
 
 ### `Asset`
 
@@ -212,6 +215,7 @@ type Asset = NativeAsset | IssuedAsset
 Can be either `"XLM"` or an `IssuedAsset` object.
 
 **Example:**
+
 ```typescript
 const xlm: Asset = "XLM"
 
@@ -232,12 +236,12 @@ interface AssetMetadata extends IssuedAsset {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `code` | `string` | Asset code (inherited from `IssuedAsset`) |
-| `issuer` | `string` | Asset issuer address (inherited from `IssuedAsset`) |
-| `verified` | `boolean` | Whether the asset has been verified |
-| `timestamp` | `number` | Verification timestamp (Unix milliseconds) |
+| Field       | Type      | Description                                         |
+| ----------- | --------- | --------------------------------------------------- |
+| `code`      | `string`  | Asset code (inherited from `IssuedAsset`)           |
+| `issuer`    | `string`  | Asset issuer address (inherited from `IssuedAsset`) |
+| `verified`  | `boolean` | Whether the asset has been verified                 |
+| `timestamp` | `number`  | Verification timestamp (Unix milliseconds)          |
 
 ---
 
@@ -260,6 +264,9 @@ type Balance =
       }
       balance: string
       limit: string
+      authorized?: boolean
+      authorizedToMaintainLiabilities?: boolean
+      clawbackEnabled?: boolean
     }
   | {
       asset: "liquidity_pool_shares"
@@ -271,24 +278,30 @@ type Balance =
 Each variant represents a different asset type:
 
 **XLM balance:**
-| Field | Type | Description |
-| --- | --- | --- |
-| `asset` | `"XLM"` | The native asset type marker |
+
+| Field     | Type     | Description                                             |
+| --------- | -------- | ------------------------------------------------------- |
+| `asset`   | `"XLM"`  | The native asset type marker                            |
 | `balance` | `string` | XLM balance as a decimal string (e.g., `"100.5000000"`) |
 
 **Issued asset balance:**
-| Field | Type | Description |
-| --- | --- | --- |
-| `asset` | `IssuedAsset` | Object with `code` and `issuer` |
-| `balance` | `string` | Balance of this asset as a decimal string |
-| `limit` | `string` | The trustline limit for this asset |
+
+| Field                             | Type                   | Description                                                                             |
+| --------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
+| `asset`                           | `IssuedAsset`          | Object with `code` and `issuer`                                                         |
+| `balance`                         | `string`               | Balance of this asset as a decimal string                                               |
+| `limit`                           | `string`               | The trustline limit for this asset                                                      |
+| `authorized`                      | `boolean \| undefined` | The issuer has authorized the trustline to send and receive. `false` when it is frozen. |
+| `authorizedToMaintainLiabilities` | `boolean \| undefined` | The trustline may keep open offers but not send.                                        |
+| `clawbackEnabled`                 | `boolean \| undefined` | The issuer can claw this balance back.                                                  |
 
 **Liquidity pool balance:**
-| Field | Type | Description |
-| --- | --- | --- |
-| `asset` | `"liquidity_pool_shares"` | Liquidity pool share type marker |
-| `balance` | `string` | Balance of pool shares |
-| `liquidityPoolId` | `string` | The ID of the liquidity pool |
+
+| Field             | Type                      | Description                      |
+| ----------------- | ------------------------- | -------------------------------- |
+| `asset`           | `"liquidity_pool_shares"` | Liquidity pool share type marker |
+| `balance`         | `string`                  | Balance of pool shares           |
+| `liquidityPoolId` | `string`                  | The ID of the liquidity pool     |
 
 ### `AccountInfo`
 
@@ -313,22 +326,23 @@ interface AccountInfo {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `address` | `string` | The account's public address |
-| `sequence` | `string` | The account's sequence number (used to track transactions) |
-| `balances` | `Balance[]` | Array of all assets held by this account |
-| `subentryCount` | `number` | Number of subentries on the account (trustlines, offers, etc.) |
-| `thresholds` | `object` | Signing thresholds for this account |
-| `thresholds.lowThreshold` | `number` | Threshold for low-security operations (1–255) |
-| `thresholds.medThreshold` | `number` | Threshold for medium-security operations (1–255) |
-| `thresholds.highThreshold` | `number` | Threshold for high-security operations (1–255) |
-| `signers` | `object[]` | Array of signing keys and their weights |
-| `signers[].key` | `string` | The signer's public key or account ID |
-| `signers[].weight` | `number` | The weight this signer carries (0–255) |
-| `signers[].type` | `string` | The signer type (e.g., `"ed25519_public_key"`) |
+| Field                      | Type        | Description                                                    |
+| -------------------------- | ----------- | -------------------------------------------------------------- |
+| `address`                  | `string`    | The account's public address                                   |
+| `sequence`                 | `string`    | The account's sequence number (used to track transactions)     |
+| `balances`                 | `Balance[]` | Array of all assets held by this account                       |
+| `subentryCount`            | `number`    | Number of subentries on the account (trustlines, offers, etc.) |
+| `thresholds`               | `object`    | Signing thresholds for this account                            |
+| `thresholds.lowThreshold`  | `number`    | Threshold for low-security operations (1–255)                  |
+| `thresholds.medThreshold`  | `number`    | Threshold for medium-security operations (1–255)               |
+| `thresholds.highThreshold` | `number`    | Threshold for high-security operations (1–255)                 |
+| `signers`                  | `object[]`  | Array of signing keys and their weights                        |
+| `signers[].key`            | `string`    | The signer's public key or account ID                          |
+| `signers[].weight`         | `number`    | The weight this signer carries (0–255)                         |
+| `signers[].type`           | `string`    | The signer type (e.g., `"ed25519_public_key"`)                 |
 
 **Example:**
+
 ```typescript
 const account: AccountInfo = {
   address: "GDLUW7G2E66W4J2ZCXLVVXIWRW3EZVQIVXKX2BRVGJJF2MLFQZ7GDPR",
@@ -369,12 +383,12 @@ The current status of a transaction on the network.
 type TransactionStatus = "pending" | "success" | "failed" | "not_found"
 ```
 
-| Value | Description |
-| --- | --- |
-| `"pending"` | Transaction has been submitted but not yet confirmed |
-| `"success"` | Transaction was successfully applied to the ledger |
-| `"failed"` | Transaction was submitted but failed (likely due to validation error) |
-| `"not_found"` | Transaction hash does not exist on the network |
+| Value         | Description                                                           |
+| ------------- | --------------------------------------------------------------------- |
+| `"pending"`   | Transaction has been submitted but not yet confirmed                  |
+| `"success"`   | Transaction was successfully applied to the ledger                    |
+| `"failed"`    | Transaction was submitted but failed (likely due to validation error) |
+| `"not_found"` | Transaction hash does not exist on the network                        |
 
 ### `TransactionResult`
 
@@ -391,16 +405,17 @@ interface TransactionResult {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `hash` | `string` | The transaction hash (hex string) |
-| `status` | `TransactionStatus` | The current status of the transaction |
-| `ledger` | `number` (optional) | The ledger number where this transaction was confirmed |
-| `createdAt` | `string` (optional) | ISO 8601 timestamp when the transaction was submitted |
-| `fee` | `string` (optional) | The total fee paid for this transaction in stroops |
-| `envelope` | `string` (optional) | The transaction envelope XDR (for debugging) |
+| Field       | Type                | Description                                            |
+| ----------- | ------------------- | ------------------------------------------------------ |
+| `hash`      | `string`            | The transaction hash (hex string)                      |
+| `status`    | `TransactionStatus` | The current status of the transaction                  |
+| `ledger`    | `number` (optional) | The ledger number where this transaction was confirmed |
+| `createdAt` | `string` (optional) | ISO 8601 timestamp when the transaction was submitted  |
+| `fee`       | `string` (optional) | The total fee paid for this transaction in stroops     |
+| `envelope`  | `string` (optional) | The transaction envelope XDR (for debugging)           |
 
 **Example:**
+
 ```typescript
 const result: TransactionResult = {
   hash: "abc123def456...",
@@ -429,14 +444,15 @@ interface SendPaymentOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `to` | `string` | Destination account address (starts with `G`) |
-| `asset` | `Asset` | The asset to send: `"XLM"` or an `IssuedAsset` object |
-| `amount` | `string` | Amount to send as a decimal string (e.g., `"10.5"`) |
-| `memo` | `string` (optional) | A memo to attach to the transaction (max 28 characters) |
+| Field    | Type                | Description                                             |
+| -------- | ------------------- | ------------------------------------------------------- |
+| `to`     | `string`            | Destination account address (starts with `G`)           |
+| `asset`  | `Asset`             | The asset to send: `"XLM"` or an `IssuedAsset` object   |
+| `amount` | `string`            | Amount to send as a decimal string (e.g., `"10.5"`)     |
+| `memo`   | `string` (optional) | A memo to attach to the transaction (max 28 characters) |
 
 **Example:**
+
 ```typescript
 const options: SendPaymentOptions = {
   to: "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR",
@@ -457,10 +473,10 @@ interface SendPaymentResult {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `hash` | `string` | The transaction hash of the submitted payment |
-| `status` | `TransactionStatus` | The status of the payment on the network |
+| Field    | Type                | Description                                   |
+| -------- | ------------------- | --------------------------------------------- |
+| `hash`   | `string`            | The transaction hash of the submitted payment |
+| `status` | `TransactionStatus` | The status of the payment on the network      |
 
 ### `NormalizedPayment`
 
@@ -480,17 +496,17 @@ interface NormalizedPayment {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Unique operation ID |
-| `txHash` | `string` | The transaction hash |
-| `type` | `string` | Operation type (e.g., `"payment"`, `"create_account"`) |
-| `from` | `string` | Sender's address |
-| `to` | `string` | Recipient's address |
-| `amount` | `string` | Amount transferred |
-| `asset` | `Asset` | The asset that was transferred |
-| `direction` | `"incoming" \| "outgoing"` | Whether this payment was received or sent |
-| `createdAt` | `string` | ISO 8601 timestamp when the operation was created |
+| Field       | Type                       | Description                                            |
+| ----------- | -------------------------- | ------------------------------------------------------ |
+| `id`        | `string`                   | Unique operation ID                                    |
+| `txHash`    | `string`                   | The transaction hash                                   |
+| `type`      | `string`                   | Operation type (e.g., `"payment"`, `"create_account"`) |
+| `from`      | `string`                   | Sender's address                                       |
+| `to`        | `string`                   | Recipient's address                                    |
+| `amount`    | `string`                   | Amount transferred                                     |
+| `asset`     | `Asset`                    | The asset that was transferred                         |
+| `direction` | `"incoming" \| "outgoing"` | Whether this payment was received or sent              |
+| `createdAt` | `string`                   | ISO 8601 timestamp when the operation was created      |
 
 ---
 
@@ -507,10 +523,10 @@ interface ClaimableBalanceClaimant {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `destination` | `string` | The account that can claim this balance |
-| `predicate` | `object` | Conditions that must be met to claim (e.g., time locks) |
+| Field         | Type     | Description                                             |
+| ------------- | -------- | ------------------------------------------------------- |
+| `destination` | `string` | The account that can claim this balance                 |
+| `predicate`   | `object` | Conditions that must be met to claim (e.g., time locks) |
 
 ### `ClaimableBalance`
 
@@ -526,13 +542,13 @@ interface ClaimableBalance {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Unique claimable balance ID |
-| `asset` | `string` | The asset code (e.g., `"XLM"`) |
-| `amount` | `string` | Amount available to claim |
+| Field       | Type                         | Description                                   |
+| ----------- | ---------------------------- | --------------------------------------------- |
+| `id`        | `string`                     | Unique claimable balance ID                   |
+| `asset`     | `string`                     | The asset code (e.g., `"XLM"`)                |
+| `amount`    | `string`                     | Amount available to claim                     |
 | `claimants` | `ClaimableBalanceClaimant[]` | Array of accounts that can claim this balance |
-| `sponsor` | `string` (optional) | Account sponsoring this claimable balance |
+| `sponsor`   | `string` (optional)          | Account sponsoring this claimable balance     |
 
 ---
 
@@ -550,13 +566,14 @@ interface ContractCallOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `contractId` | `string` | The contract ID (starts with `C`, followed by 55 alphanumeric characters) |
-| `method` | `string` | The contract method/function name to call |
-| `args` | `unknown[]` (optional) | Arguments to pass to the contract method |
+| Field        | Type                   | Description                                                               |
+| ------------ | ---------------------- | ------------------------------------------------------------------------- |
+| `contractId` | `string`               | The contract ID (starts with `C`, followed by 55 alphanumeric characters) |
+| `method`     | `string`               | The contract method/function name to call                                 |
+| `args`       | `unknown[]` (optional) | Arguments to pass to the contract method                                  |
 
 **Example:**
+
 ```typescript
 const options: ContractCallOptions = {
   contractId: "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4",
@@ -611,42 +628,42 @@ type StellarErrorCode =
   | "LOW_RESERVE"
 ```
 
-| Code | Category | Description |
-| --- | --- | --- |
-| `"WALLET_NOT_INSTALLED"` | Wallet | Freighter (or the selected wallet) is not installed / not detected |
-| `"WALLET_NOT_CONNECTED"` | Wallet | An action required a connected wallet but none was connected |
-| `"WALLET_REQUEST_REJECTED"` | Wallet | The user rejected the request in their wallet |
-| `"WRONG_NETWORK"` | Wallet | The wallet is connected to a different network than the provider |
-| `"WALLET_UNSUPPORTED"` | Wallet | This wallet is not supported by use-stellar |
-| `"SIGNING_FAILED"` | Wallet | The wallet could not sign the transaction |
-| `"ACCOUNT_NOT_FOUND"` | Horizon | The requested account or resource does not exist on the ledger (404) |
-| `"NOT_FOUND"` | Horizon | A resource that is not an account, such as a liquidity pool or an offer, does not exist (404) |
-| `"INSUFFICIENT_BALANCE"` | Horizon | The source account lacks the funds to complete the operation |
-| `"NO_TRUSTLINE"` | Horizon | An account in the transaction (usually the destination) does not hold a trustline for the asset |
-| `"TRANSACTION_FAILED"` | Horizon | The transaction was submitted but failed on the network |
-| `"DESTINATION_NOT_FOUND"` | Horizon | The destination account does not exist on the ledger |
-| `"SEQUENCE_MISMATCH"` | Horizon | The transaction's sequence number did not match the source account's |
-| `"TRUSTLINE_LIMIT_EXCEEDED"` | Horizon | The recipient has reached the maximum trust limit for this asset |
-| `"SIMULATION_FAILED"` | Horizon | The Soroban transaction could not be simulated successfully |
-| `"RESTORE_PREAMBLE_REQUIRED"` | Horizon | Contract state is archived and requires a RestoreFootprint transaction |
-| `"ASSET_NOT_FOUND"` | Horizon | The requested asset could not be found on the ledger |
-| `"FEE_TOO_LOW"` | Horizon | The bid was below what the network accepted for this ledger |
-| `"TX_TIMEOUT"` | Horizon | Horizon timed out while waiting for the transaction to be included in a ledger (504). The transaction may still succeed. Poll with the transaction hash to determine the outcome |
-| `"TX_EXPIRED"` | Horizon | The transaction's time bound passed before it was included in a ledger (`tx_too_late`). It can never succeed; it is safe to sign again |
-| `"LEDGER_OUT_OF_RETENTION"` | Horizon | The requested ledger range predates what the RPC server still retains |
-| `"RATE_LIMITED"` | Horizon | Horizon rate-limited the request (429) |
-| `"AUTHORIZATION_REQUIRED"` | Horizon | The issuer has not authorized the account to hold or send the asset (`op_not_authorized`) |
-| `"PATH_NOT_FOUND"` | Horizon | The order book cannot fill the payment within its bounds (`op_too_few_offers`) |
-| `"OFFER_INVALID"` | Horizon | The offer would cross another offer from the same account (`op_cross_self`) |
-| `"ALREADY_EXISTS"` | Horizon | The ledger entry being created already exists (`op_already_exists`) |
-| `"VALIDATION_ERROR"` | Validation | Caller-supplied input was invalid or the environment was unsupported |
-| `"INVALID_MEMO"` | Validation | The supplied memo is invalid for its type (too long, wrong format, etc.) |
-| `"MEMO_REQUIRED"` | Validation | The destination requires a memo (SEP-29) but none was supplied |
-| `"NETWORK_ERROR"` | Network | A transport-level failure (offline, DNS, timeout, CORS, etc.) |
-| `"UNKNOWN"` | Fallback | Anything we could not confidently classify |
-| `"SEP10_VALIDATION_FAILED"` | SEP-10 | The SEP-10 authentication challenge failed validation. It may be malformed or tampered with |
-| `"ALREADY_FUNDED"` | Friendbot | This account is already funded on the test network |
-| `"LOW_RESERVE"` | Horizon | The account lacks the XLM base reserve for another subentry (an offer, trustline, or signer) |
+| Code                          | Category                   | Description                                                                                                                                                                      |
+| ----------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"WALLET_NOT_INSTALLED"`      | Wallet                     | Freighter (or the selected wallet) is not installed / not detected                                                                                                               |
+| `"WALLET_NOT_CONNECTED"`      | Wallet                     | An action required a connected wallet but none was connected                                                                                                                     |
+| `"WALLET_REQUEST_REJECTED"`   | Wallet                     | The user rejected the request in their wallet                                                                                                                                    |
+| `"WRONG_NETWORK"`             | Wallet                     | The wallet is connected to a different network than the provider                                                                                                                 |
+| `"WALLET_UNSUPPORTED"`        | Wallet                     | This wallet is not supported by use-stellar                                                                                                                                      |
+| `"SIGNING_FAILED"`            | Wallet                     | The wallet could not sign the transaction                                                                                                                                        |
+| `"ACCOUNT_NOT_FOUND"`         | Horizon                    | The requested account or resource does not exist on the ledger (404)                                                                                                             |
+| `"NOT_FOUND"`                 | Horizon                    | A resource that is not an account, such as a liquidity pool or an offer, does not exist (404)                                                                                    |
+| `"INSUFFICIENT_BALANCE"`      | Horizon                    | The source account lacks the funds to complete the operation                                                                                                                     |
+| `"NO_TRUSTLINE"`              | Horizon                    | An account in the transaction (usually the destination) does not hold a trustline for the asset                                                                                  |
+| `"TRANSACTION_FAILED"`        | Horizon                    | The transaction was submitted but failed on the network                                                                                                                          |
+| `"DESTINATION_NOT_FOUND"`     | Horizon                    | The destination account does not exist on the ledger                                                                                                                             |
+| `"SEQUENCE_MISMATCH"`         | Horizon                    | The transaction's sequence number did not match the source account's                                                                                                             |
+| `"TRUSTLINE_LIMIT_EXCEEDED"`  | Horizon                    | The recipient has reached the maximum trust limit for this asset                                                                                                                 |
+| `"SIMULATION_FAILED"`         | Horizon                    | The Soroban transaction could not be simulated successfully                                                                                                                      |
+| `"RESTORE_PREAMBLE_REQUIRED"` | Horizon                    | Contract state is archived and requires a RestoreFootprint transaction                                                                                                           |
+| `"ASSET_NOT_FOUND"`           | Horizon                    | The requested asset could not be found on the ledger                                                                                                                             |
+| `"FEE_TOO_LOW"`               | Horizon                    | The bid was below what the network accepted for this ledger                                                                                                                      |
+| `"TX_TIMEOUT"`                | Horizon                    | Horizon timed out while waiting for the transaction to be included in a ledger (504). The transaction may still succeed. Poll with the transaction hash to determine the outcome |
+| `"TX_EXPIRED"`                | Horizon                    | The transaction's time bound passed before it was included in a ledger (`tx_too_late`). It can never succeed; it is safe to sign again                                           |
+| `"LEDGER_OUT_OF_RETENTION"`   | Horizon                    | The requested ledger range predates what the RPC server still retains                                                                                                            |
+| `"RATE_LIMITED"`              | Horizon                    | Horizon rate-limited the request (429)                                                                                                                                           |
+| `"AUTHORIZATION_REQUIRED"`    | Horizon, or before signing | The issuer has not authorized the account to hold or send the asset (`op_not_authorized`, `op_src_not_authorized`), or a payment's source trustline is frozen                    |
+| `"PATH_NOT_FOUND"`            | Horizon                    | The order book cannot fill the payment within its bounds (`op_too_few_offers`)                                                                                                   |
+| `"OFFER_INVALID"`             | Horizon                    | The offer would cross another offer from the same account (`op_cross_self`)                                                                                                      |
+| `"ALREADY_EXISTS"`            | Horizon                    | The ledger entry being created already exists (`op_already_exists`)                                                                                                              |
+| `"VALIDATION_ERROR"`          | Validation                 | Caller-supplied input was invalid or the environment was unsupported                                                                                                             |
+| `"INVALID_MEMO"`              | Validation                 | The supplied memo is invalid for its type (too long, wrong format, etc.)                                                                                                         |
+| `"MEMO_REQUIRED"`             | Validation                 | The destination requires a memo (SEP-29) but none was supplied                                                                                                                   |
+| `"NETWORK_ERROR"`             | Network                    | A transport-level failure (offline, DNS, timeout, CORS, etc.)                                                                                                                    |
+| `"UNKNOWN"`                   | Fallback                   | Anything we could not confidently classify                                                                                                                                       |
+| `"SEP10_VALIDATION_FAILED"`   | SEP-10                     | The SEP-10 authentication challenge failed validation. It may be malformed or tampered with                                                                                      |
+| `"ALREADY_FUNDED"`            | Friendbot                  | This account is already funded on the test network                                                                                                                               |
+| `"LOW_RESERVE"`               | Horizon                    | The account lacks the XLM base reserve for another subentry (an offer, trustline, or signer)                                                                                     |
 
 ### `StellarError`
 
@@ -660,13 +677,14 @@ class StellarError extends Error {
 }
 ```
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `code` | `StellarErrorCode` | Stable, machine-readable classification |
-| `message` | `string` | Human-readable error message (inherited from `Error`) |
-| `raw` | `unknown` (optional) | The original error (Horizon response, wallet error, etc.) for debugging |
+| Property  | Type                 | Description                                                             |
+| --------- | -------------------- | ----------------------------------------------------------------------- |
+| `code`    | `StellarErrorCode`   | Stable, machine-readable classification                                 |
+| `message` | `string`             | Human-readable error message (inherited from `Error`)                   |
+| `raw`     | `unknown` (optional) | The original error (Horizon response, wallet error, etc.) for debugging |
 
 **Example:**
+
 ```typescript
 try {
   await send({ to: "...", asset: "XLM", amount: "100" })
@@ -691,8 +709,8 @@ interface StellarErrorOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
+| Field | Type                 | Description                              |
+| ----- | -------------------- | ---------------------------------------- |
 | `raw` | `unknown` (optional) | The original error this was derived from |
 
 ---
@@ -712,12 +730,12 @@ interface StellarContextValue {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `network` | `StellarNetwork` | The current network (`"testnet"` or `"mainnet"`) |
-| `networkConfig` | `NetworkConfig` | Configuration object with URLs for the current network |
-| `wallet` | `WalletState` | Current wallet connection state |
-| `setWallet` | `Dispatch<SetStateAction<WalletState>>` | Function to update wallet state (internal use) |
+| Field           | Type                                    | Description                                            |
+| --------------- | --------------------------------------- | ------------------------------------------------------ |
+| `network`       | `StellarNetwork`                        | The current network (`"testnet"` or `"mainnet"`)       |
+| `networkConfig` | `NetworkConfig`                         | Configuration object with URLs for the current network |
+| `wallet`        | `WalletState`                           | Current wallet connection state                        |
+| `setWallet`     | `Dispatch<SetStateAction<WalletState>>` | Function to update wallet state (internal use)         |
 
 ---
 
@@ -736,13 +754,13 @@ interface UseWalletReturn extends WalletState {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| (All fields from `WalletState`) | — | Includes all `WalletState` fields |
-| `connect` | `(wallet?: WalletType) => Promise<void>` | Connect to a wallet (defaults to `"freighter"`) |
-| `disconnect` | `() => void` | Disconnect the current wallet |
-| `refreshWalletNetwork` | `() => Promise<void>` | Re-sync the wallet's actual network |
-| `isNetworkMismatch` | `boolean` | Whether the wallet's network differs from the provider's network |
+| Field                           | Type                                     | Description                                                      |
+| ------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
+| (All fields from `WalletState`) | —                                        | Includes all `WalletState` fields                                |
+| `connect`                       | `(wallet?: WalletType) => Promise<void>` | Connect to a wallet (defaults to `"freighter"`)                  |
+| `disconnect`                    | `() => void`                             | Disconnect the current wallet                                    |
+| `refreshWalletNetwork`          | `() => Promise<void>`                    | Re-sync the wallet's actual network                              |
+| `isNetworkMismatch`             | `boolean`                                | Whether the wallet's network differs from the provider's network |
 
 **See:** [`useWallet`](/docs/hooks/useWallet.md)
 
@@ -761,14 +779,14 @@ interface UseBalanceReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `balance` | `string \| null` | The balance for the requested asset as a decimal string, or `null` if not loaded |
-| `balances` | `Balance[]` | Array of all balances for the account |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch, or `null` if successful |
-| `lastUpdated` | `Date \| null` | Timestamp of the last successful fetch |
-| `refetch` | `() => void` | Manually refetch the balance |
+| Field         | Type                   | Description                                                                      |
+| ------------- | ---------------------- | -------------------------------------------------------------------------------- |
+| `balance`     | `string \| null`       | The balance for the requested asset as a decimal string, or `null` if not loaded |
+| `balances`    | `Balance[]`            | Array of all balances for the account                                            |
+| `loading`     | `boolean`              | Whether data is currently being fetched                                          |
+| `error`       | `StellarError \| null` | Any error from the fetch, or `null` if successful                                |
+| `lastUpdated` | `Date \| null`         | Timestamp of the last successful fetch                                           |
+| `refetch`     | `() => void`           | Manually refetch the balance                                                     |
 
 **See:** [`useBalance`](/docs/hooks/useBalance.md)
 
@@ -785,12 +803,12 @@ interface UseAccountReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `account` | `AccountInfo \| null` | Full account information, or `null` if not loaded |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch, or `null` if successful |
-| `refetch` | `() => void` | Manually refetch account information |
+| Field     | Type                   | Description                                       |
+| --------- | ---------------------- | ------------------------------------------------- |
+| `account` | `AccountInfo \| null`  | Full account information, or `null` if not loaded |
+| `loading` | `boolean`              | Whether data is currently being fetched           |
+| `error`   | `StellarError \| null` | Any error from the fetch, or `null` if successful |
+| `refetch` | `() => void`           | Manually refetch account information              |
 
 **See:** [`useAccount`](/docs/hooks/useAccount.md)
 
@@ -807,12 +825,12 @@ interface UseTransactionReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `transaction` | `TransactionResult \| null` | Transaction details, or `null` if not found |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch, or `null` if successful |
-| `refetch` | `() => void` | Manually refetch transaction status |
+| Field         | Type                        | Description                                       |
+| ------------- | --------------------------- | ------------------------------------------------- |
+| `transaction` | `TransactionResult \| null` | Transaction details, or `null` if not found       |
+| `loading`     | `boolean`                   | Whether data is currently being fetched           |
+| `error`       | `StellarError \| null`      | Any error from the fetch, or `null` if successful |
+| `refetch`     | `() => void`                | Manually refetch transaction status               |
 
 **See:** [`useTransaction`](/docs/hooks/useTransaction.md)
 
@@ -829,12 +847,12 @@ interface UseNetworkReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `network` | `StellarNetwork` | The current network |
-| `networkConfig` | `NetworkConfig` | URLs and config for the current network |
-| `isTestnet` | `boolean` | Whether the current network is testnet |
-| `isMainnet` | `boolean` | Whether the current network is mainnet |
+| Field           | Type             | Description                             |
+| --------------- | ---------------- | --------------------------------------- |
+| `network`       | `StellarNetwork` | The current network                     |
+| `networkConfig` | `NetworkConfig`  | URLs and config for the current network |
+| `isTestnet`     | `boolean`        | Whether the current network is testnet  |
+| `isMainnet`     | `boolean`        | Whether the current network is mainnet  |
 
 **See:** [`useNetwork`](/docs/hooks/useNetwork.md)
 
@@ -851,12 +869,12 @@ interface UseAssetReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `asset` | `AssetInfo \| null` | Asset metadata, or `null` if not loaded |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch, or `null` if successful |
-| `refetch` | `() => void` | Manually refetch asset information |
+| Field     | Type                   | Description                                       |
+| --------- | ---------------------- | ------------------------------------------------- |
+| `asset`   | `AssetInfo \| null`    | Asset metadata, or `null` if not loaded           |
+| `loading` | `boolean`              | Whether data is currently being fetched           |
+| `error`   | `StellarError \| null` | Any error from the fetch, or `null` if successful |
+| `refetch` | `() => void`           | Manually refetch asset information                |
 
 **See:** [`useAsset`](/docs/hooks/useAsset.md)
 
@@ -879,17 +897,17 @@ interface AssetInfo {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `code` | `string` | Asset code (e.g., `"USDC"`) |
-| `issuer` | `string` | Asset issuer's Stellar address |
-| `supply` | `string` | Total supply of this asset |
-| `homeDomain` | `string` (optional) | Home domain associated with the asset |
-| `numAccounts` | `number` | Number of accounts holding this asset |
-| `flags` | `object` | Boolean flags set on this asset |
-| `flags.authRequired` | `boolean` | Whether the issuer must approve trustlines |
-| `flags.authRevocable` | `boolean` | Whether the issuer can revoke balances |
-| `flags.authImmutable` | `boolean` | Whether auth flags can be changed |
+| Field                 | Type                | Description                                |
+| --------------------- | ------------------- | ------------------------------------------ |
+| `code`                | `string`            | Asset code (e.g., `"USDC"`)                |
+| `issuer`              | `string`            | Asset issuer's Stellar address             |
+| `supply`              | `string`            | Total supply of this asset                 |
+| `homeDomain`          | `string` (optional) | Home domain associated with the asset      |
+| `numAccounts`         | `number`            | Number of accounts holding this asset      |
+| `flags`               | `object`            | Boolean flags set on this asset            |
+| `flags.authRequired`  | `boolean`           | Whether the issuer must approve trustlines |
+| `flags.authRevocable` | `boolean`           | Whether the issuer can revoke balances     |
+| `flags.authImmutable` | `boolean`           | Whether auth flags can be changed          |
 
 ### `UseSendPaymentReturn`
 
@@ -905,13 +923,13 @@ interface UseSendPaymentReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `send` | `(options: SendPaymentOptions) => Promise<SendPaymentResult>` | Function to submit a payment |
-| `loading` | `boolean` | Whether a payment is currently being sent |
-| `error` | `StellarError \| null` | Any error from the most recent payment attempt |
-| `result` | `SendPaymentResult \| null` | The result of the most recent successful payment |
-| `reset` | `() => void` | Clear `error` and `result` state |
+| Field     | Type                                                          | Description                                      |
+| --------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| `send`    | `(options: SendPaymentOptions) => Promise<SendPaymentResult>` | Function to submit a payment                     |
+| `loading` | `boolean`                                                     | Whether a payment is currently being sent        |
+| `error`   | `StellarError \| null`                                        | Any error from the most recent payment attempt   |
+| `result`  | `SendPaymentResult \| null`                                   | The result of the most recent successful payment |
+| `reset`   | `() => void`                                                  | Clear `error` and `result` state                 |
 
 **See:** [`useSendPayment`](/docs/hooks/useSendPayment.md)
 
@@ -932,16 +950,16 @@ interface UsePaymentsReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `payments` | `NormalizedPayment[]` | Array of normalized payment records |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch |
-| `refetch` | `() => void` | Manually refetch the current page of payments |
-| `fetchNext` | `() => Promise<void>` | Load the next page of payments |
-| `fetchPrev` | `() => Promise<void>` | Load the previous page of payments |
-| `hasNext` | `boolean` | Whether there are more payments to load |
-| `hasPrev` | `boolean` | Whether there are previous pages to load |
+| Field       | Type                   | Description                                   |
+| ----------- | ---------------------- | --------------------------------------------- |
+| `payments`  | `NormalizedPayment[]`  | Array of normalized payment records           |
+| `loading`   | `boolean`              | Whether data is currently being fetched       |
+| `error`     | `StellarError \| null` | Any error from the fetch                      |
+| `refetch`   | `() => void`           | Manually refetch the current page of payments |
+| `fetchNext` | `() => Promise<void>`  | Load the next page of payments                |
+| `fetchPrev` | `() => Promise<void>`  | Load the previous page of payments            |
+| `hasNext`   | `boolean`              | Whether there are more payments to load       |
+| `hasPrev`   | `boolean`              | Whether there are previous pages to load      |
 
 **See:** [`usePayments`](/docs/hooks/usePayments.md)
 
@@ -958,12 +976,12 @@ interface UseClaimableBalanceReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `balances` | `ClaimableBalance[]` | Array of claimable balances for the account |
-| `loading` | `boolean` | Whether data is currently being fetched |
-| `error` | `StellarError \| null` | Any error from the fetch |
-| `refetch` | `() => void` | Manually refetch claimable balances |
+| Field      | Type                   | Description                                 |
+| ---------- | ---------------------- | ------------------------------------------- |
+| `balances` | `ClaimableBalance[]`   | Array of claimable balances for the account |
+| `loading`  | `boolean`              | Whether data is currently being fetched     |
+| `error`    | `StellarError \| null` | Any error from the fetch                    |
+| `refetch`  | `() => void`           | Manually refetch claimable balances         |
 
 **See:** [`useClaimableBalance`](/docs/hooks/useClaimableBalance.md)
 
@@ -980,12 +998,12 @@ interface UseSorobanContractReturn {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `data` | `unknown \| null` | The result of calling the contract method, or `null` if not loaded |
-| `loading` | `boolean` | Whether the contract call is in progress |
-| `error` | `StellarError \| null` | Any error from the contract call |
-| `refetch` | `() => void` | Manually retry the contract call |
+| Field     | Type                   | Description                                                        |
+| --------- | ---------------------- | ------------------------------------------------------------------ |
+| `data`    | `unknown \| null`      | The result of calling the contract method, or `null` if not loaded |
+| `loading` | `boolean`              | Whether the contract call is in progress                           |
+| `error`   | `StellarError \| null` | Any error from the contract call                                   |
+| `refetch` | `() => void`           | Manually retry the contract call                                   |
 
 **See:** [`useSorobanContract`](/docs/hooks/useSorobanContract.md)
 
@@ -1001,10 +1019,10 @@ interface UseAssetOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `code` | `string` | Asset code to look up |
-| `issuer` | `string` | Issuer address of the asset |
+| Field       | Type                 | Description                                               |
+| ----------- | -------------------- | --------------------------------------------------------- |
+| `code`      | `string`             | Asset code to look up                                     |
+| `issuer`    | `string`             | Issuer address of the asset                               |
 | `autoFetch` | `boolean` (optional) | Whether to automatically fetch on mount (default: `true`) |
 
 ### `UseBalanceOptions`
@@ -1020,12 +1038,12 @@ interface UseBalanceOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `address` | `string \| null` (optional) | Account to fetch balance for (defaults to connected wallet) |
-| `asset` | `Asset` (optional) | Asset to fetch balance for (defaults to `"XLM"`) |
-| `watch` | `boolean` (optional) | Whether to auto-refresh on an interval (default: `false`) |
-| `interval` | `number` (optional) | Polling interval in milliseconds when `watch` is true (default: `10000`) |
+| Field      | Type                        | Description                                                              |
+| ---------- | --------------------------- | ------------------------------------------------------------------------ |
+| `address`  | `string \| null` (optional) | Account to fetch balance for (defaults to connected wallet)              |
+| `asset`    | `Asset` (optional)          | Asset to fetch balance for (defaults to `"XLM"`)                         |
+| `watch`    | `boolean` (optional)        | Whether to auto-refresh on an interval (default: `false`)                |
+| `interval` | `number` (optional)         | Polling interval in milliseconds when `watch` is true (default: `10000`) |
 
 ### `UseAccountOptions`
 
@@ -1037,8 +1055,8 @@ interface UseAccountOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
+| Field     | Type                        | Description                                     |
+| --------- | --------------------------- | ----------------------------------------------- |
 | `address` | `string \| null` (optional) | Account to fetch (defaults to connected wallet) |
 
 ### `UseTransactionOptions`
@@ -1052,9 +1070,9 @@ interface UseTransactionOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `hash` | `string \| null` | Transaction hash to look up |
+| Field   | Type                 | Description                                                             |
+| ------- | -------------------- | ----------------------------------------------------------------------- |
+| `hash`  | `string \| null`     | Transaction hash to look up                                             |
 | `watch` | `boolean` (optional) | Keep polling until the transaction succeeds or fails (default: `false`) |
 
 ### `UsePaymentsOptions`
@@ -1070,12 +1088,12 @@ interface UsePaymentsOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `address` | `string \| null` (optional) | Account to fetch payments for (defaults to connected wallet) |
-| `limit` | `number` (optional) | Maximum number of payments to fetch (default: `10`) |
-| `order` | `"asc" \| "desc"` (optional) | Sort order by date (default: `"desc"`) |
-| `cursor` | `string` (optional) | Pagination cursor for fetching specific pages |
+| Field     | Type                         | Description                                                  |
+| --------- | ---------------------------- | ------------------------------------------------------------ |
+| `address` | `string \| null` (optional)  | Account to fetch payments for (defaults to connected wallet) |
+| `limit`   | `number` (optional)          | Maximum number of payments to fetch (default: `10`)          |
+| `order`   | `"asc" \| "desc"` (optional) | Sort order by date (default: `"desc"`)                       |
+| `cursor`  | `string` (optional)          | Pagination cursor for fetching specific pages                |
 
 ### `UseClaimableBalanceOptions`
 
@@ -1087,8 +1105,8 @@ interface UseClaimableBalanceOptions {
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
+| Field     | Type                        | Description                                                            |
+| --------- | --------------------------- | ---------------------------------------------------------------------- |
 | `address` | `string \| null` (optional) | Account to fetch claimable balances for (defaults to connected wallet) |
 
 ---

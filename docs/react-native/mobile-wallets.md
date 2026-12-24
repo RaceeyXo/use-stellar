@@ -60,6 +60,7 @@ export default function App() {
 ```
 
 The `metadata` object tells wallets how to identify and display your app:
+
 - `name` — app name (shown in wallet approval screen)
 - `description` — brief description of your app
 - `url` — your app's website
@@ -107,12 +108,14 @@ export function ConnectWallet() {
 The first time the user connects, a pairing link is generated. You can:
 
 1. **Open it automatically** (opens the wallet app directly):
+
    ```tsx
    const { connect } = useWallet()
    await connect("walletconnect")
    ```
 
 2. **Display it as a QR code** (user scans it):
+
    ```tsx
    import { useWallet } from "@use-stellar/react-native"
 
@@ -186,6 +189,7 @@ export function SendPayment() {
 ```
 
 Write hooks automatically handle:
+
 - Opening the wallet app
 - Showing the transaction for user approval
 - Waiting for the signed XDR
@@ -194,6 +198,7 @@ Write hooks automatically handle:
 ## Networks
 
 WalletConnect on Stellar supports:
+
 - `testnet` — for development and testing
 - `mainnet` — for production
 
@@ -223,12 +228,12 @@ If your signing flow switches to another app and comes back via a deep link, use
 
 Common errors:
 
-| Error | Meaning | Solution |
-| --- | --- | --- |
+| Error                | Meaning                              | Solution                                                                      |
+| -------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | `wallet_unavailable` | WalletConnect packages not installed | Install `@walletconnect/sign-client` and `@walletconnect/react-native-compat` |
-| `network_mismatch` | Wallet is on a different network | Switch wallet to match app's network |
-| `user_rejected` | User declined to sign | Respect the user's choice; let them try again |
-| `invalid_address` | Destination account doesn't exist | Use a funded testnet account or enable account creation |
+| `network_mismatch`   | Wallet is on a different network     | Switch wallet to match app's network                                          |
+| `user_rejected`      | User declined to sign                | Respect the user's choice; let them try again                                 |
+| `invalid_address`    | Destination account doesn't exist    | Use a funded testnet account or enable account creation                       |
 
 ## Example: Complete Wallet Integration
 
@@ -269,11 +274,7 @@ function WalletApp() {
   return (
     <View>
       <Text>Connected: {wallet.address}</Text>
-      <TextInput
-        placeholder="Destination"
-        value={destination}
-        onChangeText={setDestination}
-      />
+      <TextInput placeholder="Destination" value={destination} onChangeText={setDestination} />
       <TextInput
         placeholder="Amount"
         value={amount}

@@ -37,18 +37,18 @@ function NetworkInfo() {
 
 This hook takes no parameters.
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| — | — | — | — | This hook takes no parameters. |
+| Parameter | Type | Required | Default | Description                    |
+| --------- | ---- | -------- | ------- | ------------------------------ |
+| —         | —    | —        | —       | This hook takes no parameters. |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `network` | `StellarNetwork` | The active network identifier (`"testnet"` or `"mainnet"`). |
-| `networkConfig` | `NetworkConfig` | Configuration object containing `network`, `horizonUrl`, and `sorobanUrl`. |
-| `isTestnet` | `boolean` | `true` if the active network is testnet, `false` otherwise. |
-| `isMainnet` | `boolean` | `true` if the active network is mainnet, `false` otherwise. |
+| Property        | Type             | Description                                                                |
+| --------------- | ---------------- | -------------------------------------------------------------------------- |
+| `network`       | `StellarNetwork` | The active network identifier (`"testnet"` or `"mainnet"`).                |
+| `networkConfig` | `NetworkConfig`  | Configuration object containing `network`, `horizonUrl`, and `sorobanUrl`. |
+| `isTestnet`     | `boolean`        | `true` if the active network is testnet, `false` otherwise.                |
+| `isMainnet`     | `boolean`        | `true` if the active network is mainnet, `false` otherwise.                |
 
 ## Examples
 
@@ -140,8 +140,8 @@ interface UseNetworkReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| --- | --- | --- |
+| Error message                                                                                                     | Cause                                                         | Fix                                                             |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | `"use-stellar: No StellarProvider found. Wrap your app in <StellarProvider> before using any use-stellar hooks."` | The hook ran outside of a `<StellarProvider>` component tree. | Wrap your application or component tree in `<StellarProvider>`. |
 
 ## Notes

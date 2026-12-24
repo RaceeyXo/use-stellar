@@ -40,59 +40,59 @@ function ClaimableBalanceList() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to query claimable balances for. Defaults to the address of the connected wallet. |
-| `limit` | `number` | No | `10` | Balances per page, 1–199. An invalid value falls back to `10`. |
-| `staleTime` | `number` | No | Provider default | How long, in ms, a cached page counts as fresh. |
-| `maxRetries` | `number` | No | `3` | Retries after a rate limit or server error. `0` disables retrying. |
+| Parameter    | Type             | Required | Default                  | Description                                                                                           |
+| :----------- | :--------------- | :------- | :----------------------- | :---------------------------------------------------------------------------------------------------- |
+| `address`    | `string \| null` | No       | Connected wallet address | The Stellar address to query claimable balances for. Defaults to the address of the connected wallet. |
+| `limit`      | `number`         | No       | `10`                     | Balances per page, 1–199. An invalid value falls back to `10`.                                        |
+| `staleTime`  | `number`         | No       | Provider default         | How long, in ms, a cached page counts as fresh.                                                       |
+| `maxRetries` | `number`         | No       | `3`                      | Retries after a rate limit or server error. `0` disables retrying.                                    |
 
 When `address` is `null` and no wallet is connected, the hook returns an empty `balances` array and does nothing.
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `balances` | `ClaimableBalance[]` | The balances on the current page. Empty while the first page loads, or when none exist. A failed refresh keeps the last good page. |
-| `loading` | `boolean` | `true` while the current page, or the page being moved to, loads. |
-| `error` | `StellarError \| null` | Set when a fetch or a page move fails. `null` on success and when the account simply has no claimable balances. |
-| `isStale` | `boolean` | `true` when `error` is set while `balances` still holds the last good page. |
-| `refetch` | `() => void` | Refetches the current page. |
-| `fetchNext` | `() => Promise<void>` | Moves to the next page. Resolves once it has loaded or failed. Does nothing on the last page. |
-| `fetchPrev` | `() => Promise<void>` | Moves to the previous page. Does nothing on the first page. |
-| `hasNext` | `boolean` | Another page follows this one. |
-| `hasPrev` | `boolean` | A page comes before this one. |
+| Property    | Type                   | Description                                                                                                                        |
+| :---------- | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| `balances`  | `ClaimableBalance[]`   | The balances on the current page. Empty while the first page loads, or when none exist. A failed refresh keeps the last good page. |
+| `loading`   | `boolean`              | `true` while the current page, or the page being moved to, loads.                                                                  |
+| `error`     | `StellarError \| null` | Set when a fetch or a page move fails. `null` on success and when the account simply has no claimable balances.                    |
+| `isStale`   | `boolean`              | `true` when `error` is set while `balances` still holds the last good page.                                                        |
+| `refetch`   | `() => void`           | Refetches the current page.                                                                                                        |
+| `fetchNext` | `() => Promise<void>`  | Moves to the next page. Resolves once it has loaded or failed. Does nothing on the last page.                                      |
+| `fetchPrev` | `() => Promise<void>`  | Moves to the previous page. Does nothing on the first page.                                                                        |
+| `hasNext`   | `boolean`              | Another page follows this one.                                                                                                     |
+| `hasPrev`   | `boolean`              | A page comes before this one.                                                                                                      |
 
 ### `ClaimableBalance` shape
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `string` | The unique balance ID on the ledger. |
-| `asset` | `string` | The asset in Stellar's canonical `CODE:ISSUER` format, or `"native"` for XLM. |
-| `amount` | `string` | The claimable amount, as a string. |
-| `claimants` | `ClaimableBalanceClaimant[]` | The list of accounts that can claim this balance and their predicates. |
-| `sponsor` | `string \| undefined` | The account that created the claimable balance, if recorded. |
-| `lastModifiedTime` | `string \| undefined` | Close time of the ledger that last changed the balance. Used as the start of a `rel_before` window. |
+| Field              | Type                         | Description                                                                                         |
+| :----------------- | :--------------------------- | :-------------------------------------------------------------------------------------------------- |
+| `id`               | `string`                     | The unique balance ID on the ledger.                                                                |
+| `asset`            | `string`                     | The asset in Stellar's canonical `CODE:ISSUER` format, or `"native"` for XLM.                       |
+| `amount`           | `string`                     | The claimable amount, as a string.                                                                  |
+| `claimants`        | `ClaimableBalanceClaimant[]` | The list of accounts that can claim this balance and their predicates.                              |
+| `sponsor`          | `string \| undefined`        | The account that created the claimable balance, if recorded.                                        |
+| `lastModifiedTime` | `string \| undefined`        | Close time of the ledger that last changed the balance. Used as the start of a `rel_before` window. |
 
 ### `ClaimableBalanceClaimant` shape
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `destination` | `string` | The Stellar address that is allowed to claim this balance. |
-| `predicate` | `ClaimPredicate` | When the claim is valid, in Horizon's JSON shape. See [Claim predicates](#claim-predicates). |
+| Field         | Type             | Description                                                                                  |
+| :------------ | :--------------- | :------------------------------------------------------------------------------------------- |
+| `destination` | `string`         | The Stellar address that is allowed to claim this balance.                                   |
+| `predicate`   | `ClaimPredicate` | When the claim is valid, in Horizon's JSON shape. See [Claim predicates](#claim-predicates). |
 
 ### Claim predicates
 
 `ClaimPredicate` is a recursive union. `and` and `or` hold two predicates; `not` holds one.
 
-| Shape | Claimable when |
-| :--- | :--- |
-| `{ unconditional: true }` | Always. |
-| `{ abs_before: string; abs_before_epoch?: string }` | Before this time. `abs_before` is RFC 3339; `abs_before_epoch` (seconds) is exact even for far-future limits and is preferred when present. |
-| `{ rel_before: string }` | Within this many seconds of the balance being created. The network turns this into `abs_before` when the balance is created, so Horizon rarely returns it. |
-| `{ not: ClaimPredicate }` | The inner predicate is false. `{ not: { abs_before: T } }` means "from T onwards". |
-| `{ and: ClaimPredicate[] }` | Both predicates are true. |
-| `{ or: ClaimPredicate[] }` | Either predicate is true. |
+| Shape                                               | Claimable when                                                                                                                                             |
+| :-------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ unconditional: true }`                           | Always.                                                                                                                                                    |
+| `{ abs_before: string; abs_before_epoch?: string }` | Before this time. `abs_before` is RFC 3339; `abs_before_epoch` (seconds) is exact even for far-future limits and is preferred when present.                |
+| `{ rel_before: string }`                            | Within this many seconds of the balance being created. The network turns this into `abs_before` when the balance is created, so Horizon rarely returns it. |
+| `{ not: ClaimPredicate }`                           | The inner predicate is false. `{ not: { abs_before: T } }` means "from T onwards".                                                                         |
+| `{ and: ClaimPredicate[] }`                         | Both predicates are true.                                                                                                                                  |
+| `{ or: ClaimPredicate[] }`                          | Either predicate is true.                                                                                                                                  |
 
 ### `isClaimable(balance, address, now?)`
 
@@ -182,12 +182,17 @@ function PagedClaimableBalances() {
       <ul>
         {balances.map(b => (
           <li key={b.id}>
-            {b.amount} {b.asset} {address && isClaimable(b, address) ? "· claimable now" : "· not yet"}
+            {b.amount} {b.asset}{" "}
+            {address && isClaimable(b, address) ? "· claimable now" : "· not yet"}
           </li>
         ))}
       </ul>
-      <button onClick={fetchPrev} disabled={!hasPrev || loading}>Previous</button>
-      <button onClick={fetchNext} disabled={!hasNext || loading}>Next</button>
+      <button onClick={fetchPrev} disabled={!hasPrev || loading}>
+        Previous
+      </button>
+      <button onClick={fetchNext} disabled={!hasNext || loading}>
+        Next
+      </button>
     </div>
   )
 }
@@ -284,10 +289,10 @@ declare function isClaimable(
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
-| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()` to retry. |
-| `RATE_LIMITED` | Horizon returned a 429. | Wait before calling `refetch()`. Do not poll in a tight loop. |
+| Error code      | Cause                                                       | Fix                                                           |
+| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------ |
+| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()` to retry.   |
+| `RATE_LIMITED`  | Horizon returned a 429.                                     | Wait before calling `refetch()`. Do not poll in a tight loop. |
 
 **Note:** a Horizon 404 for an account with no claimable balances is not surfaced as an error. The hook converts it into an empty `balances` array and leaves `error` as `null`.
 

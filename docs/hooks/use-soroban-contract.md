@@ -141,22 +141,22 @@ function ContractValue() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `contractId` | `string` | Yes | — | The C-prefixed contract address. |
-| `method` | `string` | Yes | — | The contract function to call. |
-| `args` | `unknown[]` | No | `[]` | Call arguments. Use `xdr.ScVal` values, or plain values together with `spec`. |
-| `spec` | `ContractSpecLike` | No | — | The contract's parsed spec. When given, arguments and the return value are converted against the types the contract declares. |
-| `sourceAccount` | `string` | No | Connected wallet | The account to simulate as. |
+| Parameter       | Type               | Required | Default          | Description                                                                                                                   |
+| :-------------- | :----------------- | :------- | :--------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| `contractId`    | `string`           | Yes      | —                | The C-prefixed contract address.                                                                                              |
+| `method`        | `string`           | Yes      | —                | The contract function to call.                                                                                                |
+| `args`          | `unknown[]`        | No       | `[]`             | Call arguments. Use `xdr.ScVal` values, or plain values together with `spec`.                                                 |
+| `spec`          | `ContractSpecLike` | No       | —                | The contract's parsed spec. When given, arguments and the return value are converted against the types the contract declares. |
+| `sourceAccount` | `string`           | No       | Connected wallet | The account to simulate as.                                                                                                   |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `data` | `T \| null` | The decoded return value. `null` while loading or after an error. |
-| `loading` | `boolean` | `true` while the simulation is in flight. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `refetch` | `() => void` | Re-runs the simulation. |
+| Property  | Type                   | Description                                                       |
+| :-------- | :--------------------- | :---------------------------------------------------------------- |
+| `data`    | `T \| null`            | The decoded return value. `null` while loading or after an error. |
+| `loading` | `boolean`              | `true` while the simulation is in flight.                         |
+| `error`   | `StellarError \| null` | The failure, or `null`.                                           |
+| `refetch` | `() => void`           | Re-runs the simulation.                                           |
 
 ## Typing the result
 
@@ -272,13 +272,13 @@ interface UseSorobanContractReturn<T = unknown> {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `"Argument 0 is a string, which could be Symbol, String, or Address."` | A bare string was passed as an argument. | Wrap it: `new Address(value).toScVal()` or `nativeToScVal(value, { type: "symbol" })`. |
-| `"Argument 0 is a number, which could be u32, i32, u64, ..."` | A bare number was passed as an argument. | Name the width: `nativeToScVal(value, { type: "u32" })`. |
-| `"Invalid contract ID ..."` | The id is not a C-prefixed 56-character address. | Check the contract address for this network. |
-| `"RPC simulation error ..."` | The contract rejected the call, or is not deployed here. | Compare each argument against the contract's declaration, and verify the contract exists on this network. |
-| `"Contract method \"x\" expects 2 argument(s), received 1."` | A `spec` was supplied and the count does not match. | Pass every declared parameter. |
+| Error message                                                          | Cause                                                    | Fix                                                                                                       |
+| :--------------------------------------------------------------------- | :------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `"Argument 0 is a string, which could be Symbol, String, or Address."` | A bare string was passed as an argument.                 | Wrap it: `new Address(value).toScVal()` or `nativeToScVal(value, { type: "symbol" })`.                    |
+| `"Argument 0 is a number, which could be u32, i32, u64, ..."`          | A bare number was passed as an argument.                 | Name the width: `nativeToScVal(value, { type: "u32" })`.                                                  |
+| `"Invalid contract ID ..."`                                            | The id is not a C-prefixed 56-character address.         | Check the contract address for this network.                                                              |
+| `"RPC simulation error ..."`                                           | The contract rejected the call, or is not deployed here. | Compare each argument against the contract's declaration, and verify the contract exists on this network. |
+| `"Contract method \"x\" expects 2 argument(s), received 1."`           | A `spec` was supplied and the count does not match.      | Pass every declared parameter.                                                                            |
 
 ## Notes
 

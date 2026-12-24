@@ -122,6 +122,7 @@ describe("useAsset", () => {
           authRequired: false,
           authRevocable: false,
           authImmutable: true,
+          authClawbackEnabled: false,
         },
       })
       expect(result.current.error).toBe(null)

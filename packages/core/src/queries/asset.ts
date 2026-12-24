@@ -15,6 +15,11 @@ export interface AssetInfo {
     authRequired: boolean
     authRevocable: boolean
     authImmutable: boolean
+    /**
+     * The issuer can claw the asset back from holders' trustlines (CAP-35).
+     * Worth telling a user before they accept the asset.
+     */
+    authClawbackEnabled: boolean
   }
 }
 
@@ -38,7 +43,12 @@ interface HorizonAssetRecord {
   claimable_balances_amount?: string
   liquidity_pools_amount?: string
   contracts_amount?: string
-  flags: { auth_required: boolean; auth_revocable: boolean; auth_immutable: boolean }
+  flags: {
+    auth_required: boolean
+    auth_revocable: boolean
+    auth_immutable: boolean
+    auth_clawback_enabled?: boolean
+  }
 }
 
 const STROOPS_PER_UNIT = 10_000_000n
@@ -108,6 +118,7 @@ export async function fetchAsset(
         authRequired: raw.flags.auth_required,
         authRevocable: raw.flags.auth_revocable,
         authImmutable: raw.flags.auth_immutable,
+        authClawbackEnabled: raw.flags.auth_clawback_enabled === true,
       },
     }
   } catch (err) {

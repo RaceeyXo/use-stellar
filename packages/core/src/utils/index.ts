@@ -1,6 +1,7 @@
 import { Horizon, StrKey } from "@stellar/stellar-sdk"
 import type { Asset, Balance, NetworkConfig, StellarNetwork, IssuedAsset } from "../types"
 import { NETWORK_CONFIGS } from "../types"
+import { createStellarError } from "../errors/factory"
 
 // ── Environment helpers ───────────────────────────────────────────────────
 /** Returns `true` only when running in a browser (not Node / SSR). */
@@ -152,6 +153,47 @@ export function parseHorizonBalance(raw: Horizon.HorizonApi.BalanceLine): Balanc
     },
     balance: issued.balance,
     limit: issued.limit,
+    ...optionalFlag("authorized", issued.is_authorized),
+    ...optionalFlag(
+      "authorizedToMaintainLiabilities",
+      issued.is_authorized_to_maintain_liabilities
+    ),
+    ...optionalFlag("clawbackEnabled", issued.is_clawback_enabled),
+  }
+}
+
+/** `{ [key]: value }` for a boolean Horizon sent, and nothing for one it left out. */
+function optionalFlag<K extends string>(key: K, value: unknown): Partial<Record<K, boolean>> {
+  return typeof value === "boolean" ? ({ [key]: value } as Record<K, boolean>) : {}
+}
+
+/**
+ * Refuses a payment from a trustline the issuer has not authorized to send:
+ * frozen, revoked, or authorized only to maintain liabilities. Checked
+ * against the source account Horizon just returned, so the wallet is never
+ * asked to sign a payment the network would reject with
+ * `op_src_not_authorized` (#743).
+ *
+ * @throws {StellarError} `AUTHORIZATION_REQUIRED`
+ */
+export function assertCanSendAsset(
+  account: { balances?: readonly unknown[] },
+  asset: { code: string; issuer: string } | "XLM"
+): void {
+  if (asset === "XLM") return
+  const line = (account.balances ?? []).find(candidate => {
+    const balance = candidate as Partial<Horizon.HorizonApi.BalanceLineAsset>
+    return balance.asset_code === asset.code && balance.asset_issuer === asset.issuer
+  }) as Partial<Horizon.HorizonApi.BalanceLineAsset> | undefined
+  if (line?.is_authorized === false) {
+    const detail = line.is_authorized_to_maintain_liabilities
+      ? "may keep its open offers but cannot send"
+      : "is frozen"
+    throw createStellarError(
+      "AUTHORIZATION_REQUIRED",
+      `This account's ${asset.code} trustline ${detail}: the issuer has not authorized it. ` +
+        "Ask the issuer to authorize the account, then try again."
+    )
   }
 }
 

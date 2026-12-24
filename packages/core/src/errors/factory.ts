@@ -129,6 +129,7 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
   if (operations.includes("op_no_trust")) return "NO_TRUSTLINE"
   if (operations.includes("op_src_no_trust")) return "NO_TRUSTLINE"
   if (operations.includes("op_not_authorized")) return "AUTHORIZATION_REQUIRED"
+  if (operations.includes("op_src_not_authorized")) return "AUTHORIZATION_REQUIRED"
   if (operations.includes("op_too_few_offers")) return "PATH_NOT_FOUND"
   if (operations.includes("op_cross_self")) return "OFFER_INVALID"
   if (operations.includes("op_already_exists")) return "ALREADY_EXISTS"

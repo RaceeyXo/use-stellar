@@ -50,16 +50,16 @@ Install the plugin before mounting. Every composable in the package throws if no
 
 `createStellarPlugin` returns a Vue plugin: an object with an `install(app)` method. Installing it provides a `StellarRuntime`, which `useStellarRuntime()` returns:
 
-| Property           | Type                                | Description                                                                              |
-| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `network`          | `StellarNetwork`                    | The active network. Read-only and reactive.                                              |
-| `networkConfig`    | `NetworkConfig`                     | The resolved `horizonUrl`, `sorobanUrl` and `networkPassphrase`. Read-only and reactive. |
-| `switchNetwork`    | `(network, config?) => void`        | Moves the running app to another network. See [`useNetwork`](./use-network.md).          |
-| `queryStore`       | `QueryStore`                        | The one cache per app, shared by every composable.                                       |
-| `wallet`           | `Readonly<WalletState>`             | The wallet connection the write composables sign with. Reactive and frozen: read it in a template or `computed` and it updates on connect and disconnect. |
+| Property           | Type                                          | Description                                                                                                                                                      |
+| ------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network`          | `StellarNetwork`                              | The active network. Read-only and reactive.                                                                                                                      |
+| `networkConfig`    | `NetworkConfig`                               | The resolved `horizonUrl`, `sorobanUrl` and `networkPassphrase`. Read-only and reactive.                                                                         |
+| `switchNetwork`    | `(network, config?) => void`                  | Moves the running app to another network. See [`useNetwork`](./use-network.md).                                                                                  |
+| `queryStore`       | `QueryStore`                                  | The one cache per app, shared by every composable.                                                                                                               |
+| `wallet`           | `Readonly<WalletState>`                       | The wallet connection the write composables sign with. Reactive and frozen: read it in a template or `computed` and it updates on connect and disconnect.        |
 | `setWallet`        | `(wallet, options?) => Readonly<WalletState>` | The only way to change the wallet. Stores a frozen copy and returns it. `walletAddress` follows the new wallet unless you pass `{ preserveWatchAddress: true }`. |
-| `walletAddress`    | `Ref<string \| null>`               | The address read composables use when given none: the watch address if one is set, otherwise the wallet's address. |
-| `setWalletAddress` | `(address: string \| null) => void` | Sets a watch address for read composables without changing the signer. `setWallet` clears it. |
+| `walletAddress`    | `Ref<string \| null>`                         | The address read composables use when given none: the watch address if one is set, otherwise the wallet's address.                                               |
+| `setWalletAddress` | `(address: string \| null) => void`           | Sets a watch address for read composables without changing the signer. `setWallet` clears it.                                                                    |
 
 ## Examples
 

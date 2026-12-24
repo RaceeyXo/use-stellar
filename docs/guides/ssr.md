@@ -188,7 +188,8 @@ export default function Page() {
 // wallet-address.tsx  ← missing "use client"
 import { useWallet } from "use-stellar"
 
-export function WalletAddress() {   // ← hydration mismatch: server renders null, client renders address
+export function WalletAddress() {
+  // ← hydration mismatch: server renders null, client renders address
   const { address } = useWallet()
   return <p>{address}</p>
 }
@@ -210,13 +211,13 @@ export default function Page() {
 }
 
 // wallet-address.tsx
-"use client"
+;("use client")
 import { useWallet } from "use-stellar"
 
 export function WalletAddress() {
   const { address, connected } = useWallet()
 
-  if (!connected) return null   // render nothing until client-side wallet state is known
+  if (!connected) return null // render nothing until client-side wallet state is known
   return <p>Connected: {address}</p>
 }
 ```
@@ -233,11 +234,11 @@ other value that differs between server and client must have `"use client"`.
 These hooks call `isBrowser()` before browser-specific operations. Calling them
 outside a `"use client"` boundary produces the error messages above:
 
-| Hook | Why it needs a client boundary |
-| :--- | :--- |
-| `useWallet` | `connect()` accesses the wallet extension via `window` |
-| `useSendPayment` | `send()` calls `adapter.signTransaction()`, which requires the wallet extension |
-| `useAddTrustline` | `addTrustline()` calls `adapter.signTransaction()` for the same reason |
+| Hook              | Why it needs a client boundary                                                  |
+| :---------------- | :------------------------------------------------------------------------------ |
+| `useWallet`       | `connect()` accesses the wallet extension via `window`                          |
+| `useSendPayment`  | `send()` calls `adapter.signTransaction()`, which requires the wallet extension |
+| `useAddTrustline` | `addTrustline()` calls `adapter.signTransaction()` for the same reason          |
 
 ### Server-safe — Horizon calls work without a wallet
 
@@ -245,20 +246,20 @@ These hooks only make HTTPS requests to Horizon or do pure computation. They do
 not touch `window` or a wallet extension. You can call them in server components
 or pass an explicit `address` from server-side data fetching:
 
-| Hook | What it does |
-| :--- | :--- |
-| `useBalance` | Fetches account balances from Horizon |
-| `useAccount` | Fetches full account info from Horizon |
-| `useAsset` | Fetches asset metadata from Horizon |
-| `useNetwork` | Reads network config from context — pure context read |
-| `useTransaction` | Fetches a transaction by hash from Horizon |
-| `usePayments` | Fetches paginated payment operations from Horizon |
-| `usePaymentHistory` | Wraps `usePayments` with client-side filtering |
-| `useTransactionHistory` | Fetches paginated transactions from Horizon |
-| `useAccountExists` | Calls `server.loadAccount()` on Horizon |
-| `useClaimableBalance` | Queries claimable balances from Horizon |
-| `useFederationLookup` | DNS + HTTPS federation lookup — no Horizon, no wallet |
-| `useSorobanContract` | Calls Soroban RPC — plain HTTPS |
+| Hook                    | What it does                                          |
+| :---------------------- | :---------------------------------------------------- |
+| `useBalance`            | Fetches account balances from Horizon                 |
+| `useAccount`            | Fetches full account info from Horizon                |
+| `useAsset`              | Fetches asset metadata from Horizon                   |
+| `useNetwork`            | Reads network config from context — pure context read |
+| `useTransaction`        | Fetches a transaction by hash from Horizon            |
+| `usePayments`           | Fetches paginated payment operations from Horizon     |
+| `usePaymentHistory`     | Wraps `usePayments` with client-side filtering        |
+| `useTransactionHistory` | Fetches paginated transactions from Horizon           |
+| `useAccountExists`      | Calls `server.loadAccount()` on Horizon               |
+| `useClaimableBalance`   | Queries claimable balances from Horizon               |
+| `useFederationLookup`   | DNS + HTTPS federation lookup — no Horizon, no wallet |
+| `useSorobanContract`    | Calls Soroban RPC — plain HTTPS                       |
 
 **Note:** even though these hooks are safe to import and call on the server,
 they all use `useStellarContext()` internally, which requires a `StellarProvider`

@@ -37,9 +37,9 @@ function Example() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to fetch. When omitted or `null`, the hook uses the address of the currently connected wallet. Pass an explicit address to inspect any account on the network. |
+| Parameter | Type             | Required | Default                  | Description                                                                                                                                                                        |
+| :-------- | :--------------- | :------- | :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `address` | `string \| null` | No       | Connected wallet address | The Stellar address to fetch. When omitted or `null`, the hook uses the address of the currently connected wallet. Pass an explicit address to inspect any account on the network. |
 
 ### address
 
@@ -48,45 +48,47 @@ When you call `useAccount()` without any arguments, it resolves to the address o
 Pass an explicit address to inspect a different account without requiring a wallet connection:
 
 ```tsx
-const { account } = useAccount({ address: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5" })
+const { account } = useAccount({
+  address: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5",
+})
 ```
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `account` | `AccountInfo \| null` | The full account record. `null` while loading, if no address is resolved, or if the fetch failed. |
-| `loading` | `boolean` | `true` while a request is in flight. |
-| `error` | `StellarError \| null` | A typed error object if the request failed, otherwise `null`. |
-| `refetch` | `() => void` | Call this to manually re-run the fetch. |
+| Property  | Type                   | Description                                                                                       |
+| :-------- | :--------------------- | :------------------------------------------------------------------------------------------------ |
+| `account` | `AccountInfo \| null`  | The full account record. `null` while loading, if no address is resolved, or if the fetch failed. |
+| `loading` | `boolean`              | `true` while a request is in flight.                                                              |
+| `error`   | `StellarError \| null` | A typed error object if the request failed, otherwise `null`.                                     |
+| `refetch` | `() => void`           | Call this to manually re-run the fetch.                                                           |
 
 ### AccountInfo fields
 
 Every field in the `AccountInfo` object is documented below.
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `address` | `string` | The Stellar public key (G-address) of the account. |
-| `sequence` | `string` | The current sequence number of the account. Stellar requires each transaction to use the next sequence number in order. Returned as a string to avoid JavaScript integer overflow on very large values. |
-| `balances` | `Balance[]` | All balances held by this account. Each element is a discriminated union covering XLM, issued assets, and liquidity pool shares. See the [Balance shape](#balance-shape) section below. |
-| `subentryCount` | `number` | The number of ledger subentries attached to this account. Each trustline, offer, data entry, or signer beyond the account's own key costs one subentry. Each subentry reserves 0.5 XLM of the minimum balance. |
-| `thresholds.lowThreshold` | `number` | The minimum combined signer weight required to authorise low-threshold operations (e.g. bumping sequence, setting flags). |
-| `thresholds.medThreshold` | `number` | The minimum combined signer weight required to authorise medium-threshold operations (e.g. payments, trustlines, offers). |
-| `thresholds.highThreshold` | `number` | The minimum combined signer weight required to authorise high-threshold operations (e.g. adding or removing signers, merging accounts). |
-| `signers` | `{ key: string; weight: number; type: string }[]` | All signing keys authorised on the account. The master key is included with its current weight. |
-| `signers[].key` | `string` | The Stellar public key of this signer. |
-| `signers[].weight` | `number` | The weight assigned to this signer. A weight of `0` disables the signer. |
-| `signers[].type` | `string` | The type of signer key, as returned by Horizon (e.g. `"ed25519_public_key"`). |
+| Field                      | Type                                              | Description                                                                                                                                                                                                    |
+| :------------------------- | :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `address`                  | `string`                                          | The Stellar public key (G-address) of the account.                                                                                                                                                             |
+| `sequence`                 | `string`                                          | The current sequence number of the account. Stellar requires each transaction to use the next sequence number in order. Returned as a string to avoid JavaScript integer overflow on very large values.        |
+| `balances`                 | `Balance[]`                                       | All balances held by this account. Each element is a discriminated union covering XLM, issued assets, and liquidity pool shares. See the [Balance shape](#balance-shape) section below.                        |
+| `subentryCount`            | `number`                                          | The number of ledger subentries attached to this account. Each trustline, offer, data entry, or signer beyond the account's own key costs one subentry. Each subentry reserves 0.5 XLM of the minimum balance. |
+| `thresholds.lowThreshold`  | `number`                                          | The minimum combined signer weight required to authorise low-threshold operations (e.g. bumping sequence, setting flags).                                                                                      |
+| `thresholds.medThreshold`  | `number`                                          | The minimum combined signer weight required to authorise medium-threshold operations (e.g. payments, trustlines, offers).                                                                                      |
+| `thresholds.highThreshold` | `number`                                          | The minimum combined signer weight required to authorise high-threshold operations (e.g. adding or removing signers, merging accounts).                                                                        |
+| `signers`                  | `{ key: string; weight: number; type: string }[]` | All signing keys authorised on the account. The master key is included with its current weight.                                                                                                                |
+| `signers[].key`            | `string`                                          | The Stellar public key of this signer.                                                                                                                                                                         |
+| `signers[].weight`         | `number`                                          | The weight assigned to this signer. A weight of `0` disables the signer.                                                                                                                                       |
+| `signers[].type`           | `string`                                          | The type of signer key, as returned by Horizon (e.g. `"ed25519_public_key"`).                                                                                                                                  |
 
 ### Balance shape
 
 `balances` is a typed discriminated union. Narrow by `entry.asset` to access asset-specific fields:
 
-| Shape | When | Extra fields |
-| :--- | :--- | :--- |
-| `{ asset: "XLM"; balance: string }` | Native XLM | — |
-| `{ asset: { code: string; issuer: string }; balance: string; limit: string }` | Issued asset (e.g. USDC) | `limit` — the maximum amount this account trusts to hold. |
-| `{ asset: "liquidity_pool_shares"; balance: string; liquidityPoolId: string }` | Liquidity pool position | `liquidityPoolId` — the pool identifier. |
+| Shape                                                                          | When                     | Extra fields                                                                                                                                                                                                                                             |
+| :----------------------------------------------------------------------------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ asset: "XLM"; balance: string }`                                            | Native XLM               | —                                                                                                                                                                                                                                                        |
+| `{ asset: { code: string; issuer: string }; balance: string; limit: string }`  | Issued asset (e.g. USDC) | `limit` — the maximum amount this account trusts to hold. `authorized`, `authorizedToMaintainLiabilities` and `clawbackEnabled` — the trustline's authorization state, when Horizon reports it. See [Regulated assets](./use-asset.md#regulated-assets). |
+| `{ asset: "liquidity_pool_shares"; balance: string; liquidityPoolId: string }` | Liquidity pool position  | `liquidityPoolId` — the pool identifier.                                                                                                                                                                                                                 |
 
 ### subentryCount and minimum balance
 
@@ -132,21 +134,23 @@ export function AccountInfoPanel() {
       <ul>
         {account.balances.map((entry, i) => {
           if (entry.asset === "XLM") {
-            return <li key={i}><strong>XLM:</strong> {entry.balance}</li>
+            return (
+              <li key={i}>
+                <strong>XLM:</strong> {entry.balance}
+              </li>
+            )
           }
           if (entry.asset === "liquidity_pool_shares") {
             return (
               <li key={i}>
-                <strong>LP Shares</strong> ({entry.liquidityPoolId.slice(0, 8)}…):{" "}
-                {entry.balance}
+                <strong>LP Shares</strong> ({entry.liquidityPoolId.slice(0, 8)}…): {entry.balance}
               </li>
             )
           }
           return (
             <li key={i}>
-              <strong>{entry.asset.code}</strong> (issuer:{" "}
-              {entry.asset.issuer.slice(0, 8)}…): {entry.balance} / limit:{" "}
-              {entry.limit}
+              <strong>{entry.asset.code}</strong> (issuer: {entry.asset.issuer.slice(0, 8)}…):{" "}
+              {entry.balance} / limit: {entry.limit}
             </li>
           )
         })}
@@ -170,7 +174,7 @@ export function MultisigStatus() {
   if (error) return <p style={{ color: "red" }}>Error: {error.message}</p>
   if (!account) return <p>Connect your wallet first.</p>
 
-  const activeSigners = account.signers.filter((s) => s.weight > 0)
+  const activeSigners = account.signers.filter(s => s.weight > 0)
   const isMultisig = activeSigners.length > 1
 
   return (
@@ -183,17 +187,15 @@ export function MultisigStatus() {
         <strong>Active signers:</strong> {activeSigners.length}
       </p>
       <p>
-        <strong>Thresholds</strong> — low: {account.thresholds.lowThreshold} /{" "}
-        med: {account.thresholds.medThreshold} / high:{" "}
-        {account.thresholds.highThreshold}
+        <strong>Thresholds</strong> — low: {account.thresholds.lowThreshold} / med:{" "}
+        {account.thresholds.medThreshold} / high: {account.thresholds.highThreshold}
       </p>
 
       <h3>Signers</h3>
       <ul>
-        {activeSigners.map((signer) => (
+        {activeSigners.map(signer => (
           <li key={signer.key}>
-            <code>{signer.key.slice(0, 8)}…</code> — weight: {signer.weight} (
-            {signer.type})
+            <code>{signer.key.slice(0, 8)}…</code> — weight: {signer.weight} ({signer.type})
           </li>
         ))}
       </ul>
@@ -303,8 +305,7 @@ export function AllBalances() {
                   <td>{entry.asset.code}</td>
                   <td>{entry.balance}</td>
                   <td>
-                    Issuer: {entry.asset.issuer.slice(0, 8)}… / Limit:{" "}
-                    {entry.limit}
+                    Issuer: {entry.asset.issuer.slice(0, 8)}… / Limit: {entry.limit}
                   </td>
                 </tr>
               )
@@ -350,17 +351,24 @@ interface AccountInfo {
 
 type Balance =
   | { asset: "XLM"; balance: string }
-  | { asset: { code: string; issuer: string }; balance: string; limit: string }
+  | {
+      asset: { code: string; issuer: string }
+      balance: string
+      limit: string
+      authorized?: boolean
+      authorizedToMaintainLiabilities?: boolean
+      clawbackEnabled?: boolean
+    }
   | { asset: "liquidity_pool_shares"; balance: string; liquidityPoolId: string }
 ```
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `"The requested account or resource could not be found on the ledger."` | The address has never received a funding transaction and does not exist on the ledger. | Fund the account using [Friendbot](https://laboratory.stellar.org/#friendbot) on testnet, or send at least 1 XLM to activate it. |
-| `"Unable to reach the Stellar network. Check your connection and try again."` | The Horizon server is unreachable. | Check your internet connection and confirm `StellarProvider` is configured with the correct network. |
-| `account` is `null` with no error and `loading` is `false` | No address was resolved — no wallet is connected and no `address` was passed. | Either connect a wallet with `useWallet` or pass an explicit `address` option. |
+| Error message                                                                 | Cause                                                                                  | Fix                                                                                                                              |
+| :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `"The requested account or resource could not be found on the ledger."`       | The address has never received a funding transaction and does not exist on the ledger. | Fund the account using [Friendbot](https://laboratory.stellar.org/#friendbot) on testnet, or send at least 1 XLM to activate it. |
+| `"Unable to reach the Stellar network. Check your connection and try again."` | The Horizon server is unreachable.                                                     | Check your internet connection and confirm `StellarProvider` is configured with the correct network.                             |
+| `account` is `null` with no error and `loading` is `false`                    | No address was resolved — no wallet is connected and no `address` was passed.          | Either connect a wallet with `useWallet` or pass an explicit `address` option.                                                   |
 
 ## Notes
 

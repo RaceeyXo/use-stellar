@@ -40,12 +40,12 @@ function Example() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string` | No | Connected wallet address | The Stellar address to stream payments for. |
-| `cursor` | `string \| "now"` | No | `"now"` | Where to resume the stream from. `"now"` streams only payments that arrive after mount; a paging token resumes from that point. |
-| `bufferSize` | `number` | No | `50` | Maximum number of records kept in memory, newest first. Older records are dropped once the buffer is full. |
-| `enabled` | `boolean` | No | `true` | Set to `false` to open no connection at all. Flipping an open connection to `false` closes it. |
+| Parameter    | Type              | Required | Default                  | Description                                                                                                                     |
+| :----------- | :---------------- | :------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| `address`    | `string`          | No       | Connected wallet address | The Stellar address to stream payments for.                                                                                     |
+| `cursor`     | `string \| "now"` | No       | `"now"`                  | Where to resume the stream from. `"now"` streams only payments that arrive after mount; a paging token resumes from that point. |
+| `bufferSize` | `number`          | No       | `50`                     | Maximum number of records kept in memory, newest first. Older records are dropped once the buffer is full.                      |
+| `enabled`    | `boolean`         | No       | `true`                   | Set to `false` to open no connection at all. Flipping an open connection to `false` closes it.                                  |
 
 ### cursor
 
@@ -57,14 +57,14 @@ An open stream on a busy account grows without bound if nothing trims it. `buffe
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `payments` | `NormalizedPayment[]` | Newest first, bounded by `bufferSize`. |
-| `connected` | `boolean` | `true` while the SSE connection is open. |
-| `error` | `StellarError \| null` | Set when the connection drops. Cleared on the next successful message. A deliberate close (unmount, `enabled: false`, `reconnect()`) never sets this. |
-| `cursor` | `string \| null` | The last paging token seen. Persist it to resume the stream across sessions. |
-| `reconnect` | `() => void` | Closes the current connection (if any) and opens a fresh one from `cursor`. |
-| `clear` | `() => void` | Empties the buffered `payments` list without closing the connection. |
+| Property    | Type                   | Description                                                                                                                                           |
+| :---------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payments`  | `NormalizedPayment[]`  | Newest first, bounded by `bufferSize`.                                                                                                                |
+| `connected` | `boolean`              | `true` while the SSE connection is open.                                                                                                              |
+| `error`     | `StellarError \| null` | Set when the connection drops. Cleared on the next successful message. A deliberate close (unmount, `enabled: false`, `reconnect()`) never sets this. |
+| `cursor`    | `string \| null`       | The last paging token seen. Persist it to resume the stream across sessions.                                                                          |
+| `reconnect` | `() => void`           | Closes the current connection (if any) and opens a fresh one from `cursor`.                                                                           |
+| `clear`     | `() => void`           | Empties the buffered `payments` list without closing the connection.                                                                                  |
 
 ## Reconnection
 
@@ -154,8 +154,8 @@ interface UseStreamPaymentsReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
+| Error message                                     | Cause                                                     | Fix                                                                                                                    |
+| :------------------------------------------------ | :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
 | `"Payment stream connection lost. Reconnecting…"` | The SSE connection dropped (network blip, proxy timeout). | Nothing to do — the hook reconnects automatically with backoff. Show `connected` in your UI if you want to surface it. |
 
 ## Notes

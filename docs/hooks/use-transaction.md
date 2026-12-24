@@ -35,21 +35,21 @@ function Example() {
 
 > This hook takes two parameters: the transaction hash (required) and whether to watch for status updates (optional).
 
-| Parameter | Type      | Required | Default | Description                       |
-|-----------|-----------|----------|---------|-----------------------------------|
-| `hash`    | `string \| null` | Yes      | —       | The transaction hash to look up   |
-| `watch`   | `boolean` | No       | `false` | When true, keeps polling until success or failure |
+| Parameter | Type             | Required | Default | Description                                       |
+| --------- | ---------------- | -------- | ------- | ------------------------------------------------- |
+| `hash`    | `string \| null` | Yes      | —       | The transaction hash to look up                   |
+| `watch`   | `boolean`        | No       | `false` | When true, keeps polling until success or failure |
 
 ## Return values
 
 > The hook returns four values in this exact order.
 
-| Property  | Type                     | Description                                                 |
-|-----------|--------------------------|-----------------------------------------------------------|
-| `transaction` | `TransactionResult \| null` | The transaction details or null if not found/loading |
-| `loading`   | `boolean`              | `true` while the request is in flight                     |
-| `error`     | `StellarError \| null` | The error message if the request failed, otherwise `null` |
-| `refetch`   | `() => void`           | Call this to manually re-run the request                    |
+| Property      | Type                        | Description                                               |
+| ------------- | --------------------------- | --------------------------------------------------------- |
+| `transaction` | `TransactionResult \| null` | The transaction details or null if not found/loading      |
+| `loading`     | `boolean`                   | `true` while the request is in flight                     |
+| `error`       | `StellarError \| null`      | The error message if the request failed, otherwise `null` |
+| `refetch`     | `() => void`                | Call this to manually re-run the request                  |
 
 ## Examples
 
@@ -76,7 +76,7 @@ import { useTransaction } from "use-stellar"
 function TrackPayment() {
   const { transaction, loading, error } = useTransaction({
     hash: "abc123...",
-    watch: true
+    watch: true,
   })
 
   if (loading) return <p>Waiting for confirmation...</p>
@@ -144,11 +144,11 @@ interface UseTransactionReturn {
 
 ## Common errors
 
-| Error message            | Cause                                       | Fix                                         |
-|--------------------------|---------------------------------------------|---------------------------------------------|
+| Error message             | Cause                                       | Fix                                              |
+| ------------------------- | ------------------------------------------- | ------------------------------------------------ |
 | `"Transaction not found"` | Invalid or non-existent hash                | Verify the hash is correct and exists on testnet |
-| `"Wallet not connected"`  | No wallet connected before calling the hook | Connect a wallet using `useWallet` first    |
-| `"Network error"`         | Horizon server issue or network problem     | Check network connection and try again      |
+| `"Wallet not connected"`  | No wallet connected before calling the hook | Connect a wallet using `useWallet` first         |
+| `"Network error"`         | Horizon server issue or network problem     | Check network connection and try again           |
 
 ## Notes
 

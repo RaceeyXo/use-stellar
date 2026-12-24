@@ -44,13 +44,13 @@ This composable takes no parameters.
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
+| Property      | Type                                                  | Description                                                   |
+| ------------- | ----------------------------------------------------- | ------------------------------------------------------------- |
 | `signMessage` | `(message: string) => Promise<SignedMessage \| null>` | Signs a message. Resolves `null` on failure and sets `error`. |
-| `loading` | `Ref<boolean>` | `true` while signing is in progress. |
-| `error` | `ShallowRef<StellarError \| null>` | Error from the last attempt, or `null`. |
-| `result` | `ShallowRef<SignedMessage \| null>` | The last successful signed message. |
-| `reset` | `() => void` | Clears `loading`, `error`, and `result`. |
+| `loading`     | `Ref<boolean>`                                        | `true` while signing is in progress.                          |
+| `error`       | `ShallowRef<StellarError \| null>`                    | Error from the last attempt, or `null`.                       |
+| `result`      | `ShallowRef<SignedMessage \| null>`                   | The last successful signed message.                           |
+| `reset`       | `() => void`                                          | Clears `loading`, `error`, and `result`.                      |
 
 ## Examples
 
@@ -112,11 +112,11 @@ async function run() {
 
 ## Common errors
 
-| Code | When it happens | What to do |
-| --- | --- | --- |
-| `WALLET_NOT_CONNECTED` | No wallet is connected. | Connect a wallet before calling `signMessage()`. |
-| `WALLET_UNSUPPORTED` | The connected wallet cannot sign messages. | Ask the user to use a wallet that supports SEP-53 message signing. |
-| `WALLET_REQUEST_REJECTED` | The user rejected the request in the wallet. | Let the user try again. |
+| Code                      | When it happens                              | What to do                                                         |
+| ------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                      | Connect a wallet before calling `signMessage()`.                   |
+| `WALLET_UNSUPPORTED`      | The connected wallet cannot sign messages.   | Ask the user to use a wallet that supports SEP-53 message signing. |
+| `WALLET_REQUEST_REJECTED` | The user rejected the request in the wallet. | Let the user try again.                                            |
 
 ## Related
 

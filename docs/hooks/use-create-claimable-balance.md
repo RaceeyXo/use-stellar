@@ -48,34 +48,34 @@ export function SendLater() {
 
 This hook takes no parameters. `createClaimableBalance(options)` takes:
 
-| Option          | Type                               | Required | Default | Description                                                              |
-| --------------- | ---------------------------------- | -------- | ------- | ------------------------------------------------------------------------ |
-| `asset`         | `Asset`                            | Yes      | —       | `"XLM"` or `{ code, issuer }`.                                           |
-| `amount`        | `string`                           | Yes      | —       | A positive amount, such as `"10"` or `"2.5"`.                            |
-| `claimants`     | `CreateClaimableBalanceClaimant[]` | Yes      | —       | One to ten recipients.                                                   |
-| `fee`           | `string`                           | No       | —       | Fee in stroops. Wins over `feeMultiplier`.                               |
-| `feeMultiplier` | `number`                           | No       | `10`    | Multiplier on the network's current base fee.                            |
+| Option          | Type                               | Required | Default | Description                                   |
+| --------------- | ---------------------------------- | -------- | ------- | --------------------------------------------- |
+| `asset`         | `Asset`                            | Yes      | —       | `"XLM"` or `{ code, issuer }`.                |
+| `amount`        | `string`                           | Yes      | —       | A positive amount, such as `"10"` or `"2.5"`. |
+| `claimants`     | `CreateClaimableBalanceClaimant[]` | Yes      | —       | One to ten recipients.                        |
+| `fee`           | `string`                           | No       | —       | Fee in stroops. Wins over `feeMultiplier`.    |
+| `feeMultiplier` | `number`                           | No       | `10`    | Multiplier on the network's current base fee. |
 
 Each claimant has a `destination`, a `G...` address that does not have to exist yet, and an optional `condition`:
 
-| `condition`                          | The claimant can claim       |
-| ------------------------------------ | ---------------------------- |
-| `{ type: "unconditional" }`          | At any time. The default.    |
-| `{ type: "before", date }`           | Until `date`. It must be in the future. |
-| `{ type: "after", date }`            | From `date` on.              |
+| `condition`                 | The claimant can claim                  |
+| --------------------------- | --------------------------------------- |
+| `{ type: "unconditional" }` | At any time. The default.               |
+| `{ type: "before", date }`  | Until `date`. It must be in the future. |
+| `{ type: "after", date }`   | From `date` on.                         |
 
 `date` is a `Date` or a date string such as `"2030-01-01T00:00:00Z"`. The network works in whole seconds.
 
 ## Return values
 
-| Property                 | Type                                                                        | Description                                                                      |
-| ------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `createClaimableBalance` | `(options: CreateClaimableBalanceOptions) => Promise<CreateClaimableBalanceResult>` | Builds, signs and submits the transaction.                               |
-| `loading`                | `boolean`                                                                   | `true` while a call is in flight.                                                |
-| `error`                  | `StellarError \| null`                                                      | The last error, otherwise `null`.                                                |
-| `result`                 | `CreateClaimableBalanceResult \| TransactionResult \| null`                 | The last result. On a timeout, `{ hash, status: "pending" }`.                    |
-| `phase`                  | `SubmissionPhase`                                                           | `"idle"`, `"building"`, `"signing"`, `"submitting"` or `"confirming"`.           |
-| `reset`                  | `() => void`                                                                | Clears `error`, `result` and `phase`.                                            |
+| Property                 | Type                                                                                | Description                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `createClaimableBalance` | `(options: CreateClaimableBalanceOptions) => Promise<CreateClaimableBalanceResult>` | Builds, signs and submits the transaction.                             |
+| `loading`                | `boolean`                                                                           | `true` while a call is in flight.                                      |
+| `error`                  | `StellarError \| null`                                                              | The last error, otherwise `null`.                                      |
+| `result`                 | `CreateClaimableBalanceResult \| TransactionResult \| null`                         | The last result. On a timeout, `{ hash, status: "pending" }`.          |
+| `phase`                  | `SubmissionPhase`                                                                   | `"idle"`, `"building"`, `"signing"`, `"submitting"` or `"confirming"`. |
+| `reset`                  | `() => void`                                                                        | Clears `error`, `result` and `phase`.                                  |
 
 The resolved result has `hash`, `status`, `ledger` and `balanceId`, the ID Horizon gives the new balance.
 
@@ -207,15 +207,15 @@ interface UseCreateClaimableBalanceReturn {
 
 ## Common errors
 
-| Error code                 | Cause                                                                          | Fix                                                        |
-| -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `VALIDATION_ERROR`         | No claimants, more than 10, an invalid address, a bad date, a `before` date in the past, or an amount that is not positive. | Read `error.message`: it names the claimant. |
-| `WALLET_NOT_CONNECTED`     | No wallet is connected.                                                        | Call `connect()` from `useWallet` first.                   |
-| `WRONG_NETWORK`            | The wallet is on another network than the app.                                | Switch the wallet to testnet.                              |
-| `NETWORK_ERROR`            | The device is offline. Nothing was signed.                                     | Try again once you are back online.                        |
-| `WALLET_REQUEST_REJECTED`  | The user declined to sign.                                                     | Let them try again.                                        |
-| `TX_TIMEOUT`               | Horizon did not answer in time. The transaction may still land.                | Look up `error.hash` with `useTransaction`.                |
-| `INSUFFICIENT_BALANCE`     | Not enough of the asset, or not enough XLM for the reserve.                    | Each claimable balance locks one base reserve per claimant until it is claimed. |
+| Error code                | Cause                                                                                                                       | Fix                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`        | No claimants, more than 10, an invalid address, a bad date, a `before` date in the past, or an amount that is not positive. | Read `error.message`: it names the claimant.                                    |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                                                     | Call `connect()` from `useWallet` first.                                        |
+| `WRONG_NETWORK`           | The wallet is on another network than the app.                                                                              | Switch the wallet to testnet.                                                   |
+| `NETWORK_ERROR`           | The device is offline. Nothing was signed.                                                                                  | Try again once you are back online.                                             |
+| `WALLET_REQUEST_REJECTED` | The user declined to sign.                                                                                                  | Let them try again.                                                             |
+| `TX_TIMEOUT`              | Horizon did not answer in time. The transaction may still land.                                                             | Look up `error.hash` with `useTransaction`.                                     |
+| `INSUFFICIENT_BALANCE`    | Not enough of the asset, or not enough XLM for the reserve.                                                                 | Each claimable balance locks one base reserve per claimant until it is claimed. |
 
 ## Notes
 

@@ -46,23 +46,23 @@ export function CloseAccount() {
 
 This hook takes no parameters. `merge(options)` takes:
 
-| Option          | Type     | Required | Default | Description                                                  |
-| --------------- | -------- | -------- | ------- | ------------------------------------------------------------ |
+| Option          | Type     | Required | Default | Description                                                               |
+| --------------- | -------- | -------- | ------- | ------------------------------------------------------------------------- |
 | `destination`   | `string` | Yes      | —       | An existing account, other than the connected one, that receives the XLM. |
-| `fee`           | `string` | No       | —       | Fee in stroops. Wins over `feeMultiplier`.                   |
-| `feeMultiplier` | `number` | No       | `10`    | Multiplier on the network's current base fee.                |
+| `fee`           | `string` | No       | —       | Fee in stroops. Wins over `feeMultiplier`.                                |
+| `feeMultiplier` | `number` | No       | `10`    | Multiplier on the network's current base fee.                             |
 
 ## Return values
 
-| Property        | Type                                              | Description                                                                 |
-| --------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| `merge`         | `(options: AccountMergeOptions) => Promise<AccountMergeResult>` | Checks, signs and submits the merge.                         |
-| `loading`       | `boolean`                                         | `true` while a merge is in flight.                                          |
-| `error`         | `StellarError \| null`                            | The last error, otherwise `null`.                                           |
-| `result`        | `AccountMergeResult \| TransactionResult \| null` | The last result. On a timeout, `{ hash, status: "pending" }`.               |
-| `closedAccount` | `string \| null`                                  | The connected account the last merge closed. The wallet is still connected. |
-| `phase`         | `SubmissionPhase`                                 | `"idle"`, `"building"`, `"signing"`, `"submitting"` or `"confirming"`.      |
-| `reset`         | `() => void`                                      | Clears `error`, `result`, `closedAccount` and `phase`.                      |
+| Property        | Type                                                            | Description                                                                 |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `merge`         | `(options: AccountMergeOptions) => Promise<AccountMergeResult>` | Checks, signs and submits the merge.                                        |
+| `loading`       | `boolean`                                                       | `true` while a merge is in flight.                                          |
+| `error`         | `StellarError \| null`                                          | The last error, otherwise `null`.                                           |
+| `result`        | `AccountMergeResult \| TransactionResult \| null`               | The last result. On a timeout, `{ hash, status: "pending" }`.               |
+| `closedAccount` | `string \| null`                                                | The connected account the last merge closed. The wallet is still connected. |
+| `phase`         | `SubmissionPhase`                                               | `"idle"`, `"building"`, `"signing"`, `"submitting"` or `"confirming"`.      |
+| `reset`         | `() => void`                                                    | Clears `error`, `result`, `closedAccount` and `phase`.                      |
 
 ## Examples
 
@@ -92,8 +92,7 @@ function label(blocker: AccountMergeBlocker): string {
 
 export function MergeChecklist() {
   const { merge, error } = useAccountMerge()
-  const blockers =
-    (error?.raw as { blockers?: AccountMergeBlocker[] } | undefined)?.blockers ?? []
+  const blockers = (error?.raw as { blockers?: AccountMergeBlocker[] } | undefined)?.blockers ?? []
 
   return (
     <div>
@@ -200,15 +199,15 @@ interface UseAccountMergeReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                    | Fix                                                        |
-| ------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `VALIDATION_ERROR`        | Something blocks the merge, the destination is invalid, or it is the connected account itself. | Read `error.message`. Blockers are in `error.raw.blockers`. |
-| `DESTINATION_NOT_FOUND`   | The destination account does not exist.                                  | Merge into a funded account. On testnet, fund it with Friendbot. |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                  | Call `connect()` from `useWallet` first.                   |
-| `WRONG_NETWORK`           | The wallet is on another network than the app.                          | Switch the wallet to testnet.                              |
-| `NETWORK_ERROR`           | The device is offline. Nothing was signed.                               | Try again once you are back online.                        |
-| `WALLET_REQUEST_REJECTED` | The user declined to sign.                                               | Nothing happened. Let them try again.                      |
-| `TX_TIMEOUT`              | Horizon did not answer in time. The merge may still land.                | Look up `error.hash` with `useTransaction` before retrying. |
+| Error code                | Cause                                                                                          | Fix                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `VALIDATION_ERROR`        | Something blocks the merge, the destination is invalid, or it is the connected account itself. | Read `error.message`. Blockers are in `error.raw.blockers`.      |
+| `DESTINATION_NOT_FOUND`   | The destination account does not exist.                                                        | Merge into a funded account. On testnet, fund it with Friendbot. |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                        | Call `connect()` from `useWallet` first.                         |
+| `WRONG_NETWORK`           | The wallet is on another network than the app.                                                 | Switch the wallet to testnet.                                    |
+| `NETWORK_ERROR`           | The device is offline. Nothing was signed.                                                     | Try again once you are back online.                              |
+| `WALLET_REQUEST_REJECTED` | The user declined to sign.                                                                     | Nothing happened. Let them try again.                            |
+| `TX_TIMEOUT`              | Horizon did not answer in time. The merge may still land.                                      | Look up `error.hash` with `useTransaction` before retrying.      |
 
 ## Notes
 

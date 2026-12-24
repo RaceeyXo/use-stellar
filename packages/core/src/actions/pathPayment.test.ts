@@ -7,6 +7,7 @@ const issuer = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
 let strictSendOperations: Record<string, unknown>[] = []
 let strictReceiveOperations: Record<string, unknown>[] = []
 let submitResponse: Record<string, unknown> = {}
+let sourceBalances: unknown[] = []
 let submitError: unknown = null
 let signOptions: Record<string, unknown> | null = null
 let memos: unknown[] = []
@@ -81,7 +82,7 @@ jest.mock("../utils", () => ({
   canSignTransactions: () => true,
   getHorizonServer: () => ({
     fetchBaseFee: async () => 100,
-    loadAccount: async () => ({ accountId: () => source }),
+    loadAccount: async () => ({ accountId: () => source, balances: sourceBalances }),
     submitTransaction: async () => {
       if (submitError) throw submitError
       return submitResponse
@@ -151,6 +152,7 @@ function horizonFailure(...operations: string[]) {
 }
 
 beforeEach(() => {
+  sourceBalances = []
   strictSendOperations = []
   strictReceiveOperations = []
   submitError = null
@@ -216,6 +218,27 @@ test("rejects a muxed contract (W...) destination with VALIDATION_ERROR (#740)",
 
   expect(error).toMatchObject({ code: "VALIDATION_ERROR" })
   expect(error.message).toContain("muxed contract")
+})
+
+test("refuses to send from a frozen trustline before signing (#743)", async () => {
+  sourceBalances = [
+    {
+      asset_type: "credit_alphanum4",
+      asset_code: usdc.code,
+      asset_issuer: usdc.issuer,
+      balance: "10",
+      is_authorized: false,
+      is_authorized_to_maintain_liabilities: true,
+    },
+  ]
+  const error = await pathPayment(createRuntime(), {
+    ...strictSend,
+    sendAsset: usdc,
+    destAsset: "XLM",
+  }).catch(caught => caught)
+
+  expect(error).toMatchObject({ code: "AUTHORIZATION_REQUIRED" })
+  expect(signOptions).toBeNull()
 })
 
 test("rejects disconnected and wrong-network wallets before transaction work", async () => {

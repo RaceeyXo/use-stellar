@@ -50,7 +50,11 @@ export const STELLAR_ERROR_CODES = {
   LEDGER_OUT_OF_RETENTION: "LEDGER_OUT_OF_RETENTION",
   /** Horizon rate-limited the request (429). */
   RATE_LIMITED: "RATE_LIMITED",
-  /** The issuer has not authorized the account to hold or send the asset (`op_not_authorized`). */
+  /**
+   * The issuer has not authorized the account to hold or send the asset
+   * (`op_not_authorized`, `op_src_not_authorized`), or a payment's source
+   * trustline is frozen, which is caught before signing.
+   */
   AUTHORIZATION_REQUIRED: "AUTHORIZATION_REQUIRED",
   /** The order book cannot fill the payment within its bounds (`op_too_few_offers`). */
   PATH_NOT_FOUND: "PATH_NOT_FOUND",

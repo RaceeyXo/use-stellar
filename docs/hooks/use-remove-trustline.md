@@ -51,11 +51,11 @@ function RemoveUSDC() {
 
 ### `RemoveTrustlineOptions`
 
-| Field           | Type          | Required | Description                                                       |
-| :-------------- | :------------ | :------- | :---------------------------------------------------------------- |
-| `asset`         | `IssuedAsset` | Yes      | The asset whose trustline you remove. XLM has no trustline.       |
-| `fee`           | `string`      | No       | Exact fee bid in stroops. Wins over `feeMultiplier`.              |
-| `feeMultiplier` | `number`      | No       | Multiplies the network's base fee.                                |
+| Field           | Type          | Required | Description                                                 |
+| :-------------- | :------------ | :------- | :---------------------------------------------------------- |
+| `asset`         | `IssuedAsset` | Yes      | The asset whose trustline you remove. XLM has no trustline. |
+| `fee`           | `string`      | No       | Exact fee bid in stroops. Wins over `feeMultiplier`.        |
+| `feeMultiplier` | `number`      | No       | Multiplies the network's base fee.                          |
 
 ## Return values
 
@@ -184,15 +184,15 @@ interface UseRemoveTrustlineReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                    | Fix                                                                   |
-| :------------------------ | :----------------------------------------------------------------------- | :-------------------------------------------------------------------- |
-| `NO_TRUSTLINE`            | The account has no trustline for this asset. The wallet is not opened.   | Nothing to remove. Hide the button for assets the account lacks.      |
-| `VALIDATION_ERROR`        | The account still holds the asset, or open offers buy or sell it.        | Send or sell the balance, or cancel the offers, then try again.       |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                  | Call `connect()` from `useWallet` first.                              |
-| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.            | Ask the user to switch networks, then call `refreshWalletNetwork()`.  |
-| `NETWORK_ERROR`           | The device is offline. Nothing was signed.                               | Reconnect and try again.                                              |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                         | Treat it as a cancellation.                                           |
-| `TX_TIMEOUT`              | Horizon timed out. The removal may still succeed.                        | Poll `result.hash` with `useTransaction` before sending again.        |
+| Error code                | Cause                                                                  | Fix                                                                  |
+| :------------------------ | :--------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| `NO_TRUSTLINE`            | The account has no trustline for this asset. The wallet is not opened. | Nothing to remove. Hide the button for assets the account lacks.     |
+| `VALIDATION_ERROR`        | The account still holds the asset, or open offers buy or sell it.      | Send or sell the balance, or cancel the offers, then try again.      |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                | Call `connect()` from `useWallet` first.                             |
+| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.           | Ask the user to switch networks, then call `refreshWalletNetwork()`. |
+| `NETWORK_ERROR`           | The device is offline. Nothing was signed.                             | Reconnect and try again.                                             |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                       | Treat it as a cancellation.                                          |
+| `TX_TIMEOUT`              | Horizon timed out. The removal may still succeed.                      | Poll `result.hash` with `useTransaction` before sending again.       |
 
 ## Notes
 

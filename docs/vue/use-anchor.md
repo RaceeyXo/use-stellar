@@ -26,10 +26,10 @@ const { anchor, loading, error, refetch } = useAnchor({ homeDomain: "testanchor.
 
 ## Options
 
-| Option       | Type                                           | Reactive | Default | Description                                                                 |
-| ------------ | ---------------------------------------------- | -------- | ------- | --------------------------------------------------------------------------- |
+| Option       | Type                                            | Reactive | Default | Description                                                                                                    |
+| ------------ | ----------------------------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------- |
 | `homeDomain` | `MaybeRefOrGetter<string \| null \| undefined>` | Yes      | —       | The anchor's home domain, such as `"testanchor.stellar.org"`. Empty, `null` or `undefined` disables the query. |
-| `enabled`    | `MaybeRefOrGetter<boolean \| undefined>`        | Yes      | `true`  | Set `false` to skip the request. `loading` stays `false`.                   |
+| `enabled`    | `MaybeRefOrGetter<boolean \| undefined>`        | Yes      | `true`  | Set `false` to skip the request. `loading` stays `false`.                                                      |
 
 Both options accept a plain value, a `ref`, or a getter such as `() => props.domain`. Changing either one re-runs the query with the new value.
 
@@ -37,12 +37,12 @@ Both options accept a plain value, a `ref`, or a getter such as `() => props.dom
 
 Every return value except `refetch` is a read-only `ComputedRef`.
 
-| Property  | Type                                 | Description                                                         |
-| --------- | ------------------------------------ | ------------------------------------------------------------------- |
-| `anchor`  | `ComputedRef<AnchorInfo \| null>`     | The parsed file. `null` while loading, when disabled, or on error.  |
-| `loading` | `ComputedRef<boolean>`               | `true` while the request is in flight.                              |
-| `error`   | `ComputedRef<StellarError \| null>`   | The failure, or `null`.                                             |
-| `refetch` | `() => Promise<void>`                | Fetches the file again, ignoring the cache's stale time.            |
+| Property  | Type                                | Description                                                        |
+| --------- | ----------------------------------- | ------------------------------------------------------------------ |
+| `anchor`  | `ComputedRef<AnchorInfo \| null>`   | The parsed file. `null` while loading, when disabled, or on error. |
+| `loading` | `ComputedRef<boolean>`              | `true` while the request is in flight.                             |
+| `error`   | `ComputedRef<StellarError \| null>` | The failure, or `null`.                                            |
+| `refetch` | `() => Promise<void>`               | Fetches the file again, ignoring the cache's stale time.           |
 
 ```ts
 interface AnchorInfo {
@@ -107,13 +107,13 @@ const { anchor, loading, error, refetch } = useAnchor({ homeDomain: domain })
 
 `error` is a `StellarError` with one of these codes:
 
-| Code                | Cause                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------- |
+| Code                | Cause                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------- |
 | `VALIDATION_ERROR`  | An `http://` home domain on mainnet, or a `SIGNING_KEY` that is not a valid public key. |
-| `NETWORK_ERROR`     | The domain could not be reached, or the file took more than 10 seconds.               |
-| `ACCOUNT_NOT_FOUND` | The server answered 404: the domain has no `stellar.toml`.                            |
-| `RATE_LIMITED`      | The server rate-limited the request.                                                  |
-| `UNKNOWN`           | The file could not be parsed as TOML.                                                 |
+| `NETWORK_ERROR`     | The domain could not be reached, or the file took more than 10 seconds.                 |
+| `ACCOUNT_NOT_FOUND` | The server answered 404: the domain has no `stellar.toml`.                              |
+| `RATE_LIMITED`      | The server rate-limited the request.                                                    |
+| `UNKNOWN`           | The file could not be parsed as TOML.                                                   |
 
 ```ts
 import { useAnchor } from "@use-stellar/vue"

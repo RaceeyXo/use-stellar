@@ -36,38 +36,38 @@ const { balances, loading, error } = useClaimableBalance({
 
 ## Parameters
 
-| Parameter   | Type                                            | Required | Default                  | Description                                                              |
-| ----------- | ----------------------------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------ |
-| `address`   | `MaybeRefOrGetter<string \| null \| undefined>` | No       | Connected wallet address | A static address, ref, or getter. Empty values keep the composable idle. |
-| `limit`     | `MaybeRefOrGetter<number \| undefined>`         | No       | `10`                     | Balances per page, 1–199.                                                |
-| `staleTime` | `MaybeRefOrGetter<number \| undefined>`         | No       | Plugin setting           | Milliseconds before cached results become stale.                         |
-| `maxRetries` | `MaybeRefOrGetter<number \| undefined>`        | No       | `3`                      | Retries after a rate limit or server error. `0` disables retrying.       |
+| Parameter    | Type                                            | Required | Default                  | Description                                                              |
+| ------------ | ----------------------------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------ |
+| `address`    | `MaybeRefOrGetter<string \| null \| undefined>` | No       | Connected wallet address | A static address, ref, or getter. Empty values keep the composable idle. |
+| `limit`      | `MaybeRefOrGetter<number \| undefined>`         | No       | `10`                     | Balances per page, 1–199.                                                |
+| `staleTime`  | `MaybeRefOrGetter<number \| undefined>`         | No       | Plugin setting           | Milliseconds before cached results become stale.                         |
+| `maxRetries` | `MaybeRefOrGetter<number \| undefined>`         | No       | `3`                      | Retries after a rate limit or server error. `0` disables retrying.       |
 
 Leaving `address` out follows the runtime's connected wallet address. Passing `null` or an empty string keeps the composable idle.
 
 ## Return values
 
-| Property   | Type                                | Description                                              |
-| ---------- | ----------------------------------- | -------------------------------------------------------- |
-| `balances` | `ComputedRef<ClaimableBalance[]>`   | The balances on the current page. Empty while the first page loads. |
-| `loading`  | `ComputedRef<boolean>`              | `true` while the current page, or the page being moved to, loads. |
-| `error`    | `ComputedRef<StellarError \| null>` | The request or page-move failure, or `null`.             |
-| `isStale`  | `ComputedRef<boolean>`              | `true` when `error` is set while `balances` holds the last good page. |
-| `refetch`  | `() => Promise<void>`               | Refetches the current page.                              |
-| `fetchNext` | `() => Promise<void>`              | Moves to the next page; resolves once it has loaded or failed. |
-| `fetchPrev` | `() => Promise<void>`              | Moves to the previous page.                              |
-| `hasNext`  | `ComputedRef<boolean>`              | Another page follows.                                    |
-| `hasPrev`  | `ComputedRef<boolean>`              | A page comes before.                                     |
+| Property    | Type                                | Description                                                           |
+| ----------- | ----------------------------------- | --------------------------------------------------------------------- |
+| `balances`  | `ComputedRef<ClaimableBalance[]>`   | The balances on the current page. Empty while the first page loads.   |
+| `loading`   | `ComputedRef<boolean>`              | `true` while the current page, or the page being moved to, loads.     |
+| `error`     | `ComputedRef<StellarError \| null>` | The request or page-move failure, or `null`.                          |
+| `isStale`   | `ComputedRef<boolean>`              | `true` when `error` is set while `balances` holds the last good page. |
+| `refetch`   | `() => Promise<void>`               | Refetches the current page.                                           |
+| `fetchNext` | `() => Promise<void>`               | Moves to the next page; resolves once it has loaded or failed.        |
+| `fetchPrev` | `() => Promise<void>`               | Moves to the previous page.                                           |
+| `hasNext`   | `ComputedRef<boolean>`              | Another page follows.                                                 |
+| `hasPrev`   | `ComputedRef<boolean>`              | A page comes before.                                                  |
 
 ### `ClaimableBalance`
 
-| Field       | Type                         | Description                                    |
-| ----------- | ---------------------------- | ---------------------------------------------- |
-| `id`        | `string`                     | The claimable balance ID.                      |
-| `asset`     | `string`                     | The asset as Horizon reports it.               |
-| `amount`    | `string`                     | The claimable amount.                          |
+| Field       | Type                         | Description                                               |
+| ----------- | ---------------------------- | --------------------------------------------------------- |
+| `id`        | `string`                     | The claimable balance ID.                                 |
+| `asset`     | `string`                     | The asset as Horizon reports it.                          |
+| `amount`    | `string`                     | The claimable amount.                                     |
 | `claimants` | `ClaimableBalanceClaimant[]` | Each claimant's `destination` and typed `ClaimPredicate`. |
-| `sponsor`   | `string \| undefined`        | The sponsoring account, when there is one.     |
+| `sponsor`   | `string \| undefined`        | The sponsoring account, when there is one.                |
 
 ## Examples
 

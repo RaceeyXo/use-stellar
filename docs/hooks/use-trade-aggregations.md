@@ -41,36 +41,36 @@ function LastDay() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `baseAsset` | `Asset` | Yes | — | `"XLM"` or `{ code, issuer }`. Prices are in counter asset per base asset. |
-| `counterAsset` | `Asset` | Yes | — | The asset prices are quoted in. |
-| `resolution` | `60 \| 300 \| 900 \| 3600 \| 86400 \| 604800` | Yes | — | Bucket size in seconds: 1 minute, 5 minutes, 15 minutes, 1 hour, 1 day or 1 week. |
-| `start` | `Date \| string \| number` | Yes | — | Rounded down to the start of its bucket. |
-| `end` | `Date \| string \| number` | Yes | — | Rounded up to the end of its bucket, so the bucket in progress is included. |
-| `enabled` | `boolean` | No | `true` | Set to `false` to skip loading. |
+| Parameter      | Type                                          | Required | Default | Description                                                                       |
+| :------------- | :-------------------------------------------- | :------- | :------ | :-------------------------------------------------------------------------------- |
+| `baseAsset`    | `Asset`                                       | Yes      | —       | `"XLM"` or `{ code, issuer }`. Prices are in counter asset per base asset.        |
+| `counterAsset` | `Asset`                                       | Yes      | —       | The asset prices are quoted in.                                                   |
+| `resolution`   | `60 \| 300 \| 900 \| 3600 \| 86400 \| 604800` | Yes      | —       | Bucket size in seconds: 1 minute, 5 minutes, 15 minutes, 1 hour, 1 day or 1 week. |
+| `start`        | `Date \| string \| number`                    | Yes      | —       | Rounded down to the start of its bucket.                                          |
+| `end`          | `Date \| string \| number`                    | Yes      | —       | Rounded up to the end of its bucket, so the bucket in progress is included.       |
+| `enabled`      | `boolean`                                     | No       | `true`  | Set to `false` to skip loading.                                                   |
 
 Any other `resolution` is a type error, and a `VALIDATION_ERROR` at runtime.
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `data` | `TradeAggregation[] \| null` | Buckets, oldest first. |
-| `loading` | `boolean` | `true` while loading. |
-| `error` | `StellarError \| null` | See [Errors](#errors). |
-| `refetch` | `() => void` | Reloads the range. |
+| Property  | Type                         | Description            |
+| :-------- | :--------------------------- | :--------------------- |
+| `data`    | `TradeAggregation[] \| null` | Buckets, oldest first. |
+| `loading` | `boolean`                    | `true` while loading.  |
+| `error`   | `StellarError \| null`       | See [Errors](#errors). |
+| `refetch` | `() => void`                 | Reloads the range.     |
 
 Each `TradeAggregation` is:
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `timestamp` | `string` | Start of the bucket, ISO 8601. |
+| Field                          | Type     | Description                             |
+| :----------------------------- | :------- | :-------------------------------------- |
+| `timestamp`                    | `string` | Start of the bucket, ISO 8601.          |
 | `open`, `high`, `low`, `close` | `string` | Prices in counter asset per base asset. |
-| `average` | `string` | Volume-weighted average price. |
-| `baseVolume` | `string` | Base asset traded. |
-| `counterVolume` | `string` | Counter asset traded. |
-| `tradeCount` | `number` | Trades in the bucket. |
+| `average`                      | `string` | Volume-weighted average price.          |
+| `baseVolume`                   | `string` | Base asset traded.                      |
+| `counterVolume`                | `string` | Counter asset traded.                   |
+| `tradeCount`                   | `number` | Trades in the bucket.                   |
 
 Prices and volumes are strings, as Horizon sends them, so no precision is lost. Convert them with `Number()` only where you draw.
 
@@ -93,7 +93,11 @@ function fillGaps(buckets: TradeAggregation[], resolutionSeconds: number): Trade
   for (const bucket of buckets) {
     const previous = filled[filled.length - 1]
     if (previous) {
-      for (let t = Date.parse(previous.timestamp) + step; t < Date.parse(bucket.timestamp); t += step) {
+      for (
+        let t = Date.parse(previous.timestamp) + step;
+        t < Date.parse(bucket.timestamp);
+        t += step
+      ) {
         const close = previous.close
         filled.push({
           timestamp: new Date(t).toISOString(),
@@ -139,7 +143,7 @@ function useCandles(): Candle[] {
     start: Date.now() - 6 * 60 * 60 * 1000,
     end: Date.now(),
   })
-  return (data ?? []).map((bucket) => ({
+  return (data ?? []).map(bucket => ({
     // Seconds since the epoch, the time format many chart libraries use.
     time: Date.parse(bucket.timestamp) / 1000,
     open: Number(bucket.open),
@@ -165,7 +169,10 @@ const buckets = await fetchTradeAggregations(
   },
   {
     baseAsset: "XLM",
-    counterAsset: { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" },
+    counterAsset: {
+      code: "USDC",
+      issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    },
     resolution: 86400,
     start: "2026-01-01T00:00:00Z",
     end: "2026-02-01T00:00:00Z",
@@ -177,11 +184,11 @@ const buckets = await fetchTradeAggregations(
 
 ## Errors
 
-| Code | When |
-| :--- | :--- |
+| Code               | When                                                                                                                                                                          |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VALIDATION_ERROR` | An unsupported resolution, an invalid date, an `end` before `start`, or a range of more than 10,000 buckets (use a shorter range or a larger resolution). No request is made. |
-| `NETWORK_ERROR` | Horizon could not be reached. |
-| `RATE_LIMITED` | Horizon is limiting requests. The query retries after the delay Horizon gives. |
+| `NETWORK_ERROR`    | Horizon could not be reached.                                                                                                                                                 |
+| `RATE_LIMITED`     | Horizon is limiting requests. The query retries after the delay Horizon gives.                                                                                                |
 
 ## Related hooks
 

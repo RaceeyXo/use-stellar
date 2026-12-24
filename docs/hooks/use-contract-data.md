@@ -74,10 +74,10 @@ The key must match the one the contract used when it wrote the value. Read the c
 
 A contract writes each entry with a durability.
 
-| Durability     | What happens when it expires                                                  |
-| -------------- | ----------------------------------------------------------------------------- |
+| Durability     | What happens when it expires                                                        |
+| -------------- | ----------------------------------------------------------------------------------- |
 | `"persistent"` | The entry is archived. Anyone can restore it with a `RestoreFootprint` transaction. |
-| `"temporary"`  | The entry is deleted for good.                                                |
+| `"temporary"`  | The entry is deleted for good.                                                      |
 
 The same key can exist in both. They are separate entries, so pass the durability the contract wrote with. The default is `"persistent"`.
 
@@ -85,13 +85,13 @@ Instance storage is not read by this hook. It lives inside the contract instance
 
 ## Parameters
 
-| Parameter     | Type                          | Required | Default        | Description                                                                     |
-| ------------- | ----------------------------- | -------- | -------------- | ------------------------------------------------------------------------------- |
-| `contractId`  | `string`                      | Yes      | —              | The contract's C-prefixed address. An empty string skips the request.           |
-| `key`         | `xdr.ScVal`                   | Yes      | —              | The storage key.                                                                |
-| `durability`  | `"persistent" \| "temporary"` | No       | `"persistent"` | Which storage the entry lives in.                                               |
-| `staleTime`   | `number`                      | No       | Provider value | How long, in milliseconds, a cached entry counts as fresh.                      |
-| `maxRetries`  | `number`                      | No       | `3`            | Automatic retries after a rate limit, a server error or a network failure. `0` turns them off. |
+| Parameter    | Type                          | Required | Default        | Description                                                                                    |
+| ------------ | ----------------------------- | -------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| `contractId` | `string`                      | Yes      | —              | The contract's C-prefixed address. An empty string skips the request.                          |
+| `key`        | `xdr.ScVal`                   | Yes      | —              | The storage key.                                                                               |
+| `durability` | `"persistent" \| "temporary"` | No       | `"persistent"` | Which storage the entry lives in.                                                              |
+| `staleTime`  | `number`                      | No       | Provider value | How long, in milliseconds, a cached entry counts as fresh.                                     |
+| `maxRetries` | `number`                      | No       | `3`            | Automatic retries after a rate limit, a server error or a network failure. `0` turns them off. |
 
 ## Return values
 
@@ -104,8 +104,8 @@ Instance storage is not read by this hook. It lives inside the contract instance
 
 `data` has three fields:
 
-| Field                | Type             | Description                                                                        |
-| -------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| Field                | Type             | Description                                                                         |
+| -------------------- | ---------------- | ----------------------------------------------------------------------------------- |
 | `value`              | `T`              | The stored value, decoded with `scValToNative`. An `i128` comes back as a `bigint`. |
 | `liveUntilLedger`    | `number \| null` | The last ledger the entry is live for. `null` if the RPC does not report it.        |
 | `lastModifiedLedger` | `number \| null` | The ledger that last changed the entry. `null` if the RPC does not report it.       |
@@ -230,15 +230,15 @@ interface UseContractDataReturn<T = unknown> {
 
 ## Common errors
 
-| Error code         | Cause                                                                  | Fix                                                                              |
-| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR` | `contractId` is not a C-prefixed 56-character address.                 | Pass the contract's address, not a `G...` account or a WASM hash.                |
-| `VALIDATION_ERROR` | `key` is not an `xdr.ScVal`.                                           | Wrap the key, for example `xdr.ScVal.scvSymbol("COUNTER")`.                      |
-| `VALIDATION_ERROR` | `durability` is not `"persistent"` or `"temporary"`.                   | Pass one of the two values.                                                      |
-| `VALIDATION_ERROR` | No Soroban RPC URL is configured, which is the default on mainnet.     | Set `networkConfig.sorobanUrl` on `StellarProvider`.                             |
-| `RATE_LIMITED`     | The RPC rate-limited the request.                                      | The hook retries on its own. Raise `staleTime` to make fewer requests.           |
-| `NETWORK_ERROR`    | The RPC could not be reached.                                          | Check the connection and the RPC URL, then call `refetch()`.                     |
-| `data` is `null`   | No entry exists for this key and durability, or a temporary entry expired. | Check the key and durability against the contract's source.                   |
+| Error code         | Cause                                                                      | Fix                                                                    |
+| ------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `VALIDATION_ERROR` | `contractId` is not a C-prefixed 56-character address.                     | Pass the contract's address, not a `G...` account or a WASM hash.      |
+| `VALIDATION_ERROR` | `key` is not an `xdr.ScVal`.                                               | Wrap the key, for example `xdr.ScVal.scvSymbol("COUNTER")`.            |
+| `VALIDATION_ERROR` | `durability` is not `"persistent"` or `"temporary"`.                       | Pass one of the two values.                                            |
+| `VALIDATION_ERROR` | No Soroban RPC URL is configured, which is the default on mainnet.         | Set `networkConfig.sorobanUrl` on `StellarProvider`.                   |
+| `RATE_LIMITED`     | The RPC rate-limited the request.                                          | The hook retries on its own. Raise `staleTime` to make fewer requests. |
+| `NETWORK_ERROR`    | The RPC could not be reached.                                              | Check the connection and the RPC URL, then call `refetch()`.           |
+| `data` is `null`   | No entry exists for this key and durability, or a temporary entry expired. | Check the key and durability against the contract's source.            |
 
 ## Notes
 

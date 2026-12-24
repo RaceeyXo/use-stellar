@@ -25,12 +25,12 @@ const { offers, loading, error, hasNext, fetchNext } = useOffers({
 
 ## Options
 
-| Option    | Type                                             | Reactive | Default                  | Description                                                                 |
-| --------- | ------------------------------------------------ | -------- | ------------------------ | --------------------------------------------------------------------------- |
-| `address` | `MaybeRefOrGetter<string \| null \| undefined>`   | Yes      | Connected wallet address | The account whose offers to list. `null` or an empty string disables the query. |
-| `limit`   | `MaybeRefOrGetter<number \| undefined>`           | Yes      | `10`                     | Offers per page.                                                            |
-| `order`   | `MaybeRefOrGetter<"asc" \| "desc" \| undefined>`   | Yes      | `"desc"`                 | `"desc"` lists the newest offers first.                                     |
-| `cursor`  | `MaybeRefOrGetter<string \| undefined>`           | Yes      | —                        | Start after this paging token instead of at the first page.                 |
+| Option    | Type                                             | Reactive | Default                  | Description                                                                     |
+| --------- | ------------------------------------------------ | -------- | ------------------------ | ------------------------------------------------------------------------------- |
+| `address` | `MaybeRefOrGetter<string \| null \| undefined>`  | Yes      | Connected wallet address | The account whose offers to list. `null` or an empty string disables the query. |
+| `limit`   | `MaybeRefOrGetter<number \| undefined>`          | Yes      | `10`                     | Offers per page.                                                                |
+| `order`   | `MaybeRefOrGetter<"asc" \| "desc" \| undefined>` | Yes      | `"desc"`                 | `"desc"` lists the newest offers first.                                         |
+| `cursor`  | `MaybeRefOrGetter<string \| undefined>`          | Yes      | —                        | Start after this paging token instead of at the first page.                     |
 
 Every option accepts a plain value, a `ref`, or a getter. Changing one loads the first page for the new options.
 
@@ -40,16 +40,16 @@ Passing `address: undefined` is the same as leaving it out: the wallet address i
 
 `offers`, `loading`, `error`, `hasNext` and `hasPrev` are read-only `ComputedRef`s.
 
-| Property    | Type                                  | Description                                                                              |
-| ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `offers`    | `ComputedRef<NormalizedOffer[]>`      | The offers on the current page. Empty while loading the first page, when disabled, or on error. |
-| `loading`   | `ComputedRef<boolean>`                | `true` while the first page or a page turn is loading.                                   |
-| `error`     | `ComputedRef<StellarError \| null>`    | The failure from the last request or page turn, or `null`.                               |
-| `refetch`   | `() => Promise<void>`                 | Reloads the first page.                                                                  |
-| `fetchNext` | `() => Promise<void>`                 | Shows the next page. Does nothing before the first page has loaded.                      |
-| `fetchPrev` | `() => Promise<void>`                 | Shows the previous page, in the same order as before.                                    |
-| `hasNext`   | `ComputedRef<boolean>`                | Whether a next page exists.                                                              |
-| `hasPrev`   | `ComputedRef<boolean>`                | Whether a previous page exists.                                                          |
+| Property    | Type                                | Description                                                                                     |
+| ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `offers`    | `ComputedRef<NormalizedOffer[]>`    | The offers on the current page. Empty while loading the first page, when disabled, or on error. |
+| `loading`   | `ComputedRef<boolean>`              | `true` while the first page or a page turn is loading.                                          |
+| `error`     | `ComputedRef<StellarError \| null>` | The failure from the last request or page turn, or `null`.                                      |
+| `refetch`   | `() => Promise<void>`               | Reloads the first page.                                                                         |
+| `fetchNext` | `() => Promise<void>`               | Shows the next page. Does nothing before the first page has loaded.                             |
+| `fetchPrev` | `() => Promise<void>`               | Shows the previous page, in the same order as before.                                           |
+| `hasNext`   | `ComputedRef<boolean>`              | Whether a next page exists.                                                                     |
+| `hasPrev`   | `ComputedRef<boolean>`              | Whether a previous page exists.                                                                 |
 
 ```ts
 interface NormalizedOffer {
@@ -109,17 +109,19 @@ function label(asset: Asset): string {
 
 `error` is a `StellarError` with one of these codes:
 
-| Code                | Cause                                                       |
-| ------------------- | ----------------------------------------------------------- |
-| `ACCOUNT_NOT_FOUND` | The account is not funded on this network.                  |
-| `RATE_LIMITED`      | Horizon rate-limited the request. Retries honour `Retry-After`. |
-| `NETWORK_ERROR`     | Horizon could not be reached.                               |
+| Code                | Cause                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `ACCOUNT_NOT_FOUND` | The account is not funded on this network.                                                              |
+| `RATE_LIMITED`      | Horizon rate-limited the request. Retries honour `Retry-After`.                                         |
+| `NETWORK_ERROR`     | Horizon could not be reached.                                                                           |
 | `UNKNOWN`           | Horizon rejected the request for another reason, such as a malformed address. `error.message` says why. |
 
 ```ts
 import { useOffers } from "@use-stellar/vue"
 
-const { offers, error } = useOffers({ address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" })
+const { offers, error } = useOffers({
+  address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+})
 
 if (error.value?.code === "ACCOUNT_NOT_FOUND") {
   // Fund the account with useFriendBot first

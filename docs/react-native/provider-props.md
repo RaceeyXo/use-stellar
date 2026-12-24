@@ -18,6 +18,7 @@ export default function App() {
 ```
 
 The `network` prop works the same as on the web:
+
 - `"testnet"` — development (default)
 - `"mainnet"` — production
 
@@ -25,10 +26,10 @@ The `network` prop works the same as on the web:
 
 These props work the same on web and native:
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `network` | `"testnet" \| "mainnet"` | `"testnet"` | Which Stellar network to use |
-| `autoConnect` | `boolean \| AutoConnectOptions` | `false` | Restore the session on app launch |
+| Prop          | Type                            | Default     | Description                       |
+| ------------- | ------------------------------- | ----------- | --------------------------------- |
+| `network`     | `"testnet" \| "mainnet"`        | `"testnet"` | Which Stellar network to use      |
+| `autoConnect` | `boolean \| AutoConnectOptions` | `false`     | Restore the session on app launch |
 
 ### autoConnect
 
@@ -65,11 +66,7 @@ Where `autoConnect` sessions are persisted. Defaults to AsyncStorage if availabl
 ```tsx
 import { createAsyncStorageAdapter } from "@use-stellar/react-native"
 
-<StellarProvider
-  network="testnet"
-  autoConnect
-  storage={createAsyncStorageAdapter()}
->
+;<StellarProvider network="testnet" autoConnect storage={createAsyncStorageAdapter()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -103,7 +100,7 @@ For testing, use in-memory storage:
 ```tsx
 import { createInMemoryStorage } from "@use-stellar/react-native"
 
-<StellarProvider storage={createInMemoryStorage()}>
+;<StellarProvider storage={createInMemoryStorage()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -115,7 +112,7 @@ Tracks app focus state to pause polling in the background. Defaults to AppState 
 ```tsx
 import { createAppStateFocusManager } from "@use-stellar/react-native"
 
-<StellarProvider focusManager={createAppStateFocusManager()}>
+;<StellarProvider focusManager={createAppStateFocusManager()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -125,7 +122,7 @@ For testing or always-focused behavior:
 ```tsx
 import { createAlwaysFocusedManager } from "@use-stellar/react-native"
 
-<StellarProvider focusManager={createAlwaysFocusedManager()}>
+;<StellarProvider focusManager={createAlwaysFocusedManager()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -137,7 +134,7 @@ Tracks network connectivity. Defaults to NetInfo if available:
 ```tsx
 import { createNetInfoOnlineManager } from "@use-stellar/react-native"
 
-<StellarProvider onlineManager={createNetInfoOnlineManager()}>
+;<StellarProvider onlineManager={createNetInfoOnlineManager()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -147,7 +144,7 @@ For testing or always-online behavior:
 ```tsx
 import { createAlwaysOnlineManager } from "@use-stellar/react-native"
 
-<StellarProvider onlineManager={createAlwaysOnlineManager()}>
+;<StellarProvider onlineManager={createAlwaysOnlineManager()}>
   <MyApp />
 </StellarProvider>
 ```
@@ -241,7 +238,7 @@ import {
   createAlwaysOnlineManager,
 } from "@use-stellar/react-native"
 
-<StellarProvider
+;<StellarProvider
   network="testnet"
   storage={createInMemoryStorage()}
   focusManager={createAlwaysFocusedManager()}

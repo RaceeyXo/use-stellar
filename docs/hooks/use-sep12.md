@@ -43,30 +43,30 @@ function KycStatus() {
 
 ## Parameters
 
-| Parameter    | Type             | Required | Default            | Description                                                          |
-| ------------ | ---------------- | -------- | ------------------ | -------------------------------------------------------------------- |
-| `homeDomain` | `string \| null` | Yes      | —                  | The anchor's domain. Its `stellar.toml` must set `KYC_SERVER`.       |
-| `token`      | `string \| null` | Yes      | —                  | The SEP-10 token from `useSep10Auth`. Nothing is sent without it.    |
+| Parameter    | Type             | Required | Default             | Description                                                          |
+| ------------ | ---------------- | -------- | ------------------- | -------------------------------------------------------------------- |
+| `homeDomain` | `string \| null` | Yes      | —                   | The anchor's domain. Its `stellar.toml` must set `KYC_SERVER`.       |
+| `token`      | `string \| null` | Yes      | —                   | The SEP-10 token from `useSep10Auth`. Nothing is sent without it.    |
 | `account`    | `string`         | No       | The token's account | The customer's account. `remove()` falls back to the wallet address. |
-| `memo`       | `string`         | No       | —                  | Identifies one customer of a shared account.                         |
-| `type`       | `string`         | No       | —                  | The customer type the anchor defines, e.g. `"sep6-deposit"`.         |
-| `lang`       | `string`         | No       | —                  | Language for the field descriptions, e.g. `"en"`.                    |
-| `autoFetch`  | `boolean`        | No       | `true`             | Read the status as soon as the anchor and token are ready.          |
+| `memo`       | `string`         | No       | —                   | Identifies one customer of a shared account.                         |
+| `type`       | `string`         | No       | —                   | The customer type the anchor defines, e.g. `"sep6-deposit"`.         |
+| `lang`       | `string`         | No       | —                   | Language for the field descriptions, e.g. `"en"`.                    |
+| `autoFetch`  | `boolean`        | No       | `true`              | Read the status as soon as the anchor and token are ready.           |
 
 ## Return values
 
-| Property         | Type                                                       | Description                                                                  |
-| ---------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `customer`       | `Sep12Customer \| null`                                    | The whole response: `id`, `status`, `fields`, `providedFields`, `message`.   |
-| `status`         | `"NEEDS_INFO" \| "PROCESSING" \| "ACCEPTED" \| "REJECTED" \| null` | Where the customer stands with the anchor.                           |
-| `fields`         | `Record<string, Sep12FieldDescription>`                    | The fields the anchor still needs. Build your form from these.              |
-| `providedFields` | `Record<string, Sep12ProvidedField>`                       | Fields already sent, with their review status. Values are never returned.   |
-| `loading`        | `boolean`                                                  | `true` while the anchor or the status is loading.                           |
-| `submitting`     | `boolean`                                                  | `true` while `submit()` or `remove()` runs.                                  |
-| `error`          | `StellarError \| null`                                     | The error, or `null`.                                                        |
-| `refetch`        | `() => Promise<void>`                                      | Reads the status again.                                                      |
-| `submit`         | `(fields: Record<string, string \| Blob>) => Promise<string>` | Sends values, then reads the status again. Resolves to the customer id.  |
-| `remove`         | `() => Promise<void>`                                      | Deletes the customer's data on the anchor.                                   |
+| Property         | Type                                                               | Description                                                                |
+| ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `customer`       | `Sep12Customer \| null`                                            | The whole response: `id`, `status`, `fields`, `providedFields`, `message`. |
+| `status`         | `"NEEDS_INFO" \| "PROCESSING" \| "ACCEPTED" \| "REJECTED" \| null` | Where the customer stands with the anchor.                                 |
+| `fields`         | `Record<string, Sep12FieldDescription>`                            | The fields the anchor still needs. Build your form from these.             |
+| `providedFields` | `Record<string, Sep12ProvidedField>`                               | Fields already sent, with their review status. Values are never returned.  |
+| `loading`        | `boolean`                                                          | `true` while the anchor or the status is loading.                          |
+| `submitting`     | `boolean`                                                          | `true` while `submit()` or `remove()` runs.                                |
+| `error`          | `StellarError \| null`                                             | The error, or `null`.                                                      |
+| `refetch`        | `() => Promise<void>`                                              | Reads the status again.                                                    |
+| `submit`         | `(fields: Record<string, string \| Blob>) => Promise<string>`      | Sends values, then reads the status again. Resolves to the customer id.    |
+| `remove`         | `() => Promise<void>`                                              | Deletes the customer's data on the anchor.                                 |
 
 ## Examples
 
@@ -208,13 +208,13 @@ interface UseSep12Return {
 
 ## Common errors
 
-| Error message                                     | Cause                                                 | Fix                                                      |
-| ------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| `"This anchor does not support SEP-12…"`          | The anchor's `stellar.toml` has no `KYC_SERVER`.      | Use an anchor that supports SEP-12.                      |
-| `"SEP-12 needs a SEP-10 token…"`                  | `submit()` or `remove()` ran without a token.         | Authenticate with `useSep10Auth` and pass its `token`.   |
-| `"Submitting customer details failed: … 400."`    | The anchor refused a value.                           | Read `providedFields[name].error` after `refetch()`.     |
-| `"Reading the customer failed: … 401."`           | The token expired.                                    | Call `authenticate()` again.                             |
-| `"Removing the customer failed: … 404."`          | The anchor has no data for this account.              | Nothing to delete.                                       |
+| Error message                                  | Cause                                            | Fix                                                    |
+| ---------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| `"This anchor does not support SEP-12…"`       | The anchor's `stellar.toml` has no `KYC_SERVER`. | Use an anchor that supports SEP-12.                    |
+| `"SEP-12 needs a SEP-10 token…"`               | `submit()` or `remove()` ran without a token.    | Authenticate with `useSep10Auth` and pass its `token`. |
+| `"Submitting customer details failed: … 400."` | The anchor refused a value.                      | Read `providedFields[name].error` after `refetch()`.   |
+| `"Reading the customer failed: … 401."`        | The token expired.                               | Call `authenticate()` again.                           |
+| `"Removing the customer failed: … 404."`       | The anchor has no data for this account.         | Nothing to delete.                                     |
 
 ## Notes
 

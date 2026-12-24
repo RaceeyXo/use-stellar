@@ -26,12 +26,12 @@ const { payments, connected, error } = useStreamPayments({
 
 ## Options
 
-| Option       | Type                                            | Reactive | Default                  | Description                                                                  |
-| ------------ | ----------------------------------------------- | -------- | ------------------------ | ---------------------------------------------------------------------------- |
-| `address`    | `MaybeRefOrGetter<string \| null \| undefined>`  | Yes      | Connected wallet address | The account to stream. `null` or an empty string opens no stream.            |
-| `cursor`     | `MaybeRefOrGetter<string \| undefined>`          | Yes      | `"now"`                  | Where to start. `"now"` streams only new payments; a paging token replays everything after it. |
-| `bufferSize` | `MaybeRefOrGetter<number \| undefined>`          | Yes      | `50`                     | How many payments to keep.                                                   |
-| `enabled`    | `MaybeRefOrGetter<boolean \| undefined>`         | Yes      | `true`                   | Set `false` to close the stream.                                             |
+| Option       | Type                                            | Reactive | Default                  | Description                                                                                    |
+| ------------ | ----------------------------------------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `address`    | `MaybeRefOrGetter<string \| null \| undefined>` | Yes      | Connected wallet address | The account to stream. `null` or an empty string opens no stream.                              |
+| `cursor`     | `MaybeRefOrGetter<string \| undefined>`         | Yes      | `"now"`                  | Where to start. `"now"` streams only new payments; a paging token replays everything after it. |
+| `bufferSize` | `MaybeRefOrGetter<number \| undefined>`         | Yes      | `50`                     | How many payments to keep.                                                                     |
+| `enabled`    | `MaybeRefOrGetter<boolean \| undefined>`        | Yes      | `true`                   | Set `false` to close the stream.                                                               |
 
 Every option accepts a plain value, a `ref`, or a getter. Changing any of them closes the current stream and opens a new one with an empty buffer. Switching networks with the runtime does the same, so the stream always reads the current network's Horizon.
 
@@ -39,14 +39,14 @@ Every option accepts a plain value, a `ref`, or a getter. Changing any of them c
 
 `payments`, `connected`, `error` and `cursor` are read-only `ComputedRef`s.
 
-| Property    | Type                                  | Description                                                                           |
-| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| `payments`  | `ComputedRef<NormalizedPayment[]>`    | The buffered payments, newest first.                                                  |
-| `connected` | `ComputedRef<boolean>`                | `true` while the stream is open.                                                      |
-| `error`     | `ComputedRef<StellarError \| null>`    | The last connection error, cleared by the next payment.                               |
-| `cursor`    | `ComputedRef<string \| null>`         | The paging token of the last payment received. Save it to resume later.               |
-| `reconnect` | `() => void`                          | Closes the stream and opens it again at once, from the last cursor, skipping the back-off. |
-| `clear`     | `() => void`                          | Empties `payments`. The stream stays open.                                            |
+| Property    | Type                                | Description                                                                                |
+| ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `payments`  | `ComputedRef<NormalizedPayment[]>`  | The buffered payments, newest first.                                                       |
+| `connected` | `ComputedRef<boolean>`              | `true` while the stream is open.                                                           |
+| `error`     | `ComputedRef<StellarError \| null>` | The last connection error, cleared by the next payment.                                    |
+| `cursor`    | `ComputedRef<string \| null>`       | The paging token of the last payment received. Save it to resume later.                    |
+| `reconnect` | `() => void`                        | Closes the stream and opens it again at once, from the last cursor, skipping the back-off. |
+| `clear`     | `() => void`                        | Empties `payments`. The stream stays open.                                                 |
 
 ```ts
 interface NormalizedPayment {
@@ -105,8 +105,8 @@ const { payments, connected, error, reconnect, clear } = useStreamPayments({
 
 The stream has one error code:
 
-| Code            | Cause                                                                      |
-| --------------- | -------------------------------------------------------------------------- |
+| Code            | Cause                                                                                |
+| --------------- | ------------------------------------------------------------------------------------ |
 | `NETWORK_ERROR` | The connection to Horizon dropped or could not open. The composable is reconnecting. |
 
 You do not need to retry. The composable reconnects with back-off, and the next payment clears `error`. Call `reconnect()` to skip the wait, for example from a "Reconnect now" button.

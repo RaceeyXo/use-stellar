@@ -94,7 +94,7 @@ function Example() {
 > Guidance: document every property the hook returns, in the order it appears in
 > the return type. Match the exact type from the source.
 
-| Property  | Type             | Description                                                 |
+| Property  | Type             | Description                                                |
 | --------- | ---------------- | ---------------------------------------------------------- |
 | `data`    | `T \| null`      | The result. `null` while loading or if an error occurred.  |
 | `loading` | `boolean`        | `true` while the request is in flight.                     |

@@ -9,10 +9,10 @@ Without a cache, every hook instance issues its own request:
 ```tsx
 // 🔴 Without cache: 3 separate requests to Horizon for the same account
 function Dashboard() {
-  const { balance } = useBalance({ address: "G..." })        // Request 1
-  const { account } = useAccount({ address: "G..." })        // Request 2  
-  const { payments } = usePayments({ address: "G..." })      // Request 3
-  
+  const { balance } = useBalance({ address: "G..." }) // Request 1
+  const { account } = useAccount({ address: "G..." }) // Request 2
+  const { payments } = usePayments({ address: "G..." }) // Request 3
+
   return <div>...</div>
 }
 ```
@@ -26,10 +26,10 @@ The cache is built in and enabled by default. The same three hooks now issue **e
 ```tsx
 // ✅ With cache: 1 request, result shared across all three hooks
 function Dashboard() {
-  const { balance } = useBalance({ address: "G..." })        // Fetches
-  const { account } = useAccount({ address: "G..." })        // Reuses ↑
-  const { payments } = usePayments({ address: "G..." })      // Reuses ↑
-  
+  const { balance } = useBalance({ address: "G..." }) // Fetches
+  const { account } = useAccount({ address: "G..." }) // Reuses ↑
+  const { payments } = usePayments({ address: "G..." }) // Reuses ↑
+
   return <div>...</div>
 }
 ```
@@ -82,8 +82,8 @@ Set `staleTime` and `gcTime` at the provider level to apply them everywhere:
 <StellarProvider
   network="testnet"
   queryConfig={{
-    staleTime: 60_000,   // 60 seconds (default: 30_000)
-    gcTime: 600_000,     // 10 minutes (default: 300_000)
+    staleTime: 60_000, // 60 seconds (default: 30_000)
+    gcTime: 600_000, // 10 minutes (default: 300_000)
   }}
 >
   <App />
@@ -98,15 +98,15 @@ Override for a specific hook instance:
 
 ```tsx
 // Always fetch fresh — bypasses cache entirely
-const { balance } = useBalance({ 
+const { balance } = useBalance({
   address: "G...",
-  staleTime: 0 
+  staleTime: 0,
 })
 
 // Keep for 2 minutes after unmount
-const { account } = useAccount({ 
+const { account } = useAccount({
   address: "G...",
-  gcTime: 120_000 
+  gcTime: 120_000,
 })
 ```
 
@@ -155,15 +155,15 @@ await send({ to: "G...", asset: "XLM", amount: "10" })
 
 Each write names the accounts it touched and the kinds of data that can have changed:
 
-| Write | Accounts | Data marked stale |
-| :--- | :--- | :--- |
-| `send()` from `useSendPayment` | Sender and recipient | Account and balances, payments, transaction history, claimable balances |
-| `pathPayment()` from `usePathPayment` | Sender and recipient | The above, plus offers and trades; every order book on the network |
-| `createOffer()` / `updateOffer()` / `cancelOffer()` from `useManageOffer` | Seller | Account and balances, payments, transaction history, claimable balances, offers, trades; every order book on the network |
-| `createAccount()` from `useCreateAccount` | Funder and new account | Account and balances, payments, transaction history, claimable balances |
-| `addTrustline()` from `useAddTrustline` | Sender | Account and balances, payments, transaction history, claimable balances |
-| `deposit()` / `withdraw()` from `useLiquidityPoolActions` | Sender | Account and balances, payments, transaction history, claimable balances; the pool |
-| `invoke()` from `useSorobanWrite` | Signer | Account and balances, payments, transaction history, claimable balances |
+| Write                                                                     | Accounts               | Data marked stale                                                                                                        |
+| :------------------------------------------------------------------------ | :--------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `send()` from `useSendPayment`                                            | Sender and recipient   | Account and balances, payments, transaction history, claimable balances                                                  |
+| `pathPayment()` from `usePathPayment`                                     | Sender and recipient   | The above, plus offers and trades; every order book on the network                                                       |
+| `createOffer()` / `updateOffer()` / `cancelOffer()` from `useManageOffer` | Seller                 | Account and balances, payments, transaction history, claimable balances, offers, trades; every order book on the network |
+| `createAccount()` from `useCreateAccount`                                 | Funder and new account | Account and balances, payments, transaction history, claimable balances                                                  |
+| `addTrustline()` from `useAddTrustline`                                   | Sender                 | Account and balances, payments, transaction history, claimable balances                                                  |
+| `deposit()` / `withdraw()` from `useLiquidityPoolActions`                 | Sender                 | Account and balances, payments, transaction history, claimable balances; the pool                                        |
+| `invoke()` from `useSorobanWrite`                                         | Signer                 | Account and balances, payments, transaction history, claimable balances                                                  |
 
 How it works:
 
@@ -199,18 +199,18 @@ Examples:
 ```tsx
 // Same key → shared cache entry
 useBalance({ address: "GABC..." })
-useAccount({ address: "GABC..." })  // Reuses the above fetch
+useAccount({ address: "GABC..." }) // Reuses the above fetch
 
 // Different key → separate cache entries
 useBalance({ address: "GABC..." })
-useBalance({ address: "GXYZ..." })  // Different address → different key
+useBalance({ address: "GXYZ..." }) // Different address → different key
 ```
 
 A key also includes the **resolved `horizonUrl`** from `networkConfig`, so a custom private node and the public SDF endpoint are never conflated:
 
 ```tsx
 // Custom horizonUrl → different key
-<StellarProvider 
+<StellarProvider
   network="testnet"
   networkConfig={{ horizonUrl: "https://horizon.my-node.com", ... }}
 >
@@ -221,9 +221,9 @@ A key also includes the **resolved `horizonUrl`** from `networkConfig`, so a cus
 Set `staleTime: 0` to always refetch:
 
 ```tsx
-const { balance } = useBalance({ 
+const { balance } = useBalance({
   address: "G...",
-  staleTime: 0  // Never serve stale data
+  staleTime: 0, // Never serve stale data
 })
 ```
 
@@ -236,10 +236,10 @@ To bypass the cache entirely (not recommended), you would need to use Horizon SD
 Hooks with `watch: true` keep refetching on an interval:
 
 ```tsx
-const { balance } = useBalance({ 
+const { balance } = useBalance({
   address: "G...",
   watch: true,
-  interval: 5000  // Poll every 5 seconds
+  interval: 5000, // Poll every 5 seconds
 })
 ```
 
@@ -273,9 +273,9 @@ import { useStellarContext } from "use-stellar"
 
 function DebugPanel() {
   const { queryStore } = useStellarContext()
-  
+
   console.log("Cache size:", queryStore.size)
-  
+
   return <button onClick={() => queryStore.clear()}>Clear cache</button>
 }
 ```
@@ -286,13 +286,13 @@ function DebugPanel() {
 
 This cache works like TanStack Query conceptually:
 
-| TanStack Query | use-stellar |
-|----------------|-------------|
-| `useQuery` | `useBalance`, `useAccount`, etc. |
-| `queryKey` | Built automatically from hook params |
-| `staleTime` | `staleTime` (provider or per-hook) |
-| `cacheTime` / `gcTime` | `gcTime` (provider or per-hook) |
-| `queryClient.invalidateQueries` | Automatic on write hooks |
+| TanStack Query                  | use-stellar                          |
+| ------------------------------- | ------------------------------------ |
+| `useQuery`                      | `useBalance`, `useAccount`, etc.     |
+| `queryKey`                      | Built automatically from hook params |
+| `staleTime`                     | `staleTime` (provider or per-hook)   |
+| `cacheTime` / `gcTime`          | `gcTime` (provider or per-hook)      |
+| `queryClient.invalidateQueries` | Automatic on write hooks             |
 
 The difference: TanStack Query is a peer dependency consumers install. `use-stellar`'s cache is built in, so there's zero setup and no version conflicts.
 
@@ -317,7 +317,7 @@ function Dashboard({ address }: { address: string }) {
   const { balance } = useBalance({ address })
   const { account } = useAccount({ address })
   const { payments } = usePayments({ address })
-  
+
   return (
     <div>
       <BalanceWidget balance={balance} />
@@ -336,12 +336,12 @@ function Dashboard({ address }: { address: string }) {
 function SendForm({ address }: { address: string }) {
   const { balance } = useBalance({ address })
   const { send } = useSendPayment()
-  
+
   async function handleSend() {
     await send({ to: "G...", asset: "XLM", amount: "10" })
     // ✅ `balance` refetches automatically — no manual refetch needed
   }
-  
+
   return <button onClick={handleSend}>Send 10 XLM ({balance})</button>
 }
 ```
@@ -355,8 +355,8 @@ const { paths } = usePaymentPaths({
   sourceAsset: "XLM",
   sourceAmount: "100",
   destinationAsset: { code: "USDC", issuer: "G..." },
-  staleTime: 0,  // Never stale
-  watch: true,   // Poll every 10s
+  staleTime: 0, // Never stale
+  watch: true, // Poll every 10s
   interval: 10_000,
 })
 ```
@@ -366,7 +366,7 @@ const { paths } = usePaymentPaths({
 ```tsx
 function AccountLink({ address }: { address: string }) {
   const { queryStore, networkConfig, network } = useStellarContext()
-  
+
   function prefetch() {
     // Trigger a fetch without mounting the hook
     const key = accountKey(networkConfig.horizonUrl, network, address)
@@ -374,7 +374,7 @@ function AccountLink({ address }: { address: string }) {
       // Fetch logic would go here — or mount a hidden component
     }
   }
-  
+
   return (
     <Link to={`/account/${address}`} onMouseEnter={prefetch}>
       {address}

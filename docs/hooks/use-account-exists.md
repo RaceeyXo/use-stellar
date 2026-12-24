@@ -37,29 +37,29 @@ function AccountChecker() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | `null` | The Stellar address to check. When `null` or `undefined`, the hook stays idle. |
+| Parameter | Type             | Required | Default | Description                                                                    |
+| :-------- | :--------------- | :------- | :------ | :----------------------------------------------------------------------------- |
+| `address` | `string \| null` | No       | `null`  | The Stellar address to check. When `null` or `undefined`, the hook stays idle. |
 
 The hook takes no required parameters. Passing an empty options object or no argument at all is valid — the hook starts in the `"idle"` state and does nothing until you supply an address.
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `exists` | `boolean \| null` | `true` if the account is funded, `false` if not funded or the address is invalid, `null` while loading or idle. |
-| `reason` | `AccountExistsReason` | A machine-readable string explaining the current state. See [reason values](#reason-values) below. |
-| `loading` | `boolean` | `true` while the Horizon request is in flight. |
-| `error` | `StellarError \| null` | Set when a network or unexpected error occurs. `null` on success and on expected "not found" outcomes. |
-| `refetch` | `() => void` | Re-runs the check with the current address. |
+| Property  | Type                   | Description                                                                                                     |
+| :-------- | :--------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `exists`  | `boolean \| null`      | `true` if the account is funded, `false` if not funded or the address is invalid, `null` while loading or idle. |
+| `reason`  | `AccountExistsReason`  | A machine-readable string explaining the current state. See [reason values](#reason-values) below.              |
+| `loading` | `boolean`              | `true` while the Horizon request is in flight.                                                                  |
+| `error`   | `StellarError \| null` | Set when a network or unexpected error occurs. `null` on success and on expected "not found" outcomes.          |
+| `refetch` | `() => void`           | Re-runs the check with the current address.                                                                     |
 
 ### reason values
 
-| Value | Meaning |
-| :--- | :--- |
-| `"idle"` | No address was supplied. `exists` is `null`. |
-| `"exists"` | The address was found on the network. `exists` is `true`. |
-| `"not_funded"` | The address format is valid but the account has no funds on this network. `exists` is `false`. `error` is `null`. |
+| Value              | Meaning                                                                                                                              |
+| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `"idle"`           | No address was supplied. `exists` is `null`.                                                                                         |
+| `"exists"`         | The address was found on the network. `exists` is `true`.                                                                            |
+| `"not_funded"`     | The address format is valid but the account has no funds on this network. `exists` is `false`. `error` is `null`.                    |
 | `"invalid_format"` | The address did not pass the `isValidStellarAddress` check before any network call was made. `exists` is `false`. `error` is `null`. |
 
 ## Examples
@@ -80,11 +80,7 @@ function DestinationValidator() {
     <div>
       <label>
         Destination address
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          placeholder="G..."
-        />
+        <input value={input} onChange={e => setInput(e.target.value)} placeholder="G..." />
       </label>
 
       {loading && <p>Checking…</p>}
@@ -175,10 +171,10 @@ export interface UseAccountExistsReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
-| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()` to retry. |
-| `RATE_LIMITED` | Horizon returned a 429. | Wait before calling `refetch()`. Do not poll in a tight loop. |
+| Error code      | Cause                                                       | Fix                                                           |
+| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------ |
+| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()` to retry.   |
+| `RATE_LIMITED`  | Horizon returned a 429.                                     | Wait before calling `refetch()`. Do not poll in a tight loop. |
 
 **Note:** a Horizon 404 for an unfunded account is not surfaced as an error. The hook converts it to `reason: "not_funded"` and leaves `error` as `null`. Similarly, an invalid address format is caught before any network call and surfaces as `reason: "invalid_format"` with `error` as `null`.
 

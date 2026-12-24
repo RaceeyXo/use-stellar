@@ -43,27 +43,27 @@ function IncomingPayments() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to fetch payments for. Defaults to the connected wallet address. |
-| `limit` | `number` | No | `10` | Number of records to request from Horizon per page, before filtering. |
-| `order` | `"asc" \| "desc"` | No | `"desc"` | Sort order. `"desc"` returns the most recent payments first. |
-| `cursor` | `string` | No | `undefined` | A Horizon paging token to start from. |
-| `direction` | `"incoming" \| "outgoing" \| "all"` | No | `"all"` | Filter by payment direction after fetching. `"all"` returns both. |
-| `asset` | `Asset \| "all"` | No | `"all"` | Filter by asset after fetching. Pass `"XLM"` for native, `{ code, issuer }` for an issued asset, or `"all"` to skip filtering. |
+| Parameter   | Type                                | Required | Default                  | Description                                                                                                                    |
+| :---------- | :---------------------------------- | :------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| `address`   | `string \| null`                    | No       | Connected wallet address | The Stellar address to fetch payments for. Defaults to the connected wallet address.                                           |
+| `limit`     | `number`                            | No       | `10`                     | Number of records to request from Horizon per page, before filtering.                                                          |
+| `order`     | `"asc" \| "desc"`                   | No       | `"desc"`                 | Sort order. `"desc"` returns the most recent payments first.                                                                   |
+| `cursor`    | `string`                            | No       | `undefined`              | A Horizon paging token to start from.                                                                                          |
+| `direction` | `"incoming" \| "outgoing" \| "all"` | No       | `"all"`                  | Filter by payment direction after fetching. `"all"` returns both.                                                              |
+| `asset`     | `Asset \| "all"`                    | No       | `"all"`                  | Filter by asset after fetching. Pass `"XLM"` for native, `{ code, issuer }` for an issued asset, or `"all"` to skip filtering. |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `payments` | `NormalizedPayment[]` | The filtered payments for the current page. |
-| `loading` | `boolean` | `true` while any fetch is in flight. |
-| `error` | `StellarError \| null` | Set when a request fails. `null` on success. |
-| `refetch` | `() => void` | Re-runs the initial query from scratch and resets pagination. |
-| `fetchNext` | `() => Promise<void>` | Fetches the next page of results from Horizon, then applies the current filters. |
-| `fetchPrev` | `() => Promise<void>` | Fetches the previous page, then applies the current filters. |
-| `hasNext` | `boolean` | `true` only when the filtered result is non-empty **and** Horizon indicated a next page exists. See [Filtering and pagination](#filtering-and-pagination). |
-| `hasPrev` | `boolean` | `true` if there is a previous page to go back to. |
+| Property    | Type                   | Description                                                                                                                                                |
+| :---------- | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payments`  | `NormalizedPayment[]`  | The filtered payments for the current page.                                                                                                                |
+| `loading`   | `boolean`              | `true` while any fetch is in flight.                                                                                                                       |
+| `error`     | `StellarError \| null` | Set when a request fails. `null` on success.                                                                                                               |
+| `refetch`   | `() => void`           | Re-runs the initial query from scratch and resets pagination.                                                                                              |
+| `fetchNext` | `() => Promise<void>`  | Fetches the next page of results from Horizon, then applies the current filters.                                                                           |
+| `fetchPrev` | `() => Promise<void>`  | Fetches the previous page, then applies the current filters.                                                                                               |
+| `hasNext`   | `boolean`              | `true` only when the filtered result is non-empty **and** Horizon indicated a next page exists. See [Filtering and pagination](#filtering-and-pagination). |
+| `hasPrev`   | `boolean`              | `true` if there is a previous page to go back to.                                                                                                          |
 
 The `NormalizedPayment` shape is identical to the one returned by `usePayments`. See [usePayments → NormalizedPayment shape](./use-payments.md#normalizedpayment-shape).
 
@@ -106,14 +106,13 @@ function IncomingXLM() {
 import { usePaymentHistory } from "use-stellar"
 
 function USDCHistory() {
-  const { payments, loading, error, hasNext, hasPrev, fetchNext, fetchPrev } =
-    usePaymentHistory({
-      asset: {
-        code: "USDC",
-        issuer: "GBEQQBQZ7YLVNCW6IVJ4H2JCKV3GDGGTURZIBDCHB2SEBXDFJJZPV5VV",
-      },
-      limit: 20,
-    })
+  const { payments, loading, error, hasNext, hasPrev, fetchNext, fetchPrev } = usePaymentHistory({
+    asset: {
+      code: "USDC",
+      issuer: "GBEQQBQZ7YLVNCW6IVJ4H2JCKV3GDGGTURZIBDCHB2SEBXDFJJZPV5VV",
+    },
+    limit: 20,
+  })
 
   if (loading) return <p>Loading…</p>
   if (error) return <p>Error: {error.message}</p>
@@ -134,8 +133,12 @@ function USDCHistory() {
         </ul>
       )}
       <div>
-        <button onClick={fetchPrev} disabled={!hasPrev}>Previous</button>
-        <button onClick={fetchNext} disabled={!hasNext}>Next</button>
+        <button onClick={fetchPrev} disabled={!hasPrev}>
+          Previous
+        </button>
+        <button onClick={fetchNext} disabled={!hasNext}>
+          Next
+        </button>
       </div>
     </div>
   )
@@ -160,9 +163,7 @@ function AllPayments() {
       <ul>
         {payments.map(p => (
           <li key={p.id}>
-            {p.direction === "incoming" ? "↓" : "↑"}{" "}
-            {p.amount}{" "}
-            {formatAssetCode(p.asset)}
+            {p.direction === "incoming" ? "↓" : "↑"} {p.amount} {formatAssetCode(p.asset)}
           </li>
         ))}
       </ul>
@@ -224,7 +225,7 @@ interface UsePaymentHistoryOptions {
   order?: "asc" | "desc"
   cursor?: string
   direction?: "incoming" | "outgoing" | "all"
-  asset?: Asset | "all"  // Asset = "XLM" | { code: string; issuer: string }
+  asset?: Asset | "all" // Asset = "XLM" | { code: string; issuer: string }
 }
 
 interface UsePaymentHistoryReturn {
@@ -241,11 +242,11 @@ interface UsePaymentHistoryReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
+| Error code          | Cause                                                               | Fix                                                                                       |
+| :------------------ | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------- |
 | `ACCOUNT_NOT_FOUND` | The address has no operations on this network (account not funded). | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot). |
-| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()`. |
-| `RATE_LIMITED` | Horizon returned a 429. | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop. |
+| `NETWORK_ERROR`     | Horizon was unreachable — offline, DNS failure, or timeout.         | Check the network connection and call `refetch()`.                                        |
+| `RATE_LIMITED`      | Horizon returned a 429.                                             | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop.                 |
 
 ## Notes
 
