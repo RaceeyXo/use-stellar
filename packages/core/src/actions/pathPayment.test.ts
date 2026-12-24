@@ -46,7 +46,10 @@ jest.mock("@stellar/stellar-sdk", () => {
     }
   }
 
+  // The real StrKey: address checks (#740) are pure and need no stub.
+  const { StrKey } = jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
   return {
+    StrKey,
     Asset: MockAsset,
     TransactionBuilder: MockTransactionBuilder,
     BASE_FEE: "100",
@@ -203,6 +206,16 @@ test("rejects missing bounds before building or signing", async () => {
   expect(isPathPaymentPreflightError(error)).toBe(true)
   expect(strictSendOperations).toHaveLength(0)
   expect(signOptions).toBeNull()
+})
+
+test("rejects a muxed contract (W...) destination with VALIDATION_ERROR (#740)", async () => {
+  const W = "WA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAAAAAAAAABQHH3SQ"
+  const error = await pathPayment(createRuntime(), { ...strictSend, destination: W }).catch(
+    caught => caught
+  )
+
+  expect(error).toMatchObject({ code: "VALIDATION_ERROR" })
+  expect(error.message).toContain("muxed contract")
 })
 
 test("rejects disconnected and wrong-network wallets before transaction work", async () => {

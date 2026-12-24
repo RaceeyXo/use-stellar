@@ -4,6 +4,7 @@ import { tokenBalanceKey } from "../cache/keys"
 import { createSorobanServer } from "../queries/soroban"
 import { tokenAddressScVal, tokenAmountScVal } from "../queries/token"
 import { invokeContract, type SorobanWriteRuntime } from "./sorobanWrite"
+import { baseContractAddress } from "../utils/muxedContract"
 
 /** About one day of ledgers at five seconds each: how long an approval lasts by default. */
 export const DEFAULT_APPROVAL_LEDGERS = 17_280
@@ -13,7 +14,11 @@ const U32_MAX = 2 ** 32 - 1
 export interface TokenTransferOptions {
   /** The SEP-41 token contract (a `C...` address). */
   contractId: string
-  /** The recipient: a `G...` account or a `C...` contract. */
+  /**
+   * The recipient: a `G...` account, a `C...` contract, or a `W...` muxed
+   * contract address (CAP-84). A `W...` recipient is only valid for a
+   * Stellar Asset Contract; other tokens reject it on-chain.
+   */
   to: string
   /** Amount in the token's smallest unit. Must be greater than zero. */
   amount: bigint
@@ -59,9 +64,14 @@ export async function transferToken(
   const { hash } = await invokeContract(runtime, {
     contractId,
     method: "transfer",
-    args: [tokenAddressScVal(from), tokenAddressScVal(to), tokenAmountScVal(amount)],
+    args: [
+      tokenAddressScVal(from),
+      tokenAddressScVal(to, { allowMuxedContract: true }),
+      tokenAmountScVal(amount),
+    ],
   })
-  for (const address of new Set([from, to])) {
+  // A W... recipient's balance is held by its C... contract.
+  for (const address of new Set([from, baseContractAddress(to)])) {
     runtime.queryStore?.invalidate(
       tokenBalanceKey(runtime.networkConfig.sorobanUrl, runtime.network, contractId, address)
     )

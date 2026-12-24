@@ -1269,6 +1269,14 @@ export interface ContractEvent {
   raw: { topics: string[]; value: string }
   /** `true` when this event's topics or value could not be decoded. */
   decodeFailed?: boolean
+  /**
+   * For a Stellar Asset Contract `transfer` or `mint` whose data carries a
+   * numeric `to_muxed_id` (CAP-67, CAP-84): the muxed address the payment was
+   * sent to. The `to` topic stays the underlying account or contract, so this
+   * is a `W...` address for a contract recipient and an `M...` address for an
+   * account. Absent for every other event.
+   */
+  muxedTo?: { address: string; id: string }
 }
 
 /**

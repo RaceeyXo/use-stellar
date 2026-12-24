@@ -74,10 +74,10 @@ Do not send the token to servers other than the anchor that issued it. Call `log
 
 With `persist: true` the token is saved under a key made of the home domain, the account and the network. The `storage` option picks where:
 
-| `storage` | Where the token goes |
-| --- | --- |
-| `"local"` (default) | `localStorage` |
-| `"session"` | `sessionStorage`, cleared when the tab closes |
+| `storage`                 | Where the token goes                                                     |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `"local"` (default)       | `localStorage`                                                           |
+| `"session"`               | `sessionStorage`, cleared when the tab closes                            |
 | a `SessionStorageAdapter` | your own backend, sync or async, for example React Native's AsyncStorage |
 
 While an asynchronous adapter is read, `loading` is `true`. Nothing touches `localStorage` when another storage is passed.
@@ -92,27 +92,27 @@ The Vue composable takes the same `persist` and `storage` options and behaves th
 
 ## Parameters
 
-| Parameter          | Type                                                        | Required | Default                  | Description                                                                                       |
-| ------------------ | ----------------------------------------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `homeDomain`       | `string`                                                    | Yes      | —                        | The anchor's home domain, such as `"testanchor.stellar.org"`. Its `stellar.toml` is read from it. |
-| `account`          | `string`                                                    | No       | Connected wallet address | The account to sign in. The wallet must be able to sign for it.                                   |
-| `memo`             | `string`                                                    | No       | —                        | A memo that identifies a sub-account of a shared account, per SEP-10.                             |
-| `clientDomain`     | `string`                                                    | No       | —                        | Your app's domain, so the anchor knows which app the user signed in from. Needs `signClientDomain`. |
-| `signClientDomain` | `(xdr: string, networkPassphrase: string) => Promise<string>` | With `clientDomain` | —     | Adds your client domain's signature. Call your own server from it.                                |
-| `persist`          | `boolean`                                                   | No       | `false`                  | Save the token so it survives a reload. See [Security](#security).                                |
-| `storage`          | `"local" \| "session" \| SessionStorageAdapter`              | No       | `"local"`                | Where to save the token when `persist` is `true`.                                                 |
+| Parameter          | Type                                                          | Required            | Default                  | Description                                                                                         |
+| ------------------ | ------------------------------------------------------------- | ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| `homeDomain`       | `string`                                                      | Yes                 | —                        | The anchor's home domain, such as `"testanchor.stellar.org"`. Its `stellar.toml` is read from it.   |
+| `account`          | `string`                                                      | No                  | Connected wallet address | The account to sign in. The wallet must be able to sign for it.                                     |
+| `memo`             | `string`                                                      | No                  | —                        | A memo that identifies a sub-account of a shared account, per SEP-10.                               |
+| `clientDomain`     | `string`                                                      | No                  | —                        | Your app's domain, so the anchor knows which app the user signed in from. Needs `signClientDomain`. |
+| `signClientDomain` | `(xdr: string, networkPassphrase: string) => Promise<string>` | With `clientDomain` | —                        | Adds your client domain's signature. Call your own server from it.                                  |
+| `persist`          | `boolean`                                                     | No                  | `false`                  | Save the token so it survives a reload. See [Security](#security).                                  |
+| `storage`          | `"local" \| "session" \| SessionStorageAdapter`               | No                  | `"local"`                | Where to save the token when `persist` is `true`.                                                   |
 
 ## Return values
 
-| Property        | Type                    | Description                                                                                            |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `token`         | `string \| null`        | The JWT, or `null` when signed out or expired.                                                         |
-| `expiresAt`     | `Date \| null`          | The token's `exp` claim, so you can sign in again before it runs out.                                  |
-| `authenticated` | `boolean`               | `true` while there is a token that has not expired.                                                    |
+| Property        | Type                    | Description                                                                                                   |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `token`         | `string \| null`        | The JWT, or `null` when signed out or expired.                                                                |
+| `expiresAt`     | `Date \| null`          | The token's `exp` claim, so you can sign in again before it runs out.                                         |
+| `authenticated` | `boolean`               | `true` while there is a token that has not expired.                                                           |
 | `loading`       | `boolean`               | `true` while the anchor's `stellar.toml` loads, while a saved token is read, and while `authenticate()` runs. |
-| `error`         | `StellarError \| null`  | The last failure from `authenticate()`, cleared on the next call and by `logout()`.                    |
-| `authenticate`  | `() => Promise<string>` | Runs the sign-in. Resolves with the token; rejects with a `StellarError`.                              |
-| `logout`        | `() => void`            | Forgets the token and removes the current account's saved copy.                                        |
+| `error`         | `StellarError \| null`  | The last failure from `authenticate()`, cleared on the next call and by `logout()`.                           |
+| `authenticate`  | `() => Promise<string>` | Runs the sign-in. Resolves with the token; rejects with a `StellarError`.                                     |
+| `logout`        | `() => void`            | Forgets the token and removes the current account's saved copy.                                               |
 
 ## Examples
 
@@ -261,7 +261,7 @@ app.post("/api/sign-client-domain", express.json(), (req, res) => {
   }
 
   tx.sign(clientDomainKey)
-  res.json({ transaction: tx.toXDR() })
+  res.json({ transaction: tx.toXdr() })
 })
 ```
 
@@ -324,20 +324,20 @@ interface UseSep10AuthReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                                                   | Fix                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                                 | Call `connect()` from `useWallet` first.                                                   |
-| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.                                           | Switch the wallet to testnet.                                                              |
-| `VALIDATION_ERROR`        | `clientDomain` is set without `signClientDomain`.                                                       | Pass `signClientDomain`, or remove `clientDomain`.                                         |
-| `VALIDATION_ERROR`        | The anchor's `stellar.toml` has no `WEB_AUTH_ENDPOINT` or no `SIGNING_KEY`, or the signing key is not a valid public key. | The anchor does not support SEP-10. Check `homeDomain`.                        |
-| `VALIDATION_ERROR`        | An `http://` home domain on mainnet.                                                                    | Use HTTPS.                                                                                 |
-| `SEP10_VALIDATION_FAILED` | The challenge is missing, malformed, not signed by the anchor's key, for another account or domain, or expired while the wallet was open. | Do not retry automatically. Check the home domain, then sign in again.  |
-| `SEP10_VALIDATION_FAILED` | The anchor refused the challenge or the signed challenge, or `signClientDomain` failed or returned a bad signature. | Read `error.message`. For client domains, check your server route.             |
-| `WALLET_REQUEST_REJECTED` | The user declined to sign the challenge.                                                                | Nothing was sent. Let the user try again.                                                  |
-| `SIGNING_FAILED`          | The wallet could not sign.                                                                              | Reconnect the wallet and try again.                                                        |
-| `NETWORK_ERROR`           | The anchor could not be reached, or `stellar.toml` took more than 10 seconds.                           | Check the connection and the home domain.                                                  |
-| `ACCOUNT_NOT_FOUND`       | The anchor's `stellar.toml` returned 404.                                                               | Check the home domain.                                                                     |
-| `UNKNOWN`                 | `authenticate()` ran before `stellar.toml` loaded, or the anchor answered without a token.              | Wait until `loading` is `false`. For a missing token, contact the anchor.                  |
+| Error code                | Cause                                                                                                                                     | Fix                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                                                                   | Call `connect()` from `useWallet` first.                                  |
+| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.                                                                              | Switch the wallet to testnet.                                             |
+| `VALIDATION_ERROR`        | `clientDomain` is set without `signClientDomain`.                                                                                         | Pass `signClientDomain`, or remove `clientDomain`.                        |
+| `VALIDATION_ERROR`        | The anchor's `stellar.toml` has no `WEB_AUTH_ENDPOINT` or no `SIGNING_KEY`, or the signing key is not a valid public key.                 | The anchor does not support SEP-10. Check `homeDomain`.                   |
+| `VALIDATION_ERROR`        | An `http://` home domain on mainnet.                                                                                                      | Use HTTPS.                                                                |
+| `SEP10_VALIDATION_FAILED` | The challenge is missing, malformed, not signed by the anchor's key, for another account or domain, or expired while the wallet was open. | Do not retry automatically. Check the home domain, then sign in again.    |
+| `SEP10_VALIDATION_FAILED` | The anchor refused the challenge or the signed challenge, or `signClientDomain` failed or returned a bad signature.                       | Read `error.message`. For client domains, check your server route.        |
+| `WALLET_REQUEST_REJECTED` | The user declined to sign the challenge.                                                                                                  | Nothing was sent. Let the user try again.                                 |
+| `SIGNING_FAILED`          | The wallet could not sign.                                                                                                                | Reconnect the wallet and try again.                                       |
+| `NETWORK_ERROR`           | The anchor could not be reached, or `stellar.toml` took more than 10 seconds.                                                             | Check the connection and the home domain.                                 |
+| `ACCOUNT_NOT_FOUND`       | The anchor's `stellar.toml` returned 404.                                                                                                 | Check the home domain.                                                    |
+| `UNKNOWN`                 | `authenticate()` ran before `stellar.toml` loaded, or the anchor answered without a token.                                                | Wait until `loading` is `false`. For a missing token, contact the anchor. |
 
 ## Notes
 

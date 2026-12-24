@@ -17,6 +17,7 @@ import {
   isNativeAsset,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { isValidMuxedContractAddress } from "../utils/muxedContract"
 import { buildMemo } from "../utils/memo"
 import { getWalletAdapter } from "../wallets"
 import { assertWalletNetwork } from "../runtime/network"
@@ -115,6 +116,15 @@ function assertValidOptions(options: PathPaymentOptions): void {
   if (!options.destination) {
     throw markPreflight(
       createStellarError("VALIDATION_ERROR", "usePathPayment: `destination` is required.")
+    )
+  }
+  if (isValidMuxedContractAddress(options.destination)) {
+    throw markPreflight(
+      createStellarError(
+        "VALIDATION_ERROR",
+        "usePathPayment: a path payment cannot reach a muxed contract (W...) address. " +
+          "Send it with useSendPayment or useTokenTransfer, which make a Stellar Asset Contract transfer."
+      )
     )
   }
 

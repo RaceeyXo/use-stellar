@@ -306,6 +306,13 @@ export { onlineManager, OnlineManager, offlineError } from "./runtime/onlineMana
 export type { OnlineListener, OnlineEventSetup } from "./runtime/onlineManager"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
 export {
+  baseContractAddress,
+  isValidMuxedContractAddress,
+  parseMuxedContractAddress,
+  toMuxedContractAddress,
+} from "./utils/muxedContract"
+export type { MuxedContractAddress } from "./utils/muxedContract"
+export {
   isBrowser,
   isValidAssetCode,
   isValidStellarAddress,

@@ -250,6 +250,13 @@ export type {
   VerifyStellarUriOriginOptions,
 } from "./utils/sep7"
 export {
+  baseContractAddress,
+  isValidMuxedContractAddress,
+  parseMuxedContractAddress,
+  toMuxedContractAddress,
+} from "./utils/muxedContract"
+export type { MuxedContractAddress } from "./utils/muxedContract"
+export {
   isBrowser,
   isValidAssetCode,
   isValidStellarAddress,

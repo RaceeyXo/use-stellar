@@ -56,6 +56,7 @@ export const Contract = actual.Contract
 export const xdr = actual.xdr
 export const scValToNative = actual.scValToNative
 export const nativeToScVal = actual.nativeToScVal
+export const encodeMuxedContractAddress = actual.encodeMuxedContractAddress
 export const Address = actual.Address
 export const MuxedAccount = actual.MuxedAccount
 export const LiquidityPoolAsset = actual.LiquidityPoolAsset

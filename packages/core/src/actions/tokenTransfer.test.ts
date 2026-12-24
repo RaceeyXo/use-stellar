@@ -4,6 +4,7 @@ import { createSorobanServer } from "../queries/soroban"
 import { invokeContract } from "./sorobanWrite"
 import { approveToken, DEFAULT_APPROVAL_LEDGERS, transferToken } from "./tokenTransfer"
 import type { SorobanWriteRuntime } from "./sorobanWrite"
+import { toMuxedContractAddress } from "../utils/muxedContract"
 
 jest.mock("./sorobanWrite", () => ({
   ...jest.requireActual("./sorobanWrite"),
@@ -21,6 +22,7 @@ const CONTRACT_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
 const FROM = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
 const TO = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
 const SOROBAN_URL = "https://soroban-testnet.stellar.org"
+const RECIPIENT_CONTRACT = "CA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAXE"
 
 function runtime(overrides: Partial<SorobanWriteRuntime> = {}) {
   const queryStore = { invalidate: jest.fn() }
@@ -53,6 +55,33 @@ beforeEach(() => {
 })
 
 describe("transferToken", () => {
+  it("sends to a W... muxed contract as a muxed-contract ScAddress (#740)", async () => {
+    const W = toMuxedContractAddress(RECIPIENT_CONTRACT, "4242")
+    const { runtime: rt, queryStore } = runtime()
+    await transferToken(rt, { contractId: CONTRACT_ID, to: W, amount: 5n })
+    const [, options] = mockInvoke.mock.calls[0]
+    const to = options.args[1] as xdr.ScVal
+    if (to.type !== "scvAddress") throw new Error(to.type)
+    expect(to.address.type).toBe("scAddressTypeMuxedContract")
+    expect(Address.fromScVal(to).toString()).toBe(W)
+    // The balance lives on the underlying contract, so that is what refreshes.
+    expect(queryStore.invalidate).toHaveBeenCalledWith(
+      tokenBalanceKey(SOROBAN_URL, "testnet", CONTRACT_ID, RECIPIENT_CONTRACT)
+    )
+    expect(queryStore.invalidate).not.toHaveBeenCalledWith(
+      tokenBalanceKey(SOROBAN_URL, "testnet", CONTRACT_ID, W)
+    )
+  })
+
+  it("refuses a W... address anywhere but the recipient", async () => {
+    const W = toMuxedContractAddress(RECIPIENT_CONTRACT, "1")
+    const { runtime: rt } = runtime()
+    await expect(
+      approveToken(rt, { contractId: CONTRACT_ID, spender: W, amount: 1n, expirationLedger: 10 })
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" })
+    expect(mockInvoke).not.toHaveBeenCalled()
+  })
+
   it("calls transfer(from, to, amount) through invokeContract", async () => {
     const { runtime: rt } = runtime()
     await expect(

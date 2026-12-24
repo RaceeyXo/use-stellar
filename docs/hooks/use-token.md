@@ -38,25 +38,25 @@ function TokenBalance({ contractId }: { contractId: string }) {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `contractId` | `string` | Yes | — | The token contract, a `C...` address. |
-| `address` | `string \| null` | No | Connected wallet | Whose balance to read: an account (`G...`) or a contract (`C...`). |
-| `staleTime` | `number` | No | Provider default | How long the balance stays fresh, in ms. |
-| `enabled` | `boolean` | No | `true` | Set to `false` to skip loading. |
+| Parameter    | Type             | Required | Default          | Description                                                        |
+| :----------- | :--------------- | :------- | :--------------- | :----------------------------------------------------------------- |
+| `contractId` | `string`         | Yes      | —                | The token contract, a `C...` address.                              |
+| `address`    | `string \| null` | No       | Connected wallet | Whose balance to read: an account (`G...`) or a contract (`C...`). |
+| `staleTime`  | `number`         | No       | Provider default | How long the balance stays fresh, in ms.                           |
+| `enabled`    | `boolean`        | No       | `true`           | Set to `false` to skip loading.                                    |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `balance` | `{ raw: bigint; formatted: string } \| null` | `raw` is in the token's smallest unit. `formatted` applies the decimals and keeps every decimal place. `null` until both the balance and the decimals have loaded, or when there is no address. |
-| `metadata` | `{ name: string; symbol: string; decimals: number } \| null` | Cached for ten minutes, longer than the balance, and shared by every component reading the same token. |
-| `loading` | `boolean` | `true` while the balance or the metadata is loading. |
-| `error` | `StellarError \| null` | See [Errors](#errors). |
-| `refetch` | `() => void` | Reloads the balance and the metadata. |
-| `transfer` | `(to: string, amount: string) => Promise<{ hash: string }>` | Sends a decimal `amount`, such as `"10.5"`, from the connected account, then refreshes the balances of the sender and the recipient. |
-| `approve` | `(spender: string, amount: string, options?: { expirationLedger?: number }) => Promise<{ hash: string }>` | Lets `spender` transfer up to `amount` from the connected account until `expirationLedger`, by default about one day (17,280 ledgers) from now. `"0"` removes an approval. |
-| `allowance` | `(spender: string, owner?: string) => Promise<{ raw: bigint; formatted: string }>` | How much `spender` may still transfer from `owner`, by default the connected account. |
+| Property    | Type                                                                                                      | Description                                                                                                                                                                                                                                                                            |
+| :---------- | :-------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `balance`   | `{ raw: bigint; formatted: string } \| null`                                                              | `raw` is in the token's smallest unit. `formatted` applies the decimals and keeps every decimal place. `null` until both the balance and the decimals have loaded, or when there is no address.                                                                                        |
+| `metadata`  | `{ name: string; symbol: string; decimals: number } \| null`                                              | Cached for ten minutes, longer than the balance, and shared by every component reading the same token.                                                                                                                                                                                 |
+| `loading`   | `boolean`                                                                                                 | `true` while the balance or the metadata is loading.                                                                                                                                                                                                                                   |
+| `error`     | `StellarError \| null`                                                                                    | See [Errors](#errors).                                                                                                                                                                                                                                                                 |
+| `refetch`   | `() => void`                                                                                              | Reloads the balance and the metadata.                                                                                                                                                                                                                                                  |
+| `transfer`  | `(to: string, amount: string) => Promise<{ hash: string }>`                                               | Sends a decimal `amount`, such as `"10.5"`, from the connected account, then refreshes the balances of the sender and the recipient. `to` may be a `W...` muxed contract address when the token is a Stellar Asset Contract (CAP-84); the balance of its `C...` contract is refreshed. |
+| `approve`   | `(spender: string, amount: string, options?: { expirationLedger?: number }) => Promise<{ hash: string }>` | Lets `spender` transfer up to `amount` from the connected account until `expirationLedger`, by default about one day (17,280 ledgers) from now. `"0"` removes an approval.                                                                                                             |
+| `allowance` | `(spender: string, owner?: string) => Promise<{ raw: bigint; formatted: string }>`                        | How much `spender` may still transfer from `owner`, by default the connected account.                                                                                                                                                                                                  |
 
 `transfer`, `approve` and `allowance` need the decimals, so they reject until `metadata` has loaded. `transfer` and `approve` sign and submit through the same path as [`useSorobanWrite`](./use-soroban-write.md).
 
@@ -101,8 +101,8 @@ function SendToken({ contractId }: { contractId: string }) {
       <p>
         Balance: {balance?.formatted ?? "…"} {metadata?.symbol}
       </p>
-      <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="G... or C..." />
-      <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1.5" />
+      <input value={to} onChange={e => setTo(e.target.value)} placeholder="G... or C..." />
+      <input value={amount} onChange={e => setAmount(e.target.value)} placeholder="1.5" />
       <button onClick={send} disabled={!metadata}>
         Send
       </button>
@@ -153,12 +153,12 @@ console.log(`${formatTokenAmount(raw, decimals)} ${symbol}`)
 
 ## Errors
 
-| Code | When |
-| :--- | :--- |
-| `VALIDATION_ERROR` | The contract ID or an address is malformed, an amount is not a plain decimal number or has more decimal places than the token, a transfer amount is not above zero, or the decimals have not loaded yet. |
-| `SIMULATION_FAILED` | The contract is not a SEP-41 token: its `name`, `symbol` or `decimals` call fails or returns the wrong type. The message says so and names the contract. |
-| `WALLET_NOT_CONNECTED` | `transfer` or `approve` without a connected wallet, or `allowance` with no owner and no wallet. |
-| `NETWORK_ERROR` | The Soroban RPC server could not be reached. It is reported as is, not as "not a token". |
+| Code                   | When                                                                                                                                                                                                     |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`     | The contract ID or an address is malformed, an amount is not a plain decimal number or has more decimal places than the token, a transfer amount is not above zero, or the decimals have not loaded yet. |
+| `SIMULATION_FAILED`    | The contract is not a SEP-41 token: its `name`, `symbol` or `decimals` call fails or returns the wrong type. The message says so and names the contract.                                                 |
+| `WALLET_NOT_CONNECTED` | `transfer` or `approve` without a connected wallet, or `allowance` with no owner and no wallet.                                                                                                          |
+| `NETWORK_ERROR`        | The Soroban RPC server could not be reached. It is reported as is, not as "not a token".                                                                                                                 |
 
 `transfer` and `approve` can also fail with any error [`useSorobanWrite`](./use-soroban-write.md) reports, such as `WALLET_REQUEST_REJECTED` or `TRANSACTION_FAILED`.
 

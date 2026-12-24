@@ -30,6 +30,9 @@ import type {
   WalletState,
 } from "../types"
 import { bytesToHex } from "../utils/bytes"
+import { isValidMuxedContractAddress } from "../utils/muxedContract"
+import { parseTokenAmount } from "../queries/token"
+import { transferToken } from "./tokenTransfer"
 
 /**
  * The narrow view of the runtime {@link sendPayment} needs: network
@@ -92,6 +95,38 @@ function toStellarAsset(asset: Asset): StellarAsset {
   )
 }
 
+/** Stellar Asset Contract amounts use the classic asset's seven decimal places. */
+const SAC_DECIMALS = 7
+
+/**
+ * A payment to a muxed contract (`W...`, CAP-84, #740). A classic payment
+ * cannot reach a contract, so this sends the asset's Stellar Asset Contract
+ * `transfer` to the `W...` address through Soroban instead. A Soroban
+ * transaction carries no memo; the `W...` address already says who the
+ * payment is for.
+ */
+async function sendToMuxedContract(
+  runtime: SendPaymentRuntime,
+  options: SendPaymentOptions
+): Promise<SendPaymentResult> {
+  if (options.memo) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      "A payment to a muxed contract (W...) address is a Soroban transfer, which cannot carry a memo. " +
+        "The W... address already identifies the recipient, so drop the memo."
+    )
+  }
+  const amount = parseTokenAmount(options.amount, SAC_DECIMALS)
+  if (amount <= 0n) {
+    throw createStellarError("VALIDATION_ERROR", "A payment amount must be greater than zero.")
+  }
+  const contractId = toStellarAsset(options.asset).contractId(
+    runtime.networkConfig.networkPassphrase
+  )
+  const { hash } = await transferToken(runtime, { contractId, to: options.to, amount })
+  return { hash, status: "success" }
+}
+
 /**
  * Builds, signs, and submits a payment transaction to the Stellar network.
  *
@@ -115,6 +150,10 @@ function toStellarAsset(asset: Asset): StellarAsset {
  *   throws {@link SendPaymentAbortedError}, so the adapter can special-case it
  *   exactly as the hook did (a cancelled send is not surfaced as `error`
  *   state).
+ *
+ * A `W...` muxed contract destination (CAP-84) is sent as the asset's Stellar
+ * Asset Contract `transfer` through Soroban, which needs `sorobanUrl` and
+ * takes no memo.
  *
  * @throws {StellarError | SendPaymentAbortedError} always, on any non-success
  *         path — see above.
@@ -151,6 +190,10 @@ export async function sendPayment(
     assertWalletNetwork(network, wallet)
   } catch (error) {
     throw markPreflight(error as Error)
+  }
+
+  if (isValidMuxedContractAddress(options.to)) {
+    return sendToMuxedContract(runtime, options)
   }
 
   let txHash = ""

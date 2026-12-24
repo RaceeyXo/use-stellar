@@ -22,8 +22,8 @@ a data payload, emitted by a contract as it runs. A token contract emits
 
 Events are how a UI reacts to contract state changes. The alternative is
 polling contract storage on a timer, which is expensive, slow, and can only
-tell you that a value differs from the last one you read — never *what
-changed*. An event carries the transition itself.
+tell you that a value differs from the last one you read — never _what
+changed_. An event carries the transition itself.
 
 ## Basic usage
 
@@ -52,37 +52,38 @@ function TransferFeed() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `contractIds` | `string[]` | Yes | — | The contracts to watch. |
-| `topics` | `string[][]` | No | — | Topic filter, per the RPC's matching rules. |
-| `startLedger` | `number` | No | The RPC's latest ledger | Where to begin. Defaults to now, so a fresh subscription reports only what happens from here on. |
-| `interval` | `number` | No | `5000` | Poll interval in ms. |
-| `bufferSize` | `number` | No | `200` | Maximum events kept in memory. |
-| `enabled` | `boolean` | No | `true` | When `false`, no request is issued and no timer runs. |
+| Parameter     | Type         | Required | Default                 | Description                                                                                      |
+| :------------ | :----------- | :------- | :---------------------- | :----------------------------------------------------------------------------------------------- |
+| `contractIds` | `string[]`   | Yes      | —                       | The contracts to watch.                                                                          |
+| `topics`      | `string[][]` | No       | —                       | Topic filter, per the RPC's matching rules.                                                      |
+| `startLedger` | `number`     | No       | The RPC's latest ledger | Where to begin. Defaults to now, so a fresh subscription reports only what happens from here on. |
+| `interval`    | `number`     | No       | `5000`                  | Poll interval in ms.                                                                             |
+| `bufferSize`  | `number`     | No       | `200`                   | Maximum events kept in memory.                                                                   |
+| `enabled`     | `boolean`    | No       | `true`                  | When `false`, no request is issued and no timer runs.                                            |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `events` | `ContractEvent[]` | Events received so far, oldest first, bounded by `bufferSize`. |
-| `latestLedger` | `number \| null` | The most recent ledger the RPC has seen. |
-| `loading` | `boolean` | `true` while a poll is in flight. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `clear` | `() => void` | Empties the buffer without stopping the subscription. |
+| Property       | Type                   | Description                                                    |
+| :------------- | :--------------------- | :------------------------------------------------------------- |
+| `events`       | `ContractEvent[]`      | Events received so far, oldest first, bounded by `bufferSize`. |
+| `latestLedger` | `number \| null`       | The most recent ledger the RPC has seen.                       |
+| `loading`      | `boolean`              | `true` while a poll is in flight.                              |
+| `error`        | `StellarError \| null` | The failure, or `null`.                                        |
+| `clear`        | `() => void`           | Empties the buffer without stopping the subscription.          |
 
 Each `ContractEvent`:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `string` | The event's unique id. |
-| `contractId` | `string` | The contract that emitted it. |
-| `ledger` | `number` | The ledger it was emitted in. |
-| `ledgerClosedAt` | `string` | When that ledger closed, as an ISO timestamp. |
-| `topics` | `unknown[]` | Topics decoded with `scValToNative`. |
-| `value` | `unknown` | The payload decoded with `scValToNative`. |
-| `raw` | `{ topics: string[]; value: string }` | The base64 XDR, always populated. |
-| `decodeFailed` | `boolean \| undefined` | `true` when decoding failed and only `raw` is trustworthy. |
+| Property         | Type                                           | Description                                                                                                                                                                                                                            |
+| :--------------- | :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `string`                                       | The event's unique id.                                                                                                                                                                                                                 |
+| `contractId`     | `string`                                       | The contract that emitted it.                                                                                                                                                                                                          |
+| `ledger`         | `number`                                       | The ledger it was emitted in.                                                                                                                                                                                                          |
+| `ledgerClosedAt` | `string`                                       | When that ledger closed, as an ISO timestamp.                                                                                                                                                                                          |
+| `topics`         | `unknown[]`                                    | Topics decoded with `scValToNative`.                                                                                                                                                                                                   |
+| `value`          | `unknown`                                      | The payload decoded with `scValToNative`.                                                                                                                                                                                              |
+| `raw`            | `{ topics: string[]; value: string }`          | The base64 XDR, always populated.                                                                                                                                                                                                      |
+| `decodeFailed`   | `boolean \| undefined`                         | `true` when decoding failed and only `raw` is trustworthy.                                                                                                                                                                             |
+| `muxedTo`        | `{ address: string; id: string } \| undefined` | On a Stellar Asset Contract `transfer` or `mint` sent to a muxed address: the `W...` address (a muxed contract, CAP-84) or `M...` address (a muxed account), and its ID. The `to` topic stays the underlying `C...` or `G...` address. |
 
 ## It polls — there is no streaming
 
@@ -158,13 +159,15 @@ When it happens, the event is still delivered: `raw` holds the base64 XDR and
 `decodeFailed` is `true`. Nothing is thrown and nothing is dropped.
 
 ```tsx
-{events.map(event =>
-  event.decodeFailed ? (
-    <li key={event.id}>Raw: {event.raw.value}</li>
-  ) : (
-    <li key={event.id}>{JSON.stringify(event.value)}</li>
+{
+  events.map(event =>
+    event.decodeFailed ? (
+      <li key={event.id}>Raw: {event.raw.value}</li>
+    ) : (
+      <li key={event.id}>{JSON.stringify(event.value)}</li>
+    )
   )
-)}
+}
 ```
 
 ## Examples
@@ -176,7 +179,7 @@ import { useContractEvents } from "use-stellar"
 import { nativeToScVal } from "@stellar/stellar-sdk"
 
 function TransfersOnly({ contractId }: { contractId: string }) {
-  const transferTopic = nativeToScVal("transfer", { type: "symbol" }).toXDR("base64")
+  const transferTopic = nativeToScVal("transfer", { type: "symbol" }).toXdr("base64")
 
   const { events } = useContractEvents({
     contractIds: [contractId],
@@ -263,11 +266,11 @@ interface UseContractEventsReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
-| `LEDGER_OUT_OF_RETENTION` | `startLedger` predates what the RPC retains. | Use a more recent ledger, or an archival RPC provider. |
-| `NETWORK_ERROR` | The RPC server could not be reached. | Check `sorobanUrl` on your provider, and that a local node is running. |
-| `VALIDATION_ERROR` | A contract id is malformed. | Contract ids are C-prefixed and 56 characters. |
+| Error code                | Cause                                        | Fix                                                                    |
+| :------------------------ | :------------------------------------------- | :--------------------------------------------------------------------- |
+| `LEDGER_OUT_OF_RETENTION` | `startLedger` predates what the RPC retains. | Use a more recent ledger, or an archival RPC provider.                 |
+| `NETWORK_ERROR`           | The RPC server could not be reached.         | Check `sorobanUrl` on your provider, and that a local node is running. |
+| `VALIDATION_ERROR`        | A contract id is malformed.                  | Contract ids are C-prefixed and 56 characters.                         |
 
 ## Notes
 

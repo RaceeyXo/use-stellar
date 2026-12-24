@@ -59,7 +59,10 @@ jest.mock("@stellar/stellar-sdk", () => {
     }
   }
 
+  // The real StrKey: address checks (#740) are pure and need no stub.
+  const { StrKey } = jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
   return {
+    StrKey,
     Asset: MockAsset,
     TransactionBuilder: MockTransactionBuilder,
     BASE_FEE: "100",

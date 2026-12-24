@@ -63,17 +63,17 @@ Soroban functions are strongly typed. A function that declares `u32` rejects a `
 
 Find the types in the contract's source or its spec. Then convert each argument:
 
-| Contract type            | JavaScript value | Conversion                                                   |
-| ------------------------ | ---------------- | ------------------------------------------------------------ |
-| `Address`                | `"G..."`, `"C..."` | `new Address(value).toScVal()`                             |
-| `u32` / `i32`            | `number`         | `xdr.ScVal.scvU32(value)` / `xdr.ScVal.scvI32(value)`        |
-| `u64` / `i64`            | `bigint`         | `nativeToScVal(value, { type: "u64" })` (or `"i64"`)         |
-| `u128` / `i128`          | `bigint`         | `nativeToScVal(value, { type: "i128" })` (or `"u128"`)       |
-| `bool`                   | `boolean`        | `xdr.ScVal.scvBool(value)`                                   |
-| `Symbol`                 | `string`         | `xdr.ScVal.scvSymbol(value)`                                 |
-| `String`                 | `string`         | `xdr.ScVal.scvString(value)`                                 |
-| `Bytes` / `BytesN<32>`   | `Uint8Array`     | `xdr.ScVal.scvBytes(Buffer.from(value))`                     |
-| `Vec<T>`                 | array            | `xdr.ScVal.scvVec(items.map(convertItem))`                   |
+| Contract type          | JavaScript value   | Conversion                                             |
+| ---------------------- | ------------------ | ------------------------------------------------------ |
+| `Address`              | `"G..."`, `"C..."` | `new Address(value).toScVal()`                         |
+| `u32` / `i32`          | `number`           | `xdr.ScVal.scvU32(value)` / `xdr.ScVal.scvI32(value)`  |
+| `u64` / `i64`          | `bigint`           | `nativeToScVal(value, { type: "u64" })` (or `"i64"`)   |
+| `u128` / `i128`        | `bigint`           | `nativeToScVal(value, { type: "i128" })` (or `"u128"`) |
+| `bool`                 | `boolean`          | `xdr.ScVal.scvBool(value)`                             |
+| `Symbol`               | `string`           | `xdr.ScVal.scvSymbol(value)`                           |
+| `String`               | `string`           | `xdr.ScVal.scvString(value)`                           |
+| `Bytes` / `BytesN<32>` | `Uint8Array`       | `xdr.ScVal.scvBytes(value)`                            |
+| `Vec<T>`               | array              | `xdr.ScVal.scvVec(items.map(convertItem))`             |
 
 Token amounts are `i128` in the smallest unit. With 7 decimals, 10 tokens is `100_000_000n`:
 
@@ -97,40 +97,41 @@ If a value has the wrong type, simulation fails with `SIMULATION_FAILED`, and no
 
 This hook takes one optional type parameter, `T`: the type of the decoded return value. `invoke` takes one options object:
 
-| Option       | Type          | Required | Default   | Description                                                                                 |
-| ------------ | ------------- | -------- | --------- | ------------------------------------------------------------------------------------------- |
-| `contractId` | `string`      | Yes      | —         | The contract's C-prefixed 56-character address.                                             |
-| `method`     | `string`      | Yes      | —         | The contract function to call.                                                              |
-| `args`       | `xdr.ScVal[]` | No       | `[]`      | The function's arguments, in order. See [Converting arguments](#converting-arguments).      |
-| `fee`        | `string`      | No       | `"100"`   | Inclusion fee in stroops. The resource fee from simulation is added on top.                 |
-| `timeout`    | `number`      | No       | `30000`   | How long, in milliseconds, to poll for the result before `TX_TIMEOUT`. Also sets the transaction's time bound, in whole seconds. |
+| Option       | Type          | Required | Default | Description                                                                                                                      |
+| ------------ | ------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `contractId` | `string`      | Yes      | —       | The contract's C-prefixed 56-character address.                                                                                  |
+| `method`     | `string`      | Yes      | —       | The contract function to call.                                                                                                   |
+| `args`       | `xdr.ScVal[]` | No       | `[]`    | The function's arguments, in order. See [Converting arguments](#converting-arguments).                                           |
+| `fee`        | `string`      | No       | `"100"` | Inclusion fee in stroops. The resource fee from simulation is added on top.                                                      |
+| `timeout`    | `number`      | No       | `30000` | How long, in milliseconds, to poll for the result before `TX_TIMEOUT`. Also sets the transaction's time bound, in whole seconds. |
 
 ## Return values
 
-| Property  | Type                                                               | Description                                                                 |
-| --------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Property  | Type                                                                      | Description                                                                              |
+| --------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `invoke`  | `(options: SorobanInvokeOptions) => Promise<{ hash: string; result: T }>` | Runs the call. Resolves with the hash and decoded result; rejects with a `StellarError`. |
-| `loading` | `boolean`                                                          | `true` from the call until it settles.                                      |
-| `error`   | `StellarError \| null`                                             | The last failure, cleared on the next call and by `reset()`.                |
-| `result`  | `{ hash: string; result: T } \| null`                              | The last successful call. `result` is `undefined` for a function that returns nothing. |
-| `phase`   | `SubmissionPhase`                                                  | Which step is running. See [Submission phase](#submission-phase).           |
-| `reset`   | `() => void`                                                       | Clears `loading`, `error`, `result` and `phase`.                            |
+| `loading` | `boolean`                                                                 | `true` from the call until it settles.                                                   |
+| `error`   | `StellarError \| null`                                                    | The last failure, cleared on the next call and by `reset()`.                             |
+| `result`  | `{ hash: string; result: T } \| null`                                     | The last successful call. `result` is `undefined` for a function that returns nothing.   |
+| `phase`   | `SubmissionPhase`                                                         | Which step is running. See [Submission phase](#submission-phase).                        |
+| `reset`   | `() => void`                                                              | Clears `loading`, `error`, `result` and `phase`.                                         |
 
 ## Submission phase
 
 `useSorobanWrite` reports which step a submission is on through `phase`, the same field `useSendPayment` returns:
 
-| `phase`        | Meaning                                                                         |
-| :------------- | :------------------------------------------------------------------------------ |
-| `"idle"`       | Nothing in flight. Also the value after success, failure, and `reset()`.        |
-| `"building"`   | Loading the account, simulating the call, and building the transaction.         |
-| `"signing"`    | Waiting for the wallet. Show "Check your wallet" here.                          |
-| `"submitting"` | Sending the signed transaction.                                                 |
-| `"confirming"` | Polling the RPC for the result of the sent transaction.                         |
+| `phase`        | Meaning                                                                  |
+| :------------- | :----------------------------------------------------------------------- |
+| `"idle"`       | Nothing in flight. Also the value after success, failure, and `reset()`. |
+| `"building"`   | Loading the account, simulating the call, and building the transaction.  |
+| `"signing"`    | Waiting for the wallet. Show "Check your wallet" here.                   |
+| `"submitting"` | Sending the signed transaction.                                          |
+| `"confirming"` | Polling the RPC for the result of the sent transaction.                  |
 
 ```tsx
 const { invoke, phase } = useSorobanWrite()
-const label = phase === "signing" ? "Check your wallet…" : phase === "idle" ? "Call contract" : "Working…"
+const label =
+  phase === "signing" ? "Check your wallet…" : phase === "idle" ? "Call contract" : "Working…"
 ```
 
 A rejected signature returns `phase` to `"idle"`. Only the latest call moves `phase`: a call abandoned by `reset()` or replaced by a newer call is ignored. The Vue composable exposes the same `phase` as a `Ref<SubmissionPhase>`.
@@ -149,10 +150,10 @@ If any account is missing, `invoke()` throws `SIGNING_FAILED` before anything is
 
 Once every entry is signed, the call is simulated again, because checking the signatures changes the resource fee. Calls with no extra signer skip all of this and behave exactly as before.
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `signAuthEntry` | `AuthEntrySigner` | — | Signs one entry. Resolve with the signed entry (or its base64 XDR), or `null` to let the wallet try. |
-| `authEntryExpiryLedgers` | `number` | `60` | Ledgers each signature stays valid, about five seconds each. Keep it short so a signature cannot be replayed later. |
+| Option                   | Type              | Default | Description                                                                                                         |
+| :----------------------- | :---------------- | :------ | :------------------------------------------------------------------------------------------------------------------ |
+| `signAuthEntry`          | `AuthEntrySigner` | —       | Signs one entry. Resolve with the signed entry (or its base64 XDR), or `null` to let the wallet try.                |
+| `authEntryExpiryLedgers` | `number`          | `60`    | Ledgers each signature stays valid, about five seconds each. Keep it short so a signature cannot be replayed later. |
 
 ### Two-party example
 
@@ -173,7 +174,7 @@ async function signForBob(request: AuthEntrySignRequest): Promise<string | null>
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      entry: request.entry.toXDR("base64"),
+      entry: request.entry.toXdr("base64"),
       validUntilLedgerSeq: request.validUntilLedgerSeq,
       networkPassphrase: request.networkPassphrase,
     }),
@@ -223,9 +224,9 @@ export async function signAuthEntryForBob(
 ): Promise<string> {
   // Load the testnet secret from your server's environment. Never ship it to the browser.
   const bob = Keypair.fromSecret(bobTestnetSecret)
-  const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryXdr, "base64")
+  const entry = xdr.SorobanAuthorizationEntry.fromXdr(entryXdr, "base64")
   const signed = await authorizeEntry(entry, bob, validUntilLedgerSeq, networkPassphrase)
-  return signed.toXDR("base64")
+  return signed.toXdr("base64")
 }
 ```
 
@@ -395,24 +396,24 @@ interface UseSorobanWriteReturn<T = unknown> {
 
 ## Common errors
 
-| Error code                  | Cause                                                                                   | Fix                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR`          | `invoke` ran during server rendering.                                                   | Call it from an event handler in a `"use client"` component.                                |
-| `VALIDATION_ERROR`          | `contractId` is not a C-prefixed 56-character address.                                  | Pass the contract's address, not a `G...` account or a WASM hash.                           |
-| `VALIDATION_ERROR`          | No Soroban RPC URL is configured, which is the default on mainnet.                      | Set `networkConfig.sorobanUrl` on `StellarProvider`.                                        |
-| `WALLET_NOT_CONNECTED`      | No wallet is connected.                                                                 | Call `connect()` from `useWallet` first.                                                    |
-| `WRONG_NETWORK`             | The wallet is on a different network than `StellarProvider`.                           | Switch the wallet to testnet.                                                               |
-| `NETWORK_ERROR`             | The device is offline, or Horizon or the RPC could not be reached.                     | Check the connection and try again.                                                         |
-| `ACCOUNT_NOT_FOUND`         | The connected account is not funded on this network.                                    | Fund it on testnet with Friendbot.                                                          |
-| `SIMULATION_FAILED`         | The call fails when simulated: a wrong method name, wrong argument types, or the contract panicked. | Read `error.message`, which carries the RPC's reason. Check the arguments against the contract. |
-| `RESTORE_PREAMBLE_REQUIRED` | Storage the call needs is archived.                                                     | Pass the error to [`useSorobanRestore`](./use-soroban-restore.md), then call `invoke` again. |
-| `WALLET_UNSUPPORTED`        | The connected wallet has no registered adapter.                                         | Reconnect with a supported wallet.                                                          |
-| `WALLET_REQUEST_REJECTED`   | The user declined the signature.                                                        | Nothing was sent. Let the user try again.                                                   |
-| `SIGNING_FAILED`            | The wallet could not sign.                                                              | Reconnect the wallet and try again.                                                         |
+| Error code                  | Cause                                                                                                                                                                   | Fix                                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`          | `invoke` ran during server rendering.                                                                                                                                   | Call it from an event handler in a `"use client"` component.                                                               |
+| `VALIDATION_ERROR`          | `contractId` is not a C-prefixed 56-character address.                                                                                                                  | Pass the contract's address, not a `G...` account or a WASM hash.                                                          |
+| `VALIDATION_ERROR`          | No Soroban RPC URL is configured, which is the default on mainnet.                                                                                                      | Set `networkConfig.sorobanUrl` on `StellarProvider`.                                                                       |
+| `WALLET_NOT_CONNECTED`      | No wallet is connected.                                                                                                                                                 | Call `connect()` from `useWallet` first.                                                                                   |
+| `WRONG_NETWORK`             | The wallet is on a different network than `StellarProvider`.                                                                                                            | Switch the wallet to testnet.                                                                                              |
+| `NETWORK_ERROR`             | The device is offline, or Horizon or the RPC could not be reached.                                                                                                      | Check the connection and try again.                                                                                        |
+| `ACCOUNT_NOT_FOUND`         | The connected account is not funded on this network.                                                                                                                    | Fund it on testnet with Friendbot.                                                                                         |
+| `SIMULATION_FAILED`         | The call fails when simulated: a wrong method name, wrong argument types, or the contract panicked.                                                                     | Read `error.message`, which carries the RPC's reason. Check the arguments against the contract.                            |
+| `RESTORE_PREAMBLE_REQUIRED` | Storage the call needs is archived.                                                                                                                                     | Pass the error to [`useSorobanRestore`](./use-soroban-restore.md), then call `invoke` again.                               |
+| `WALLET_UNSUPPORTED`        | The connected wallet has no registered adapter.                                                                                                                         | Reconnect with a supported wallet.                                                                                         |
+| `WALLET_REQUEST_REJECTED`   | The user declined the signature.                                                                                                                                        | Nothing was sent. Let the user try again.                                                                                  |
+| `SIGNING_FAILED`            | The wallet could not sign.                                                                                                                                              | Reconnect the wallet and try again.                                                                                        |
 | `SIGNING_FAILED`            | Another account must authorize the call, and neither `signAuthEntry` nor the wallet could sign for it. The message names each account; `err.missingSigners` lists them. | Collect that account's signature. See [Calls that need another account to sign](#calls-that-need-another-account-to-sign). |
-| `TRANSACTION_FAILED`        | The RPC rejected the transaction, or it failed in the ledger. `error.hash` is set when there is one. | Read `error.message` for the result code, fix the cause, and call `invoke` again.  |
-| `TX_TIMEOUT`                | Polling stopped after `timeout`. The transaction may still land.                        | See [What to do after `TX_TIMEOUT`](#what-to-do-after-tx_timeout).                         |
-| `RATE_LIMITED`              | Horizon or the RPC rate-limited the request.                                            | Wait and try again.                                                                         |
+| `TRANSACTION_FAILED`        | The RPC rejected the transaction, or it failed in the ledger. `error.hash` is set when there is one.                                                                    | Read `error.message` for the result code, fix the cause, and call `invoke` again.                                          |
+| `TX_TIMEOUT`                | Polling stopped after `timeout`. The transaction may still land.                                                                                                        | See [What to do after `TX_TIMEOUT`](#what-to-do-after-tx_timeout).                                                         |
+| `RATE_LIMITED`              | Horizon or the RPC rate-limited the request.                                                                                                                            | Wait and try again.                                                                                                        |
 
 ## Notes
 

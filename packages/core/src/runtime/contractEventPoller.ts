@@ -1,9 +1,10 @@
-import { rpc, scValToNative, xdr } from "@stellar/stellar-sdk"
+import { rpc, scValToNative, StrKey, xdr } from "@stellar/stellar-sdk"
 import { createStellarError, toStellarError } from "../errors"
 import { onlineManager } from "./onlineManager"
 import { focusManager } from "./focusManager"
 import { DEFAULT_POLL_INTERVAL } from "./poller"
 import { requireSorobanUrl } from "./network"
+import { toMuxedContractAddress } from "../utils/muxedContract"
 import type { ContractEvent, StellarError, NetworkConfig } from "../types"
 
 /** How often (ms) to poll the RPC when no interval is given. */
@@ -80,6 +81,39 @@ function decodeScVal(value: unknown): unknown {
   return scValToNative(value as xdr.ScVal)
 }
 
+const U64_MAX = 2n ** 64n - 1n
+
+/**
+ * The muxed recipient of a Stellar Asset Contract `transfer` or `mint`. Since
+ * CAP-67 the event keeps the base address in its `to` topic and moves the ID
+ * into its data as `{ amount, to_muxed_id }`; CAP-84 lets that base address be
+ * a contract, giving a `W...` address. Topics are `[transfer, from, to, asset]`
+ * and `[mint, to, asset]`. A `to_muxed_id` that is text or bytes is a memo,
+ * not an ID, and gives no muxed address.
+ */
+function muxedRecipient(topics: unknown[], value: unknown): ContractEvent["muxedTo"] {
+  const to = topics[0] === "transfer" ? topics[2] : topics[0] === "mint" ? topics[1] : undefined
+  if (typeof to !== "string" || !value || typeof value !== "object") return undefined
+  const rawId = (value as Record<string, unknown>).to_muxed_id
+  if (typeof rawId !== "bigint" && !(typeof rawId === "number" && Number.isSafeInteger(rawId))) {
+    return undefined
+  }
+  const id = BigInt(rawId)
+  if (id < 0n || id > U64_MAX) return undefined
+  if (StrKey.isValidContract(to)) return { address: toMuxedContractAddress(to, id), id: String(id) }
+  if (StrKey.isValidEd25519PublicKey(to)) {
+    const raw = new Uint8Array(40)
+    raw.set(StrKey.decodeEd25519PublicKey(to))
+    let rest = id
+    for (let i = 39; i >= 32; i -= 1) {
+      raw[i] = Number(rest & 0xffn)
+      rest >>= 8n
+    }
+    return { address: StrKey.encodeMed25519PublicKey(raw), id: String(id) }
+  }
+  return undefined
+}
+
 /**
  * Converts one RPC event into a {@link ContractEvent}.
  *
@@ -107,6 +141,8 @@ function toContractEvent(event: RpcEvent): ContractEvent {
     decodeFailed = true
   }
 
+  const muxedTo = decodeFailed ? undefined : muxedRecipient(topics, value)
+
   return {
     id: event.id,
     contractId: String(event.contractId ?? ""),
@@ -116,6 +152,7 @@ function toContractEvent(event: RpcEvent): ContractEvent {
     value,
     raw: { topics: rawTopics, value: rawValue },
     ...(decodeFailed ? { decodeFailed: true } : {}),
+    ...(muxedTo ? { muxedTo } : {}),
   }
 }
 
