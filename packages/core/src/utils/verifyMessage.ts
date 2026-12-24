@@ -6,6 +6,7 @@
  */
 import { Keypair, StrKey, hash } from "@stellar/stellar-sdk"
 import type { SignedMessage } from "../types"
+import { base64ToBytes, utf8Bytes } from "./bytes"
 
 /** The prefix SEP-53 puts before a message before hashing it. */
 export const SEP53_MESSAGE_PREFIX = "Stellar Signed Message:\n"
@@ -15,7 +16,7 @@ export const SEP53_MESSAGE_PREFIX = "Stellar Signed Message:\n"
  * by the UTF-8 message.
  */
 export function messageHash(message: string): Uint8Array {
-  return Uint8Array.from(hash(utf8Bytes(SEP53_MESSAGE_PREFIX + message) as Buffer))
+  return Uint8Array.from(hash(utf8Bytes(SEP53_MESSAGE_PREFIX + message)))
 }
 
 /**
@@ -35,49 +36,8 @@ export function verifyMessage({ message, address, signature }: SignedMessage): b
     if (typeof message !== "string" || !StrKey.isValidEd25519PublicKey(address)) return false
     const bytes = base64ToBytes(signature)
     if (!bytes || bytes.length !== 64) return false
-    return Keypair.fromPublicKey(address).verify(messageHash(message) as Buffer, bytes as Buffer)
+    return Keypair.fromPublicKey(address).verify(messageHash(message), bytes)
   } catch {
     return false
   }
-}
-
-// ── Encoding helpers (no Buffer or TextEncoder, so they work in every runtime) ──
-
-function utf8Bytes(text: string): Uint8Array {
-  const bytes: number[] = []
-  for (const char of text) {
-    const code = char.codePointAt(0) as number
-    if (code < 0x80) bytes.push(code)
-    else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63))
-    else if (code < 0x10000) {
-      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63))
-    } else {
-      bytes.push(
-        0xf0 | (code >> 18),
-        0x80 | ((code >> 12) & 63),
-        0x80 | ((code >> 6) & 63),
-        0x80 | (code & 63)
-      )
-    }
-  }
-  return Uint8Array.from(bytes)
-}
-
-const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-
-function base64ToBytes(text: string): Uint8Array | null {
-  if (typeof text !== "string") return null
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text)) return null
-  const bytes: number[] = []
-  let buffer = 0
-  let bits = 0
-  for (const char of text.replace(/=+$/, "")) {
-    buffer = (buffer << 6) | BASE64.indexOf(char)
-    bits += 6
-    if (bits >= 8) {
-      bits -= 8
-      bytes.push((buffer >> bits) & 0xff)
-    }
-  }
-  return Uint8Array.from(bytes)
 }

@@ -203,7 +203,7 @@ const fmt = (args: unknown[]): string =>
   args
     .map(arg =>
       arg && typeof arg === "object"
-        ? "toXDR" in (arg as object)
+        ? "toXdr" in (arg as object)
           ? "<tx>"
           : JSON.stringify(arg)
         : JSON.stringify(arg)

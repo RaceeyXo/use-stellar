@@ -68,9 +68,9 @@ describe("useCreateAccount", () => {
     ;(getWalletAdapter as jest.Mock).mockReturnValue({
       signTransaction: jest.fn().mockResolvedValue("signed-xdr"),
     })
-    jest.spyOn(TransactionBuilder, "fromXDR").mockReturnValue({
-      toXDR: () => "signed-xdr",
-    } as unknown as ReturnType<typeof TransactionBuilder.fromXDR>)
+    jest.spyOn(TransactionBuilder, "fromXdr").mockReturnValue({
+      toXdr: () => "signed-xdr",
+    } as unknown as ReturnType<typeof TransactionBuilder.fromXdr>)
   })
 
   it("creates an account successfully when destination is not found and balance meets reserve", async () => {

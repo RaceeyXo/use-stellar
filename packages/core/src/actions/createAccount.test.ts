@@ -64,7 +64,7 @@ test("signs the resolved network, respects fees/timeout and invalidates both acc
     status: "success",
     ledger: 12,
   })
-  const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET)
+  const tx = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET)
   expect(tx.fee).toBe("250")
   expect(sign).toHaveBeenCalledWith(
     expect.any(String),

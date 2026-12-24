@@ -110,7 +110,7 @@ const FEE_BUMP_INNER_XDR = (() => {
     .setTimeout(300)
     .build()
   tx.sign(ANCHOR_SIGNER)
-  return tx.toXDR()
+  return tx.toXdr()
 })()
 
 /** The signer every write row uses; the contract test connects it on both sides. */
@@ -233,7 +233,7 @@ export const PARITY_TABLE: ParityRow[] = [
           {
             lastModifiedLedgerSeq: 900,
             liveUntilLedgerSeq: 5000,
-            val: { contractData: () => ({ val: () => xdr.ScVal.scvU32(7) }) },
+            val: { type: "contractData", contractData: { val: xdr.ScVal.scvU32(7) } },
           },
         ],
       },
@@ -243,7 +243,7 @@ export const PARITY_TABLE: ParityRow[] = [
       n.sorobanUrl ?? null,
       n.network,
       CONTRACT_ID,
-      CONTRACT_DATA_KEY.toXDR("base64"),
+      CONTRACT_DATA_KEY.toXdr("base64"),
       "persistent",
     ],
     callReact: (hook, args) => {

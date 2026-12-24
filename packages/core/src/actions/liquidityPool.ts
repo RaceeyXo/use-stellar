@@ -31,6 +31,7 @@ import type {
   WalletState,
   SubmissionPhase,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 export interface LiquidityPoolDepositOptions extends FeeOptions {
   poolId: string
@@ -93,9 +94,7 @@ export function toLiquidityPoolAsset({
  */
 export function getLiquidityPoolId(pair: LiquidityPoolPair): string {
   const poolAsset = toLiquidityPoolAsset(pair)
-  return sdkLiquidityPoolId("constant_product", poolAsset.getLiquidityPoolParameters()).toString(
-    "hex"
-  )
+  return bytesToHex(sdkLiquidityPoolId("constant_product", poolAsset.getLiquidityPoolParameters()))
 }
 
 /** The narrow view of the runtime the liquidity pool actions need. */
@@ -208,17 +207,17 @@ async function submitPoolOperation(
       .build()
 
     // Computed before signing so a 504 can still be tracked by hash.
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     const adapter = getWalletAdapter(wallet.wallet)
     onPhase?.("signing")
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
     // Same point as sendPayment: Horizon has answered with the ledger result.

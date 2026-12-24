@@ -443,10 +443,10 @@ export const trezorAdapter: WalletAdapter = {
       // over another transaction, throws here instead of producing an envelope
       // Horizon would reject.
       const { TransactionBuilder } = await import("@stellar/stellar-sdk")
-      const tx = TransactionBuilder.fromXDR(xdr, options.networkPassphrase)
+      const tx = TransactionBuilder.fromXdr(xdr, options.networkPassphrase)
       tx.addSignature(options.address, hexToBase64(payload.signature))
 
-      return tx.toXDR()
+      return tx.toXdr()
     } catch (err) {
       throw mapTrezorError(err)
     }

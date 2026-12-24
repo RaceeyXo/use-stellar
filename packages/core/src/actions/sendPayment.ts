@@ -29,6 +29,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /**
  * The narrow view of the runtime {@link sendPayment} needs: network
@@ -186,8 +187,8 @@ export async function sendPayment(
     // even if Horizon times out (504). The hash is deterministic from the
     // signed envelope, so we can return it on timeout and let the caller
     // poll useTransaction(hash) to find out what actually happened.
-    txHash = tx.hash().toString("hex")
-    const xdr = tx.toXDR()
+    txHash = bytesToHex(tx.hash())
+    const xdr = tx.toXdr()
 
     // Sign & submit via the active wallet's adapter
     onPhase?.("signing")
@@ -199,7 +200,7 @@ export async function sendPayment(
     })
 
     onPhase?.("submitting")
-    const signed = TransactionBuilder.fromXDR(signedTxXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedTxXdr, networkPassphrase)
     const res = await server.submitTransaction(signed)
 
     onPhase?.("confirming")

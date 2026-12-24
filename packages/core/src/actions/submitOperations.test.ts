@@ -74,13 +74,13 @@ describe("actions/submitOperations", () => {
 
     expect(signTransaction).toHaveBeenCalledTimes(1)
     expect(submitTransaction).toHaveBeenCalledTimes(1)
-    const tx = TransactionBuilder.fromXDR(
+    const tx = TransactionBuilder.fromXdr(
       signTransaction.mock.calls[0][0],
       Networks.TESTNET
     ) as Transaction
     expect(tx.operations).toHaveLength(2)
     expect(tx.fee).toBe("400")
-    expect(String(tx.memo.value)).toBe("batch")
+    expect(Buffer.from(tx.memo.value as Uint8Array).toString()).toBe("batch")
     for (const address of [TESTNET_ADDRESS_A, RECIPIENT]) {
       expect(rt.queryStore.invalidate).toHaveBeenCalledWith(accountKey(HORIZON, "testnet", address))
     }
@@ -147,7 +147,10 @@ describe("actions/submitOperations", () => {
   it("throws TX_TIMEOUT with the transaction hash on a 504", async () => {
     submitTransaction.mockRejectedValue({ response: { status: 504, data: {} } })
     const error = await submitOperations(runtime(), { operations: payments(1) }).catch(e => e)
-    const signed = TransactionBuilder.fromXDR(signTransaction.mock.calls[0][0], Networks.TESTNET)
-    expect(error).toMatchObject({ code: "TX_TIMEOUT", hash: signed.hash().toString("hex") })
+    const signed = TransactionBuilder.fromXdr(signTransaction.mock.calls[0][0], Networks.TESTNET)
+    expect(error).toMatchObject({
+      code: "TX_TIMEOUT",
+      hash: Buffer.from(signed.hash()).toString("hex"),
+    })
   })
 })

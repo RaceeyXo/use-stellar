@@ -21,7 +21,7 @@ const mockTrezorConnect = jest.requireMock("@trezor/connect") as {
 // The real SDK, by path: the package name is mapped to the core SDK mock, which
 // does not carry a full Keypair.
 const { Keypair } = jest.requireActual(
-  "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+  "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
 ) as typeof StellarSDK
 
 /**
@@ -48,12 +48,12 @@ function signedFixture(networkPassphrase: string = NETWORK_PASSPHRASES.testnet) 
 
   return {
     address: keypair.publicKey(),
-    xdr: tx.toXDR(),
+    xdr: tx.toXdr(),
     trezorPayload: {
-      publicKey: keypair.rawPublicKey().toString("hex"),
-      signature: signature.toString("hex"),
+      publicKey: Buffer.from(keypair.rawPublicKey()).toString("hex"),
+      signature: Buffer.from(signature).toString("hex"),
     },
-    signatureBase64: signature.toString("base64"),
+    signatureBase64: Buffer.from(signature).toString("base64"),
   }
 }
 
@@ -356,9 +356,11 @@ describe("trezorAdapter", () => {
         networkPassphrase: NETWORK_PASSPHRASES.testnet,
       })
 
-      const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
+      const signedTx = StellarSDK.TransactionBuilder.fromXdr(signedXdr, NETWORK_PASSPHRASES.testnet)
       expect(signedTx.signatures).toHaveLength(1)
-      expect(signedTx.signatures[0].signature().toString("base64")).toBe(fixture.signatureBase64)
+      expect(Buffer.from(signedTx.signatures[0].signature.toBytes()).toString("base64")).toBe(
+        fixture.signatureBase64
+      )
       expect(mockTrezorConnect.stellarGetAddress).toHaveBeenCalledWith({
         path: "m/44'/148'/0'",
         showOnTrezor: false,
@@ -395,7 +397,7 @@ describe("trezorAdapter", () => {
         networkPassphrase: NETWORK_PASSPHRASES.testnet,
       })
 
-      const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
+      const signedTx = StellarSDK.TransactionBuilder.fromXdr(signedXdr, NETWORK_PASSPHRASES.testnet)
       expect(signedTx.signatures).toHaveLength(1)
       expect(mockTrezorConnect.stellarGetAddress).toHaveBeenNthCalledWith(1, {
         path: "m/44'/148'/3'",
@@ -448,7 +450,7 @@ describe("trezorAdapter", () => {
         network: "testnet",
         networkPassphrase: NETWORK_PASSPHRASES.testnet,
       })
-      const signedTx = StellarSDK.TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASES.testnet)
+      const signedTx = StellarSDK.TransactionBuilder.fromXdr(signedXdr, NETWORK_PASSPHRASES.testnet)
       expect(signedTx.signatures).toHaveLength(1)
       expect(mockTrezorConnect.stellarSignTransaction).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -636,7 +638,7 @@ describe("trezorAdapter", () => {
       })
 
       await expect(
-        trezorAdapter.signTransaction(tx.toXDR(), {
+        trezorAdapter.signTransaction(tx.toXdr(), {
           address: publicKey,
           network: "testnet",
           networkPassphrase: NETWORK_PASSPHRASES.testnet,
@@ -673,7 +675,7 @@ describe("trezorAdapter", () => {
       mockTrezorConnect.stellarSignTransaction.mockRejectedValue(new Error("User rejected signing"))
 
       await expect(
-        trezorAdapter.signTransaction(tx.toXDR(), {
+        trezorAdapter.signTransaction(tx.toXdr(), {
           address: publicKey,
           network: "testnet",
           networkPassphrase: NETWORK_PASSPHRASES.testnet,
@@ -712,7 +714,7 @@ describe("trezorAdapter", () => {
       )
 
       await expect(
-        trezorAdapter.signTransaction(tx.toXDR(), {
+        trezorAdapter.signTransaction(tx.toXdr(), {
           address: publicKey,
           network: "testnet",
           networkPassphrase: NETWORK_PASSPHRASES.testnet,
@@ -743,7 +745,7 @@ describe("trezorAdapter", () => {
         .build()
 
       await expect(
-        trezorAdapter.signTransaction(tx.toXDR(), {
+        trezorAdapter.signTransaction(tx.toXdr(), {
           address: publicKey,
           network: "testnet",
           networkPassphrase: "", // Missing passphrase
@@ -947,7 +949,7 @@ describe("trezorAdapter", () => {
 
       expect(typeof result).toBe("string")
       expect(() => {
-        StellarSDK.TransactionBuilder.fromXDR(result, NETWORK_PASSPHRASES.testnet)
+        StellarSDK.TransactionBuilder.fromXdr(result, NETWORK_PASSPHRASES.testnet)
       }).not.toThrow()
     })
   })

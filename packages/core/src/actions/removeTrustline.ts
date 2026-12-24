@@ -22,6 +22,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The narrow view of the runtime {@link removeTrustline} needs. */
 export interface RemoveTrustlineRuntime {
@@ -177,17 +178,17 @@ export async function removeTrustline(
       .build()
 
     // Computed before submission so a 504 can still report it.
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
-    const signedTxXdr = await getWalletAdapter(wallet.wallet).signTransaction(tx.toXDR(), {
+    const signedTxXdr = await getWalletAdapter(wallet.wallet).signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
     onPhase?.("submitting")
-    const signed = TransactionBuilder.fromXDR(signedTxXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedTxXdr, networkPassphrase)
     const res = await server.submitTransaction(signed)
 
     onPhase?.("confirming")

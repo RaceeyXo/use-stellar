@@ -35,7 +35,7 @@ const options = (changes: Partial<CreateClaimableBalanceOptions> = {}) => ({
 })
 
 const signedTx = (index = 0) =>
-  TransactionBuilder.fromXDR(sign.mock.calls[index][0], Networks.TESTNET) as Transaction
+  TransactionBuilder.fromXdr(sign.mock.calls[index][0], Networks.TESTNET) as Transaction
 const predicates = (index = 0) =>
   (
     signedTx(index).operations[0] as unknown as { claimants: { predicate: xdr.ClaimPredicate }[] }
@@ -94,7 +94,7 @@ test("an unconditional claimant builds the unconditional predicate", async () =>
     runtime,
     options({ claimants: [{ destination: claimantA, condition: { type: "unconditional" } }] })
   )
-  expect(predicates()[0].switch()).toBe(xdr.ClaimPredicateType.claimPredicateUnconditional())
+  expect(predicates()[0].type).toBe("claimPredicateUnconditional")
 })
 
 test("a before condition builds an absolute before predicate in seconds", async () => {
@@ -104,8 +104,8 @@ test("a before condition builds an absolute before predicate in seconds", async 
     options({ claimants: [{ destination: claimantA, condition: { type: "before", date } }] })
   )
   const predicate = predicates()[0]
-  expect(predicate.switch()).toBe(xdr.ClaimPredicateType.claimPredicateBeforeAbsoluteTime())
-  expect(predicate.absBefore().toString()).toBe(String(Math.floor(date.getTime() / 1000)))
+  if (predicate.type !== "claimPredicateBeforeAbsoluteTime") throw new Error(predicate.type)
+  expect(predicate.absBefore.toString()).toBe(String(Math.floor(date.getTime() / 1000)))
 })
 
 test("an after condition builds not(before) with the date in seconds", async () => {
@@ -115,10 +115,10 @@ test("an after condition builds not(before) with the date in seconds", async () 
     options({ claimants: [{ destination: claimantA, condition: { type: "after", date } }] })
   )
   const predicate = predicates()[0]
-  expect(predicate.switch()).toBe(xdr.ClaimPredicateType.claimPredicateNot())
-  const inner = predicate.notPredicate()!
-  expect(inner.switch()).toBe(xdr.ClaimPredicateType.claimPredicateBeforeAbsoluteTime())
-  expect(inner.absBefore().toString()).toBe(String(Date.parse(date) / 1000))
+  if (predicate.type !== "claimPredicateNot") throw new Error(predicate.type)
+  const inner = predicate.notPredicate!
+  if (inner.type !== "claimPredicateBeforeAbsoluteTime") throw new Error(inner.type)
+  expect(inner.absBefore.toString()).toBe(String(Date.parse(date) / 1000))
 })
 
 test("accepts ten claimants", async () => {
@@ -219,7 +219,7 @@ test("a 504 gives TX_TIMEOUT with the transaction hash", async () => {
   submit.mockRejectedValueOnce({ response: { status: 504 } })
   const error = await createClaimableBalance(runtime, options()).catch(e => e)
   expect(error).toMatchObject({ code: "TX_TIMEOUT" })
-  expect(error.hash).toBe(signedTx().hash().toString("hex"))
+  expect(error.hash).toBe(Buffer.from(signedTx().hash()).toString("hex"))
 })
 
 test("honours fee options and the transaction timeout", async () => {

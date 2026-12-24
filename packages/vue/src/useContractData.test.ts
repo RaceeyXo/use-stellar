@@ -64,7 +64,7 @@ test("reads the entry with the same arguments and cache key as React", async () 
     h.runtime.networkConfig.sorobanUrl,
     "testnet",
     CONTRACT_ID,
-    KEY.toXDR("base64"),
+    KEY.toXdr("base64"),
     "persistent"
   )
   expect(h.runtime.queryStore.getSnapshot(key)?.data).toEqual(ENTRY)

@@ -3,7 +3,7 @@ import { useStellarContext } from "../context/StellarProvider"
 import { toStellarError } from "../errors"
 import { useQuery } from "../cache"
 import { contractDataKey } from "../cache/keys"
-import { getContractData } from "../queries/contractData"
+import { getContractData, scValToBase64 } from "../queries/contractData"
 import type { ContractDataEntry, ContractDataOptions, UseContractDataReturn } from "../types"
 
 /**
@@ -37,8 +37,8 @@ export function useContractData<T = unknown>({
   const { networkConfig, queryStore } = useStellarContext()
 
   const enabled = Boolean(contractId && key)
-  // An object that is not an ScVal has no toXDR; the query function reports it.
-  const storageKey = enabled && typeof key.toXDR === "function" ? key.toXDR("base64") : String(key)
+  // An object that is not an ScVal has no XDR form; the query function reports it.
+  const storageKey = (enabled && scValToBase64(key)) || String(key)
 
   const queryKey = enabled
     ? contractDataKey(

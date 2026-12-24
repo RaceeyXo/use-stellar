@@ -7,6 +7,7 @@ import {
   Address,
   Operation,
   authorizeEntry,
+  StrKey,
   xdr,
 } from "@stellar/stellar-sdk"
 import { getHorizonServer, canSignTransactions } from "../utils"
@@ -100,6 +101,15 @@ export async function invokeContract<T = unknown>(
     throw createStellarError(
       "VALIDATION_ERROR",
       `Invalid authEntryExpiryLedgers ${JSON.stringify(authEntryExpiryLedgers)}. Pass a positive whole number of ledgers.`
+    )
+  }
+
+  // The network, and @stellar/stellar-sdk 17's builder, refuse a muxed (M)
+  // source on a Soroban transaction (#739).
+  if (!StrKey.isValidEd25519PublicKey(address)) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `The connected account "${address}" cannot send a contract call: Soroban transactions need a G-prefixed source account, not a muxed (M) one.`
     )
   }
 
@@ -226,7 +236,7 @@ export function requireAdapter(walletType: NonNullable<WalletState["wallet"]>): 
  *         on-chain failure, `TX_TIMEOUT` with `.hash` when polling gives up.
  */
 export async function signSendAndPoll(
-  tx: { toXDR: () => string },
+  tx: { toXdr: () => string },
   context: {
     server: rpc.Server
     adapter: WalletAdapter
@@ -239,12 +249,12 @@ export async function signSendAndPoll(
   const { server, adapter, address, networkConfig, timeout, onPhase } = context
 
   onPhase?.("signing")
-  const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+  const signedXdr = await adapter.signTransaction(tx.toXdr(), {
     address,
     network: networkConfig.network,
     networkPassphrase: networkConfig.networkPassphrase,
   })
-  const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
+  const signedTx = TransactionBuilder.fromXdr(signedXdr, networkConfig.networkPassphrase)
 
   onPhase?.("submitting")
   const sendResult = await server.sendTransaction(signedTx)
@@ -252,7 +262,7 @@ export async function signSendAndPoll(
   if (sendResult.errorResult) {
     throw createStellarError(
       "TRANSACTION_FAILED",
-      `Transaction submission failed: ${sendResult.errorResult.result().switch().name}`,
+      `Transaction submission failed: ${sendResult.errorResult.result.type}`,
       { raw: sendResult, hash: sendResult.hash }
     )
   }
@@ -318,9 +328,9 @@ function assertSimulationSuccess(
  * own address).
  */
 function foreignSigner(entry: xdr.SorobanAuthorizationEntry, source: string): string | null {
-  const credentials = entry.credentials()
-  if (credentials.switch() !== xdr.SorobanCredentialsType.sorobanCredentialsAddress()) return null
-  const address = Address.fromScAddress(credentials.address().address()).toString()
+  const credentials = entry.credentials
+  if (credentials.type !== "sorobanCredentialsAddress") return null
+  const address = Address.fromScAddress(credentials.address.address).toString()
   return address === source ? null : address
 }
 
@@ -367,7 +377,7 @@ async function signForeignEntries(
     if (fromCallback) {
       signed.push(
         typeof fromCallback === "string"
-          ? xdr.SorobanAuthorizationEntry.fromXDR(fromCallback, "base64")
+          ? xdr.SorobanAuthorizationEntry.fromXdr(fromCallback, "base64")
           : fromCallback
       )
       continue
@@ -382,7 +392,7 @@ async function signForeignEntries(
             entry,
             async preimage => {
               try {
-                const signature = await walletSign(preimage.toXDR("base64"), {
+                const signature = await walletSign(preimage.toXdr("base64"), {
                   address,
                   network,
                   networkPassphrase,

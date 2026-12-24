@@ -7,7 +7,7 @@ history, and send a payment. It is the Svelte counterpart of `packages/demo`
 
 ## Requirements
 
-- Node 20 or newer
+- Node 22.12 or newer
 - pnpm 9
 - The [Freighter](https://www.freighter.app/) browser extension, switched to
   **testnet**

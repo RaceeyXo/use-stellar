@@ -35,7 +35,7 @@ function entriesWith(value: xdr.ScVal, liveUntilLedgerSeq: number) {
         key: {} as xdr.LedgerKey,
         lastModifiedLedgerSeq: 900,
         liveUntilLedgerSeq,
-        val: { contractData: () => ({ val: () => value }) },
+        val: { type: "contractData", contractData: { val: value } },
       },
     ],
   }
@@ -82,7 +82,8 @@ describe("useContractData", () => {
 
     await waitFor(() => expect(result.current.data?.value).toBe(true))
     const [ledgerKey] = mockGetLedgerEntries.mock.calls[0] as [xdr.LedgerKey]
-    expect(ledgerKey.contractData().durability().name).toBe("temporary")
+    if (ledgerKey.type !== "contractData") throw new Error(ledgerKey.type)
+    expect(ledgerKey.contractData.durability.name).toBe("temporary")
   })
 
   it("gives data: null and no error for a missing entry", async () => {

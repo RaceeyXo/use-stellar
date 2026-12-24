@@ -100,7 +100,7 @@ describe("useSendPayment - Payment Flow", () => {
     // Mock wallet adapter
     const { getWalletAdapter } = jest.requireMock("../wallets") as { getWalletAdapter: jest.Mock }
     // The hook parses the signed envelope back through the real
-    // TransactionBuilder.fromXDR, so the signer has to round-trip real XDR.
+    // TransactionBuilder.fromXdr, so the signer has to round-trip real XDR.
     getWalletAdapter.mockReturnValue({
       signTransaction: jest.fn((xdr: string) => Promise.resolve(xdr)),
     })

@@ -60,7 +60,7 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks())
 test("buy/update preserve operation fields and invalidate the account", async () => {
   await updateOffer(runtime, "42", params)
-  const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET)
+  const tx = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET)
   expect(tx.operations[0]).toMatchObject({
     type: "manageBuyOffer",
     buyAmount: "3.0000000",
@@ -77,7 +77,7 @@ test("buy/update preserve operation fields and invalidate the account", async ()
 test("cancel looks up the original assets and submits amount zero", async () => {
   await cancelOffer(runtime, "42")
   expect(lookup).toHaveBeenCalledWith("42")
-  const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET)
+  const tx = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET)
   expect(tx.operations[0]).toMatchObject({
     type: "manageSellOffer",
     amount: "0.0000000",
@@ -116,7 +116,7 @@ test("signature rejection and submission rejection keep typed errors", async () 
   expect(invalidate).not.toHaveBeenCalled()
 })
 const txFee = (index: number): string =>
-  String(TransactionBuilder.fromXDR(sign.mock.calls[index][0], Networks.TESTNET).fee)
+  String(TransactionBuilder.fromXdr(sign.mock.calls[index][0], Networks.TESTNET).fee)
 test("create, update and cancel honour fee options", async () => {
   await createOffer(runtime, { ...params, fee: "12345" })
   await updateOffer(runtime, "42", { ...params, fee: "23456" })

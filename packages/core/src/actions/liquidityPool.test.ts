@@ -19,15 +19,15 @@ jest.mock("@stellar/stellar-sdk", () => {
       return this
     }
     build() {
-      return { toXDR: () => "unsigned-xdr", hash: () => ({ toString: () => "feedface" }) }
+      return { toXdr: () => "unsigned-xdr", hash: () => new Uint8Array([0xfe, 0xed, 0xfa, 0xce]) }
     }
-    static fromXDR(xdr: string) {
+    static fromXdr(xdr: string) {
       return { xdr }
     }
   }
   return {
     // The real SDK, by file path, for the pool share asset and pool id.
-    ...jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js"),
+    ...jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"),
     TransactionBuilder: MockTransactionBuilder,
     BASE_FEE: "100",
     Networks: { TESTNET: "Test SDF Network ; September 2015" },

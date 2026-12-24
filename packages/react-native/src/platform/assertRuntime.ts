@@ -36,7 +36,7 @@ export function checkStellarRuntime(): RuntimeCheckResult {
   if (typeof global.Buffer === "undefined") {
     missing.push({
       global: "Buffer",
-      description: "Required for XDR encoding and transaction building",
+      description: "Required by WalletConnect for session encryption and encoding",
       fix: "Add `npm install buffer` and import `@use-stellar/react-native/polyfills` at the top of your app entry point.",
     })
   }

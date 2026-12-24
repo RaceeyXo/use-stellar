@@ -5,9 +5,11 @@ import type { AddTrustlineRuntime } from "./addTrustline"
 // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock.
 // The real one lets the tests decode the operation the wallet is asked to sign.
 jest.mock("@stellar/stellar-sdk", () =>
-  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
 )
-const sdk = jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js") as typeof Sdk
+const sdk = jest.requireActual(
+  "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
+) as typeof Sdk
 
 const PASSPHRASE = "Test SDF Network ; September 2015"
 // Throwaway testnet keys from fixed seeds.
@@ -69,7 +71,7 @@ const runtime: AddTrustlineRuntime = {
 
 function signedOperation(call = 0) {
   const xdr = __mockSignTransaction.mock.calls[call][0] as string
-  const tx = sdk.TransactionBuilder.fromXDR(xdr, PASSPHRASE) as Sdk.Transaction
+  const tx = sdk.TransactionBuilder.fromXdr(xdr, PASSPHRASE) as Sdk.Transaction
   return tx.operations[0] as Sdk.Operation.ChangeTrust
 }
 
@@ -99,7 +101,7 @@ describe("actions/addTrustline", () => {
     expect(line.assetB.getCode()).toBe("USDC")
     expect(line.fee).toBe(30)
     const params = line.getLiquidityPoolParameters()
-    expect(sdk.getLiquidityPoolId("constant_product", params).toString("hex")).toBe(
+    expect(Buffer.from(sdk.getLiquidityPoolId("constant_product", params)).toString("hex")).toBe(
       getLiquidityPoolId({ assetA: "XLM", assetB: USDC })
     )
   })

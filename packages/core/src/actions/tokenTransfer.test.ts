@@ -43,9 +43,7 @@ function runtime(overrides: Partial<SorobanWriteRuntime> = {}) {
 
 function decodeArgs(args: xdr.ScVal[]) {
   return args.map(arg =>
-    arg.switch() === xdr.ScValType.scvAddress()
-      ? Address.fromScVal(arg).toString()
-      : scValToNative(arg)
+    arg.type === "scvAddress" ? Address.fromScVal(arg).toString() : scValToNative(arg)
   )
 }
 
@@ -66,7 +64,7 @@ describe("transferToken", () => {
     expect(passedRuntime).toBe(rt)
     expect(options.contractId).toBe(CONTRACT_ID)
     expect(options.method).toBe("transfer")
-    expect(options.args[2].switch()).toBe(xdr.ScValType.scvI128())
+    expect(options.args[2].type).toBe("scvI128")
     expect(decodeArgs(options.args)).toEqual([FROM, TO, 15n])
   })
 
@@ -129,7 +127,7 @@ describe("approveToken", () => {
     await approveToken(rt, { contractId: CONTRACT_ID, spender: TO, amount: 500n })
     const [, options] = mockInvoke.mock.calls[0]
     expect(options.method).toBe("approve")
-    expect(options.args[3].switch()).toBe(xdr.ScValType.scvU32())
+    expect(options.args[3].type).toBe("scvU32")
     expect(decodeArgs(options.args)).toEqual([FROM, TO, 500n, 1000 + DEFAULT_APPROVAL_LEDGERS])
   })
 

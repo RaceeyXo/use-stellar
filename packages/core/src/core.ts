@@ -44,7 +44,7 @@ export {
   simulateContractCall,
 } from "./queries/soroban"
 export type { SimulateContractCallOptions } from "./queries/soroban"
-export { getContractData } from "./queries/contractData"
+export { getContractData, scValToBase64 } from "./queries/contractData"
 export {
   readTokenBalance,
   readTokenDecimals,

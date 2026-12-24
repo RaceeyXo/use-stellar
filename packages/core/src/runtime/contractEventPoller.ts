@@ -66,7 +66,7 @@ function toRawXdr(value: unknown): string {
   if (typeof value === "string") return value
 
   try {
-    return (value as xdr.ScVal).toXDR("base64")
+    return (value as xdr.ScVal).toXdr("base64")
   } catch {
     return ""
   }
@@ -75,7 +75,7 @@ function toRawXdr(value: unknown): string {
 /** Decodes an ScVal, or an already-encoded base64 string, to a native value. */
 function decodeScVal(value: unknown): unknown {
   if (typeof value === "string") {
-    return scValToNative(xdr.ScVal.fromXDR(value, "base64"))
+    return scValToNative(xdr.ScVal.fromXdr(value, "base64"))
   }
   return scValToNative(value as xdr.ScVal)
 }

@@ -38,10 +38,10 @@ jest.mock("@stellar/stellar-sdk", () => {
     }
 
     build() {
-      return { toXDR: () => "unsigned-xdr" }
+      return { toXdr: () => "unsigned-xdr" }
     }
 
-    static fromXDR(xdr: string) {
+    static fromXdr(xdr: string) {
       return { xdr }
     }
   }

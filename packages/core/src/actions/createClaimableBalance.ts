@@ -30,6 +30,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The network allows at most ten claimants on one claimable balance. */
 export const MAX_CLAIMANTS = 10
@@ -165,19 +166,19 @@ export async function createClaimableBalance(
       .setTimeout(transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
       .build()
 
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
     // Derived from the source account, its sequence number and the operation
     // index: the same ID Horizon reports once the transaction lands.
     const balanceId = tx.getClaimableBalanceId(0)
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)

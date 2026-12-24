@@ -18,6 +18,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The narrow view of the runtime {@link feeBump} needs. */
 export interface FeeBumpRuntime {
@@ -37,7 +38,7 @@ export interface FeeBumpRuntime {
 function parseInner(innerXdr: string, networkPassphrase: string): Transaction {
   let parsed: Transaction | FeeBumpTransaction
   try {
-    parsed = TransactionBuilder.fromXDR(innerXdr, networkPassphrase)
+    parsed = TransactionBuilder.fromXdr(innerXdr, networkPassphrase)
   } catch (cause) {
     throw createStellarError(
       "VALIDATION_ERROR",
@@ -74,9 +75,9 @@ function parseInner(innerXdr: string, networkPassphrase: string): Transaction {
 export function innerFeeRate(inner: Transaction): bigint {
   const envelope = inner.toEnvelope()
   let resourceFee = BigInt(0)
-  if (envelope.switch().name === "envelopeTypeTx") {
-    const sorobanData = envelope.v1().tx().ext().value()
-    if (sorobanData) resourceFee = BigInt(sorobanData.resourceFee().toString())
+  if (envelope.type === "envelopeTypeTx") {
+    const ext = envelope.v1.tx.ext
+    if (ext.type === "sorobanData") resourceFee = BigInt(ext.sorobanData.resourceFee)
   }
   return (BigInt(inner.fee) - resourceFee) / BigInt(inner.operations.length)
 }
@@ -114,7 +115,7 @@ export async function feeBump(
 
   const { networkPassphrase } = networkConfig
   const inner = parseInner(options.innerXdr, networkPassphrase)
-  const innerHash = inner.hash().toString("hex")
+  const innerHash = bytesToHex(inner.hash())
   let outerHash = ""
 
   try {
@@ -137,11 +138,11 @@ export async function feeBump(
       inner,
       networkPassphrase
     )
-    outerHash = bump.hash().toString("hex")
+    outerHash = bytesToHex(bump.hash())
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(bump.toXDR(), {
+    const signedXdr = await adapter.signTransaction(bump.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
@@ -149,7 +150,7 @@ export async function feeBump(
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(
-      TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+      TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     )
     onPhase?.("confirming")
 

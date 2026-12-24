@@ -16,6 +16,7 @@ import type {
   TransactionResult,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The narrow view of the runtime {@link setOptions} needs. */
 export interface SetOptionsRuntime {
@@ -71,7 +72,7 @@ function checkWeight(value: number, name: string): void {
   }
 }
 
-function tryDecode(decode: () => Buffer): Buffer | null {
+function tryDecode(decode: () => Uint8Array): Uint8Array | null {
   try {
     return decode()
   } catch {
@@ -79,13 +80,16 @@ function tryDecode(decode: () => Buffer): Buffer | null {
   }
 }
 
-function toSignerOption(change: SignerChange) {
+/** One `setOptions` operation per signer change; each branch picks its own SDK overload. */
+function signerOperation(change: SignerChange): xdr.Operation {
   const { key, weight } = change
-  if (StrKey.isValidEd25519PublicKey(key)) return { ed25519PublicKey: key, weight }
+  if (StrKey.isValidEd25519PublicKey(key)) {
+    return Operation.setOptions({ signer: { ed25519PublicKey: key, weight } })
+  }
   const preAuthTx = tryDecode(() => StrKey.decodePreAuthTx(key))
-  if (preAuthTx) return { preAuthTx, weight }
+  if (preAuthTx) return Operation.setOptions({ signer: { preAuthTx, weight } })
   const sha256Hash = tryDecode(() => StrKey.decodeSha256Hash(key))
-  if (sha256Hash) return { sha256Hash, weight }
+  if (sha256Hash) return Operation.setOptions({ signer: { sha256Hash, weight } })
   return invalid(
     `Unsupported signer key "${key}". Pass a G... public key, a T... pre-authorized ` +
       "transaction or an X... SHA-256 hash."
@@ -133,7 +137,7 @@ export function buildSetOptionsOperations(
     }
     if (seen.has(change.key)) invalid(`Signer ${change.key} is listed more than once.`)
     seen.add(change.key)
-    operations.push(Operation.setOptions({ signer: toSignerOption(change) }))
+    operations.push(signerOperation(change))
   }
 
   if (operations.length === 0) {
@@ -270,17 +274,17 @@ export async function setOptions(
     const tx = builder.setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT).build()
 
     // Computed before signing so a 504 can still be tracked by hash.
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     const adapter = getWalletAdapter(wallet.wallet)
     onPhase?.("signing")
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
     onPhase?.("confirming")

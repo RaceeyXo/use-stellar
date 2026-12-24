@@ -65,9 +65,9 @@ function ensureAdapterRegistered(): void {
       }
       const keypair = keypairs.get(options.address)
       if (!keypair) throw new Error(`No test keypair registered for ${options.address}`)
-      const transaction = TransactionBuilder.fromXDR(xdr, options.networkPassphrase) as Transaction
+      const transaction = TransactionBuilder.fromXdr(xdr, options.networkPassphrase) as Transaction
       transaction.sign(keypair)
-      return transaction.toXDR()
+      return transaction.toXdr()
     },
   }
   registerWalletAdapter(adapter, { override: true })

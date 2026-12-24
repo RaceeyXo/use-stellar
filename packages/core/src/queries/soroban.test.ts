@@ -24,7 +24,7 @@ jest.mock("@stellar/stellar-sdk", () => {
       public readonly value: unknown
     ) {}
 
-    toXDR() {
+    toXdr() {
       return `${this.type}:${String(this.value)}`
     }
 
@@ -186,6 +186,17 @@ describe("simulateContractCall — contract-ID validation", () => {
 
     expect(mockSimulateTransaction).not.toHaveBeenCalled()
   })
+
+  it("refuses a muxed (M) source account before simulating (#739)", async () => {
+    await expect(
+      simulateContractCall(networkConfig, {
+        contractId: VALID_CONTRACT_ID,
+        method: "balance",
+        sourceAccount: "MCQXGSYENBXMSLQ6ZEUTKI472VRITITZXTWEQBOOLMBWD347CPC3WAAAAAAAAAAAA57O2",
+      })
+    ).rejects.toThrow(/muxed \(M\) accounts cannot be the source/)
+    expect(mockSimulateTransaction).not.toHaveBeenCalled()
+  })
 })
 
 describe("simulateContractCall — argument serialization", () => {
@@ -341,7 +352,7 @@ describe("simulateContractCall — RPC errors", () => {
 describe("argsKey", () => {
   it("produces the same key format used to derive the cache key", () => {
     const address = scv.scvAddress(TEST_ADDRESS) as InstanceType<typeof xdr.ScVal>
-    expect(argsKey([address])).toBe(address.toXDR("base64"))
+    expect(argsKey([address])).toBe(address.toXdr("base64"))
   })
 
   it("stabilizes equivalent ScVal arguments across separate constructions", () => {

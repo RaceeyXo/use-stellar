@@ -4,11 +4,11 @@ import { messageHash, SEP53_MESSAGE_PREFIX, verifyMessage } from "./verifyMessag
 // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock,
 // which has no `hash`.
 jest.mock("@stellar/stellar-sdk", () =>
-  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
 )
 
 const { Keypair, hash } = jest.requireActual(
-  "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+  "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
 ) as { Keypair: typeof SdkKeypair; hash: (data: Buffer) => Buffer }
 
 // Fixed throwaway testnet seeds, so the tests are deterministic.
@@ -18,7 +18,7 @@ const address = signer.publicKey()
 const message = "example.com wants you to sign in.\nNonce: 1b7e2c"
 
 function sign(text: string, keypair = signer): string {
-  return keypair.sign(Buffer.from(messageHash(text))).toString("base64")
+  return Buffer.from(keypair.sign(Buffer.from(messageHash(text)))).toString("base64")
 }
 
 describe("messageHash", () => {
@@ -52,7 +52,7 @@ describe("verifyMessage", () => {
   })
 
   it("rejects a signature over the message without the SEP-53 prefix", () => {
-    const raw = signer.sign(Buffer.from(message, "utf8")).toString("base64")
+    const raw = Buffer.from(signer.sign(Buffer.from(message, "utf8"))).toString("base64")
     expect(verifyMessage({ message, address, signature: raw })).toBe(false)
   })
 

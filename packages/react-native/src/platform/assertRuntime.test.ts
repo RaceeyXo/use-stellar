@@ -48,7 +48,7 @@ describe("checkStellarRuntime", () => {
       expect(result.passed).toBe(false)
       const bufferEntry = result.missing.find(m => m.global === "Buffer")
       expect(bufferEntry).toBeDefined()
-      expect(bufferEntry?.description).toContain("XDR encoding")
+      expect(bufferEntry?.description).toContain("WalletConnect")
       expect(bufferEntry?.fix).toContain("npm install buffer")
     })
   })

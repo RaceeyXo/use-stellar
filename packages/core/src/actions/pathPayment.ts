@@ -244,14 +244,14 @@ export async function pathPayment(
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(transaction.toXDR(), {
+    const signedXdr = await adapter.signTransaction(transaction.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
     onPhase?.("submitting")
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     const response = await server.submitTransaction(signed)
 
     onPhase?.("confirming")

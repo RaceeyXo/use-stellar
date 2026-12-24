@@ -22,6 +22,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The narrow view of the runtime {@link addTrustline} needs. */
 export interface AddTrustlineRuntime {
@@ -155,18 +156,18 @@ export async function addTrustline(
 
     // Compute the transaction hash BEFORE submission so it is available
     // even if Horizon times out (504).
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedTxXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedTxXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
     onPhase?.("submitting")
-    const signed = TransactionBuilder.fromXDR(signedTxXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedTxXdr, networkPassphrase)
     const res = await server.submitTransaction(signed)
 
     onPhase?.("confirming")

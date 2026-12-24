@@ -1,4 +1,8 @@
+const esmDeps = require("../../scripts/jest-esm-deps.cjs")
+
 module.exports = {
+  transformIgnorePatterns: esmDeps.transformIgnorePatterns,
+  transform: esmDeps.transform,
   preset: "ts-jest",
   testEnvironment: "jsdom",
   testMatch: ["**/*.test.ts", "**/*.test.tsx"],

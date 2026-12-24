@@ -90,7 +90,7 @@ describe("useAddTrustline on React Native", () => {
       expect(wc.signedXdrs).toHaveLength(1)
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
 
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       expect(tx.operations).toHaveLength(1)
       expect(tx.operations[0]).toMatchObject({
         type: "changeTrust",
@@ -108,7 +108,7 @@ describe("useAddTrustline on React Native", () => {
       })
 
       expect(NATIVE_TRANSACTION_TIMEOUT).toBe(300)
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       const { minTime, maxTime } = tx.timeBounds!
       expect(minTime).toBe("0")
       const now = Math.floor(Date.now() / 1000)
@@ -321,8 +321,8 @@ describe("useAddTrustline on React Native", () => {
           .catch((error: unknown) => error)
       })
 
-      const signed = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
-      const hash = signed.hash().toString("hex")
+      const signed = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
+      const hash = Buffer.from(signed.hash()).toString("hex")
       expect(thrown).toMatchObject({ code: "TX_TIMEOUT", hash })
       expect(rendered.result.current.trustline.error?.code).toBe("TX_TIMEOUT")
       expect(rendered.result.current.trustline.result).toEqual({ hash, status: "pending" })

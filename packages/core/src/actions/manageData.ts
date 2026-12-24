@@ -17,6 +17,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The protocol limit for a data entry name and for its value, in bytes. */
 export const MAX_DATA_ENTRY_BYTES = 64
@@ -112,11 +113,11 @@ export async function manageData(
       .setTimeout(transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
       .build()
 
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
@@ -124,7 +125,7 @@ export async function manageData(
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(
-      TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+      TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     )
     onPhase?.("confirming")
 

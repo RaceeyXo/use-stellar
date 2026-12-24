@@ -38,8 +38,9 @@
 // also publishes no "./lib/*" subpath in its `exports` map, so a file path is
 // the only form that reaches the real SDK. It lands on the CommonJS build
 // rather than the browser bundle jsdom would otherwise select.
+const SDK_CJS = "../../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const actual = jest.requireActual("../../../node_modules/@stellar/stellar-sdk/lib/index.js") as any
+const actual = jest.requireActual(SDK_CJS) as any
 
 // Re-export the pure encoding types verbatim.  Tests that use these will
 // assert against Stellar's real XDR encoding, not a homemade fake.

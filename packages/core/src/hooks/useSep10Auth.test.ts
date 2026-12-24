@@ -400,7 +400,7 @@ describe("useSep10Auth", () => {
     // The real SDK, by file path: "@stellar/stellar-sdk" is mapped to the
     // hand-written mock, which has no WebAuth (see that file for why).
     const sdk = jest.requireActual(
-      "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+      "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
     ) as typeof import("@stellar/stellar-sdk")
     const HOME_DOMAIN = "testanchor.stellar.org"
     const CLIENT_DOMAIN = "wallet.example.org"
@@ -423,7 +423,7 @@ describe("useSep10Auth", () => {
     const signWith = (xdr: string, key: InstanceType<typeof sdk.Keypair>) => {
       const tx = new sdk.Transaction(xdr, Networks.TESTNET)
       tx.sign(key)
-      return tx.toXDR()
+      return tx.toXdr()
     }
     const jwt = `header.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.sig`
 
@@ -477,13 +477,13 @@ describe("useSep10Auth", () => {
       const submitted = JSON.parse(mockFetch.mock.calls[1][1].body).transaction
       const tx = new sdk.Transaction(submitted, Networks.TESTNET)
       for (const key of [serverKey, clientKey, domainKey]) {
-        expect(tx.signatures.some(sig => key.verify(tx.hash(), sig.signature()))).toBe(true)
+        expect(tx.signatures.some(sig => key.verify(tx.hash(), sig.signature.toBytes()))).toBe(true)
       }
       // The callback gets the challenge after the wallet has signed it.
       const handed = new sdk.Transaction(signClientDomain.mock.calls[0][0], Networks.TESTNET)
-      expect(handed.signatures.some(sig => clientKey.verify(handed.hash(), sig.signature()))).toBe(
-        true
-      )
+      expect(
+        handed.signatures.some(sig => clientKey.verify(handed.hash(), sig.signature.toBytes()))
+      ).toBe(true)
     })
 
     it("fails with VALIDATION_ERROR before any request when the callback is missing", async () => {

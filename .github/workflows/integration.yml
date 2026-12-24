@@ -7,7 +7,7 @@ name: Integration Tests (Testnet)
 # response shapes.
 on:
   schedule:
-    - cron: '0 0 * * *' # Nightly run at midnight UTC
+    - cron: "0 0 * * *" # Nightly run at midnight UTC
   workflow_dispatch: # Allows manual triggering from the GitHub Actions UI
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install Dependencies

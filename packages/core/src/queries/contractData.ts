@@ -6,11 +6,23 @@ import type {
   ContractDataOptions,
   NetworkConfig,
 } from "../types"
-import { createSorobanServer, isValidContractId } from "./soroban"
+import { createSorobanServer, isScVal, isValidContractId } from "./soroban"
 
-const DURABILITIES: Record<ContractDataDurability, () => xdr.ContractDataDurability> = {
-  persistent: () => xdr.ContractDataDurability.persistent(),
-  temporary: () => xdr.ContractDataDurability.temporary(),
+/**
+ * The base64 XDR of an ScVal-like value, or `null` when it is not one. Accepts
+ * an ScVal from SDK 17 (`toXdr`) or from an app still on an older SDK
+ * (`toXDR`), so a cache key built from either matches.
+ */
+export function scValToBase64(value: unknown): string | null {
+  const v = value as { toXdr?: (format: "base64") => string; toXDR?: (format: "base64") => string }
+  if (typeof v?.toXdr === "function") return v.toXdr("base64")
+  if (typeof v?.toXDR === "function") return v.toXDR("base64")
+  return null
+}
+
+const DURABILITIES: Record<ContractDataDurability, xdr.ContractDataDurability> = {
+  persistent: xdr.ContractDataDurability.persistent,
+  temporary: xdr.ContractDataDurability.temporary,
 }
 
 /**
@@ -42,14 +54,11 @@ export async function getContractData<T = unknown>(
     )
   }
   // An app can build the key with its own copy of the SDK, whose ScVal class
-  // fails `instanceof` against ours. Any value with toXDR is decoded into this
-  // package's ScVal; anything that does not decode is a validation error.
+  // fails `instanceof` against ours. Any value that serialises to XDR is
+  // decoded into this package's ScVal; anything else is a validation error.
   let scKey: xdr.ScVal
   try {
-    scKey =
-      key instanceof xdr.ScVal
-        ? key
-        : xdr.ScVal.fromXDR((key as { toXDR(f: "base64"): string }).toXDR("base64"), "base64")
+    scKey = isScVal(key) ? key : xdr.ScVal.fromXdr(scValToBase64(key) as string, "base64")
   } catch {
     throw createStellarError(
       "VALIDATION_ERROR",
@@ -67,7 +76,7 @@ export async function getContractData<T = unknown>(
     new xdr.LedgerKeyContractData({
       contract: new Contract(contractId).address().toScAddress(),
       key: scKey,
-      durability: DURABILITIES[durability](),
+      durability: DURABILITIES[durability],
     })
   )
 
@@ -75,8 +84,9 @@ export async function getContractData<T = unknown>(
   const entry = entries?.[0]
   if (!entry) return null
 
+  if (entry.val.type !== "contractData") return null
   return {
-    value: scValToNative(entry.val.contractData().val()) as T,
+    value: scValToNative(entry.val.contractData.val) as T,
     liveUntilLedger: entry.liveUntilLedgerSeq ?? null,
     lastModifiedLedger: entry.lastModifiedLedgerSeq ?? null,
   }
