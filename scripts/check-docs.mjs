@@ -6,6 +6,7 @@
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -168,11 +169,28 @@ if (units.length === 0) {
   process.exit(0)
 }
 
+// Run TypeScript's own entry point with the current Node binary instead of
+// going through `npx`. Since Node 18.20 / 20.12 (CVE-2024-27980), spawning a
+// `.cmd` file such as `npx.cmd` without `shell: true` fails with EINVAL on
+// Windows; calling `node tsc` needs no shell and behaves the same everywhere.
+const require = createRequire(import.meta.url)
 const tsc = spawnSync(
-  process.platform === "win32" ? "npx.cmd" : "npx",
-  ["tsc", "-p", join(outDir, "tsconfig.json"), "--pretty", "false", "--noEmit"],
+  process.execPath,
+  [
+    require.resolve("typescript/bin/tsc"),
+    "-p",
+    join(outDir, "tsconfig.json"),
+    "--pretty",
+    "false",
+    "--noEmit",
+  ],
   { cwd: root, encoding: "utf8" }
 )
+
+if (tsc.error) {
+  console.error(`check-docs: could not run tsc: ${tsc.error.message}`)
+  process.exit(1)
+}
 
 const output = `${tsc.stdout ?? ""}${tsc.stderr ?? ""}`
 // Examples are excerpts: they use names the surrounding text introduces
