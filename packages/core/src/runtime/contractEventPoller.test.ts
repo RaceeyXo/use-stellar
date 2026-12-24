@@ -201,6 +201,40 @@ describe("createContractEventPoller — cursor advancement", () => {
     poller.stop()
   })
 
+  it("keeps every event when ledgers close 500 ms apart (CAP-88, #742)", async () => {
+    // Ten ledgers close during each 5-second poll, several with events.
+    responseQueue = [
+      {
+        events: [
+          stubEvent({ id: "1", ledger: 1001, pagingToken: "token-1" }),
+          stubEvent({ id: "2", ledger: 1004, pagingToken: "token-2" }),
+        ],
+        latestLedger: 1010,
+      },
+      {
+        events: [
+          stubEvent({ id: "3", ledger: 1011, pagingToken: "token-3" }),
+          stubEvent({ id: "4", ledger: 1011, pagingToken: "token-4" }),
+          stubEvent({ id: "5", ledger: 1019, pagingToken: "token-5" }),
+        ],
+        latestLedger: 1020,
+      },
+    ]
+
+    const poller = createContractEventPoller(networkConfig, {
+      contractIds: [CONTRACT_A],
+      interval: 5_000,
+    })
+    poller.start()
+    await jest.advanceTimersByTimeAsync(5_000)
+
+    expect(getEventsCalls[1].cursor).toBe("token-2")
+    expect(poller.getSnapshot().events.map(e => e.id)).toEqual(["1", "2", "3", "4", "5"])
+    expect(poller.getSnapshot().latestLedger).toBe(1020)
+
+    poller.stop()
+  })
+
   it("does not deliver the same event twice when a provider replays it", async () => {
     const replayed = stubEvent({ id: "1", pagingToken: "token-1" })
     responseQueue = [

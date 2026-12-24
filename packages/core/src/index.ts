@@ -305,6 +305,7 @@ export { detectPlatform, NATIVE_PLATFORM, createPlatformCapabilities } from "./r
 export { onlineManager, OnlineManager, offlineError } from "./runtime/onlineManager"
 export type { OnlineListener, OnlineEventSetup } from "./runtime/onlineManager"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
+export { ESTIMATED_LEDGER_CLOSE_MS, estimateLedgers, ledgerCloseTimeMs } from "./utils/ledgerTime"
 export {
   baseContractAddress,
   isValidMuxedContractAddress,

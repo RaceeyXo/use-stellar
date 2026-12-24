@@ -35,9 +35,10 @@ export const DEFAULT_SOROBAN_WRITE_TIMEOUT = 30000
 export const SOROBAN_WRITE_POLL_INTERVAL = 2000
 /**
  * Ledgers an authorization entry signed for another account stays valid, from
- * the simulation's latest ledger. About five minutes at five seconds a ledger:
- * long enough to collect the signatures, short enough that a leaked entry
- * cannot be replayed later.
+ * the simulation's latest ledger. About five minutes at an estimated five
+ * seconds a ledger (shorter if ledgers close faster, CAP-88): long enough to
+ * collect the signatures, short enough that a leaked entry cannot be replayed
+ * later.
  */
 export const DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS = 60
 

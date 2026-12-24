@@ -249,6 +249,7 @@ export type {
   TransactionUriOptions,
   VerifyStellarUriOriginOptions,
 } from "./utils/sep7"
+export { ESTIMATED_LEDGER_CLOSE_MS, estimateLedgers, ledgerCloseTimeMs } from "./utils/ledgerTime"
 export {
   baseContractAddress,
   isValidMuxedContractAddress,

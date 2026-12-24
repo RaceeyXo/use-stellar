@@ -5,9 +5,15 @@ import { createSorobanServer } from "../queries/soroban"
 import { tokenAddressScVal, tokenAmountScVal } from "../queries/token"
 import { invokeContract, type SorobanWriteRuntime } from "./sorobanWrite"
 import { baseContractAddress } from "../utils/muxedContract"
+import { estimateLedgers } from "../utils/ledgerTime"
 
-/** About one day of ledgers at five seconds each: how long an approval lasts by default. */
-export const DEFAULT_APPROVAL_LEDGERS = 17_280
+/**
+ * How long an approval lasts by default: about one day, estimated at
+ * `ESTIMATED_LEDGER_CLOSE_MS` (five seconds) per ledger: 17,280 ledgers. If ledgers
+ * close faster (CAP-88), it is shorter in wall-clock time; pass
+ * `expirationLedger` for an exact ledger.
+ */
+export const DEFAULT_APPROVAL_LEDGERS = estimateLedgers(24 * 60 * 60 * 1000)
 
 const U32_MAX = 2 ** 32 - 1
 
