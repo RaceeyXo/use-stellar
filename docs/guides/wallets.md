@@ -319,15 +319,30 @@ npm install @trezor/connect
 
 Until it is installed and configured, connecting to Trezor throws `wallet_unavailable`.
 
+Trezor Connect 9 and 10 both work. Connect 10 routes approvals through Trezor
+Suite and signs any operation the firmware supports, Soroban calls included, on
+the public network and testnet. With Connect 9, or with Connect 10 on another
+network, the adapter sends the transaction in Trezor's parsed form, which covers
+payments, path payments, offers, trustlines, `setOptions`, `manageData`,
+`accountMerge`, `bumpSequence` and claiming claimable balances. Anything else is
+refused with `wallet_sign_failed` before the device is asked.
+
+Connect 10 is ESM-only and needs your page to allow its Suite Web channel: a
+Content-Security-Policy that lets `https://suite.trezor.io` be framed, and a
+`Cross-Origin-Opener-Policy` other than `same-origin` (for example
+`same-origin-allow-popups`).
+
 ### Configuration
 
 Call `configureTrezorAdapter()` once before connecting to provide Trezor Connect's manifest details and choose which Stellar account index to derive:
 
-| Option         | Type     | Default  | Description                                                                                                                                                               |
-| -------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `email`        | `string` | Required | Contact email shown in the Trezor Connect manifest.                                                                                                                       |
-| `appUrl`       | `string` | Required | Application URL shown in the Trezor Connect manifest.                                                                                                                     |
-| `accountIndex` | `number` | `0`      | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` to `2147483647` (the largest hardened BIP32 index); anything else is rejected. |
+| Option         | Type     | Default               | Description                                                                                                                                                               |
+| -------------- | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email`        | `string` | Required              | Contact email shown in the Trezor Connect manifest.                                                                                                                       |
+| `appUrl`       | `string` | Required              | Application URL shown in the Trezor Connect manifest.                                                                                                                     |
+| `appName`      | `string` | Host name of `appUrl` | Application name shown in Trezor Suite's permission prompt. Connect 10 requires one; an empty string is rejected.                                                         |
+| `appIcon`      | `string` | None                  | URL of a square icon for Trezor Suite's permission prompt (shown in a 64 px circle).                                                                                      |
+| `accountIndex` | `number` | `0`                   | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` to `2147483647` (the largest hardened BIP32 index); anything else is rejected. |
 
 ```tsx
 import type { ReactNode } from "react"
@@ -337,6 +352,7 @@ import { configureTrezorAdapter, StellarProvider, useWallet } from "use-stellar"
 configureTrezorAdapter({
   email: "dev@myapp.example",
   appUrl: "http://localhost:3000",
+  appName: "My Stellar App",
   accountIndex: 3,
 })
 

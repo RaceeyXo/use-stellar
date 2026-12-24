@@ -7,6 +7,7 @@ import type {
 } from "./types"
 import { WalletAdapterError } from "./types"
 import { getNetworkPassphrase } from "../types"
+import { trezorSignParams, type TrezorSignParams } from "./trezorTransaction"
 
 /**
  * Configuration required for the Trezor adapter.
@@ -24,6 +25,13 @@ export interface TrezorAdapterConfig {
    */
   appUrl: string
   /**
+   * Your application's name, shown in Trezor Suite's permission prompt.
+   * Trezor Connect 10 requires it; defaults to the host name of `appUrl`.
+   */
+  appName?: string
+  /** URL of a square icon (shown in a 64 px circle) for Trezor Suite's prompt. */
+  appIcon?: string
+  /**
    * BIP32 Stellar account index used to derive `m/44'/148'/{accountIndex}'`.
    * Accepts whole numbers from `0` to `2147483647` (2^31 - 1); defaults to `0`.
    */
@@ -33,6 +41,8 @@ export interface TrezorAdapterConfig {
 interface ResolvedTrezorConfig {
   email: string
   appUrl: string
+  appName: string
+  appIcon?: string
   accountIndex: number
 }
 
@@ -47,8 +57,12 @@ interface TrezorConnectApi {
     manifest: {
       email: string
       appUrl: string
+      appName: string
+      appIcon?: string
     }
   }) => Promise<void>
+  /** Present only in Trezor Connect 10, which also accepts `xdrBase64`. */
+  selectAccount?: unknown
   stellarGetAddress: (params: { path: string | number[]; showOnTrezor?: boolean }) => Promise<{
     success: boolean
     payload:
@@ -59,11 +73,7 @@ interface TrezorConnectApi {
         }
       | { error: string }
   }>
-  stellarSignTransaction: (params: {
-    path: string | number[]
-    networkPassphrase: string
-    xdrBase64: string
-  }) => Promise<{
+  stellarSignTransaction: (params: TrezorSignParams) => Promise<{
     success: boolean
     payload:
       | {
@@ -99,11 +109,30 @@ function resolveAccountIndex(accountIndex: unknown = 0): number {
   return accountIndex + 0
 }
 
+/** `appName`, or the host name of `appUrl` when it is not given. */
+function resolveAppName(config: TrezorAdapterConfig): string {
+  if (config.appName !== undefined) {
+    if (typeof config.appName !== "string" || !config.appName.trim()) {
+      throw new WalletAdapterError(
+        "wallet_unavailable",
+        "Trezor adapter `appName` must be a non-empty string."
+      )
+    }
+    return config.appName.trim()
+  }
+  try {
+    return new URL(config.appUrl).hostname || config.appUrl
+  } catch {
+    return config.appUrl
+  }
+}
+
 /**
  * Sets the Trezor adapter configuration.
  *
  * Must be called before using the Trezor adapter. Trezor Connect requires
- * manifest details (email and appUrl) to identify the integrating application,
+ * manifest details (email and appUrl, plus appName, which defaults to the
+ * appUrl's host name) to identify the integrating application,
  * and optionally accepts a Stellar BIP32 `accountIndex` (defaulting to `0`).
  *
  * Changing `accountIndex` affects future `connect()` calls; any currently
@@ -139,9 +168,13 @@ export function configureTrezorAdapter(config: TrezorAdapterConfig): void {
 
   const accountIndex = resolveAccountIndex(config.accountIndex)
 
+  const appName = resolveAppName(config)
+
   trezorConfig = {
     email: config.email,
     appUrl: config.appUrl,
+    appName,
+    ...(config.appIcon ? { appIcon: config.appIcon } : {}),
     accountIndex,
   }
 }
@@ -187,6 +220,8 @@ async function loadTrezor(): Promise<TrezorConnectApi> {
           manifest: {
             email: trezorConfig.email,
             appUrl: trezorConfig.appUrl,
+            appName: trezorConfig.appName,
+            ...(trezorConfig.appIcon ? { appIcon: trezorConfig.appIcon } : {}),
           },
         })
 
@@ -420,11 +455,15 @@ export const trezorAdapter: WalletAdapter = {
         )
       }
 
-      const result = await trezor.stellarSignTransaction({
-        path,
-        networkPassphrase: options.networkPassphrase,
-        xdrBase64: xdr,
-      })
+      const result = await trezor.stellarSignTransaction(
+        trezorSignParams(
+          path,
+          xdr,
+          options.networkPassphrase,
+          // `selectAccount` arrived in Connect 10, alongside `xdrBase64`.
+          typeof trezor.selectAccount === "function" ? 10 : 9
+        )
+      )
 
       if (!result.success) {
         const error = result.payload as { error?: string }
