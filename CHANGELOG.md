@@ -187,6 +187,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Tooling: `pnpm check:docs` runs on Windows.** It spawned `npx.cmd`, which
+  Node refuses without a shell since the CVE-2024-27980 fix, and reported only
+  "tsc failed". It now runs TypeScript's own entry with the current Node, and a
+  spawn failure prints its reason. (#702)
 - **React Native: `useAccountMerge`, `useCreateClaimableBalance` and
   `useCreateAccount` work.** They rejected every call with "SSR not supported"
   because they checked `isBrowser()`, which is false on React Native. The check
