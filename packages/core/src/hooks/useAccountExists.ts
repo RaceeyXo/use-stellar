@@ -2,14 +2,15 @@ import { useStellarContext } from "../context/StellarProvider"
 import { isValidStellarAddress } from "../utils"
 import { toStellarError } from "../errors"
 import { useQuery } from "../cache"
-import { fetchAccountExists, accountKey } from "../queries/account"
-import type { UseAccountExistsOptions, UseAccountExistsReturn } from "../types"
+import { fetchAccount, accountKey } from "../queries/account"
+import type { AccountInfo, UseAccountExistsOptions, UseAccountExistsReturn } from "../types"
 
 /**
  * Checks whether a Stellar account exists on the ledger.
  *
- * Results are cached in the shared QueryStore and deduplicated with useAccount
- * and useBalance, since all three call loadAccount under the hood.
+ * Reads the same cache entry as useAccount and useBalance: one `fetchAccount`
+ * under `accountKey`, so the three share one request and one data shape. A
+ * 404 (`ACCOUNT_NOT_FOUND`) means the address is not funded, not an error.
  *
  * @example
  * const { exists, reason } = useAccountExists({ address: "G..." })
@@ -33,9 +34,9 @@ export function useAccountExists({
     loading,
     error: rawError,
     refetch,
-  } = useQuery<{ exists: boolean; reason: UseAccountExistsReturn["reason"] }>({
+  } = useQuery<AccountInfo>({
     queryKey,
-    queryFn: async () => fetchAccountExists(networkConfig, { address: address! }),
+    queryFn: async () => fetchAccount(networkConfig, { address: address! }),
     store: queryStore,
     staleTime,
     enabled: Boolean(address) && formatValid,
@@ -65,9 +66,13 @@ export function useAccountExists({
 
   const error = rawError ? toStellarError(rawError) : null
 
+  if (error?.code === "ACCOUNT_NOT_FOUND") {
+    return { exists: false, reason: "not_funded", loading, error: null, refetch }
+  }
+
   return {
-    exists: data?.exists ?? null,
-    reason: data?.reason ?? "idle",
+    exists: data ? true : null,
+    reason: data ? "exists" : "idle",
     loading,
     error,
     refetch,

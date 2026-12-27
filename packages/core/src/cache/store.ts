@@ -107,12 +107,16 @@ export class QueryStore {
       return
     }
 
-    entry.gcTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
       const e = this.getEntry(key)
       if (e && e.subscribers === 0) {
         this.evict(key)
       }
     }, delay)
+    // Eviction is housekeeping: in Node (SSR servers, test runners) a pending
+    // GC timer must not keep the process alive for `gcTime` (5 min by default).
+    ;(timer as { unref?: () => void }).unref?.()
+    entry.gcTimer = timer
   }
 
   private evict(key: string): void {

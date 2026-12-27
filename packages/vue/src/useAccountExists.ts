@@ -1,7 +1,7 @@
 import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue"
 import {
   accountKey,
-  fetchAccountExists,
+  fetchAccount,
   isValidStellarAddress,
   toStellarError,
   type StellarError,
@@ -28,7 +28,8 @@ export interface UseAccountExistsReturn {
 
 /**
  * Whether an address is funded. A missing account is `exists: false`, not an error.
- * Shares `accountKey` with the React hook.
+ * Reads the same cache entry as useAccount and useBalance (one `fetchAccount`
+ * under `accountKey`), so they share one request and one data shape.
  */
 export function useAccountExists(options: UseAccountExistsOptions = {}): UseAccountExistsReturn {
   const runtime = useStellarRuntime()
@@ -45,27 +46,31 @@ export function useAccountExists(options: UseAccountExistsOptions = {}): UseAcco
       address.value && formatValid.value
         ? accountKey(runtime.networkConfig.horizonUrl, runtime.networkConfig.network, address.value)
         : (["accountExists", "disabled"] as const),
-    queryFn: () => fetchAccountExists(runtime.networkConfig, { address: address.value! }),
+    queryFn: () => fetchAccount(runtime.networkConfig, { address: address.value! }),
     enabled: () => address.value !== null && formatValid.value,
     staleTime: options.staleTime,
     maxRetries: options.maxRetries,
   })
+  const queryError = computed(() => (query.error.value ? toStellarError(query.error.value) : null))
+  const notFunded = computed(() => queryError.value?.code === "ACCOUNT_NOT_FOUND")
 
   return {
     exists: computed(() => {
       if (!address.value) return null
       if (!formatValid.value) return false
-      return query.data.value?.exists ?? null
+      if (notFunded.value) return false
+      return query.data.value ? true : null
     }),
     reason: computed(() => {
       if (!address.value) return "idle"
       if (!formatValid.value) return "invalid_format"
-      return query.data.value?.reason ?? "idle"
+      if (notFunded.value) return "not_funded"
+      return query.data.value ? "exists" : "idle"
     }),
     loading: computed(() => (address.value && formatValid.value ? query.loading.value : false)),
     error: computed(() => {
-      if (!address.value || !formatValid.value) return null
-      return query.error.value ? toStellarError(query.error.value) : null
+      if (!address.value || !formatValid.value || notFunded.value) return null
+      return queryError.value
     }),
     refetch: query.refetch,
   }
