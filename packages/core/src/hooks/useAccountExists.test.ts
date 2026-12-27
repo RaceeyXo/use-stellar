@@ -2,13 +2,17 @@ import { renderHook, waitFor } from "@testing-library/react"
 import React from "react"
 import { StellarProvider } from "../context/StellarProvider"
 import { useAccountExists } from "./useAccountExists"
+import { useBalance } from "./useBalance"
+import { mockAccountData } from "../__mocks__/@stellar/stellar-sdk"
 
 // Mock the entire @stellar/stellar-sdk module
+// The repo's manual SDK mock (moduleNameMapper), with Horizon.Server stubbed:
+// requests go through the mocked getHorizonServer below.
 jest.mock("@stellar/stellar-sdk", () => ({
+  ...jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk"),
   Horizon: {
     Server: jest.fn(),
   },
-  StrKey: jest.requireActual<typeof import("@stellar/stellar-sdk")>("@stellar/stellar-sdk").StrKey,
 }))
 
 jest.mock("../utils", () => {
@@ -58,7 +62,7 @@ const INVALID_ADDRESS = "GINVALID"
 describe("useAccountExists", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockServer.loadAccount.mockResolvedValue({})
+    mockServer.loadAccount.mockResolvedValue({ ...mockAccountData, id: TEST_ADDRESS })
   })
 
   it("should return idle when no address is provided", () => {
@@ -79,7 +83,6 @@ describe("useAccountExists", () => {
   })
 
   it("should return exists when account is found on horizon", async () => {
-    mockServer.loadAccount.mockResolvedValue({})
     const { result } = renderHook(() => useAccountExists({ address: TEST_ADDRESS }), { wrapper })
 
     expect(result.current.loading).toBe(true)
@@ -122,5 +125,33 @@ describe("useAccountExists", () => {
 
     expect(result.current.exists).toBe(null)
     expect(result.current.error?.code).toBe("NETWORK_ERROR")
+  })
+
+  // #753: useAccountExists used to cache { exists, reason } under the account
+  // key, which useBalance then read as an account with no balances.
+  it("shares one request and one data shape with useBalance, in either order", async () => {
+    const { result } = renderHook(
+      () => {
+        const exists = useAccountExists({ address: TEST_ADDRESS })
+        const balance = useBalance({ address: exists.exists ? TEST_ADDRESS : undefined })
+        return { exists, balance }
+      },
+      { wrapper }
+    )
+    await waitFor(() => expect(result.current.balance.balance).not.toBeNull())
+    expect(result.current.exists.exists).toBe(true)
+    expect(result.current.balance.balances.length).toBeGreaterThan(0)
+    expect(mockServer.loadAccount).toHaveBeenCalledTimes(1)
+
+    const reverse = renderHook(
+      () => {
+        const balance = useBalance({ address: TEST_ADDRESS })
+        const exists = useAccountExists({ address: balance.balance ? TEST_ADDRESS : null })
+        return { exists, balance }
+      },
+      { wrapper }
+    )
+    await waitFor(() => expect(reverse.result.current.exists.exists).toBe(true))
+    expect(reverse.result.current.exists.reason).toBe("exists")
   })
 })

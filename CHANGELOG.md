@@ -249,6 +249,17 @@ feeOptions?)` takes them as a second argument.
 
 ### Fixed
 
+- **`useAccountExists` no longer corrupts the shared account cache.** In
+  React and Vue it stored `{ exists, reason }` under the same `accountKey` as
+  `useBalance` and `useAccount`, so a balance read of an address that
+  `useAccountExists` had just checked returned `balance: null` and no
+  balances (and the reverse order returned `exists: null`). It now reads the
+  shared `fetchAccount` entry and maps a 404 to `exists: false`,
+  `reason: "not_funded"`. Return values and error codes are unchanged. (#753)
+- **A pending cache eviction no longer keeps a Node process alive.** The
+  query store's `gcTime` timer is unref'd, so SSR servers and single-file
+  Jest runs exit instead of waiting up to 5 minutes for it.
+
 - **Tooling: `pnpm check:docs` runs on Windows.** It spawned `npx.cmd`, which
   Node refuses without a shell since the CVE-2024-27980 fix, and reported only
   "tsc failed". It now runs TypeScript's own entry with the current Node, and a
