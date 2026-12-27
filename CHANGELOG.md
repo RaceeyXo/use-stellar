@@ -67,6 +67,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`useWallet` for Vue.** `@use-stellar/vue` exports `useWallet`, which
+  connects, disconnects and lists the installed wallets, and writes through
+  the runtime so every composable follows the connection. It runs the same
+  core connection controller as the React provider. The runtime gains
+  `connect`, `disconnect` and the resolved `autoConnect` settings; with
+  `autoConnect` enabled, a connect now saves the session the next page load
+  restores, and a disconnect removes it. While connected, account and
+  network changes made in the wallet are followed. (#474)
 - **Muxed contract (W) addresses (CAP-67).** `useSendPayment` pays a W
   address through the asset's Stellar Asset Contract, and `useTokenTransfer`
   accepts one as `to`. `useContractEvents` reports the muxed recipient of SAC

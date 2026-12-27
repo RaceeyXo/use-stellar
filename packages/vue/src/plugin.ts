@@ -1,12 +1,25 @@
 // packages/vue/src/plugin.ts
 
-import { computed, inject, shallowRef, type App, type InjectionKey, type Ref } from "vue"
+import {
+  computed,
+  effectScope,
+  inject,
+  shallowRef,
+  watch,
+  type App,
+  type InjectionKey,
+  type Ref,
+} from "vue"
 import {
   QueryStore,
+  createWalletConnectionController,
+  detectPlatform,
   getWalletAdapter,
   readWalletSession,
   type QueryConfig,
+  type WalletConnectionController,
   type WalletState,
+  type WalletType,
 } from "use-stellar/core"
 import { NETWORK_CONFIGS, type NetworkConfig, type StellarNetwork } from "./types"
 import { configureQueryLifecycle } from "./internal/useQuery"
@@ -31,8 +44,17 @@ export interface StellarPluginOptions {
   walletAddress?: string | null
   /** Seconds a built transaction remains valid. Defaults to 30. */
   transactionTimeout?: number
-  /** Silently restore a saved session in the browser. Disabled by default. */
+  /**
+   * Silently restore a saved session in the browser. Disabled by default.
+   * When enabled, `useWallet().connect()` also saves the session it opens.
+   */
   autoConnect?: boolean | { enabled?: boolean; storage?: "local" | "session" }
+}
+
+/** `autoConnect` with every default filled in. */
+export interface ResolvedAutoConnect {
+  readonly enabled: boolean
+  readonly storage: "local" | "session"
 }
 
 export interface StellarRuntime {
@@ -63,6 +85,16 @@ export interface StellarRuntime {
   /** The address read composables default to when given none. */
   walletAddress: Ref<string | null>
   setWalletAddress: (address: string | null) => void
+  /** Session restore and persistence settings, resolved from the plugin's `autoConnect`. */
+  readonly autoConnect: ResolvedAutoConnect
+  /**
+   * Asks a registered wallet to connect (Freighter by default) and stores the
+   * full connection, including the wallet's own network, through `setWallet`.
+   * A refusal lands on `wallet.error`. When two connects overlap, the last wins.
+   */
+  connect: (wallet?: WalletType) => Promise<void>
+  /** Disconnects the wallet and clears the saved session. */
+  disconnect: () => void
 }
 
 export const STELLAR_RUNTIME_KEY: InjectionKey<StellarRuntime> = Symbol("use-stellar/vue:runtime")
@@ -78,6 +110,17 @@ const DISCONNECTED_WALLET: WalletState = {
   walletNetwork: null,
   walletNetworkPassphrase: null,
 }
+
+function resolveAutoConnect(option: StellarPluginOptions["autoConnect"]): ResolvedAutoConnect {
+  const settings = typeof option === "object" ? option : { enabled: option === true }
+  return Object.freeze({
+    enabled: settings.enabled ?? false,
+    storage: settings.storage ?? "local",
+  })
+}
+
+// One connection state machine per runtime, shared by every useWallet() call.
+const controllers = new WeakMap<StellarRuntime, WalletConnectionController>()
 
 function resolveNetworkConfig(
   network: StellarNetwork,
@@ -124,8 +167,10 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
     },
     set: setWalletAddress,
   })
+  const autoConnect = resolveAutoConnect(options.autoConnect)
+  const platform = detectPlatform()
 
-  return {
+  const runtime: StellarRuntime = {
     // Read-only: switchNetwork is the one way to change them, so the two
     // always describe the same network.
     get network() {
@@ -158,7 +203,52 @@ export function createStellarRuntime(options: StellarPluginOptions = {}): Stella
     },
     walletAddress,
     setWalletAddress,
+    autoConnect,
+    connect: walletType => controller.connect(walletType),
+    disconnect: () => controller.disconnect(),
   }
+
+  // The same connect/disconnect state machine the React provider and the
+  // Svelte runtime run. It writes through setWallet, so every composable sees
+  // the change; a watch address set by the app survives until the wallet
+  // actually connects or disconnects.
+  const controller = createWalletConnectionController(
+    () => ({
+      network: runtime.network,
+      autoConnect: { ...autoConnect, persistAddress: false },
+      canConnectWallet: platform.canConnectWallet,
+      isServer: platform.isServer,
+      platformKind: platform.kind,
+    }),
+    () => runtime.wallet,
+    update => {
+      const previous = runtime.wallet
+      const next = typeof update === "function" ? update(previous) : update
+      runtime.setWallet(next, { preserveWatchAddress: next.connected === previous.connected })
+    },
+    () => undefined
+  )
+  controllers.set(runtime, controller)
+  return runtime
+}
+
+/**
+ * While a wallet is connected, follows the account and network changes the
+ * user makes inside it. Runs once per app, from the plugin, in the browser.
+ * Returns a function that stops following.
+ */
+export function followWalletChanges(runtime: StellarRuntime): () => void {
+  const controller = controllers.get(runtime)
+  if (!controller) return () => undefined
+  const scope = effectScope(true)
+  scope.run(() => {
+    watch(
+      () => [runtime.wallet.connected, runtime.wallet.wallet] as const,
+      (_value, _previous, onCleanup) => onCleanup(controller.subscribe()),
+      { immediate: true }
+    )
+  })
+  return () => scope.stop()
 }
 
 /** Builds the complete framework-neutral runtime passed to every write action. */
@@ -252,6 +342,7 @@ export function restoreWalletSession(
 
 interface RuntimeApp {
   provide: (key: InjectionKey<StellarRuntime>, value: StellarRuntime) => unknown
+  onUnmount?: (cleanup: () => void) => void
 }
 
 /** Shared installation path for plain Vue and the Nuxt runtime adapter. */
@@ -260,14 +351,13 @@ export function installStellarRuntime(
   options: StellarPluginOptions = {},
   isClient = typeof window !== "undefined"
 ): Promise<void> {
-  const { autoConnect, ...runtimeOptions } = options
-  const runtime = createStellarRuntime(runtimeOptions)
+  const runtime = createStellarRuntime(options)
   app.provide(STELLAR_RUNTIME_KEY, runtime)
-  const enabled = typeof autoConnect === "boolean" ? autoConnect : (autoConnect?.enabled ?? false)
-  const storage = typeof autoConnect === "object" ? (autoConnect.storage ?? "local") : "local"
-  return isClient && enabled && typeof window !== "undefined"
-    ? restoreWalletSession(runtime, storage)
-    : Promise.resolve()
+  if (!isClient || typeof window === "undefined") return Promise.resolve()
+  const stopFollowing = followWalletChanges(runtime)
+  app.onUnmount?.(stopFollowing)
+  const { enabled, storage } = runtime.autoConnect
+  return enabled ? restoreWalletSession(runtime, storage) : Promise.resolve()
 }
 
 /**

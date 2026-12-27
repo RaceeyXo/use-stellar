@@ -103,7 +103,7 @@
     {
       "name": "Vue CommonJS bundle",
       "path": "dist/index.js",
-      "limit": "10 kB",
+      "limit": "10.5 kB",
       "ignore": [
         "@stellar/stellar-sdk",
         "vue",
@@ -113,7 +113,7 @@
     {
       "name": "Vue ES module bundle",
       "path": "dist/index.mjs",
-      "limit": "10 kB",
+      "limit": "10.5 kB",
       "ignore": [
         "@stellar/stellar-sdk",
         "vue",
