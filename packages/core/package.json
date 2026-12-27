@@ -140,6 +140,24 @@
   },
   "size-limit": [
     {
+      "name": "StellarProvider alone (every React app pays this)",
+      "path": "dist/index.mjs",
+      "import": "{ StellarProvider }",
+      "limit": "12 kB",
+      "ignore": [
+        "@stellar/stellar-sdk"
+      ]
+    },
+    {
+      "name": "Typical React app: provider, wallet, balance, payment",
+      "path": "dist/index.mjs",
+      "import": "{ StellarProvider, useWallet, useBalance, useSendPayment }",
+      "limit": "18.5 kB",
+      "ignore": [
+        "@stellar/stellar-sdk"
+      ]
+    },
+    {
       "name": "CommonJS bundle",
       "path": "dist/index.js",
       "limit": "52 kB",

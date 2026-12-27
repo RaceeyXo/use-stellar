@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Size budgets measure what an app ships.** `use-stellar` adds two
+  tree-shaken budgets: `StellarProvider` alone (11.5 kB, limit 12 kB) and a
+  typical app importing `StellarProvider`, `useWallet`, `useBalance` and
+  `useSendPayment` (18 kB, limit 18.5 kB). The whole-API bundles stay at
+  their limits as regression guards; the old 28 kB target for the whole API
+  predates most of it and cannot be met without removing exports. (#603)
+
 - **Svelte: ESM only, built with `svelte-package`.** The package ships
   `*.svelte.js` rune modules for the app's Svelte compiler, as Svelte libraries
   do, and drops the CommonJS build and the `createStellarSvelte` placeholder.
