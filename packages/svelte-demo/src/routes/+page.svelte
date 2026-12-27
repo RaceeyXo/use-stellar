@@ -1,10 +1,10 @@
 <script lang="ts">
-  import BalancesPanel from "$lib/components/BalancesPanel.svelte"
-  import PaymentsPanel from "$lib/components/PaymentsPanel.svelte"
-  import SendPaymentPanel from "$lib/components/SendPaymentPanel.svelte"
-  import WalletPanel from "$lib/components/WalletPanel.svelte"
-  import { NETWORK } from "$lib/config"
-  import { wallet } from "$lib/wallet.svelte"
+  import BalancesPanel from "#lib/components/BalancesPanel.svelte"
+  import PaymentsPanel from "#lib/components/PaymentsPanel.svelte"
+  import SendPaymentPanel from "#lib/components/SendPaymentPanel.svelte"
+  import WalletPanel from "#lib/components/WalletPanel.svelte"
+  import { NETWORK } from "#lib/config.ts"
+  import { wallet } from "#lib/wallet.svelte.ts"
 
   // Bumped after a successful payment so the balance and history panels re-read.
   let reload = $state(0)
