@@ -56,17 +56,20 @@ Read fields from the returned object (`wallet.address`, `payment.loading`). Dest
 
 ## API
 
-| API | What it does |
-| --- | --- |
-| `setStellarContext(options)` | Creates the runtime for this component and its children. Options: `network`, `networkConfig`, `queryConfig`, `transactionTimeout`, `autoConnect`. |
-| `getStellarRuntime()` | The runtime from the nearest `setStellarContext`. Throws a clear error when there is none. |
-| `createStellarRuntime(options)` | A runtime outside any component, for tests and code that owns it. |
-| `useWallet()` | `address`, `connected`, `connecting`, `walletName`, `error`, `state`, `availableWallets`, `connect(id)`, `disconnect()`. |
-| `useSendPayment()` | `send(options)`, `loading`, `error`, `result`, `reset()`. |
-| `useAddTrustline()` | `addTrustline(options)`, `loading`, `error`, `result`, `reset()`. |
-| `usePathPayment()` | `pathPayment(options)`, `loading`, `error`, `result`, `reset()`. |
-| `useSorobanContract(options)` | Simulates a read-only contract call: `data`, `loading`, `error`, `refetch()`. |
-| `useContractEvents(options)` | Polls contract events: `events`, `latestLedger`, `loading`, `error`, `clear()`. |
+| API                             | What it does                                                                                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setStellarContext(options)`    | Creates the runtime for this component and its children. Options: `network`, `networkConfig`, `queryConfig`, `transactionTimeout`, `autoConnect`.                 |
+| `getStellarRuntime()`           | The runtime from the nearest `setStellarContext`. Throws a clear error when there is none.                                                                        |
+| `createStellarRuntime(options)` | A runtime outside any component, for tests and code that owns it.                                                                                                 |
+| `useBalance(options)`           | One asset's balance (`asset`, default XLM) and every balance: `balance`, `balances`, `loading`, `error`, `refetch()`. `address` defaults to the connected wallet. |
+| `useAccount(options)`           | The account record: `account`, `loading`, `error`, `isStale`, `refetch()`. Shares one request with `useBalance` for the same address.                             |
+| `useAccountExists(options)`     | Whether an address is funded: `exists`, `reason` (`exists`, `not_funded`, `invalid_format`, `idle`), `loading`, `error`.                                          |
+| `useWallet()`                   | `address`, `connected`, `connecting`, `walletName`, `error`, `state`, `availableWallets`, `connect(id)`, `disconnect()`.                                          |
+| `useSendPayment()`              | `send(options)`, `loading`, `error`, `result`, `reset()`.                                                                                                         |
+| `useAddTrustline()`             | `addTrustline(options)`, `loading`, `error`, `result`, `reset()`.                                                                                                 |
+| `usePathPayment()`              | `pathPayment(options)`, `loading`, `error`, `result`, `reset()`.                                                                                                  |
+| `useSorobanContract(options)`   | Simulates a read-only contract call: `data`, `loading`, `error`, `refetch()`.                                                                                     |
+| `useContractEvents(options)`    | Polls contract events: `events`, `latestLedger`, `loading`, `error`, `clear()`.                                                                                   |
 
 Read APIs take a value or a function. Pass a function to make the inputs reactive:
 

@@ -6,10 +6,13 @@ export {
   useStellarRuntime,
   STELLAR_RUNTIME_KEY,
 } from "./plugin"
-export type { StellarPluginOptions, StellarRuntime } from "./plugin"
+export type { ResolvedAutoConnect, StellarPluginOptions, StellarRuntime } from "./plugin"
 
 export { useNetwork } from "./useNetwork"
 export type { UseNetworkReturn } from "./useNetwork"
+
+export { useWallet } from "./useWallet"
+export type { UseWalletReturn } from "./useWallet"
 
 export { useBalance } from "./useBalance"
 export type { UseBalanceOptions, UseBalanceReturn, MaybeRefOrGetter } from "./useBalance"

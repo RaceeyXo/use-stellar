@@ -51,22 +51,22 @@ Every option accepts a plain value, a ref, or a getter, and changes are picked u
 
 ### Plugin options
 
-| Option          | Default                                  | Description                                                                  |
-| --------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| `network`       | `"testnet"`                              | `"testnet"`, `"mainnet"` or `"futurenet"`.                                   |
-| `networkConfig` | —                                        | Override `horizonUrl`, `sorobanUrl` or `networkPassphrase` for that network. |
-| `queryConfig`   | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds, shared by every composable.                   |
-| `walletAddress` | `null`                                   | The address read composables default to when given none.                     |
-| `transactionTimeout` | `30`                                | Positive integer seconds that write transactions remain valid while signing. |
-| `queryConfig.refetchOnFocus` | `true`                        | Refetch stale active queries when the page becomes visible.                   |
-| `queryConfig.refetchOnReconnect` | `true`                    | Refetch stale active queries when connectivity returns.                       |
-| Option          | Default                                  | Description                                                                                                         |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `network`       | `"testnet"`                              | `"testnet"`, `"mainnet"` or `"futurenet"`.                                                                          |
-| `networkConfig` | —                                        | Override `horizonUrl`, `sorobanUrl` or `networkPassphrase` for that network.                                        |
-| `queryConfig`   | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds, shared by every composable.                                                          |
-| `autoConnect`   | `false`                                  | Boolean or `{ enabled: boolean, storage?: "local" \| "session" }`; silently restore a saved session in the browser. |
-| `walletAddress` | `null`                                   | The address read composables default to when given none.                                                            |
+| Option                           | Default                                  | Description                                                                                                         |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `network`                        | `"testnet"`                              | `"testnet"`, `"mainnet"` or `"futurenet"`.                                                                          |
+| `networkConfig`                  | —                                        | Override `horizonUrl`, `sorobanUrl` or `networkPassphrase` for that network.                                        |
+| `queryConfig`                    | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds, shared by every composable.                                                          |
+| `walletAddress`                  | `null`                                   | The address read composables default to when given none.                                                            |
+| `transactionTimeout`             | `30`                                     | Positive integer seconds that write transactions remain valid while signing.                                        |
+| `queryConfig.refetchOnFocus`     | `true`                                   | Refetch stale active queries when the page becomes visible.                                                         |
+| `queryConfig.refetchOnReconnect` | `true`                                   | Refetch stale active queries when connectivity returns.                                                             |
+| Option                           | Default                                  | Description                                                                                                         |
+| ---------------                  | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `network`                        | `"testnet"`                              | `"testnet"`, `"mainnet"` or `"futurenet"`.                                                                          |
+| `networkConfig`                  | —                                        | Override `horizonUrl`, `sorobanUrl` or `networkPassphrase` for that network.                                        |
+| `queryConfig`                    | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds, shared by every composable.                                                          |
+| `autoConnect`                    | `false`                                  | Boolean or `{ enabled: boolean, storage?: "local" \| "session" }`; silently restore a saved session in the browser. |
+| `walletAddress`                  | `null`                                   | The address read composables default to when given none.                                                            |
 
 ### Restore a wallet on reload
 
@@ -87,20 +87,7 @@ Read `useStellarRuntime().wallet.connecting` to show a restoring indicator inste
 
 Register your wallet adapter before installing the plugin. Reconnection happens only when it is available and `canAutoConnect(network)` allows it. When silent reconnect is unavailable, the previous wallet name and address are remembered without opening a permission prompt. Sessions for a different chain are also remembered without connecting. Storage and adapter errors leave the app disconnected and usable; there is no fallback that prompts the user.
 
-This option reads an existing saved session; it does not automatically persist manual connections. After a user explicitly connects, an app can save the wallet identifier and public address:
-
-```ts
-window.localStorage.setItem(
-  "use-stellar:wallet-session",
-  JSON.stringify({
-    wallet: connection.wallet,
-    address: connection.address,
-    chain: "stellar:testnet",
-  })
-)
-```
-
-Use `window.sessionStorage` with the session option. Access storage only in the browser, handle storage failures, and remove the saved entry on explicit logout to prevent restoration on the next reload. Never put private keys or signing material in this entry.
+With `autoConnect` enabled, `useWallet().connect()` saves the session it opens (the wallet identifier, never the address or any signing material), and `disconnect()` removes it, so an explicit logout is not restored on the next reload. Without `autoConnect`, nothing is written to storage.
 
 ## Composables
 
@@ -160,35 +147,40 @@ Validation, fee policy, the network check, signing and cache invalidation are th
 
 ### Connecting a wallet
 
-This release has no `useWallet` composable yet. The write composables sign with the wallet set on the runtime, so connect through a core wallet adapter and hand the result to the runtime:
+`useWallet` connects, disconnects and lists the wallets installed in the browser. Every component that calls it shares one connection, and the read and write composables follow it: the write composables sign with the connected wallet, and the read composables default to its address.
 
-```ts
-import { freighterAdapter, getWalletAdapter, registerWalletAdapter } from "use-stellar/core"
-import { useStellarRuntime } from "@use-stellar/vue"
+```vue
+<script setup lang="ts">
+import { useWallet } from "@use-stellar/vue"
 
-// Once, at startup. `use-stellar/core` registers no browser wallets itself.
-registerWalletAdapter(freighterAdapter, { override: true })
+const { address, connected, connecting, error, availableWallets, connect, disconnect } = useWallet()
+</script>
 
-const runtime = useStellarRuntime() // inside setup()
-
-async function connect() {
-  const adapter = getWalletAdapter("freighter")
-  const connection = await adapter.connect(runtime.network)
-  runtime.setWallet({
-    connected: true,
-    connecting: false,
-    address: connection.address,
-    network: runtime.network,
-    wallet: connection.wallet,
-    walletName: adapter.metadata.name,
-    error: null,
-    walletNetwork: connection.network,
-    walletNetworkPassphrase: connection.networkPassphrase,
-  })
-}
+<template>
+  <button v-if="connected" @click="disconnect">Disconnect {{ address }}</button>
+  <template v-else>
+    <button
+      v-for="wallet in availableWallets"
+      :key="wallet.type"
+      :disabled="connecting"
+      @click="connect(wallet.type)"
+    >
+      Connect {{ wallet.name }}
+    </button>
+  </template>
+  <p v-if="error" role="alert">{{ error.message }}</p>
+</template>
 ```
 
-`setWallet` also sets the address the read composables default to. Register each wallet you offer the same way: `freighterAdapter` and `rabetAdapter` are exported from `use-stellar/core`, `createWalletConnectAdapter` creates a WalletConnect adapter, and any object implementing the `WalletAdapter` contract works.
+`use-stellar/core` registers no browser wallets itself, so register each wallet you offer once, at startup:
+
+```ts
+import { freighterAdapter, registerWalletAdapter } from "use-stellar/core"
+
+registerWalletAdapter(freighterAdapter, { override: true })
+```
+
+`freighterAdapter` and `rabetAdapter` are exported from `use-stellar/core`, `createWalletConnectAdapter` creates a WalletConnect adapter, and any object implementing the `WalletAdapter` contract works. A refused connection sets `error` with the code `WALLET_REQUEST_REJECTED`. See [useWallet](https://github.com/RaceeyXo/use-stellar/blob/dev/docs/vue/use-wallet.md) for the full API.
 
 ## Nuxt
 

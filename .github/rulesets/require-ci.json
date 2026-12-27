@@ -1,0 +1,85 @@
+{
+  "name": "Require CI on dev and main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/dev", "refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [],
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "Code quality",
+            "integration_id": 15368
+          },
+          {
+            "context": "Unit tests (React 18, Node 22.12)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Unit tests (React 18, Node 24)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Unit tests (React 19, Node 22.12)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Unit tests (React 19, Node 24)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Adapter tests (@use-stellar/react-native)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Adapter tests (@use-stellar/vue)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Adapter tests (@use-stellar/svelte)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Build SDK",
+            "integration_id": 15368
+          },
+          {
+            "context": "Build demo app",
+            "integration_id": 15368
+          },
+          {
+            "context": "Expo example (iOS and Android bundles)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Vue demo",
+            "integration_id": 15368
+          },
+          {
+            "context": "Svelte demo",
+            "integration_id": 15368
+          },
+          {
+            "context": "Website",
+            "integration_id": 15368
+          }
+        ]
+      }
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "deletion"
+    }
+  ]
+}

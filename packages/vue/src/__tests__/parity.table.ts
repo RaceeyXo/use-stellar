@@ -1116,6 +1116,8 @@ export const VUE_ONLY: Record<string, string> = {
     "React has useSignMessage too, but neither makes a Horizon or RPC request: both call the same core signMessage action, so the codes match by construction. useSignMessage.test.ts checks WALLET_UNSUPPORTED, WALLET_REQUEST_REJECTED and that a signature passes verifyMessage.",
   useNetwork:
     "React has useNetwork too, but neither makes a Horizon or RPC request, so a parity row would have nothing to compare. The Vue API also differs on purpose (switchNetwork, isMismatch); see docs/vue/use-network.md and useNetwork.test.ts.",
+  useWallet:
+    "React has useWallet too, but neither makes a Horizon or RPC request: both run the same core wallet connection controller (createWalletConnectionController), so connect, disconnect and the WALLET_REQUEST_REJECTED code match by construction. useWallet.test.ts checks them.",
 }
 
 /** The `use*` composables `packageExports` lists that have neither a table row nor an exemption. */

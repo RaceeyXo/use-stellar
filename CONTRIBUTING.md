@@ -256,23 +256,34 @@ The workflow will then:
 
 ## Branch protection
 
-A pull request is merged into `dev` or `main` only when:
+A ruleset on `dev` and `main` enforces this; it is kept in
+[`.github/rulesets/require-ci.json`](.github/rulesets/require-ci.json). A pull
+request can be merged only when:
 
-- **These checks pass**, by their names on the pull request:
+- **These checks pass**, by their names on the pull request (all from
+  `.github/workflows/ci.yml`):
   - Code quality
-  - Unit tests (React 18)
-  - Unit tests (React 19)
+  - Unit tests (React 18, Node 22.12), (React 18, Node 24), (React 19, Node 22.12) and (React 19, Node 24)
+  - Adapter tests (@use-stellar/react-native), (@use-stellar/vue) and (@use-stellar/svelte)
   - Build SDK
   - Build demo app
   - Expo example (iOS and Android bundles)
-- **The branch is up to date with `dev`.** If GitHub shows "This branch is out
-  of date", merge the latest `dev` into your branch (or rebase onto it) and
+  - Vue demo
+  - Svelte demo
+  - Website
+- **The branch is up to date with its base.** If GitHub shows "This branch is
+  out of date", merge the latest `dev` into your branch (or rebase onto it) and
   push, so CI runs again on the combined code. Two PRs that each pass can
   still break `dev` together; this catches that.
 
-A pull request with a failing check is not merged, so fix CI on your branch
-before asking for review. If keeping branches up to date becomes a burden, we
-may switch to a merge queue.
+Nobody bypasses the rule, maintainers included, and force-pushes and branch
+deletion are blocked on both branches. A pull request with a failing check
+cannot be merged, so fix CI on your branch before asking for review. If
+keeping branches up to date becomes a burden, we may switch to a merge queue.
+
+When a job in `ci.yml` is renamed, added or removed, update the ruleset in the
+same change (Settings, Rules, Rulesets), and this file: a required check that
+no longer runs blocks every pull request.
 
 ---
 

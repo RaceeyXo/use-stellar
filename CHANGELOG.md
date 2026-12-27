@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Size budgets measure what an app ships.** `use-stellar` adds two
+  tree-shaken budgets: `StellarProvider` alone (11.5 kB, limit 12 kB) and a
+  typical app importing `StellarProvider`, `useWallet`, `useBalance` and
+  `useSendPayment` (18 kB, limit 18.5 kB). The whole-API bundles stay at
+  their limits as regression guards; the old 28 kB target for the whole API
+  predates most of it and cannot be met without removing exports. (#603)
+
 - **Svelte: ESM only, built with `svelte-package`.** The package ships
   `*.svelte.js` rune modules for the app's Svelte compiler, as Svelte libraries
   do, and drops the CommonJS build and the `createStellarSvelte` placeholder.
@@ -67,6 +74,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Svelte balance and account reads.** `@use-stellar/svelte` exports
+  `useBalance`, `useAccount` and `useAccountExists`. Options are a value or
+  a getter, so they follow `$state`, and the address defaults to the
+  connected wallet. All three share one request and cache entry per
+  address, and errors are `StellarError`s with the React codes. An unfunded
+  address is `exists: false`, not an error. (#465)
+- **`useWallet` for Vue.** `@use-stellar/vue` exports `useWallet`, which
+  connects, disconnects and lists the installed wallets, and writes through
+  the runtime so every composable follows the connection. It runs the same
+  core connection controller as the React provider. The runtime gains
+  `connect`, `disconnect` and the resolved `autoConnect` settings; with
+  `autoConnect` enabled, a connect now saves the session the next page load
+  restores, and a disconnect removes it. While connected, account and
+  network changes made in the wallet are followed. (#474)
 - **Muxed contract (W) addresses (CAP-67).** `useSendPayment` pays a W
   address through the asset's Stellar Asset Contract, and `useTokenTransfer`
   accepts one as `to`. `useContractEvents` reports the muxed recipient of SAC

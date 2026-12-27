@@ -15,6 +15,17 @@ export type {
   SvelteStellarNetwork,
 } from "./runtime.svelte.js"
 
+export { useBalance } from "./balance.svelte.js"
+export type { UseBalanceOptions, UseBalanceReturn } from "./balance.svelte.js"
+export { useAccount, useAccountExists } from "./account.svelte.js"
+export type {
+  AccountExistsReason,
+  UseAccountOptions,
+  UseAccountReturn,
+  UseAccountExistsOptions,
+  UseAccountExistsReturn,
+} from "./account.svelte.js"
+
 export { useWallet } from "./wallet.svelte.js"
 export type { UseWalletReturn } from "./wallet.svelte.js"
 

@@ -40,7 +40,7 @@ export const stackLayers: { hook: string; caption: string; icon: StackLayerIcon 
 
 export const stats = [
   { value: String(wallets.length), label: "Wallet adapters behind one useWallet()" },
-  { value: "28 kB", label: "Core bundle budget, Stellar SDK excluded" },
+  { value: "18 kB", label: "Typical React app bundle, Stellar SDK excluded" },
   { value: "3", label: "Frameworks: React, Vue and React Native" },
 ]
 
