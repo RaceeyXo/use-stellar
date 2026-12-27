@@ -2,8 +2,9 @@
 
 Private. Not published.
 
-Runs TypeScript 7's native `tsc` over every project that `pnpm typecheck`
-checks with plain `tsc`, so the code stays clean under TypeScript 7 while the
+Runs TypeScript 7's native `tsc` over the projects that `pnpm typecheck`
+checks with plain `tsc` (core with its tests, react-native, vue, the Expo
+example and demo), so the code stays clean under TypeScript 7 while the
 tools that load the compiler API (typescript-eslint, ts-jest, tsup's
 declaration build, vue-tsc, @sveltejs/package) still need TypeScript 6. See
 #751.
@@ -16,4 +17,6 @@ itself, drop its project from the script; once every package has moved,
 delete this package.
 
 Not covered: `vue-demo` (vue-tsc), `@use-stellar/svelte` and `svelte-demo`
-(svelte-check; `svelte-demo` is already on TypeScript 7).
+(svelte-check; `svelte-demo` is already on TypeScript 7), and `landing`, whose
+types come from `next typegen` in its own CI job (it passes on 7 after
+`next typegen`).
