@@ -1,0 +1,12 @@
+{
+  "name": "@use-stellar/typecheck-ts7",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Type-checks the workspace with TypeScript 7's native compiler while the build and lint tools still need TypeScript 6 (#751).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ../core/tsconfig.json && tsc --noEmit -p ../react-native/tsconfig.json && tsc --noEmit -p ../vue/tsconfig.json && tsc --noEmit -p ../../examples/react-native-expo/tsconfig.json && tsc --noEmit -p ../demo/tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
