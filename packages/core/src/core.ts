@@ -44,7 +44,7 @@ export {
   simulateContractCall,
 } from "./queries/soroban"
 export type { SimulateContractCallOptions } from "./queries/soroban"
-export { getContractData } from "./queries/contractData"
+export { getContractData, scValToBase64 } from "./queries/contractData"
 export {
   readTokenBalance,
   readTokenDecimals,
@@ -249,6 +249,14 @@ export type {
   TransactionUriOptions,
   VerifyStellarUriOriginOptions,
 } from "./utils/sep7"
+export { ESTIMATED_LEDGER_CLOSE_MS, estimateLedgers, ledgerCloseTimeMs } from "./utils/ledgerTime"
+export {
+  baseContractAddress,
+  isValidMuxedContractAddress,
+  parseMuxedContractAddress,
+  toMuxedContractAddress,
+} from "./utils/muxedContract"
+export type { MuxedContractAddress } from "./utils/muxedContract"
 export {
   isBrowser,
   isValidAssetCode,
@@ -399,7 +407,7 @@ export type { SorobanRestoreOptions } from "./types"
 
 export { resolveRecipient, detectRecipientKind, federationMemo } from "./queries/recipient"
 export type { RecipientKind, ResolvedRecipient } from "./types"
-export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest, AuthSigner } from "./types"
 
 export { manageOffer, createOffer, updateOffer, cancelOffer } from "./actions/manageOffer"
 export type { ManageOfferRuntime } from "./actions/manageOffer"

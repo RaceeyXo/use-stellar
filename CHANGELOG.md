@@ -37,13 +37,54 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   these values had been undefined. If your own code imports `SorobanRpc` from
   the SDK, switch to `rpc`, because SDK 13 removed the alias. Node 20 or later
   is still supported.
-- SDK 16 and 17 are not adopted yet. They require Node 22, and they stop using
-  the global `EventSource` that the React Native polyfill provides, which would
-  break payment streaming on React Native. SDK 17 also changes transaction
-  hashes and signatures from `Buffer` to `Uint8Array`, along with the XDR
-  object model.
+- **`@stellar/stellar-sdk` 17.5 and Node 22.12 (breaking).** `use-stellar`,
+  `@use-stellar/vue`, `@use-stellar/svelte` and `@use-stellar/react-native`
+  move from SDK 15 to 17.5, which brings Protocol 26–30 XDR. Node 22.12 or
+  later is required, as SDK 17 requires it; CI runs on Node 22.12 and 24.
+  The hook API is unchanged. If your own code uses SDK objects that the hooks
+  return or accept, migrate it as SDK 17 asks:
+  - Bytes are `Uint8Array`, not `Buffer`: a transaction hash, a signature,
+    a decoded text memo and a `manageData` value. Wrap them in `Buffer.from()`
+    where you need `toString("hex")` or `"base64"`.
+  - XDR unions carry a `.type` string instead of `switch()`, getters are
+    properties, and named byte types need `.toBytes()`.
+  - `toXdr` / `fromXdr` replace the deprecated `toXDR` / `fromXDR`.
+  - A muxed (M) account can no longer be the source of a Soroban call; the
+    library rejects one with a clear error before simulation.
+  - React Native: payment streaming keeps working. SDK 17 streams through the
+    `eventsource` package, which React Native's `fetch` cannot drive, so on
+    React Native the stream now opens with the global `EventSource` from
+    `@use-stellar/react-native/polyfills` (`react-native-sse`). The `Buffer`
+    polyfill is still installed for WalletConnect. (#739)
+- **Trezor: Connect 9 and 10.** The adapter now sends each version the request
+  it accepts. Connect 10 gets the transaction as XDR on the public network and
+  testnet, which covers every operation the firmware signs, Soroban included.
+  Connect 9 (and Connect 10 on other networks) gets Trezor's parsed form.
+  Before this change the adapter sent a request neither version accepted.
+  `configureTrezorAdapter` takes `appName`, which Connect 10 requires and
+  which defaults to the host name of `appUrl`, and `appIcon`. The peer range
+  is `^9.0.0 || ^10.0.0`. (#744)
 
 ### Added
+
+- **Muxed contract (W) addresses (CAP-67).** `useSendPayment` pays a W
+  address through the asset's Stellar Asset Contract, and `useTokenTransfer`
+  accepts one as `to`. `useContractEvents` reports the muxed recipient of SAC
+  `transfer` and `mint` events as `muxedTo`. New helpers:
+  `isValidMuxedContractAddress`, `parseMuxedContractAddress`,
+  `toMuxedContractAddress` and `baseContractAddress`. (#740)
+- **`authSigners` for Soroban writes.** `invoke` signs an auth entry for a
+  contract account (ML-DSA, passkey or HSM-backed) with a signer you supply,
+  writes the signature as given whatever its size, and re-simulates. (#741)
+- **Ledger timing helpers for CAP-88.** `ledgerCloseTimeMs` reads a ledger's
+  millisecond close time when the network provides one, and `estimateLedgers`
+  turns a duration into a ledger count, so expiries stay right when ledgers
+  close faster than every 5 seconds. Default approval and auth-entry expiries
+  use it. (#742)
+- **Regulated assets.** `useAsset` returns `flags.authClawbackEnabled`, and
+  issued-asset balances carry `authorized`, `authorizedToMaintainLiabilities`
+  and `clawbackEnabled`. A payment from a frozen trustline fails with
+  `AUTHORIZATION_REQUIRED` before the wallet opens. (#743)
 
 - **Svelte: the first runes.** `@use-stellar/svelte` now has a runtime
   context (`setStellarContext`, `getStellarRuntime`, `createStellarRuntime`)
@@ -155,7 +196,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `react-test-renderer` are optional peer dependencies (#636).
 - **Fee options on offers.** `createOffer`, `updateOffer` and `cancelOffer`
   (React and Vue) accept `fee` and `feeMultiplier`; `cancelOffer(offerId,
-  feeOptions?)` takes them as a second argument.
+feeOptions?)` takes them as a second argument.
 - **`@use-stellar/react-native` is published by the release workflow**, after
   core. A release stops if any package version differs from the tag, and a
   re-run skips packages already on npm.

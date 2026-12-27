@@ -19,7 +19,12 @@ export default defineConfig({
         extends: true,
         // Mounted components, effects and the DOM: Svelte's browser build.
         resolve: { conditions: ["browser"] },
-        test: { name: "client", include: ["test/client/**/*.test.ts"], environment: "jsdom" },
+        test: {
+          name: "client",
+          include: ["test/client/**/*.test.ts"],
+          environment: "jsdom",
+          setupFiles: ["test/client/setup.ts"],
+        },
       },
       {
         extends: true,

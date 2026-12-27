@@ -44,19 +44,19 @@ function SignIn({ nonce }: { nonce: string }) {
 
 `useSignMessage` takes no parameters. Call the `signMessage` function it returns with the message to sign.
 
-| Parameter | Type     | Required | Default | Description                                                     |
-| --------- | -------- | -------- | ------- | --------------------------------------------------------------- |
+| Parameter | Type     | Required | Default | Description                                                       |
+| --------- | -------- | -------- | ------- | ----------------------------------------------------------------- |
 | `message` | `string` | Yes      | —       | The text to sign. The wallet shows it to the user before signing. |
 
 ## Return values
 
-| Property      | Type                                               | Description                                                                                       |
-| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Property      | Type                                                  | Description                                                                                          |
+| ------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `signMessage` | `(message: string) => Promise<SignedMessage \| null>` | Asks the wallet to sign. Resolves the signed message, or `null` on failure, which also sets `error`. |
-| `loading`     | `boolean`                                          | `true` while the wallet is open.                                                                  |
-| `error`       | `StellarError \| null`                             | The error from the latest call, or `null`.                                                        |
-| `result`      | `SignedMessage \| null`                            | The latest signed message: `{ message, address, signature }`.                                     |
-| `reset`       | `() => void`                                       | Clears `error` and `result`.                                                                      |
+| `loading`     | `boolean`                                             | `true` while the wallet is open.                                                                     |
+| `error`       | `StellarError \| null`                                | The error from the latest call, or `null`.                                                           |
+| `result`      | `SignedMessage \| null`                               | The latest signed message: `{ message, address, signature }`.                                        |
+| `reset`       | `() => void`                                          | Clears `error` and `result`.                                                                         |
 
 `signature` is always base64, whatever encoding the wallet returns.
 
@@ -64,16 +64,16 @@ function SignIn({ nonce }: { nonce: string }) {
 
 Message signing is an optional part of a wallet adapter. A wallet without it gives `WALLET_UNSUPPORTED`.
 
-| Wallet         | Supported | Notes                                                       |
-| -------------- | --------- | ----------------------------------------------------------- |
-| Freighter      | Yes       | Signs in the SEP-53 format. Older versions return raw bytes, which the adapter turns into base64. |
-| Albedo         | No        | Albedo's message signing does not use the SEP-53 format.    |
-| xBull          | No        | `WALLET_UNSUPPORTED`.                                       |
-| Rabet          | No        | `WALLET_UNSUPPORTED`.                                       |
-| LOBSTR         | No        | `WALLET_UNSUPPORTED`.                                       |
-| HOT Wallet     | No        | `WALLET_UNSUPPORTED`.                                       |
-| Trezor         | No        | `WALLET_UNSUPPORTED`.                                       |
-| WalletConnect  | No        | `WALLET_UNSUPPORTED`.                                       |
+| Wallet        | Supported | Notes                                                                                             |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Freighter     | Yes       | Signs in the SEP-53 format. Older versions return raw bytes, which the adapter turns into base64. |
+| Albedo        | No        | Albedo's message signing does not use the SEP-53 format.                                          |
+| xBull         | No        | `WALLET_UNSUPPORTED`.                                                                             |
+| Rabet         | No        | `WALLET_UNSUPPORTED`.                                                                             |
+| LOBSTR        | No        | `WALLET_UNSUPPORTED`.                                                                             |
+| HOT Wallet    | No        | `WALLET_UNSUPPORTED`.                                                                             |
+| Trezor        | No        | `WALLET_UNSUPPORTED`.                                                                             |
+| WalletConnect | No        | `WALLET_UNSUPPORTED`.                                                                             |
 
 A custom adapter adds support by implementing `signMessage(message, options)`, which resolves the base64 signature. The adapter conformance kit (`describeWalletAdapter` in `packages/core/src/wallets/testing`) tests it once you pass its `messageSigning` fakes.
 
@@ -146,7 +146,9 @@ function SignWithFallback() {
     )
   }
 
-  return <button onClick={() => signMessage("example.com: confirm you own this account")}>Sign</button>
+  return (
+    <button onClick={() => signMessage("example.com: confirm you own this account")}>Sign</button>
+  )
 }
 ```
 
@@ -172,11 +174,11 @@ declare function verifyMessage(signed: SignedMessage): boolean
 
 ## Common errors
 
-| Error code                | Cause                                                          | Fix                                                       |
-| ------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
-| `WALLET_NOT_CONNECTED`    | `signMessage()` ran before a wallet was connected.             | Call `connect()` from `useWallet` first.                  |
-| `WALLET_UNSUPPORTED`      | The connected wallet cannot sign messages.                     | See the wallet support table. Offer Freighter instead.    |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                               | Treat it as a cancellation. Do not retry on your own.     |
+| Error code                | Cause                                                             | Fix                                                              |
+| ------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`    | `signMessage()` ran before a wallet was connected.                | Call `connect()` from `useWallet` first.                         |
+| `WALLET_UNSUPPORTED`      | The connected wallet cannot sign messages.                        | See the wallet support table. Offer Freighter instead.           |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                  | Treat it as a cancellation. Do not retry on your own.            |
 | `SIGNING_FAILED`          | The wallet returned no signature, or signed with another account. | Ask the user to check the wallet's active account and try again. |
 
 ## Notes

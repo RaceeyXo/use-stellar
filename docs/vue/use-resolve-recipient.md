@@ -35,19 +35,19 @@ const { recipient, kind, loading, error } = useResolveRecipient({ input })
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `input` | `MaybeRefOrGetter<string \| undefined>` | No | `""` | Recipient value to resolve. Accepts a ref or getter. |
-| `debounceMs` | `MaybeRefOrGetter<number \| undefined>` | No | `300` | Wait after the last change before resolving. |
+| Parameter    | Type                                    | Required | Default | Description                                          |
+| ------------ | --------------------------------------- | -------- | ------- | ---------------------------------------------------- |
+| `input`      | `MaybeRefOrGetter<string \| undefined>` | No       | `""`    | Recipient value to resolve. Accepts a ref or getter. |
+| `debounceMs` | `MaybeRefOrGetter<number \| undefined>` | No       | `300`   | Wait after the last change before resolving.         |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `recipient` | `Ref<ResolvedRecipient \| null>` | Resolved recipient, or `null` when empty/loading/error. |
-| `kind` | `ComputedRef<"account" \| "muxed" \| "federation" \| "contract" \| "invalid" \| null>` | Detected from the input at once, without waiting for the network. `null` when the input is empty. |
-| `loading` | `Ref<boolean>` | `true` while resolving. |
-| `error` | `Ref<StellarError \| null>` | Resolution error, or `null`. |
+| Property    | Type                                                                                   | Description                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `recipient` | `Ref<ResolvedRecipient \| null>`                                                       | Resolved recipient, or `null` when empty/loading/error.                                           |
+| `kind`      | `ComputedRef<"account" \| "muxed" \| "federation" \| "contract" \| "invalid" \| null>` | Detected from the input at once, without waiting for the network. `null` when the input is empty. |
+| `loading`   | `Ref<boolean>`                                                                         | `true` while resolving.                                                                           |
+| `error`     | `Ref<StellarError \| null>`                                                            | Resolution error, or `null`.                                                                      |
 
 ## Examples
 
@@ -106,10 +106,10 @@ const { recipient, error, loading } = useResolveRecipient({ input, debounceMs: 3
 
 ## Common errors
 
-| Code | When it happens | What to do |
-| --- | --- | --- |
+| Code               | When it happens                                                                    | What to do                                   |
+| ------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |
 | `VALIDATION_ERROR` | Input is not a valid G.../M.../federated recipient, or is a C... contract address. | Ask for a classic/muxed/federated recipient. |
-| `FEDERATION_ERROR` | Federation lookup failed. | Check the federated name and try again. |
+| `FEDERATION_ERROR` | Federation lookup failed.                                                          | Check the federated name and try again.      |
 
 ## Related
 

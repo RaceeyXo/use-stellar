@@ -43,34 +43,35 @@ function Example() {
 
 ## Parameters
 
-| Parameter   | Type      | Required | Default | Description                                                                          |
-| ----------- | --------- | -------- | ------- | ------------------------------------------------------------------------------------ |
-| `code`      | `string`  | Yes      | —       | The asset code, e.g. `"USDC"` or `"yXLM"`. Must be 1–12 alphanumeric characters.     |
-| `issuer`    | `string`  | Yes      | —       | The Stellar address of the issuing account. Starts with `G` and is 56 characters.    |
-| `autoFetch` | `boolean` | No       | `true`  | When `false`, the request is not sent until you call `refetch()`.                     |
+| Parameter   | Type      | Required | Default | Description                                                                       |
+| ----------- | --------- | -------- | ------- | --------------------------------------------------------------------------------- |
+| `code`      | `string`  | Yes      | —       | The asset code, e.g. `"USDC"` or `"yXLM"`. Must be 1–12 alphanumeric characters.  |
+| `issuer`    | `string`  | Yes      | —       | The Stellar address of the issuing account. Starts with `G` and is 56 characters. |
+| `autoFetch` | `boolean` | No       | `true`  | When `false`, the request is not sent until you call `refetch()`.                 |
 
 ## Return values
 
-| Property  | Type                     | Description                                                     |
-| --------- | ------------------------ | --------------------------------------------------------------- |
-| `asset`   | `AssetInfo \| null`      | The fetched asset metadata. `null` while loading or on error.   |
-| `loading` | `boolean`                | `true` while the request is in flight.                           |
-| `error`   | `StellarError \| null`   | A typed error object if the request failed, otherwise `null`.    |
-| `refetch` | `() => void`             | Call this to manually re-run the request.                        |
+| Property  | Type                   | Description                                                   |
+| --------- | ---------------------- | ------------------------------------------------------------- |
+| `asset`   | `AssetInfo \| null`    | The fetched asset metadata. `null` while loading or on error. |
+| `loading` | `boolean`              | `true` while the request is in flight.                        |
+| `error`   | `StellarError \| null` | A typed error object if the request failed, otherwise `null`. |
+| `refetch` | `() => void`           | Call this to manually re-run the request.                     |
 
 ### AssetInfo
 
-| Property            | Type      | Description                                                                                         |
-| ------------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `code`              | `string`  | The asset code, e.g. `"USDC"`.                                                                      |
-| `issuer`            | `string`  | The Stellar address of the issuing account.                                                         |
-| `supply`            | `string`  | Total supply: all trustline balances plus amounts in claimable balances, liquidity pools and contracts. A 7-decimal string. |
-| `homeDomain`        | `string`  | The home domain set by the issuer. Used to verify the asset against its `stellar.toml` file.        |
-| `numAccounts`       | `number`  | Accounts with a trustline to the asset, authorized or not.                                           |
-| `flags`             | `object`  | Authorization flags set by the issuer.                                                              |
-| `flags.authRequired`   | `boolean` | When `true`, the issuer must approve every account before it can hold the asset.                 |
-| `flags.authRevocable`  | `boolean` | When `true`, the issuer can revoke the asset from any holder at any time.                        |
-| `flags.authImmutable`  | `boolean` | When `true`, the authorization settings cannot be changed after the asset is created.            |
+| Property                    | Type      | Description                                                                                                                 |
+| --------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `code`                      | `string`  | The asset code, e.g. `"USDC"`.                                                                                              |
+| `issuer`                    | `string`  | The Stellar address of the issuing account.                                                                                 |
+| `supply`                    | `string`  | Total supply: all trustline balances plus amounts in claimable balances, liquidity pools and contracts. A 7-decimal string. |
+| `homeDomain`                | `string`  | The home domain set by the issuer. Used to verify the asset against its `stellar.toml` file.                                |
+| `numAccounts`               | `number`  | Accounts with a trustline to the asset, authorized or not.                                                                  |
+| `flags`                     | `object`  | Authorization flags set by the issuer.                                                                                      |
+| `flags.authRequired`        | `boolean` | When `true`, the issuer must approve every account before it can hold the asset.                                            |
+| `flags.authRevocable`       | `boolean` | When `true`, the issuer can revoke the asset from any holder at any time.                                                   |
+| `flags.authImmutable`       | `boolean` | When `true`, the authorization settings cannot be changed after the asset is created.                                       |
+| `flags.authClawbackEnabled` | `boolean` | When `true`, the issuer can claw the asset back from holders (CAP-35). `false` when Horizon leaves it out.                  |
 
 ## Examples
 
@@ -94,15 +95,19 @@ function UsdcInfo() {
   return (
     <div>
       <h2>{asset.code}</h2>
-      <p><strong>Issuer:</strong> {asset.issuer}</p>
-      <p><strong>Supply:</strong> {asset.supply}</p>
-      <p><strong>Holders:</strong> {asset.numAccounts}</p>
+      <p>
+        <strong>Issuer:</strong> {asset.issuer}
+      </p>
+      <p>
+        <strong>Supply:</strong> {asset.supply}
+      </p>
+      <p>
+        <strong>Holders:</strong> {asset.numAccounts}
+      </p>
       {asset.homeDomain && (
         <p>
           <strong>Home domain:</strong>{" "}
-          <a href={`https://${asset.homeDomain}/.well-known/stellar.toml`}>
-            {asset.homeDomain}
-          </a>
+          <a href={`https://${asset.homeDomain}/.well-known/stellar.toml`}>{asset.homeDomain}</a>
         </p>
       )}
     </div>
@@ -131,8 +136,8 @@ function VerifiedAsset() {
     return (
       <div>
         <p>
-          {asset.code} has no home domain set. The issuer has not provided
-          a way to verify this asset on-chain.
+          {asset.code} has no home domain set. The issuer has not provided a way to verify this
+          asset on-chain.
         </p>
       </div>
     )
@@ -175,9 +180,7 @@ function UnknownAsset() {
     return (
       <div>
         <p>Could not find this asset: {error.message}</p>
-        <p>
-          Double-check the asset code and issuer address, then try again.
-        </p>
+        <p>Double-check the asset code and issuer address, then try again.</p>
         <button onClick={refetch}>Retry</button>
       </div>
     )
@@ -241,6 +244,7 @@ interface AssetInfo {
     authRequired: boolean
     authRevocable: boolean
     authImmutable: boolean
+    authClawbackEnabled: boolean
   }
 }
 
@@ -258,13 +262,60 @@ interface UseAssetReturn {
 }
 ```
 
+## Regulated assets
+
+Stablecoins and tokenized funds often use the issuer controls Stellar
+builds in: an issuer can require approval before an account may hold the
+asset, freeze a trustline, and claw a balance back. Show these before a user
+accepts an asset, and check a balance's state before offering to send it.
+
+- `flags.authRequired`: the issuer must approve each trustline.
+- `flags.authRevocable`: the issuer can freeze a trustline.
+- `flags.authClawbackEnabled`: the issuer can take the asset back.
+
+Each issued-asset balance from `useAccount` or `useBalance` also carries the
+trustline's state, when Horizon reports it:
+
+- `authorized`: `true` when the account can send and receive the asset.
+- `authorizedToMaintainLiabilities`: `true` when it may keep open offers but
+  not send.
+- `clawbackEnabled`: `true` when the issuer can claw this balance back.
+
+`useSendPayment` and `usePathPayment` check `authorized` against the account
+they load, and refuse a payment from a frozen trustline with
+`AUTHORIZATION_REQUIRED` before the wallet opens.
+
+```tsx
+import { useAccount, useAsset } from "use-stellar"
+
+const ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+
+function RegulatedAssetNotice({ address }: { address: string }) {
+  const { asset } = useAsset({ code: "USDC", issuer: ISSUER })
+  const { account } = useAccount({ address })
+  const balance = account?.balances.find(
+    line =>
+      typeof line.asset === "object" && line.asset.code === "USDC" && line.asset.issuer === ISSUER
+  )
+
+  return (
+    <ul>
+      {asset?.flags.authClawbackEnabled && <li>The issuer can claw this asset back.</li>}
+      {balance && "authorized" in balance && balance.authorized === false && (
+        <li>The issuer has frozen this trustline. You cannot send USDC until it is authorized.</li>
+      )}
+    </ul>
+  )
+}
+```
+
 ## Common errors
 
-| Error message                                                          | Cause                                                            | Fix                                                                                     |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `"Asset USDC:GBBD... not found."`                                      | The asset code and issuer combination does not exist on this network. | Verify both values are correct and exist on the current network.                    |
-| `"Unable to reach the Stellar network. Check your connection..."`      | The device is offline or Horizon is unreachable.                 | Check your internet connection and try again.                                            |
-| `"Too many requests were sent to Horizon..."`                          | Horizon rate-limited your requests (HTTP 429).                    | Add a delay between requests or reduce the number of concurrent calls.                   |
+| Error message                                                     | Cause                                                                 | Fix                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `"Asset USDC:GBBD... not found."`                                 | The asset code and issuer combination does not exist on this network. | Verify both values are correct and exist on the current network.       |
+| `"Unable to reach the Stellar network. Check your connection..."` | The device is offline or Horizon is unreachable.                      | Check your internet connection and try again.                          |
+| `"Too many requests were sent to Horizon..."`                     | Horizon rate-limited your requests (HTTP 429).                        | Add a delay between requests or reduce the number of concurrent calls. |
 
 ## Notes
 

@@ -20,11 +20,7 @@ import { StellarProvider, createAsyncStorageAdapter } from "@use-stellar/react-n
 
 export default function App() {
   return (
-    <StellarProvider
-      network="testnet"
-      autoConnect
-      storage={createAsyncStorageAdapter()}
-    >
+    <StellarProvider network="testnet" autoConnect storage={createAsyncStorageAdapter()}>
       <MyApp />
     </StellarProvider>
   )
@@ -32,6 +28,7 @@ export default function App() {
 ```
 
 With `autoConnect` enabled, the user's address is restored on app launch. The session survives:
+
 - App restarts
 - OS kills the app (memory pressure)
 - Device restarts
@@ -131,10 +128,12 @@ export default function App() {
 ## What Gets Stored
 
 The provider stores:
+
 - Wallet address (if `persistAddress: true` in `autoConnect`)
 - Session data needed to reconnect (if using WalletConnect)
 
 Keys are namespaced to avoid collisions:
+
 - `@use-stellar/address` — connected wallet address
 - `@use-stellar/walletconnect-session` — WalletConnect session
 
@@ -159,6 +158,7 @@ Tokens are stored under `sep10_jwt_<homeDomain>_<account>_<network>`, and `loadi
 ## Fallback Behavior
 
 If `autoConnect` is enabled but no storage is provided:
+
 - AsyncStorage is used if available
 - Otherwise, in-memory storage is used (sessions lost on restart)
 - A dev-only warning is logged if a module is missing
@@ -209,10 +209,7 @@ export function ClearSession() {
 For tests, use `createInMemoryStorage()` to ensure test isolation:
 
 ```tsx
-import {
-  StellarProvider,
-  createInMemoryStorage,
-} from "@use-stellar/react-native"
+import { StellarProvider, createInMemoryStorage } from "@use-stellar/react-native"
 import { render } from "@testing-library/react-native"
 
 describe("wallet persistence", () => {

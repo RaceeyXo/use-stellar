@@ -45,11 +45,11 @@ function BumpButton({ signedXdr }: { signedXdr: string }) {
 
 This hook takes no parameters. `feeBump()` takes a `FeeBumpOptions` object:
 
-| Parameter       | Type     | Required | Default                       | Description                                                                                        |
-| --------------- | -------- | -------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| `innerXdr`      | `string` | Yes      | —                             | The signed transaction to wrap, as base64 envelope XDR.                                            |
-| `fee`           | `string` | No       | —                             | The new fee rate in stroops **per operation**. Wins over `feeMultiplier`.                          |
-| `feeMultiplier` | `number` | No       | `10`                          | Multiplies the network's current base fee to get the rate, when `fee` is not given.               |
+| Parameter       | Type     | Required | Default | Description                                                                         |
+| --------------- | -------- | -------- | ------- | ----------------------------------------------------------------------------------- |
+| `innerXdr`      | `string` | Yes      | —       | The signed transaction to wrap, as base64 envelope XDR.                             |
+| `fee`           | `string` | No       | —       | The new fee rate in stroops **per operation**. Wins over `feeMultiplier`.           |
+| `feeMultiplier` | `number` | No       | `10`    | Multiplies the network's current base fee to get the rate, when `fee` is not given. |
 
 The total fee is the rate times the inner transaction's operation count plus one. A rate of `1000` on a one-operation transaction costs at most 2000 stroops.
 
@@ -62,14 +62,14 @@ A lower rate is refused with `FEE_TOO_LOW` before your wallet is asked to sign.
 
 ## Return values
 
-| Property  | Type                                              | Description                                                                 |
-| --------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| Property  | Type                                                  | Description                                                             |
+| --------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | `feeBump` | `(options: FeeBumpOptions) => Promise<FeeBumpResult>` | Builds, signs and submits the fee bump. Throws on failure.              |
-| `loading` | `boolean`                                         | `true` while a fee bump is in flight.                                       |
-| `phase`   | `SubmissionPhase`                                 | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`.     |
-| `error`   | `StellarError \| null`                            | The last failure, otherwise `null`.                                         |
-| `result`  | `FeeBumpResult \| null`                           | `{ hash, innerHash, status }` of the last call.                             |
-| `reset`   | `() => void`                                      | Clears `error`, `result` and `phase`.                                       |
+| `loading` | `boolean`                                             | `true` while a fee bump is in flight.                                   |
+| `phase`   | `SubmissionPhase`                                     | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`. |
+| `error`   | `StellarError \| null`                                | The last failure, otherwise `null`.                                     |
+| `result`  | `FeeBumpResult \| null`                               | `{ hash, innerHash, status }` of the last call.                         |
+| `reset`   | `() => void`                                          | Clears `error`, `result` and `phase`.                                   |
 
 ### Which hash to look up
 
@@ -176,16 +176,16 @@ interface UseFeeBumpReturn {
 
 ## Common errors
 
-| Error code              | Cause                                                                     | Fix                                                                    |
-| ----------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `FEE_TOO_LOW`           | The rate is below the inner transaction's rate or 100 stroops.             | Pass a higher `fee`. The message says the minimum.                     |
-| `VALIDATION_ERROR`      | `innerXdr` is malformed, unsigned, or is already a fee bump.              | Pass the signed inner transaction's envelope XDR.                      |
-| `TX_EXPIRED`            | The inner transaction's time bounds have passed.                          | Build and sign the inner transaction again.                            |
-| `WALLET_NOT_CONNECTED`  | No wallet is connected.                                                   | Call `connect()` from `useWallet` first.                               |
-| `WRONG_NETWORK`         | The wallet is on a different network than `StellarProvider`.             | Switch the wallet to testnet.                                          |
-| `NETWORK_ERROR`         | The device is offline.                                                    | Reconnect and try again. Nothing was signed.                           |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                        | Nothing was submitted. Let the user try again.                         |
-| `TX_TIMEOUT`            | Horizon returned 504. `err.hash` and `err.innerHash` are set.             | Poll `useTransaction(err.hash)` before resubmitting.                   |
+| Error code                | Cause                                                          | Fix                                                  |
+| ------------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `FEE_TOO_LOW`             | The rate is below the inner transaction's rate or 100 stroops. | Pass a higher `fee`. The message says the minimum.   |
+| `VALIDATION_ERROR`        | `innerXdr` is malformed, unsigned, or is already a fee bump.   | Pass the signed inner transaction's envelope XDR.    |
+| `TX_EXPIRED`              | The inner transaction's time bounds have passed.               | Build and sign the inner transaction again.          |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                        | Call `connect()` from `useWallet` first.             |
+| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.   | Switch the wallet to testnet.                        |
+| `NETWORK_ERROR`           | The device is offline.                                         | Reconnect and try again. Nothing was signed.         |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                               | Nothing was submitted. Let the user try again.       |
+| `TX_TIMEOUT`              | Horizon returned 504. `err.hash` and `err.innerHash` are set.  | Poll `useTransaction(err.hash)` before resubmitting. |
 
 ## Notes
 
@@ -197,15 +197,15 @@ interface UseFeeBumpReturn {
 
 The library hands the fee-bump envelope to each adapter's `signTransaction` unchanged, so support depends on the wallet itself. None of the bundled adapters have been checked against a live wallet for this hook yet. Confirm yours on testnet before you rely on it.
 
-| Adapter        | Status       | Notes                                                                    |
-| -------------- | ------------ | ------------------------------------------------------------------------ |
-| Freighter      | Not verified | Passes the XDR to `signTransaction`.                                     |
-| Albedo         | Not verified | Passes the XDR to Albedo's `tx` intent.                                  |
-| xBull          | Not verified | Passes the XDR to xBull's `sign`.                                        |
-| Rabet          | Not verified | Passes the XDR to Rabet's `sign`.                                        |
-| LOBSTR / WalletConnect | Not verified | Sent as a `stellar_signXDR` request.                             |
-| HOT Wallet     | Not verified | Sent as `stellar:signTransaction`.                                       |
-| Trezor         | Not verified | Trezor signs through `stellarSignTransaction`, which may not accept fee-bump envelopes. |
+| Adapter                | Status       | Notes                                                                                   |
+| ---------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| Freighter              | Not verified | Passes the XDR to `signTransaction`.                                                    |
+| Albedo                 | Not verified | Passes the XDR to Albedo's `tx` intent.                                                 |
+| xBull                  | Not verified | Passes the XDR to xBull's `sign`.                                                       |
+| Rabet                  | Not verified | Passes the XDR to Rabet's `sign`.                                                       |
+| LOBSTR / WalletConnect | Not verified | Sent as a `stellar_signXDR` request.                                                    |
+| HOT Wallet             | Not verified | Sent as `stellar:signTransaction`.                                                      |
+| Trezor                 | Not verified | Trezor signs through `stellarSignTransaction`, which may not accept fee-bump envelopes. |
 
 ## Related hooks
 

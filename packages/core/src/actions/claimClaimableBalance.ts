@@ -15,6 +15,7 @@ import type {
   TransactionResult,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The most operations one transaction can hold. */
 export const MAX_CLAIMS_PER_TRANSACTION = 100
@@ -165,17 +166,17 @@ export async function claimClaimableBalance(
     const tx = builder.setTimeout(runtime.transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT).build()
 
     // Computed before signing so a 504 can still be tracked by hash.
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     const adapter = getWalletAdapter(wallet.wallet)
     onPhase?.("signing")
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address,
       network,
       networkPassphrase,
     })
 
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)
     onPhase?.("confirming")

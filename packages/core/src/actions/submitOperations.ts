@@ -21,6 +21,7 @@ import type {
   TransactionResult,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 /** The protocol's limit on operations in one transaction. */
 export const MAX_OPERATIONS_PER_TRANSACTION = 100
@@ -131,10 +132,10 @@ export async function submitOperations(
     const tx = builder.setTimeout(transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT).build()
 
     // Computed before signing so a 504 can still be tracked by hash.
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
-    const signedXdr = await getWalletAdapter(wallet.wallet).signTransaction(tx.toXDR(), {
+    const signedXdr = await getWalletAdapter(wallet.wallet).signTransaction(tx.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
@@ -142,7 +143,7 @@ export async function submitOperations(
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(
-      TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+      TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     )
     onPhase?.("confirming")
 

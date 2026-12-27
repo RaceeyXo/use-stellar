@@ -32,16 +32,16 @@ const uri = createPaymentUri({
 // web+stellar:pay?destination=GBBD…&amount=12.50&asset_code=USDC&…
 ```
 
-| Option              | Description                                                                                         |
-| :------------------ | :-------------------------------------------------------------------------------------------------- |
-| `destination`       | Required. `G…` account or `M…` muxed account.                                                       |
-| `amount`            | Positive, up to 7 decimals. Leave it out to let the payer choose.                                   |
-| `assetCode`, `assetIssuer` | Both or neither. Leave both out for XLM.                                                     |
-| `memo`              | `{ type: "text" \| "id" \| "hash" \| "return", value }`. Text is at most 28 bytes; hash and return take 64 hex characters (the link carries them base64-encoded, as SEP-7 requires). |
-| `message`           | Shown by the wallet. At most 300 characters.                                                        |
-| `networkPassphrase` | Set it for anything but the public network: wallets assume public when it is missing.               |
-| `callback`          | An `https://` URL. The wallet POSTs the signed transaction there instead of submitting it.           |
-| `originDomain`      | Your domain, for a signed link. See [Signed links](#signed-links).                                  |
+| Option                     | Description                                                                                                                                                                          |
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `destination`              | Required. `G…` account or `M…` muxed account.                                                                                                                                        |
+| `amount`                   | Positive, up to 7 decimals. Leave it out to let the payer choose.                                                                                                                    |
+| `assetCode`, `assetIssuer` | Both or neither. Leave both out for XLM.                                                                                                                                             |
+| `memo`                     | `{ type: "text" \| "id" \| "hash" \| "return", value }`. Text is at most 28 bytes; hash and return take 64 hex characters (the link carries them base64-encoded, as SEP-7 requires). |
+| `message`                  | Shown by the wallet. At most 300 characters.                                                                                                                                         |
+| `networkPassphrase`        | Set it for anything but the public network: wallets assume public when it is missing.                                                                                                |
+| `callback`                 | An `https://` URL. The wallet POSTs the signed transaction there instead of submitting it.                                                                                           |
+| `originDomain`             | Your domain, for a signed link. See [Signed links](#signed-links).                                                                                                                   |
 
 ## Create a transaction link
 
@@ -49,7 +49,7 @@ Build and serialize the transaction yourself, then wrap it:
 
 ```ts
 const uri = createTransactionUri({
-  xdr: transaction.toXDR(),
+  xdr: transaction.toXdr(),
   pubkey: "GD…", // the account that should sign, if you know it
   networkPassphrase: Networks.TESTNET,
   message: "Sign to join the pool",
@@ -65,10 +65,10 @@ const request = parseStellarUri(scannedText)
 
 if (request.operation === "pay") {
   request.destination // validated G… or M… account
-  request.amount      // "12.50" or undefined
-  request.memo        // { type: "id", value: "42" }
+  request.amount // "12.50" or undefined
+  request.memo // { type: "id", value: "42" }
 } else {
-  request.xdr         // validated transaction envelope
+  request.xdr // validated transaction envelope
 }
 request.originVerified // always false — see below
 ```

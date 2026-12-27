@@ -95,7 +95,7 @@ describe("useSendPayment on React Native", () => {
       })
 
       expect(NATIVE_TRANSACTION_TIMEOUT).toBe(300)
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       const { minTime, maxTime } = tx.timeBounds!
       expect(minTime).toBe("0")
       const now = Math.floor(Date.now() / 1000)
@@ -291,8 +291,8 @@ describe("useSendPayment on React Native", () => {
       const { result, error } = rendered.result.current.payment
       expect(error?.code).toBe("TX_TIMEOUT")
       expect(result?.status).toBe("pending")
-      const signed = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
-      expect(result?.hash).toBe(signed.hash().toString("hex"))
+      const signed = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
+      expect(result?.hash).toBe(Buffer.from(signed.hash()).toString("hex"))
       rendered.unmount()
     })
 

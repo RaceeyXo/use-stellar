@@ -69,6 +69,7 @@ AppRegistry.registerComponent("main", () => App)
 ```
 
 The polyfills install:
+
 - `crypto.getRandomValues` — for cryptographic key generation
 - `Buffer` — for binary data handling in XDR encoding
 - `URL` and `URLSearchParams` — for Horizon API URL construction (React Native's built-in `URL` throws "not implemented")
@@ -116,6 +117,7 @@ npm install @walletconnect/sign-client @walletconnect/react-native-compat
 ```
 
 Native modules require a native rebuild:
+
 - **Expo users**: Build a development build (`eas build --platform ios --profile preview`)
 - **Bare React Native**: Run `npx pod-install` (iOS) or rebuild Android
 
@@ -152,12 +154,12 @@ This runs only in development (`NODE_ENV !== "production"`) and helps catch setu
 
 If an optional native module is not installed, the provider falls back:
 
-| Module | Missing Behavior | Impact |
-| --- | --- | --- |
-| **AppState** | Treated as always focused | Polling continues in the background (higher battery drain) |
-| **NetInfo** | Treated as always online | Write hooks fail with network errors instead of failing fast |
-| **AsyncStorage** | In-memory storage only | Sessions are lost on app restart |
-| **WalletConnect** | Not available | `connect("walletconnect")` throws `wallet_unavailable` |
+| Module            | Missing Behavior          | Impact                                                       |
+| ----------------- | ------------------------- | ------------------------------------------------------------ |
+| **AppState**      | Treated as always focused | Polling continues in the background (higher battery drain)   |
+| **NetInfo**       | Treated as always online  | Write hooks fail with network errors instead of failing fast |
+| **AsyncStorage**  | In-memory storage only    | Sessions are lost on app restart                             |
+| **WalletConnect** | Not available             | `connect("walletconnect")` throws `wallet_unavailable`       |
 
 A dev-only console warning alerts you when a module is missing (`warnOnFallback: true` is the default).
 

@@ -51,21 +51,21 @@ function TrustUSDC() {
 
 ### `AddTrustlineOptions`
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `asset` | `IssuedAsset` | One of `asset` or `pool` | The issued asset to trust. Must have both `code` and `issuer`. XLM is not valid here — a trustline for XLM makes no sense on Stellar. |
-| `pool` | `LiquidityPoolPair` | One of `asset` or `pool` | The two assets of a liquidity pool, `{ assetA, assetB }`, in either order. Trusts the pool's shares, which a first deposit needs. Each asset is `"XLM"` or `{ code, issuer }`. |
-| `limit` | `string` | No | The maximum amount of the asset this account is willing to hold. Omit to use the Stellar default (no effective limit). Pass `"0"` to remove an existing trustline. |
+| Field   | Type                | Required                 | Description                                                                                                                                                                    |
+| :------ | :------------------ | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asset` | `IssuedAsset`       | One of `asset` or `pool` | The issued asset to trust. Must have both `code` and `issuer`. XLM is not valid here — a trustline for XLM makes no sense on Stellar.                                          |
+| `pool`  | `LiquidityPoolPair` | One of `asset` or `pool` | The two assets of a liquidity pool, `{ assetA, assetB }`, in either order. Trusts the pool's shares, which a first deposit needs. Each asset is `"XLM"` or `{ code, issuer }`. |
+| `limit` | `string`            | No                       | The maximum amount of the asset this account is willing to hold. Omit to use the Stellar default (no effective limit). Pass `"0"` to remove an existing trustline.             |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `addTrustline` | `(options: AddTrustlineOptions) => Promise<TransactionResult>` | Builds, signs, and submits the `changeTrust` transaction. Throws a `StellarError` on failure and also sets `error`. |
-| `loading` | `boolean` | `true` while the transaction is being built, signed, or submitted. |
-| `error` | `StellarError \| null` | The error from the most recent `addTrustline()` call, or `null`. |
-| `result` | `TransactionResult \| null` | The result of the most recent successful `addTrustline()` call, or `null`. |
-| `reset` | `() => void` | Clears `error` and `result`. Call this before starting a new `addTrustline()` call so stale state does not confuse your UI. |
+| Property       | Type                                                           | Description                                                                                                                 |
+| :------------- | :------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| `addTrustline` | `(options: AddTrustlineOptions) => Promise<TransactionResult>` | Builds, signs, and submits the `changeTrust` transaction. Throws a `StellarError` on failure and also sets `error`.         |
+| `loading`      | `boolean`                                                      | `true` while the transaction is being built, signed, or submitted.                                                          |
+| `error`        | `StellarError \| null`                                         | The error from the most recent `addTrustline()` call, or `null`.                                                            |
+| `result`       | `TransactionResult \| null`                                    | The result of the most recent successful `addTrustline()` call, or `null`.                                                  |
+| `reset`        | `() => void`                                                   | Clears `error` and `result`. Call this before starting a new `addTrustline()` call so stale state does not confuse your UI. |
 
 ## Examples
 
@@ -304,15 +304,15 @@ interface UseAddTrustlineReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
-| `WALLET_NOT_CONNECTED` | `addTrustline()` was called before a wallet was connected, or no wallet adapter was selected. | Call `connect()` from `useWallet` first and check `wallet.connected` before calling `addTrustline()`. |
-| `WALLET_REQUEST_REJECTED` | The user rejected the transaction or closed the Freighter popup. | Treat this as a normal cancellation. Do not retry automatically. |
-| `WRONG_NETWORK` | The wallet's active network does not match the network set in `StellarProvider`. | Ask the user to switch their wallet's network to match, or call `refreshWalletNetwork()`. |
-| `VALIDATION_ERROR` | `asset` was XLM (trustlines only apply to issued assets), `pool` named the same asset twice or a fee other than 30, or `addTrustline()` was called outside a browser context (e.g. during server-side rendering in Next.js). | Pass a valid `IssuedAsset` with `code` and `issuer`. In Next.js, move the calling component behind a `"use client"` boundary. |
-| `ACCOUNT_NOT_FOUND` | The connected wallet address is not funded on this network. | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot). |
-| `TRANSACTION_FAILED` | The transaction was submitted but rejected by the network. | Inspect `error.raw` for the Horizon failure response. |
-| `NETWORK_ERROR` | A transport-level failure — offline, DNS, timeout, or CORS. | Check the user's network connection and retry. |
+| Error code                | Cause                                                                                                                                                                                                                        | Fix                                                                                                                           |
+| :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`    | `addTrustline()` was called before a wallet was connected, or no wallet adapter was selected.                                                                                                                                | Call `connect()` from `useWallet` first and check `wallet.connected` before calling `addTrustline()`.                         |
+| `WALLET_REQUEST_REJECTED` | The user rejected the transaction or closed the Freighter popup.                                                                                                                                                             | Treat this as a normal cancellation. Do not retry automatically.                                                              |
+| `WRONG_NETWORK`           | The wallet's active network does not match the network set in `StellarProvider`.                                                                                                                                             | Ask the user to switch their wallet's network to match, or call `refreshWalletNetwork()`.                                     |
+| `VALIDATION_ERROR`        | `asset` was XLM (trustlines only apply to issued assets), `pool` named the same asset twice or a fee other than 30, or `addTrustline()` was called outside a browser context (e.g. during server-side rendering in Next.js). | Pass a valid `IssuedAsset` with `code` and `issuer`. In Next.js, move the calling component behind a `"use client"` boundary. |
+| `ACCOUNT_NOT_FOUND`       | The connected wallet address is not funded on this network.                                                                                                                                                                  | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot).                                     |
+| `TRANSACTION_FAILED`      | The transaction was submitted but rejected by the network.                                                                                                                                                                   | Inspect `error.raw` for the Horizon failure response.                                                                         |
+| `NETWORK_ERROR`           | A transport-level failure — offline, DNS, timeout, or CORS.                                                                                                                                                                  | Check the user's network connection and retry.                                                                                |
 
 ## Calling reset() before a new call
 

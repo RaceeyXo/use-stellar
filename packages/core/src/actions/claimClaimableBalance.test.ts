@@ -5,9 +5,11 @@ import type { ClaimClaimableBalanceRuntime } from "./claimClaimableBalance"
 // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock.
 // The real one lets the tests decode the operations the wallet is asked to sign.
 jest.mock("@stellar/stellar-sdk", () =>
-  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
 )
-const sdk = jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js") as typeof Sdk
+const sdk = jest.requireActual(
+  "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
+) as typeof Sdk
 
 const PASSPHRASE = "Test SDF Network ; September 2015"
 // Throwaway testnet keys from fixed seeds.
@@ -105,7 +107,7 @@ function runtime(overrides: Partial<ClaimClaimableBalanceRuntime> = {}): TestRun
 
 function signedOperations() {
   const xdr = __mockSignTransaction.mock.calls[0][0] as string
-  return (sdk.TransactionBuilder.fromXDR(xdr, PASSPHRASE) as Sdk.Transaction).operations
+  return (sdk.TransactionBuilder.fromXdr(xdr, PASSPHRASE) as Sdk.Transaction).operations
 }
 
 function addBalance(n: number, asset = "native", owner?: string) {

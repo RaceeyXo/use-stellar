@@ -34,8 +34,7 @@ function TradeHistory() {
       {trades.map(trade => (
         <li key={trade.id}>
           {trade.side === "sell" ? "Sold" : "Bought"} {trade.baseAmount}{" "}
-          {formatAssetCode(trade.baseAsset)} @{" "}
-          {trade.price} ({trade.ledgerCloseTime})
+          {formatAssetCode(trade.baseAsset)} @ {trade.price} ({trade.ledgerCloseTime})
         </li>
       ))}
     </ul>
@@ -45,44 +44,44 @@ function TradeHistory() {
 
 ## Parameters
 
-| Parameter      | Type                 | Required | Default    | Description                                                                                       |
-| -------------- | -------------------- | -------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| `address`      | `string \| null`     | No       | Connected wallet | Stellar account address. Filters trades to those involving this account. Also used to compute `side` on each trade. Defaults to the connected wallet address when omitted. |
-| `baseAsset`    | `Asset \| null`      | No       | —          | The asset you want as the base of every returned trade. Must be paired with `counterAsset` to enable the asset-pair filter. Also defines the orientation rule — see **Base/counter orientation** below. |
-| `counterAsset` | `Asset \| null`      | No       | —          | The asset you want as the counter of every returned trade. Must be paired with `baseAsset`.       |
-| `limit`        | `number`             | No       | `10`       | Number of trades per page.                                                                        |
-| `order`        | `"asc" \| "desc"`    | No       | `"desc"`   | Sort order. `"desc"` returns the most recent trades first.                                        |
+| Parameter      | Type              | Required | Default          | Description                                                                                                                                                                                             |
+| -------------- | ----------------- | -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `address`      | `string \| null`  | No       | Connected wallet | Stellar account address. Filters trades to those involving this account. Also used to compute `side` on each trade. Defaults to the connected wallet address when omitted.                              |
+| `baseAsset`    | `Asset \| null`   | No       | —                | The asset you want as the base of every returned trade. Must be paired with `counterAsset` to enable the asset-pair filter. Also defines the orientation rule — see **Base/counter orientation** below. |
+| `counterAsset` | `Asset \| null`   | No       | —                | The asset you want as the counter of every returned trade. Must be paired with `baseAsset`.                                                                                                             |
+| `limit`        | `number`          | No       | `10`             | Number of trades per page.                                                                                                                                                                              |
+| `order`        | `"asc" \| "desc"` | No       | `"desc"`         | Sort order. `"desc"` returns the most recent trades first.                                                                                                                                              |
 
 At least one of `address` or `baseAsset` must be provided. The hook returns an empty list without calling Horizon when neither is set.
 
 ## Return values
 
-| Property    | Type                    | Description                                                                              |
-| ----------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| `trades`    | `NormalizedTrade[]`     | The current page of normalized trades. Empty while loading or when no results exist.    |
-| `loading`   | `boolean`               | `true` while the request is in flight.                                                   |
-| `error`     | `StellarError \| null`  | A typed error if the request failed, otherwise `null`.                                   |
-| `hasNext`   | `boolean`               | `true` when a next page is available.                                                    |
-| `hasPrev`   | `boolean`               | `true` when a previous page is available.                                                |
-| `fetchNext` | `() => Promise<void>`   | Load the next page of trades.                                                            |
-| `fetchPrev` | `() => Promise<void>`   | Load the previous page of trades.                                                        |
-| `refetch`   | `() => void`            | Re-fetch the current page from Horizon.                                                  |
+| Property    | Type                   | Description                                                                          |
+| ----------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| `trades`    | `NormalizedTrade[]`    | The current page of normalized trades. Empty while loading or when no results exist. |
+| `loading`   | `boolean`              | `true` while the request is in flight.                                               |
+| `error`     | `StellarError \| null` | A typed error if the request failed, otherwise `null`.                               |
+| `hasNext`   | `boolean`              | `true` when a next page is available.                                                |
+| `hasPrev`   | `boolean`              | `true` when a previous page is available.                                            |
+| `fetchNext` | `() => Promise<void>`  | Load the next page of trades.                                                        |
+| `fetchPrev` | `() => Promise<void>`  | Load the previous page of trades.                                                    |
+| `refetch`   | `() => void`           | Re-fetch the current page from Horizon.                                              |
 
 ## NormalizedTrade shape
 
 ```ts
 interface NormalizedTrade {
   id: string
-  ledgerCloseTime: string        // ISO-8601 ledger close time
+  ledgerCloseTime: string // ISO-8601 ledger close time
   tradeType: "orderbook" | "liquidity_pool"
-  baseAsset: Asset               // Always the asset you requested as base
-  baseAmount: string             // Amount of base asset exchanged
-  counterAsset: Asset            // Always the asset you requested as counter
-  counterAmount: string          // Amount of counter asset exchanged
+  baseAsset: Asset // Always the asset you requested as base
+  baseAmount: string // Amount of base asset exchanged
+  counterAsset: Asset // Always the asset you requested as counter
+  counterAmount: string // Amount of counter asset exchanged
   priceR: { n: number; d: number } // Exact rational: n/d = counterAmount/baseAmount
-  price: string                  // Precise decimal string, for display only
-  side?: "buy" | "sell"          // Present only when filtering by account
-  baseIsSeller: boolean          // Raw Horizon base_is_seller flag
+  price: string // Precise decimal string, for display only
+  side?: "buy" | "sell" // Present only when filtering by account
+  baseIsSeller: boolean // Raw Horizon base_is_seller flag
 }
 ```
 
@@ -110,8 +109,7 @@ function AccountFillHistory() {
       <ul>
         {trades.map(trade => {
           const base = formatAssetCode(trade.baseAsset)
-          const counter =
-            formatAssetCode(trade.counterAsset)
+          const counter = formatAssetCode(trade.counterAsset)
           return (
             <li key={trade.id}>
               {trade.side === "sell"
@@ -122,9 +120,7 @@ function AccountFillHistory() {
           )
         })}
       </ul>
-      {hasNext && (
-        <button onClick={fetchNext}>Load more</button>
-      )}
+      {hasNext && <button onClick={fetchNext}>Load more</button>}
     </div>
   )
 }
@@ -214,16 +210,7 @@ function AccountPairHistory() {
 import { useTrades } from "use-stellar"
 
 function PaginatedFills() {
-  const {
-    trades,
-    loading,
-    error,
-    hasNext,
-    hasPrev,
-    fetchNext,
-    fetchPrev,
-    refetch,
-  } = useTrades({
+  const { trades, loading, error, hasNext, hasPrev, fetchNext, fetchPrev, refetch } = useTrades({
     address: "GDWT6V543ZVXYNECWWUZ34ZHLJJ6OHGQXVYXJWD6WP7NOF65BT7GSUU5",
     limit: 10,
   })
@@ -249,8 +236,12 @@ function PaginatedFills() {
         ))}
       </ul>
       <div>
-        <button onClick={fetchPrev} disabled={!hasPrev}>← Newer</button>
-        <button onClick={fetchNext} disabled={!hasNext}>Older →</button>
+        <button onClick={fetchPrev} disabled={!hasPrev}>
+          ← Newer
+        </button>
+        <button onClick={fetchNext} disabled={!hasNext}>
+          Older →
+        </button>
       </div>
     </div>
   )
@@ -346,11 +337,11 @@ interface NormalizedTrade {
 
 ## Common errors
 
-| Error code         | Cause                                                      | Fix                                                                                        |
-| ------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `ACCOUNT_NOT_FOUND`| The address has never traded or does not exist on the network. | Verify the address is funded on testnet with [Friendbot](https://laboratory.stellar.org/#friendbot). |
-| `NETWORK_ERROR`    | Horizon is unreachable or returned a server error.         | Check your network connection. The hook will surface the error in `error.message`.         |
-| `UNKNOWN`          | An unexpected error occurred.                              | Inspect `error.message` for details. Call `refetch()` to retry.                            |
+| Error code          | Cause                                                          | Fix                                                                                                  |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ACCOUNT_NOT_FOUND` | The address has never traded or does not exist on the network. | Verify the address is funded on testnet with [Friendbot](https://laboratory.stellar.org/#friendbot). |
+| `NETWORK_ERROR`     | Horizon is unreachable or returned a server error.             | Check your network connection. The hook will surface the error in `error.message`.                   |
+| `UNKNOWN`           | An unexpected error occurred.                                  | Inspect `error.message` for details. Call `refetch()` to retry.                                      |
 
 ## Notes
 

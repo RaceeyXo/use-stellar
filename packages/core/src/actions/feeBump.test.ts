@@ -43,7 +43,7 @@ function innerXdr({ fee = "100", sign = true, ops = 1, timeout = 300 } = {}) {
   }
   const tx = builder.setTimeout(timeout).build()
   if (sign) tx.sign(Keypair.fromSecret(INNER_SECRET))
-  return { xdr: tx.toXDR(), hash: tx.hash().toString("hex") }
+  return { xdr: tx.toXdr(), hash: Buffer.from(tx.hash()).toString("hex") }
 }
 
 function runtime(wallet: Partial<FeeBumpRuntime["wallet"]> = {}) {
@@ -71,7 +71,7 @@ function runtime(wallet: Partial<FeeBumpRuntime["wallet"]> = {}) {
 }
 
 function signedBump(): FeeBumpTransaction {
-  return TransactionBuilder.fromXDR(
+  return TransactionBuilder.fromXdr(
     signTransaction.mock.calls[0][0],
     Networks.TESTNET
   ) as FeeBumpTransaction
@@ -94,7 +94,7 @@ describe("actions/feeBump", () => {
     const inner = innerXdr()
     let outerHash = ""
     submitTransaction.mockImplementation(async (tx: FeeBumpTransaction) => {
-      outerHash = tx.hash().toString("hex")
+      outerHash = Buffer.from(tx.hash()).toString("hex")
       return { hash: outerHash, successful: true }
     })
     const rt = runtime()
@@ -108,7 +108,7 @@ describe("actions/feeBump", () => {
     expect(bump.feeSource).toBe(TESTNET_ADDRESS_B)
     // Rate x (inner operations + 1).
     expect(bump.fee).toBe("1000")
-    expect(bump.innerTransaction.hash().toString("hex")).toBe(inner.hash)
+    expect(Buffer.from(bump.innerTransaction.hash()).toString("hex")).toBe(inner.hash)
     expect(rt.queryStore.invalidate).toHaveBeenCalledWith(
       accountKey(HORIZON, "testnet", TESTNET_ADDRESS_B)
     )
@@ -162,14 +162,14 @@ describe("actions/feeBump", () => {
   })
 
   it("refuses an XDR that is already a fee bump", async () => {
-    const inner = TransactionBuilder.fromXDR(innerXdr().xdr, Networks.TESTNET)
+    const inner = TransactionBuilder.fromXdr(innerXdr().xdr, Networks.TESTNET)
     const bump = TransactionBuilder.buildFeeBumpTransaction(
       TESTNET_ADDRESS_B,
       "500",
       inner as never,
       Networks.TESTNET
     )
-    await expect(feeBump(runtime(), { innerXdr: bump.toXDR(), fee: "500" })).rejects.toMatchObject({
+    await expect(feeBump(runtime(), { innerXdr: bump.toXdr(), fee: "500" })).rejects.toMatchObject({
       code: "VALIDATION_ERROR",
     })
   })
@@ -208,7 +208,7 @@ describe("actions/feeBump", () => {
     submitTransaction.mockRejectedValue({ response: { status: 504, data: {} } })
     const error = await feeBump(runtime(), { innerXdr: inner.xdr, fee: "500" }).catch(e => e)
     expect(error.code).toBe("TX_TIMEOUT")
-    expect(error.hash).toBe(signedBump().hash().toString("hex"))
+    expect(error.hash).toBe(Buffer.from(signedBump().hash()).toString("hex"))
     expect(error.innerHash).toBe(inner.hash)
   })
 
@@ -226,7 +226,7 @@ describe("actions/feeBump", () => {
   })
 
   it("innerFeeRate divides the fee by the operation count", () => {
-    const tx = TransactionBuilder.fromXDR(innerXdr({ fee: "250", ops: 2 }).xdr, Networks.TESTNET)
+    const tx = TransactionBuilder.fromXdr(innerXdr({ fee: "250", ops: 2 }).xdr, Networks.TESTNET)
     expect(innerFeeRate(tx as never)).toBe(BigInt(250))
   })
 })

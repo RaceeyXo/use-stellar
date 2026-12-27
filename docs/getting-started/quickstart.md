@@ -5,7 +5,7 @@ a payment on Stellar testnet.
 
 ## Before you start
 
-You need Node.js 20.19+ or 22.12+, plus the
+You need Node.js 22.12 or newer, plus the
 [Freighter browser extension](https://freighter.app/). In Freighter, select
 Testnet as the active network and fund your account with test XLM.
 
@@ -64,11 +64,7 @@ export default function App() {
           </button>
         </section>
       ) : (
-        <button
-          type="button"
-          disabled={connecting}
-          onClick={() => connect("freighter")}
-        >
+        <button type="button" disabled={connecting} onClick={() => connect("freighter")}>
           {connecting ? "Connecting..." : "Connect Freighter"}
         </button>
       )}

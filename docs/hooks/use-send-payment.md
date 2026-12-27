@@ -71,24 +71,24 @@ call the `send` function it returns with a `SendPaymentOptions` object.
 
 ### `SendPaymentOptions`
 
-| Field    | Type     | Required | Description                                                                 |
-| -------- | -------- | -------- | ----------------------------------------------------------------------------|
-| `to`     | `string` | Yes      | The destination Stellar account address.                                    |
-| `asset`  | `Asset`  | Yes      | The asset to send. Use the string `"XLM"` for the native asset, or `{ code, issuer }` for an issued asset. |
-| `amount` | `string` | Yes      | The amount to send, as a string. See [Why amount must be a string](#why-amount-must-be-a-string). |
-| `memo`   | `string` | No       | An optional text memo attached to the transaction.                          |
-| `fee`    | `string` | No       | Explicit fee in stroops, per operation. Wins over `feeMultiplier`. See [Transaction fees](#transaction-fees). |
-| `feeMultiplier` | `number` | No | Multiplies the network base fee fetched from Horizon. Defaults to `10`.  |
+| Field           | Type     | Required | Description                                                                                                   |
+| --------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `to`            | `string` | Yes      | The destination Stellar account address.                                                                      |
+| `asset`         | `Asset`  | Yes      | The asset to send. Use the string `"XLM"` for the native asset, or `{ code, issuer }` for an issued asset.    |
+| `amount`        | `string` | Yes      | The amount to send, as a string. See [Why amount must be a string](#why-amount-must-be-a-string).             |
+| `memo`          | `string` | No       | An optional text memo attached to the transaction.                                                            |
+| `fee`           | `string` | No       | Explicit fee in stroops, per operation. Wins over `feeMultiplier`. See [Transaction fees](#transaction-fees). |
+| `feeMultiplier` | `number` | No       | Multiplies the network base fee fetched from Horizon. Defaults to `10`.                                       |
 
 ## Return values
 
-| Property  | Type                                                          | Description                                                        |
-| --------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `send`    | `(options: SendPaymentOptions) => Promise<SendPaymentResult>`  | Builds, signs, and submits the payment. Throws a `StellarError` on failure. |
-| `loading` | `boolean`                                                       | `true` while a payment is being built, signed, or submitted.        |
-| `error`   | `StellarError \| null`                                          | The error from the most recent `send()` call, or `null`.            |
-| `result`  | `SendPaymentResult \| null`                                     | The result of the most recent successful `send()` call, or `null`.  |
-| `reset`   | `() => void`                                                    | Clears `error` and `result`. See [Calling reset()](#calling-reset-before-a-new-send). |
+| Property  | Type                                                          | Description                                                                           |
+| --------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `send`    | `(options: SendPaymentOptions) => Promise<SendPaymentResult>` | Builds, signs, and submits the payment. Throws a `StellarError` on failure.           |
+| `loading` | `boolean`                                                     | `true` while a payment is being built, signed, or submitted.                          |
+| `error`   | `StellarError \| null`                                        | The error from the most recent `send()` call, or `null`.                              |
+| `result`  | `SendPaymentResult \| null`                                   | The result of the most recent successful `send()` call, or `null`.                    |
+| `reset`   | `() => void`                                                  | Clears `error` and `result`. See [Calling reset()](#calling-reset-before-a-new-send). |
 
 ## Examples
 
@@ -168,11 +168,11 @@ function PaymentForm() {
     <form onSubmit={handleSubmit}>
       <label>
         Destination address
-        <input value={to} onChange={(e) => setTo(e.target.value)} />
+        <input value={to} onChange={e => setTo(e.target.value)} />
       </label>
       <label>
         Amount (XLM)
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <input value={amount} onChange={e => setAmount(e.target.value)} />
       </label>
       <button type="submit" disabled={loading}>
         {loading ? "Sending..." : "Send"}
@@ -219,9 +219,7 @@ function SendWithRejectionHandling() {
       {error?.code === "WALLET_REQUEST_REJECTED" && (
         <p>You declined the transaction. No funds were sent.</p>
       )}
-      {error && error.code !== "WALLET_REQUEST_REJECTED" && (
-        <p>Error: {error.message}</p>
-      )}
+      {error && error.code !== "WALLET_REQUEST_REJECTED" && <p>Error: {error.message}</p>}
     </div>
   )
 }
@@ -252,7 +250,7 @@ stroops — 0.0001 XLM — and the network takes 100 of it. During surge pricing
 that same bid is what keeps the transaction landing instead of coming back
 rejected.
 
-The default is deliberately *not* the SDK's `BASE_FEE` constant. That constant
+The default is deliberately _not_ the SDK's `BASE_FEE` constant. That constant
 is the network minimum: the floor of the auction, not a sensible bid. A
 transaction built at the floor is the first one dropped when a ledger fills.
 
@@ -268,10 +266,10 @@ await send({ to, asset: "XLM", amount: "10", feeMultiplier: 50 })
 await send({ to, asset: "XLM", amount: "10", fee: "100000" })
 ```
 
-| Option | Type | Description |
-| :--- | :--- | :--- |
-| `fee` | `string` | Explicit fee in stroops, per operation. Used verbatim; no multiplier is applied and Horizon is not asked for a base fee. |
-| `feeMultiplier` | `number` | Multiplies the base fee fetched from Horizon. Defaults to `10`. |
+| Option          | Type     | Description                                                                                                              |
+| :-------------- | :------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `fee`           | `string` | Explicit fee in stroops, per operation. Used verbatim; no multiplier is applied and Horizon is not asked for a base fee. |
+| `feeMultiplier` | `number` | Multiplies the base fee fetched from Horizon. Defaults to `10`.                                                          |
 
 Precedence: `fee` → `feeMultiplier` × fetched base fee → `10` × fetched base fee.
 
@@ -330,6 +328,7 @@ pays twice.
 ### How this library handles 504
 
 When `send()` receives a 504, it throws a `StellarError` with:
+
 - `code: "TX_TIMEOUT"`
 - `hash: "<transaction_hash>"` — the hash is computed **before** submission, so it's available even when Horizon times out.
 
@@ -345,7 +344,7 @@ import { useState } from "react"
 function SendWithTimeoutHandling() {
   const { send, loading, error } = useSendPayment()
   const [pollHash, setPollHash] = useState<string | null>(null)
-  
+
   // Poll for the transaction status if we have a hash
   const { transaction } = useTransaction({ hash: pollHash })
 
@@ -382,9 +381,7 @@ function SendWithTimeoutHandling() {
       <button onClick={handleSend} disabled={loading}>
         {loading ? "Sending..." : "Send 10 XLM"}
       </button>
-      {error && error.code !== "TX_TIMEOUT" && (
-        <p>Error: {error.message}</p>
-      )}
+      {error && error.code !== "TX_TIMEOUT" && <p>Error: {error.message}</p>}
     </div>
   )
 }
@@ -409,6 +406,7 @@ must resubmit the identical signed XDR, never rebuild with fresh options.
 If you receive `SEQUENCE_MISMATCH` (transaction result code `tx_bad_seq`), it
 means the transaction definitively did **not** execute. In this case, it is
 safe to:
+
 1. Reload the source account with `useAccount` to get the current sequence number
 2. Build a completely new transaction
 3. Sign and submit again
@@ -442,20 +440,20 @@ interface UseSendPaymentReturn {
 
 ## Common errors
 
-| Error code                 | Cause                                                              | Fix                                                                 |
-| --------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------|
-| `WALLET_NOT_CONNECTED`      | `send()` was called before a wallet was connected.                  | Call `connect()` from `useWallet` first, and check `wallet.connected` before calling `send()`. |
-| `WALLET_REQUEST_REJECTED`   | The user rejected the transaction, or closed the Freighter popup.   | Treat this as a normal cancellation. Do not retry automatically.    |
-| `WRONG_NETWORK`             | The wallet is on a different network than the `StellarProvider`.    | Ask the user to switch their wallet's network, or call `refreshWalletNetwork()`. |
-| `ACCOUNT_NOT_FOUND`         | The source account is not funded on this network.                   | Fund the source account. On testnet, use Friendbot.                 |
-| `INSUFFICIENT_BALANCE`      | The source account does not hold enough of the asset to send.       | Reduce the amount, or fund the account with more of the asset.      |
-| `NO_TRUSTLINE`               | The destination account has not established a trustline for the asset. | The destination must add a trustline for the asset before you can send it. Does not apply to XLM. |
-| `TRANSACTION_FAILED`        | The transaction was submitted but rejected by the network.          | Check `error.raw` for the underlying Horizon response and inspect the failure reason. |
-| `TX_TIMEOUT`                | Horizon timed out (504) before confirming the transaction was included in a ledger. The transaction may still succeed. | Use the transaction hash (`error.hash`) to poll `useTransaction(hash)` and determine the actual outcome. See [What to do on timeout](#what-to-do-on-timeout-http-504). |
-| `SEQUENCE_MISMATCH`         | The transaction's sequence number did not match the source account's current sequence. | This means the transaction definitively did not execute. Reload the account and rebuild the transaction with the correct sequence number. |
-| `RATE_LIMITED`               | Horizon rate-limited the request.                                    | Wait before retrying. Avoid calling `send()` in a tight loop.       |
-| `VALIDATION_ERROR`          | Input was invalid, or `send()` was called outside a browser (e.g. during server-side rendering). | Move the calling component behind a `"use client"` boundary in Next.js / Remix, and validate input before calling `send()`. |
-| `NETWORK_ERROR`              | A transport-level failure — offline, DNS, timeout, or CORS.          | Check the user's network connection and retry.                      |
+| Error code                | Cause                                                                                                                  | Fix                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`    | `send()` was called before a wallet was connected.                                                                     | Call `connect()` from `useWallet` first, and check `wallet.connected` before calling `send()`.                                                                         |
+| `WALLET_REQUEST_REJECTED` | The user rejected the transaction, or closed the Freighter popup.                                                      | Treat this as a normal cancellation. Do not retry automatically.                                                                                                       |
+| `WRONG_NETWORK`           | The wallet is on a different network than the `StellarProvider`.                                                       | Ask the user to switch their wallet's network, or call `refreshWalletNetwork()`.                                                                                       |
+| `ACCOUNT_NOT_FOUND`       | The source account is not funded on this network.                                                                      | Fund the source account. On testnet, use Friendbot.                                                                                                                    |
+| `INSUFFICIENT_BALANCE`    | The source account does not hold enough of the asset to send.                                                          | Reduce the amount, or fund the account with more of the asset.                                                                                                         |
+| `NO_TRUSTLINE`            | The destination account has not established a trustline for the asset.                                                 | The destination must add a trustline for the asset before you can send it. Does not apply to XLM.                                                                      |
+| `TRANSACTION_FAILED`      | The transaction was submitted but rejected by the network.                                                             | Check `error.raw` for the underlying Horizon response and inspect the failure reason.                                                                                  |
+| `TX_TIMEOUT`              | Horizon timed out (504) before confirming the transaction was included in a ledger. The transaction may still succeed. | Use the transaction hash (`error.hash`) to poll `useTransaction(hash)` and determine the actual outcome. See [What to do on timeout](#what-to-do-on-timeout-http-504). |
+| `SEQUENCE_MISMATCH`       | The transaction's sequence number did not match the source account's current sequence.                                 | This means the transaction definitively did not execute. Reload the account and rebuild the transaction with the correct sequence number.                              |
+| `RATE_LIMITED`            | Horizon rate-limited the request.                                                                                      | Wait before retrying. Avoid calling `send()` in a tight loop.                                                                                                          |
+| `VALIDATION_ERROR`        | Input was invalid, or `send()` was called outside a browser (e.g. during server-side rendering).                       | Move the calling component behind a `"use client"` boundary in Next.js / Remix, and validate input before calling `send()`.                                            |
+| `NETWORK_ERROR`           | A transport-level failure — offline, DNS, timeout, or CORS.                                                            | Check the user's network connection and retry.                                                                                                                         |
 
 ## Calling reset() before a new send
 
@@ -520,6 +518,33 @@ function PayFederated({ input }: { input: string }) {
 
 A payment sent without the memo a federation record asks for can arrive
 but never be credited to the right customer.
+
+## Sending to a muxed contract (`W...`) address
+
+Since Protocol 30 (CAP-84), an exchange or custodian that holds funds in a
+contract can give each customer a `W...` address: the contract plus a
+64-bit customer ID. A classic payment cannot reach a contract, so when `to`
+is a `W...` address, `send()` makes the asset's Stellar Asset Contract
+`transfer` through Soroban instead. That needs `sorobanUrl` in your network
+config (testnet and mainnet have one by default), and it takes no memo: a
+Soroban transaction cannot carry one, and the `W...` address already says
+who the payment is for. Passing a memo is a `VALIDATION_ERROR`.
+
+```tsx
+import { isValidMuxedContractAddress, useSendPayment } from "use-stellar"
+
+function PayExchangeCustomer({ address }: { address: string }) {
+  const { send } = useSendPayment()
+
+  if (!isValidMuxedContractAddress(address)) return <p>Not a W... address.</p>
+  return <button onClick={() => send({ to: address, asset: "XLM", amount: "5" })}>Pay</button>
+}
+```
+
+`parseMuxedContractAddress(address)` returns `{ contractId, id }`, and
+`toMuxedContractAddress(contractId, id)` builds one. A path payment cannot
+reach a `W...` address, so `usePathPayment` rejects one with a
+`VALIDATION_ERROR`.
 
 ## Related hooks
 

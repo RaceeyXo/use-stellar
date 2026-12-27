@@ -184,7 +184,7 @@ export type {
   UseResolveRecipientOptions,
   UseResolveRecipientReturn,
 } from "./types"
-export type { AuthEntrySigner, AuthEntrySignRequest } from "./types"
+export type { AuthEntrySigner, AuthEntrySignRequest, AuthSigner } from "./types"
 export { useSetOptions } from "./hooks/useSetOptions"
 export { useClaimClaimableBalance } from "./hooks/useClaimClaimableBalance"
 export { useSignMessage } from "./hooks/useSignMessage"
@@ -305,6 +305,14 @@ export { detectPlatform, NATIVE_PLATFORM, createPlatformCapabilities } from "./r
 export { onlineManager, OnlineManager, offlineError } from "./runtime/onlineManager"
 export type { OnlineListener, OnlineEventSetup } from "./runtime/onlineManager"
 export { NETWORK_CONFIGS, getNetworkPassphrase } from "./types"
+export { ESTIMATED_LEDGER_CLOSE_MS, estimateLedgers, ledgerCloseTimeMs } from "./utils/ledgerTime"
+export {
+  baseContractAddress,
+  isValidMuxedContractAddress,
+  parseMuxedContractAddress,
+  toMuxedContractAddress,
+} from "./utils/muxedContract"
+export type { MuxedContractAddress } from "./utils/muxedContract"
 export {
   isBrowser,
   isValidAssetCode,

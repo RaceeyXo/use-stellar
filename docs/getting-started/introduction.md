@@ -11,6 +11,7 @@ Integrating the raw Stellar SDK directly into a React application introduces sev
 `use-stellar` abstracts away the low-level complexities of blockchain integration into simple, robust React hooks. The library handles state management, network synchronization, and multi-wallet interactions out of the box.
 
 You receive native support for:
+
 - Connecting and managing web wallets such as Freighter and LOBSTR.
 - Fetching and tracking XLM and custom asset balances.
 - Querying full Stellar account structures, signers, and thresholds.

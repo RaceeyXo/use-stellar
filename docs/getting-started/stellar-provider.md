@@ -9,6 +9,7 @@
 `StellarProvider` is a React context provider component. Every hook in the library depends on the context that `StellarProvider` provides.
 
 The provider acts as the single source of truth for your application's blockchain state. It stores and shares:
+
 - The active Stellar network configuration (such as the Horizon and Soroban RPC endpoint URLs).
 - The state of the user's connected wallet (such as connection status, public key address, and wallet adapter errors).
 
@@ -81,17 +82,13 @@ Create a separate file for client-side providers. Mark it with the `"use client"
 
 ```tsx
 // app/providers.tsx
-"use client";
+"use client"
 
-import * as React from "react";
-import { StellarProvider } from "use-stellar";
+import * as React from "react"
+import { StellarProvider } from "use-stellar"
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    <StellarProvider network="testnet">
-      {children}
-    </StellarProvider>
-  );
+  return <StellarProvider network="testnet">{children}</StellarProvider>
 }
 ```
 
@@ -101,23 +98,17 @@ Wrap the children of your layout in the custom `Providers` component.
 
 ```tsx
 // app/layout.tsx
-import * as React from "react";
-import { Providers } from "./providers";
+import * as React from "react"
+import { Providers } from "./providers"
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Providers>
-          {children}
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
-  );
+  )
 }
 ```
 
@@ -127,23 +118,25 @@ Any component that uses `use-stellar` hooks must be marked as a client component
 
 ```tsx
 // app/components/WalletStatus.tsx
-"use client";
+"use client"
 
-import * as React from "react";
-import { useWallet } from "use-stellar";
+import * as React from "react"
+import { useWallet } from "use-stellar"
 
 export function WalletStatus() {
-  const { connected, address } = useWallet();
+  const { connected, address } = useWallet()
 
   if (!connected) {
-    return <p>Wallet is not connected.</p>;
+    return <p>Wallet is not connected.</p>
   }
 
   return (
     <div>
-      <p>Connected Address: <code>{address}</code></p>
+      <p>
+        Connected Address: <code>{address}</code>
+      </p>
     </div>
-  );
+  )
 }
 ```
 
@@ -159,10 +152,10 @@ Open your main entry point file (such as `main.tsx` or `index.tsx`) and wrap the
 
 ```tsx
 // src/main.tsx
-import * as React from "react";
-import * as ReactDOM from "react-dom/client";
-import { StellarProvider } from "use-stellar";
-import { App } from "./App";
+import * as React from "react"
+import * as ReactDOM from "react-dom/client"
+import { StellarProvider } from "use-stellar"
+import { App } from "./App"
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -170,21 +163,21 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <App />
     </StellarProvider>
   </React.StrictMode>
-);
+)
 ```
 
 ### 2. Consume the context in your App
 
 ```tsx
 // src/App.tsx
-import * as React from "react";
-import { useWallet } from "use-stellar";
+import * as React from "react"
+import { useWallet } from "use-stellar"
 
 export function App() {
-  const { connected, address, connect, disconnect, connecting } = useWallet();
+  const { connected, address, connect, disconnect, connecting } = useWallet()
 
   if (connecting) {
-    return <p>Connecting to wallet...</p>;
+    return <p>Connecting to wallet...</p>
   }
 
   return (
@@ -192,16 +185,16 @@ export function App() {
       <h1>Stellar dApp</h1>
       {connected ? (
         <div>
-          <p>Connected as: <code>{address}</code></p>
+          <p>
+            Connected as: <code>{address}</code>
+          </p>
           <button onClick={disconnect}>Disconnect</button>
         </div>
       ) : (
-        <button onClick={() => connect("freighter")}>
-          Connect Freighter
-        </button>
+        <button onClick={() => connect("freighter")}>Connect Freighter</button>
       )}
     </main>
-  );
+  )
 }
 ```
 
@@ -214,6 +207,7 @@ export function App() {
 You should avoid wrapping your application in multiple nested `StellarProvider` components.
 
 Nesting multiple providers creates multiple independent instances of the Stellar context. This can lead to the following problems:
+
 - Downstream hooks will only bind to the nearest parent provider. This causes state fragmentation where different parts of your application see different active networks or wallet connection statuses.
 - Changing the configuration in one provider will not update components that are wrapped by a different provider.
 - Actions taken in one context (such as connecting a wallet) will not sync with other contexts. This results in inconsistent user interfaces.

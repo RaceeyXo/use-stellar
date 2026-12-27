@@ -28,7 +28,11 @@ function FeeBanner() {
   return (
     <div>
       <p>Network base fee: {baseFee} stroops</p>
-      {isSurging ? <p>The network is busy. Fees are elevated.</p> : <p>Fees are at the network minimum.</p>}
+      {isSurging ? (
+        <p>The network is busy. Fees are elevated.</p>
+      ) : (
+        <p>Fees are at the network minimum.</p>
+      )}
       <p>Suggested max bid: {suggested()} stroops</p>
     </div>
   )
@@ -37,24 +41,24 @@ function FeeBanner() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `watch` | `boolean` | No | `false` | When true, re-fetches fee stats on an interval. Polling pauses while the tab is hidden (or the app is in the background) and resumes, with an immediate refetch, when it is focused again. |
-| `interval` | `number` | No | `10000` | Polling interval in milliseconds when `watch` is true. Values that are not finite, `<= 0`, or larger than `2^31 - 1` fall back to `10000`. |
+| Parameter  | Type      | Required | Default | Description                                                                                                                                                                                |
+| ---------- | --------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `watch`    | `boolean` | No       | `false` | When true, re-fetches fee stats on an interval. Polling pauses while the tab is hidden (or the app is in the background) and resumes, with an immediate refetch, when it is focused again. |
+| `interval` | `number`  | No       | `10000` | Polling interval in milliseconds when `watch` is true. Values that are not finite, `<= 0`, or larger than `2^31 - 1` fall back to `10000`.                                                 |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `baseFee` | `string` | `last_ledger_base_fee` from Horizon, in stroops. Empty string until the first successful fetch. |
-| `percentiles` | `Record<"p10" \| "p50" \| "p90" \| "p95" \| "p99", string>` | Charged-fee percentiles over the last 5 ledgers, in stroops. |
-| `isSurging` | `boolean` | `true` when `fee_charged.mode` is strictly greater than `last_ledger_base_fee`. |
-| `suggested` | `(urgency?: FeeUrgency) => string` | Returns a max fee bid in stroops. See [suggested()](#suggested). |
-| `loading` | `boolean` | `true` while a request is in flight. |
-| `error` | `StellarError \| null` | Set when the Horizon request or payload validation fails. |
-| `lastUpdated` | `Date \| null` | Timestamp of the last successful fetch. |
-| `isStale` | `boolean` | `true` when the latest refresh failed but the values shown come from an earlier successful fetch. |
-| `refetch` | `() => Promise<void>` | Re-runs the Horizon request immediately. |
+| Property      | Type                                                        | Description                                                                                       |
+| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `baseFee`     | `string`                                                    | `last_ledger_base_fee` from Horizon, in stroops. Empty string until the first successful fetch.   |
+| `percentiles` | `Record<"p10" \| "p50" \| "p90" \| "p95" \| "p99", string>` | Charged-fee percentiles over the last 5 ledgers, in stroops.                                      |
+| `isSurging`   | `boolean`                                                   | `true` when `fee_charged.mode` is strictly greater than `last_ledger_base_fee`.                   |
+| `suggested`   | `(urgency?: FeeUrgency) => string`                          | Returns a max fee bid in stroops. See [suggested()](#suggested).                                  |
+| `loading`     | `boolean`                                                   | `true` while a request is in flight.                                                              |
+| `error`       | `StellarError \| null`                                      | Set when the Horizon request or payload validation fails.                                         |
+| `lastUpdated` | `Date \| null`                                              | Timestamp of the last successful fetch.                                                           |
+| `isStale`     | `boolean`                                                   | `true` when the latest refresh failed but the values shown come from an earlier successful fetch. |
+| `refetch`     | `() => Promise<void>`                                       | Re-runs the Horizon request immediately.                                                          |
 
 ### isSurging
 
@@ -62,15 +66,15 @@ The flag compares the **most common charged fee** (`fee_charged.mode`) to the **
 
 The threshold is a **1-stroop gap**. If the two values are equal, most transactions still land at the minimum and `isSurging` is `false`. If mode is even one stroop above the floor, the most common inclusion fee beat the minimum and `isSurging` is `true`.
 
-This does not look at `ledger_capacity_usage` or at `max_fee` (what people *offered*). A long tail of overbids does not by itself mean the typical transaction is competing.
+This does not look at `ledger_capacity_usage` or at `max_fee` (what people _offered_). A long tail of overbids does not by itself mean the typical transaction is competing.
 
 ### suggested()
 
-| urgency | charged percentile | default |
-| --- | --- | --- |
-| `"low"` | `p50` | no |
-| `"normal"` | `p90` | yes (`suggested()` with no argument) |
-| `"high"` | `p99` | no |
+| urgency    | charged percentile | default                              |
+| ---------- | ------------------ | ------------------------------------ |
+| `"low"`    | `p50`              | no                                   |
+| `"normal"` | `p90`              | yes (`suggested()` with no argument) |
+| `"high"`   | `p99`              | no                                   |
 
 The value is taken from **`fee_charged`**, not `max_fee`. Charged percentiles are what actually got included. `max_fee` is the bid distribution and is often far above inclusion cost.
 
@@ -188,12 +192,12 @@ interface UseFeeStatsReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| --- | --- | --- |
-| `"use-stellar: No StellarProvider found. Wrap your app in <StellarProvider> before using any use-stellar hooks."` | The hook ran outside `<StellarProvider>`. | Wrap the tree in `<StellarProvider network="testnet">`. |
-| `"Unable to reach the Stellar network..."` / other `NETWORK_ERROR` | Horizon did not answer. | Check connectivity and `horizonUrl`, then call `refetch()`. |
-| `"Fee stats have not loaded yet..."` | `suggested()` ran before the first successful fetch. | Wait until `loading` is `false` and `error` is `null`. |
-| `"Horizon fee_stats field … is not a stroop integer string."` | Horizon returned a malformed fee field. | Retry. If it persists, the Horizon instance is not spec-compliant. |
+| Error message                                                                                                     | Cause                                                | Fix                                                                |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| `"use-stellar: No StellarProvider found. Wrap your app in <StellarProvider> before using any use-stellar hooks."` | The hook ran outside `<StellarProvider>`.            | Wrap the tree in `<StellarProvider network="testnet">`.            |
+| `"Unable to reach the Stellar network..."` / other `NETWORK_ERROR`                                                | Horizon did not answer.                              | Check connectivity and `horizonUrl`, then call `refetch()`.        |
+| `"Fee stats have not loaded yet..."`                                                                              | `suggested()` ran before the first successful fetch. | Wait until `loading` is `false` and `error` is `null`.             |
+| `"Horizon fee_stats field … is not a stroop integer string."`                                                     | Horizon returned a malformed fee field.              | Retry. If it persists, the Horizon instance is not spec-compliant. |
 
 ## Notes
 

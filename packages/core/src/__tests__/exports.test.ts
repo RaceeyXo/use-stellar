@@ -13,6 +13,7 @@ describe("Root exports", () => {
         authRequired: false,
         authRevocable: false,
         authImmutable: false,
+        authClawbackEnabled: false,
       },
     }
 

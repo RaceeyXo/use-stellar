@@ -17,7 +17,12 @@ const asset = {
   issuer: ISSUER,
   supply: "1",
   numAccounts: 1,
-  flags: { authRequired: false, authRevocable: false, authImmutable: false },
+  flags: {
+    authRequired: false,
+    authRevocable: false,
+    authImmutable: false,
+    authClawbackEnabled: false,
+  },
 }
 
 async function flush(): Promise<void> {

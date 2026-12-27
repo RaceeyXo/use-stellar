@@ -19,7 +19,7 @@ const stop = jest.fn()
 // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock,
 // which has no `hash` for SEP-53.
 jest.mock("@stellar/stellar-sdk", () =>
-  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
 )
 
 jest.mock("@stellar/freighter-api", () => ({
@@ -244,7 +244,7 @@ describe("freighterAdapter", () => {
 
 describe("freighterAdapter — message signing", () => {
   const { Keypair } = jest.requireActual(
-    "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+    "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
   ) as {
     Keypair: typeof SdkKeypair
   }
@@ -263,7 +263,7 @@ describe("freighterAdapter — message signing", () => {
     mockSignMessage.mockImplementation(async (text: string) => {
       const signature = signer.sign(Buffer.from(messageHash(text)))
       return {
-        signedMessage: asBytes ? signature : signature.toString("base64"),
+        signedMessage: asBytes ? signature : Buffer.from(signature).toString("base64"),
         signerAddress: address,
       } as never
     })
@@ -288,7 +288,9 @@ describe("freighterAdapter — message signing", () => {
     freighterSigns(true)
     const signature = await freighterAdapter.signMessage!(message, options)
 
-    expect(signature).toBe(signer.sign(Buffer.from(messageHash(message))).toString("base64"))
+    expect(signature).toBe(
+      Buffer.from(signer.sign(Buffer.from(messageHash(message)))).toString("base64")
+    )
     expect(verifyMessage({ message, address, signature })).toBe(true)
   })
 

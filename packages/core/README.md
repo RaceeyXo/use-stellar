@@ -5,28 +5,25 @@
 `use-stellar` is a collection of React hooks that abstract the [Stellar SDK](https://github.com/stellar/js-stellar-sdk) and wallet APIs into a simple, typed interface. Instead of writing hundreds of lines of boilerplate to connect a wallet, fetch balances, or submit transactions, you get clean hooks that handle all of that for you.
 
 ```tsx
-import { useWallet, useBalance, useSendPayment } from "use-stellar";
+import { useWallet, useBalance, useSendPayment } from "use-stellar"
 
 function PayButton() {
-  const { connected, connect } = useWallet();
-  const { balance } = useBalance();
-  const { send, loading } = useSendPayment();
+  const { connected, connect } = useWallet()
+  const { balance } = useBalance()
+  const { send, loading } = useSendPayment()
 
   if (!connected) {
-    return <button onClick={() => connect()}>Connect wallet</button>;
+    return <button onClick={() => connect()}>Connect wallet</button>
   }
 
   return (
     <div>
       <p>Balance: {balance} XLM</p>
-      <button
-        onClick={() => send({ to: "G...", asset: "XLM", amount: "10" })}
-        disabled={loading}
-      >
+      <button onClick={() => send({ to: "G...", asset: "XLM", amount: "10" })} disabled={loading}>
         {loading ? "Sending..." : "Send 10 XLM"}
       </button>
     </div>
-  );
+  )
 }
 ```
 
@@ -68,10 +65,10 @@ function PayButton() {
 
 Before installing `use-stellar`, make sure your project meets these requirements:
 
-| Requirement | Version |
-|---|---|
-| Node.js | 20 or later |
-| React | 18 or later |
+| Requirement           | Version      |
+| --------------------- | ------------ |
+| Node.js               | 20 or later  |
+| React                 | 18 or later  |
 | TypeScript (optional) | 5.0 or later |
 
 `react` is an optional peer dependency so non-React adapters can use the React-free `use-stellar/core` entry without installing React. The main `use-stellar` entry exports React hooks and requires React 18 or later.
@@ -98,15 +95,15 @@ yarn add use-stellar @stellar/freighter-api
 
 Wallet SDKs are **optional peer dependencies**, so you only install what you use:
 
-| Wallet | Install |
-|---|---|
-| Freighter | `@stellar/freighter-api` |
-| Albedo | `@albedo-link/intent` |
-| xBull | `@creit.tech/xbull-wallet-connect` |
-| HOT Wallet | `@hot-wallet/sdk` |
-| Trezor | `@trezor/connect` |
-| Rabet | nothing — the browser extension injects itself |
-| WalletConnect | `@walletconnect/sign-client` |
+| Wallet        | Install                                        |
+| ------------- | ---------------------------------------------- |
+| Freighter     | `@stellar/freighter-api`                       |
+| Albedo        | `@albedo-link/intent`                          |
+| xBull         | `@creit.tech/xbull-wallet-connect`             |
+| HOT Wallet    | `@hot-wallet/sdk`                              |
+| Trezor        | `@trezor/connect`                              |
+| Rabet         | nothing — the browser extension injects itself |
+| WalletConnect | `@walletconnect/sign-client`                   |
 
 Connecting to a wallet whose SDK is not installed fails with a `WALLET_NOT_INSTALLED` error that names the package to add — not with a bundler error.
 
@@ -116,10 +113,10 @@ Connecting to a wallet whose SDK is not installed fails with a `WALLET_NOT_INSTA
 
 The same hooks power two companion packages, published separately so web apps never install native or Vue code:
 
-| Package | For |
-|---|---|
+| Package                                                                                | For                                                                                                                                                             |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@use-stellar/react-native`](https://www.npmjs.com/package/@use-stellar/react-native) | React Native and Expo. Adds AppState, NetInfo and AsyncStorage wiring, Hermes polyfills, mobile WalletConnect and deep-link signing on top of these same hooks. |
-| [`@use-stellar/vue`](https://www.npmjs.com/package/@use-stellar/vue) | Vue 3 and Nuxt. Composables built on `use-stellar/core`. |
+| [`@use-stellar/vue`](https://www.npmjs.com/package/@use-stellar/vue)                   | Vue 3 and Nuxt. Composables built on `use-stellar/core`.                                                                                                        |
 
 Both use `use-stellar` as a peer dependency, so an app has one copy of it.
 
@@ -134,10 +131,10 @@ Follow these steps to integrate `use-stellar` into your application.
 At the root of your application (e.g., `main.tsx` in Vite/CRA, or `app/layout.tsx` in Next.js), wrap your component tree in `StellarProvider`. By default, the provider connects to **Testnet** (recommended for development).
 
 ```tsx
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { StellarProvider } from "use-stellar";
-import App from "./App";
+import React from "react"
+import ReactDOM from "react-dom/client"
+import { StellarProvider } from "use-stellar"
+import App from "./App"
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -145,7 +142,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <App />
     </StellarProvider>
   </React.StrictMode>
-);
+)
 ```
 
 ### 2. Connect a wallet
@@ -153,20 +150,22 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 Use the `useWallet` hook to prompt wallet connection and display connection status.
 
 ```tsx
-import { useWallet } from "use-stellar";
+import { useWallet } from "use-stellar"
 
 export function WalletConnect() {
-  const { connected, connecting, address, error, connect, disconnect } = useWallet();
+  const { connected, connecting, address, error, connect, disconnect } = useWallet()
 
-  if (connecting) return <button disabled>Connecting...</button>;
+  if (connecting) return <button disabled>Connecting...</button>
 
   if (connected) {
     return (
       <div>
-        <p>Connected: <code>{address}</code></p>
+        <p>
+          Connected: <code>{address}</code>
+        </p>
         <button onClick={disconnect}>Disconnect</button>
       </div>
-    );
+    )
   }
 
   return (
@@ -174,7 +173,7 @@ export function WalletConnect() {
       <button onClick={() => connect("freighter")}>Connect Freighter</button>
       {error && <p style={{ color: "red" }}>{error.message}</p>}
     </div>
-  );
+  )
 }
 ```
 
@@ -183,17 +182,21 @@ export function WalletConnect() {
 Use the `useBalance` hook to display the user's XLM balance. Pass `watch: true` to automatically poll and update the balance every 10 seconds.
 
 ```tsx
-import { useBalance } from "use-stellar";
+import { useBalance } from "use-stellar"
 
 export function AccountBalance() {
   const { balance, loading, error } = useBalance({
     watch: true, // Auto-refreshes every 10s
-  });
+  })
 
-  if (loading) return <p>Loading balance...</p>;
-  if (error) return <p style={{ color: "red" }}>Error: {error.message}</p>;
+  if (loading) return <p>Loading balance...</p>
+  if (error) return <p style={{ color: "red" }}>Error: {error.message}</p>
 
-  return <p>XLM Balance: <strong>{balance ?? "0"}</strong> XLM</p>;
+  return (
+    <p>
+      XLM Balance: <strong>{balance ?? "0"}</strong> XLM
+    </p>
+  )
 }
 ```
 
@@ -205,10 +208,10 @@ Use the `useSendPayment` hook to submit payments. Ensure the user's wallet is co
 > **Safety Note:** Always test your application on the Stellar Testnet. Never use real XLM or real assets during development.
 
 ```tsx
-import { useSendPayment } from "use-stellar";
+import { useSendPayment } from "use-stellar"
 
 export function SendPayment() {
-  const { send, loading, error, result } = useSendPayment();
+  const { send, loading, error, result } = useSendPayment()
 
   const handlePayment = async () => {
     try {
@@ -217,12 +220,12 @@ export function SendPayment() {
         asset: "XLM",
         amount: "1.5",
         memo: "Quickstart test payment",
-      });
-      console.log("Transaction submitted:", outcome.hash);
+      })
+      console.log("Transaction submitted:", outcome.hash)
     } catch (err) {
-      console.error(err);
+      console.error(err)
     }
-  };
+  }
 
   return (
     <div>
@@ -230,11 +233,13 @@ export function SendPayment() {
         {loading ? "Sending..." : "Send 1.5 XLM"}
       </button>
       {result?.status === "success" && (
-        <p style={{ color: "green" }}>Success! Hash: <code>{result.hash}</code></p>
+        <p style={{ color: "green" }}>
+          Success! Hash: <code>{result.hash}</code>
+        </p>
       )}
       {error && <p style={{ color: "red" }}>Payment failed: {error.message}</p>}
     </div>
-  );
+  )
 }
 ```
 
@@ -256,15 +261,15 @@ Every hook in `use-stellar` reads its configuration from `StellarProvider`. You 
 
 ### Props
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `network` | `"testnet"` \| `"mainnet"` \| `"futurenet"` \| `"custom"` | `"testnet"` | The Stellar network to connect to. The first three ship SDF endpoints and a passphrase; `"custom"` ships none, so `networkConfig` must supply all three fields. |
-| `networkConfig` | `CustomNetworkConfig` | — | Optional override for `horizonUrl` and `sorobanUrl` (both required together) and `networkPassphrase`. When omitted, the built-in SDF public endpoints are used. `networkPassphrase` is required when `network="custom"`. |
-| `queryConfig` | `{ staleTime?: number; gcTime?: number }` | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds. See [Caching](#caching). |
-| `autoConnect` | `boolean` \| `AutoConnectOptions` | `false` | Restore the previous wallet session on mount, without ever popping an approval dialog on page load. |
-| `transactionTimeout` | `number` | `30` | Seconds a transaction built by the write hooks stays valid. The clock starts before the wallet is asked to sign, so raise it where signing is slow (a hardware wallet, or a mobile hand-off to a wallet app). |
-| `platform` | `PlatformCapabilities` | detected | Declare the platform instead of detecting it. Web apps never need this; `@use-stellar/react-native` sets it for you. |
-| `children` | `ReactNode` | — | Your application |
+| Prop                 | Type                                                      | Default                                  | Description                                                                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `network`            | `"testnet"` \| `"mainnet"` \| `"futurenet"` \| `"custom"` | `"testnet"`                              | The Stellar network to connect to. The first three ship SDF endpoints and a passphrase; `"custom"` ships none, so `networkConfig` must supply all three fields.                                                          |
+| `networkConfig`      | `CustomNetworkConfig`                                     | —                                        | Optional override for `horizonUrl` and `sorobanUrl` (both required together) and `networkPassphrase`. When omitted, the built-in SDF public endpoints are used. `networkPassphrase` is required when `network="custom"`. |
+| `queryConfig`        | `{ staleTime?: number; gcTime?: number }`                 | `{ staleTime: 30_000, gcTime: 300_000 }` | Cache timings in milliseconds. See [Caching](#caching).                                                                                                                                                                  |
+| `autoConnect`        | `boolean` \| `AutoConnectOptions`                         | `false`                                  | Restore the previous wallet session on mount, without ever popping an approval dialog on page load.                                                                                                                      |
+| `transactionTimeout` | `number`                                                  | `30`                                     | Seconds a transaction built by the write hooks stays valid. The clock starts before the wallet is asked to sign, so raise it where signing is slow (a hardware wallet, or a mobile hand-off to a wallet app).            |
+| `platform`           | `PlatformCapabilities`                                    | detected                                 | Declare the platform instead of detecting it. Web apps never need this; `@use-stellar/react-native` sets it for you.                                                                                                     |
+| `children`           | `ReactNode`                                               | —                                        | Your application                                                                                                                                                                                                         |
 
 ### Example
 
@@ -302,10 +307,10 @@ cached entry instead of refetching, as long as it is still within `gcTime`.
 
 ### Timings
 
-| Option      | Default   | Meaning                                                                      |
-|-------------|-----------|--------------------------------------------------------------------------------|
+| Option      | Default   | Meaning                                                                                                                               |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `staleTime` | `30_000`  | How long (ms) fetched data counts as fresh. Within it, a mount serves from cache with no request. Set `0` to always refetch on mount. |
-| `gcTime`    | `300_000` | How long (ms) an entry is kept after the last hook using it unmounts. Set `0` to evict immediately. |
+| `gcTime`    | `300_000` | How long (ms) an entry is kept after the last hook using it unmounts. Set `0` to evict immediately.                                   |
 
 ```tsx
 <StellarProvider network="testnet" queryConfig={{ staleTime: 60_000, gcTime: 600_000 }}>
@@ -337,7 +342,7 @@ if (error) {
 }
 ```
 
-The one exception is a *first* fetch that fails: there is no good data to keep,
+The one exception is a _first_ fetch that fails: there is no good data to keep,
 so `data` stays `null` and only `error` is set.
 
 ### Rate limits, offline, and background tabs
@@ -384,7 +389,7 @@ previous session on mount:
 
 It never raises an approval dialog on page load. If the wallet can reconnect
 silently (the site is already approved), `useWallet` comes back connected. If
-reconnecting would prompt, the session is restored as *intent* only —
+reconnecting would prompt, the session is restored as _intent_ only —
 `restoredWallet` tells you which wallet to pre-select, and the user clicks:
 
 ```tsx
@@ -395,11 +400,11 @@ if (!connected && restoredWallet) {
 }
 ```
 
-| Option | Default | Meaning |
-|---|---|---|
-| `enabled` | `false` | Restore the session on mount. `autoConnect` alone is shorthand for `{ enabled: true }`. |
-| `persistAddress` | `false` | Also store the public address, so a UI can show it before the wallet answers. |
-| `storage` | `"local"` | `"local"`, `"session"`, or any object with `getItem` / `setItem` / `removeItem` (sync or async). |
+| Option           | Default   | Meaning                                                                                          |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `enabled`        | `false`   | Restore the session on mount. `autoConnect` alone is shorthand for `{ enabled: true }`.          |
+| `persistAddress` | `false`   | Also store the public address, so a UI can show it before the wallet answers.                    |
+| `storage`        | `"local"` | `"local"`, `"session"`, or any object with `getItem` / `setItem` / `removeItem` (sync or async). |
 
 Only the wallet type — and, if you opt in, the public address — is stored.
 Nothing secret is ever persisted; a wallet adapter holds no key material.
@@ -415,50 +420,50 @@ Connects and disconnects a Stellar wallet. Exposes the connected address, connec
 #### Usage
 
 ```tsx
-import { useWallet } from "use-stellar";
+import { useWallet } from "use-stellar"
 
 function MyComponent() {
   const {
-    connected,             // boolean — whether a wallet is connected
-    connecting,            // boolean — true while the connection is in progress
-    address,               // string | null — the connected Stellar address (G...)
-    network,               // "testnet" | "mainnet" | null — network from StellarProvider
-    wallet,                // "freighter" | "albedo" | "lobstr" | "rabet" | null
-    walletName,            // string | null — display name of the connected wallet (e.g. "Freighter")
-    walletNetwork,         // "testnet" | "mainnet" | null — the network the wallet extension itself is on
-    isNetworkMismatch,     // boolean — true when walletNetwork differs from the provider's network
-    error,                 // StellarError | null — the last connection/signing error
-    connect,               // (wallet?: WalletType) => Promise<void>
-    disconnect,            // () => void
-    refreshWalletNetwork,  // () => Promise<void> — re-check the wallet's active network
-  } = useWallet();
+    connected, // boolean — whether a wallet is connected
+    connecting, // boolean — true while the connection is in progress
+    address, // string | null — the connected Stellar address (G...)
+    network, // "testnet" | "mainnet" | null — network from StellarProvider
+    wallet, // "freighter" | "albedo" | "lobstr" | "rabet" | null
+    walletName, // string | null — display name of the connected wallet (e.g. "Freighter")
+    walletNetwork, // "testnet" | "mainnet" | null — the network the wallet extension itself is on
+    isNetworkMismatch, // boolean — true when walletNetwork differs from the provider's network
+    error, // StellarError | null — the last connection/signing error
+    connect, // (wallet?: WalletType) => Promise<void>
+    disconnect, // () => void
+    refreshWalletNetwork, // () => Promise<void> — re-check the wallet's active network
+  } = useWallet()
 }
 ```
 
 #### Return values
 
-| Property | Type | Description |
-|---|---|---|
-| `connected` | `boolean` | `true` if a wallet is currently connected |
-| `connecting` | `boolean` | `true` while a wallet connection is in progress |
-| `address` | `string \| null` | The connected wallet's Stellar address, or `null` if disconnected |
-| `network` | `StellarNetwork \| null` | The network configured on `StellarProvider` |
-| `wallet` | `WalletType \| null` | Which wallet is connected (`"freighter"`, etc.) |
-| `walletName` | `string \| null` | Human-readable name of the connected wallet, e.g. `"Freighter"` |
-| `walletNetwork` | `StellarNetwork \| null` | The network the wallet extension itself reports being on |
-| `isNetworkMismatch` | `boolean` | `true` when the connected wallet is on a different network than `StellarProvider` |
-| `error` | `StellarError \| null` | The error from the last failed connection or network check |
-| `connect` | `(wallet?: WalletType) => Promise<void>` | Call this to initiate wallet connection |
-| `disconnect` | `() => void` | Call this to disconnect the wallet |
-| `refreshWalletNetwork` | `() => Promise<void>` | Re-checks the wallet's active network (Freighter only) and updates `walletNetwork` |
+| Property               | Type                                     | Description                                                                        |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `connected`            | `boolean`                                | `true` if a wallet is currently connected                                          |
+| `connecting`           | `boolean`                                | `true` while a wallet connection is in progress                                    |
+| `address`              | `string \| null`                         | The connected wallet's Stellar address, or `null` if disconnected                  |
+| `network`              | `StellarNetwork \| null`                 | The network configured on `StellarProvider`                                        |
+| `wallet`               | `WalletType \| null`                     | Which wallet is connected (`"freighter"`, etc.)                                    |
+| `walletName`           | `string \| null`                         | Human-readable name of the connected wallet, e.g. `"Freighter"`                    |
+| `walletNetwork`        | `StellarNetwork \| null`                 | The network the wallet extension itself reports being on                           |
+| `isNetworkMismatch`    | `boolean`                                | `true` when the connected wallet is on a different network than `StellarProvider`  |
+| `error`                | `StellarError \| null`                   | The error from the last failed connection or network check                         |
+| `connect`              | `(wallet?: WalletType) => Promise<void>` | Call this to initiate wallet connection                                            |
+| `disconnect`           | `() => void`                             | Call this to disconnect the wallet                                                 |
+| `refreshWalletNetwork` | `() => Promise<void>`                    | Re-checks the wallet's active network (Freighter only) and updates `walletNetwork` |
 
 #### Parameters
 
 `connect` accepts an optional wallet type:
 
 ```tsx
-connect()              // defaults to Freighter
-connect("freighter")   // explicitly use Freighter
+connect() // defaults to Freighter
+connect("freighter") // explicitly use Freighter
 ```
 
 > See [Supported wallets](#supported-wallets) — only Freighter is fully wired up today.
@@ -468,20 +473,19 @@ connect("freighter")   // explicitly use Freighter
 If a user connects their wallet while it's set to a different network than your `StellarProvider` (e.g. wallet on Mainnet, app configured for Testnet), `isNetworkMismatch` becomes `true`. `useSendPayment` also checks this automatically and throws a clear error before ever building a transaction, so a mismatched signature can't silently land on the wrong network.
 
 ```tsx
-import { useWallet } from "use-stellar";
+import { useWallet } from "use-stellar"
 
 function NetworkWarning() {
-  const { isNetworkMismatch, walletNetwork, network, refreshWalletNetwork } = useWallet();
+  const { isNetworkMismatch, walletNetwork, network, refreshWalletNetwork } = useWallet()
 
-  if (!isNetworkMismatch) return null;
+  if (!isNetworkMismatch) return null
 
   return (
     <p style={{ color: "red" }}>
-      Your wallet is on {walletNetwork}, but this app is on {network}.
-      Switch networks in your wallet, then{" "}
-      <button onClick={refreshWalletNetwork}>refresh</button>.
+      Your wallet is on {walletNetwork}, but this app is on {network}. Switch networks in your
+      wallet, then <button onClick={refreshWalletNetwork}>refresh</button>.
     </p>
-  );
+  )
 }
 ```
 
@@ -490,13 +494,13 @@ function NetworkWarning() {
 **Basic connect / disconnect button:**
 
 ```tsx
-import { useWallet } from "use-stellar";
+import { useWallet } from "use-stellar"
 
 export function ConnectButton() {
-  const { connected, connecting, address, error, connect, disconnect } = useWallet();
+  const { connected, connecting, address, error, connect, disconnect } = useWallet()
 
   if (connecting) {
-    return <button disabled>Connecting...</button>;
+    return <button disabled>Connecting...</button>
   }
 
   if (connected) {
@@ -504,7 +508,7 @@ export function ConnectButton() {
       <button onClick={disconnect}>
         {address!.slice(0, 4)}...{address!.slice(-4)}
       </button>
-    );
+    )
   }
 
   return (
@@ -512,17 +516,17 @@ export function ConnectButton() {
       <button onClick={() => connect()}>Connect wallet</button>
       {error && <p className="error">{error.message}</p>}
     </>
-  );
+  )
 }
 ```
 
 **Gate content behind wallet connection:**
 
 ```tsx
-import { useWallet } from "use-stellar";
+import { useWallet } from "use-stellar"
 
 export function ProtectedPage() {
-  const { connected, connect } = useWallet();
+  const { connected, connect } = useWallet()
 
   if (!connected) {
     return (
@@ -530,10 +534,10 @@ export function ProtectedPage() {
         <p>You need to connect your wallet to continue.</p>
         <button onClick={() => connect()}>Connect Freighter</button>
       </div>
-    );
+    )
   }
 
-  return <div>Welcome! You are connected.</div>;
+  return <div>Welcome! You are connected.</div>
 }
 ```
 
@@ -546,17 +550,17 @@ Fetches the balance of any Stellar asset for any address. Optionally polls for l
 #### Usage
 
 ```tsx
-import { useBalance } from "use-stellar";
+import { useBalance } from "use-stellar"
 
 function MyComponent() {
   const {
-    balance,      // string | null — the balance of the requested asset
-    balances,     // Balance[] — all balances for the account
-    loading,      // boolean
-    error,        // StellarError | null
-    lastUpdated,  // Date | null — timestamp of the last successful fetch
-    refetch,      // () => void — manually re-fetch
-  } = useBalance();
+    balance, // string | null — the balance of the requested asset
+    balances, // Balance[] — all balances for the account
+    loading, // boolean
+    error, // StellarError | null
+    lastUpdated, // Date | null — timestamp of the last successful fetch
+    refetch, // () => void — manually re-fetch
+  } = useBalance()
 }
 ```
 
@@ -564,23 +568,23 @@ function MyComponent() {
 
 Pass an options object to customise the behaviour:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `address` | `string \| null` | Connected wallet address | The Stellar address to fetch balances for. Defaults to the connected wallet. |
-| `asset` | `Asset` | `"XLM"` | The asset to return in `balance`. See [asset format](#asset-format). |
-| `watch` | `boolean` | `false` | When `true`, re-fetches automatically on `interval` |
-| `interval` | `number` | `10000` | Polling interval in ms, used only when `watch` is `true` |
+| Option     | Type             | Default                  | Description                                                                  |
+| ---------- | ---------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| `address`  | `string \| null` | Connected wallet address | The Stellar address to fetch balances for. Defaults to the connected wallet. |
+| `asset`    | `Asset`          | `"XLM"`                  | The asset to return in `balance`. See [asset format](#asset-format).         |
+| `watch`    | `boolean`        | `false`                  | When `true`, re-fetches automatically on `interval`                          |
+| `interval` | `number`         | `10000`                  | Polling interval in ms, used only when `watch` is `true`                     |
 
 #### Return values
 
-| Property | Type | Description |
-|---|---|---|
-| `balance` | `string \| null` | The balance of the requested `asset`, as a decimal string (e.g. `"100.5000000"`). `null` if no trustline exists or address not loaded yet. |
-| `balances` | `Balance[]` | All asset balances for the account |
-| `loading` | `boolean` | `true` while the first fetch is in progress |
-| `error` | `StellarError \| null` | Error from the failed fetch, if any |
-| `lastUpdated` | `Date \| null` | Timestamp of the last successful fetch |
-| `refetch` | `() => void` | Manually trigger a re-fetch |
+| Property      | Type                   | Description                                                                                                                                |
+| ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `balance`     | `string \| null`       | The balance of the requested `asset`, as a decimal string (e.g. `"100.5000000"`). `null` if no trustline exists or address not loaded yet. |
+| `balances`    | `Balance[]`            | All asset balances for the account                                                                                                         |
+| `loading`     | `boolean`              | `true` while the first fetch is in progress                                                                                                |
+| `error`       | `StellarError \| null` | Error from the failed fetch, if any                                                                                                        |
+| `lastUpdated` | `Date \| null`         | Timestamp of the last successful fetch                                                                                                     |
+| `refetch`     | `() => void`           | Manually trigger a re-fetch                                                                                                                |
 
 #### Asset format
 
@@ -599,32 +603,32 @@ asset: { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE
 **XLM balance of the connected wallet:**
 
 ```tsx
-import { useBalance } from "use-stellar";
+import { useBalance } from "use-stellar"
 
 export function XlmBalance() {
-  const { balance, loading, error } = useBalance();
+  const { balance, loading, error } = useBalance()
 
-  if (loading) return <p>Loading...</p>;
-  if (error)   return <p>Error: {error.message}</p>;
+  if (loading) return <p>Loading...</p>
+  if (error) return <p>Error: {error.message}</p>
 
-  return <p>XLM Balance: {balance ?? "0"}</p>;
+  return <p>XLM Balance: {balance ?? "0"}</p>
 }
 ```
 
 **USDC balance with live polling every 5s:**
 
 ```tsx
-import { useBalance } from "use-stellar";
+import { useBalance } from "use-stellar"
 
 const USDC = {
-  code:   "USDC",
+  code: "USDC",
   issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
-};
+}
 
 export function UsdcBalance() {
-  const { balance, loading } = useBalance({ asset: USDC, watch: true, interval: 5000 });
+  const { balance, loading } = useBalance({ asset: USDC, watch: true, interval: 5000 })
 
-  return <p>USDC Balance: {loading ? "..." : (balance ?? "0")}</p>;
+  return <p>USDC Balance: {loading ? "..." : (balance ?? "0")}</p>
 }
 ```
 
@@ -633,14 +637,14 @@ export function UsdcBalance() {
 ```tsx
 const { balance } = useBalance({
   address: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
-  asset:   "XLM",
-});
+  asset: "XLM",
+})
 ```
 
 **All balances for an account:**
 
 ```tsx
-const { balances } = useBalance();
+const { balances } = useBalance()
 
 return (
   <ul>
@@ -650,7 +654,7 @@ return (
       </li>
     ))}
   </ul>
-);
+)
 ```
 
 ---
@@ -662,42 +666,42 @@ Fetches full account information from Horizon — balances, signers, sequence nu
 #### Usage
 
 ```tsx
-import { useAccount } from "use-stellar";
+import { useAccount } from "use-stellar"
 
 function MyComponent() {
   const {
-    account,  // AccountInfo | null
-    loading,  // boolean
-    error,    // StellarError | null
-    refetch,  // () => void
-  } = useAccount();
+    account, // AccountInfo | null
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void
+  } = useAccount()
 }
 ```
 
 #### Options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
+| Option    | Type             | Default                  | Description                                             |
+| --------- | ---------------- | ------------------------ | ------------------------------------------------------- |
 | `address` | `string \| null` | Connected wallet address | The address to fetch. Defaults to the connected wallet. |
 
 #### `AccountInfo` shape
 
 ```ts
 interface AccountInfo {
-  address:       string;
-  sequence:      string;    // current sequence number
-  balances:      Balance[]; // all asset balances
-  subentryCount: number;    // number of subentries (trustlines, offers, etc.)
+  address: string
+  sequence: string // current sequence number
+  balances: Balance[] // all asset balances
+  subentryCount: number // number of subentries (trustlines, offers, etc.)
   thresholds: {
-    lowThreshold:  number;
-    medThreshold:  number;
-    highThreshold: number;
-  };
+    lowThreshold: number
+    medThreshold: number
+    highThreshold: number
+  }
   signers: {
-    key:    string;  // signer Stellar address
-    weight: number;
-    type:   string;
-  }[];
+    key: string // signer Stellar address
+    weight: number
+    type: string
+  }[]
 }
 ```
 
@@ -706,14 +710,14 @@ interface AccountInfo {
 **Show full account info:**
 
 ```tsx
-import { useAccount } from "use-stellar";
+import { useAccount } from "use-stellar"
 
 export function AccountDetails() {
-  const { account, loading, error } = useAccount();
+  const { account, loading, error } = useAccount()
 
-  if (loading) return <p>Loading account...</p>;
-  if (error)   return <p>Error: {error.message}</p>;
-  if (!account) return <p>No account loaded</p>;
+  if (loading) return <p>Loading account...</p>
+  if (error) return <p>Error: {error.message}</p>
+  if (!account) return <p>No account loaded</p>
 
   return (
     <div>
@@ -722,21 +726,23 @@ export function AccountDetails() {
       <p>Subentries: {account.subentryCount}</p>
       <p>Signers: {account.signers.length}</p>
     </div>
-  );
+  )
 }
 ```
 
 **Check if account has multiple signers (multisig):**
 
 ```tsx
-const { account } = useAccount();
-const isMultisig = account ? account.signers.length > 1 : false;
+const { account } = useAccount()
+const isMultisig = account ? account.signers.length > 1 : false
 ```
 
 **Fetch a different address:**
 
 ```tsx
-const { account } = useAccount({ address: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN" });
+const { account } = useAccount({
+  address: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
+})
 ```
 
 ---
@@ -748,27 +754,27 @@ Builds, signs, and submits a Stellar payment transaction using the connected wal
 #### Usage
 
 ```tsx
-import { useSendPayment } from "use-stellar";
+import { useSendPayment } from "use-stellar"
 
 function MyComponent() {
   const {
-    send,     // (options: SendPaymentOptions) => Promise<SendPaymentResult>
-    loading,  // boolean — true while tx is being built/signed/submitted
-    error,    // StellarError | null
-    result,   // SendPaymentResult | null — the result of the last send
-    reset,    // () => void — clear error and result
-  } = useSendPayment();
+    send, // (options: SendPaymentOptions) => Promise<SendPaymentResult>
+    loading, // boolean — true while tx is being built/signed/submitted
+    error, // StellarError | null
+    result, // SendPaymentResult | null — the result of the last send
+    reset, // () => void — clear error and result
+  } = useSendPayment()
 }
 ```
 
 #### `SendPaymentOptions`
 
-| Property | Type | Required | Description |
-|---|---|---|---|
-| `to` | `string` | Yes | Destination Stellar address (must start with `G`) |
-| `asset` | `Asset` | Yes | Asset to send — `"XLM"` or `{ code, issuer }` |
-| `amount` | `string` | Yes | Amount as a string, e.g. `"10"` or `"0.5"` |
-| `memo` | `string` | No | Optional text memo attached to the transaction |
+| Property | Type     | Required | Description                                       |
+| -------- | -------- | -------- | ------------------------------------------------- |
+| `to`     | `string` | Yes      | Destination Stellar address (must start with `G`) |
+| `asset`  | `Asset`  | Yes      | Asset to send — `"XLM"` or `{ code, issuer }`     |
+| `amount` | `string` | Yes      | Amount as a string, e.g. `"10"` or `"0.5"`        |
+| `memo`   | `string` | No       | Optional text memo attached to the transaction    |
 
 > **Why is `amount` a string?** JavaScript floating point arithmetic is imprecise. Using a string avoids rounding errors when working with financial values. Pass amounts as strings: `"10"` not `10`.
 
@@ -776,8 +782,8 @@ function MyComponent() {
 
 ```ts
 interface SendPaymentResult {
-  hash:   string;            // transaction hash on Stellar
-  status: TransactionStatus; // "success" | "failed" | "pending" | "not_found"
+  hash: string // transaction hash on Stellar
+  status: TransactionStatus // "success" | "failed" | "pending" | "not_found"
 }
 ```
 
@@ -788,18 +794,18 @@ interface SendPaymentResult {
 **Send XLM:**
 
 ```tsx
-import { useSendPayment } from "use-stellar";
+import { useSendPayment } from "use-stellar"
 
 export function SendXlm() {
-  const { send, loading, error, result } = useSendPayment();
+  const { send, loading, error, result } = useSendPayment()
 
   async function handleSend() {
     try {
       await send({
-        to:     "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
-        asset:  "XLM",
+        to: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
+        asset: "XLM",
         amount: "10",
-      });
+      })
     } catch {
       // error is also available via the `error` field below
     }
@@ -810,38 +816,38 @@ export function SendXlm() {
       <button onClick={handleSend} disabled={loading}>
         {loading ? "Sending..." : "Send 10 XLM"}
       </button>
-      {error  && <p style={{ color: "red" }}>Error: {error.message}</p>}
+      {error && <p style={{ color: "red" }}>Error: {error.message}</p>}
       {result && <p style={{ color: "green" }}>Sent! Hash: {result.hash}</p>}
     </div>
-  );
+  )
 }
 ```
 
 **Send USDC with a memo:**
 
 ```tsx
-const { send } = useSendPayment();
+const { send } = useSendPayment()
 
 await send({
-  to:    "G...",
+  to: "G...",
   asset: { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" },
   amount: "50",
-  memo:   "Invoice #42",
-});
+  memo: "Invoice #42",
+})
 ```
 
 **Full send form:**
 
 ```tsx
-import { useState } from "react";
-import { useSendPayment, useWallet } from "use-stellar";
+import { useState } from "react"
+import { useSendPayment, useWallet } from "use-stellar"
 
 export function SendForm() {
-  const { connected }                           = useWallet();
-  const { send, loading, error, result, reset } = useSendPayment();
+  const { connected } = useWallet()
+  const { send, loading, error, result, reset } = useSendPayment()
 
-  const [to, setTo] = useState("");
-  const [amount, setAmount] = useState("");
+  const [to, setTo] = useState("")
+  const [amount, setAmount] = useState("")
 
   // 1. Gate on wallet connection
   if (!connected) {
@@ -851,47 +857,47 @@ export function SendForm() {
         <p>Connect your wallet to try the payment flow.</p>
         <button onClick={() => connect("freighter")}>Connect Wallet</button>
       </div>
-    );
+    )
   }
 
   // 2. Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    reset(); // Clear previous error / result
+    e.preventDefault()
+    reset() // Clear previous error / result
 
     try {
       const outcome = await send({
         to,
-        asset: "XLM",        // Required — "XLM" or { code: "USDC", issuer: "G..." }
-        amount,               // Required — must be a string, e.g. "10"
+        asset: "XLM", // Required — "XLM" or { code: "USDC", issuer: "G..." }
+        amount, // Required — must be a string, e.g. "10"
         memo: "test payment", // Optional
-      });
-      console.log("Transaction hash:", outcome.hash);
+      })
+      console.log("Transaction hash:", outcome.hash)
     } catch (err) {
       // Error is also available via the `error` return value
-      console.error("Payment failed:", err);
+      console.error("Payment failed:", err)
     }
-  };
+  }
 
   return (
     <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        reset();
-        await send({ to, asset: "XLM", amount });
+      onSubmit={async e => {
+        e.preventDefault()
+        reset()
+        await send({ to, asset: "XLM", amount })
       }}
     >
       <input
         placeholder="Destination address (G...)"
         value={to}
-        onChange={(e) => setTo(e.target.value)}
+        onChange={e => setTo(e.target.value)}
         required
       />
       <input
         type="number"
         placeholder="Amount"
         value={amount}
-        onChange={(e) => setAmount(e.target.value)}
+        onChange={e => setAmount(e.target.value)}
         min="0"
         step="0.0000001"
         required
@@ -899,10 +905,10 @@ export function SendForm() {
       <button type="submit" disabled={loading}>
         {loading ? "Sending..." : "Send XLM"}
       </button>
-      {error  && <p style={{ color: "red" }}>{error.message}</p>}
+      {error && <p style={{ color: "red" }}>{error.message}</p>}
       {result && <p style={{ color: "green" }}>Transaction confirmed: {result.hash}</p>}
     </form>
-  );
+  )
 }
 ```
 
@@ -915,35 +921,35 @@ Fetches a transaction by its hash, with optional polling until it settles. Usefu
 #### Usage
 
 ```tsx
-import { useTransaction } from "use-stellar";
+import { useTransaction } from "use-stellar"
 
 function MyComponent() {
   const {
-    transaction,  // TransactionResult | null
-    loading,      // boolean
-    error,        // StellarError | null
-    refetch,      // () => void
-  } = useTransaction({ hash: "abc123...", watch: true });
+    transaction, // TransactionResult | null
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void
+  } = useTransaction({ hash: "abc123...", watch: true })
 }
 ```
 
 #### Options
 
-| Option | Type | Description |
-|---|---|---|
-| `hash` | `string \| null` | The transaction hash to look up. Pass `null` to skip fetching. |
-| `watch` | `boolean` | When `true`, polls every 3 seconds until the transaction reaches `"success"` or `"failed"` |
+| Option  | Type             | Description                                                                                |
+| ------- | ---------------- | ------------------------------------------------------------------------------------------ |
+| `hash`  | `string \| null` | The transaction hash to look up. Pass `null` to skip fetching.                             |
+| `watch` | `boolean`        | When `true`, polls every 3 seconds until the transaction reaches `"success"` or `"failed"` |
 
 #### `TransactionResult`
 
 ```ts
 interface TransactionResult {
-  hash:       string;
-  status:     "pending" | "success" | "failed" | "not_found";
-  ledger?:    number;
-  createdAt?: string;
-  fee?:       string;
-  envelope?:  string;
+  hash: string
+  status: "pending" | "success" | "failed" | "not_found"
+  ledger?: number
+  createdAt?: string
+  fee?: string
+  envelope?: string
 }
 ```
 
@@ -952,17 +958,17 @@ interface TransactionResult {
 **Check a transaction after sending:**
 
 ```tsx
-import { useState } from "react";
-import { useSendPayment, useTransaction } from "use-stellar";
+import { useState } from "react"
+import { useSendPayment, useTransaction } from "use-stellar"
 
 export function SendAndTrack() {
-  const [hash, setHash]                 = useState<string | null>(null);
-  const { send, loading: sending }      = useSendPayment();
-  const { transaction, loading: fetching } = useTransaction({ hash, watch: true });
+  const [hash, setHash] = useState<string | null>(null)
+  const { send, loading: sending } = useSendPayment()
+  const { transaction, loading: fetching } = useTransaction({ hash, watch: true })
 
   async function handleSend() {
-    const result = await send({ to: "G...", asset: "XLM", amount: "1" });
-    setHash(result.hash);
+    const result = await send({ to: "G...", asset: "XLM", amount: "1" })
+    setHash(result.hash)
   }
 
   return (
@@ -979,7 +985,7 @@ export function SendAndTrack() {
         </div>
       )}
     </div>
-  );
+  )
 }
 ```
 
@@ -992,69 +998,70 @@ Fetches the payment operation history for an account (payments, account creation
 #### Usage
 
 ```tsx
-import { usePayments } from "use-stellar";
+import { usePayments } from "use-stellar"
 
 function MyComponent() {
   const {
-    payments,  // NormalizedPayment[]
-    loading,   // boolean
-    error,     // StellarError | null
-    refetch,   // () => void
+    payments, // NormalizedPayment[]
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void
     fetchNext, // () => Promise<void>
     fetchPrev, // () => Promise<void>
-    hasNext,   // boolean
-    hasPrev,   // boolean
-  } = usePayments();
+    hasNext, // boolean
+    hasPrev, // boolean
+  } = usePayments()
 }
 ```
 
 #### Options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `address` | `string \| null` | Connected wallet address | The account whose payment history to fetch |
-| `limit` | `number` | `10` | Records per page |
-| `order` | `"asc" \| "desc"` | `"desc"` | Sort order |
-| `cursor` | `string` | — | Horizon paging token to start from |
+| Option    | Type              | Default                  | Description                                |
+| --------- | ----------------- | ------------------------ | ------------------------------------------ |
+| `address` | `string \| null`  | Connected wallet address | The account whose payment history to fetch |
+| `limit`   | `number`          | `10`                     | Records per page                           |
+| `order`   | `"asc" \| "desc"` | `"desc"`                 | Sort order                                 |
+| `cursor`  | `string`          | —                        | Horizon paging token to start from         |
 
 #### `NormalizedPayment` shape
 
 ```ts
 interface NormalizedPayment {
-  id:        string;
-  txHash:    string;
-  type:      string;                     // "payment" | "create_account" | "account_merge" | ...
-  from:      string;
-  to:        string;
-  amount:    string;
-  asset:     Asset;
-  direction: "incoming" | "outgoing";
-  createdAt: string;
+  id: string
+  txHash: string
+  type: string // "payment" | "create_account" | "account_merge" | ...
+  from: string
+  to: string
+  amount: string
+  asset: Asset
+  direction: "incoming" | "outgoing"
+  createdAt: string
 }
 ```
 
 #### Example
 
 ```tsx
-import { usePayments } from "use-stellar";
+import { usePayments } from "use-stellar"
 
 export function PaymentHistory() {
-  const { payments, loading, hasNext, fetchNext } = usePayments({ limit: 20 });
+  const { payments, loading, hasNext, fetchNext } = usePayments({ limit: 20 })
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p>Loading...</p>
 
   return (
     <div>
       <ul>
         {payments.map(p => (
           <li key={p.id}>
-            {p.direction === "incoming" ? "+" : "-"}{p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
+            {p.direction === "incoming" ? "+" : "-"}
+            {p.amount} {p.asset === "XLM" ? "XLM" : p.asset.code}
           </li>
         ))}
       </ul>
       {hasNext && <button onClick={fetchNext}>Load more</button>}
     </div>
-  );
+  )
 }
 ```
 
@@ -1067,54 +1074,56 @@ Fetches claimable balances available to a Stellar account — funds a sender has
 #### Usage
 
 ```tsx
-import { useClaimableBalance } from "use-stellar";
+import { useClaimableBalance } from "use-stellar"
 
 function MyComponent() {
   const {
-    balances,  // ClaimableBalance[]
-    loading,   // boolean
-    error,     // StellarError | null
-    refetch,   // () => void
-  } = useClaimableBalance();
+    balances, // ClaimableBalance[]
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void
+  } = useClaimableBalance()
 }
 ```
 
 #### Options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
+| Option    | Type             | Default                  | Description                                 |
+| --------- | ---------------- | ------------------------ | ------------------------------------------- |
 | `address` | `string \| null` | Connected wallet address | The account to check for claimable balances |
 
 #### `ClaimableBalance` shape
 
 ```ts
 interface ClaimableBalance {
-  id:         string;
-  asset:      string;
-  amount:     string;
-  claimants:  { destination: string; predicate: object }[];
-  sponsor?:   string;
+  id: string
+  asset: string
+  amount: string
+  claimants: { destination: string; predicate: object }[]
+  sponsor?: string
 }
 ```
 
 #### Example
 
 ```tsx
-import { useClaimableBalance } from "use-stellar";
+import { useClaimableBalance } from "use-stellar"
 
 export function ClaimableBalances() {
-  const { balances, loading } = useClaimableBalance();
+  const { balances, loading } = useClaimableBalance()
 
-  if (loading) return <p>Loading...</p>;
-  if (!balances.length) return <p>No claimable balances.</p>;
+  if (loading) return <p>Loading...</p>
+  if (!balances.length) return <p>No claimable balances.</p>
 
   return (
     <ul>
       {balances.map(b => (
-        <li key={b.id}>{b.amount} {b.asset}</li>
+        <li key={b.id}>
+          {b.amount} {b.asset}
+        </li>
       ))}
     </ul>
-  );
+  )
 }
 ```
 
@@ -1127,15 +1136,15 @@ Returns the current network configuration. Useful for displaying the active netw
 #### Usage
 
 ```tsx
-import { useNetwork } from "use-stellar";
+import { useNetwork } from "use-stellar"
 
 function MyComponent() {
   const {
-    network,       // "testnet" | "mainnet"
+    network, // "testnet" | "mainnet"
     networkConfig, // { network, horizonUrl, sorobanUrl }
-    isTestnet,     // boolean shorthand
-    isMainnet,     // boolean shorthand
-  } = useNetwork();
+    isTestnet, // boolean shorthand
+    isMainnet, // boolean shorthand
+  } = useNetwork()
 }
 ```
 
@@ -1144,26 +1153,26 @@ function MyComponent() {
 **Show a testnet warning banner:**
 
 ```tsx
-import { useNetwork } from "use-stellar";
+import { useNetwork } from "use-stellar"
 
 export function NetworkBanner() {
-  const { isTestnet } = useNetwork();
+  const { isTestnet } = useNetwork()
 
-  if (!isTestnet) return null;
+  if (!isTestnet) return null
 
   return (
     <div style={{ background: "orange", padding: "8px", textAlign: "center" }}>
       You are on testnet. Tokens have no real value.
     </div>
-  );
+  )
 }
 ```
 
 **Display the current Horizon URL:**
 
 ```tsx
-const { networkConfig } = useNetwork();
-console.log(networkConfig.horizonUrl); // "https://horizon-testnet.stellar.org"
+const { networkConfig } = useNetwork()
+console.log(networkConfig.horizonUrl) // "https://horizon-testnet.stellar.org"
 ```
 
 ---
@@ -1175,57 +1184,57 @@ Fetches metadata about a Stellar issued asset — total supply, number of trustl
 #### Usage
 
 ```tsx
-import { useAsset } from "use-stellar";
+import { useAsset } from "use-stellar"
 
 function MyComponent() {
   const {
-    asset,     // AssetInfo | null
-    loading,   // boolean
-    error,     // StellarError | null
-    refetch,   // () => void
-  } = useAsset({ code: "USDC", issuer: "GA5Z..." });
+    asset, // AssetInfo | null
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void
+  } = useAsset({ code: "USDC", issuer: "GA5Z..." })
 }
 ```
 
 #### Options
 
-| Option | Type | Required | Description |
-|---|---|---|---|
-| `code` | `string` | Yes | The asset code, e.g. `"USDC"` |
-| `issuer` | `string` | Yes | The issuer's Stellar address |
-| `autoFetch` | `boolean` | No | Fetch automatically on mount / when `code`/`issuer` change (default `true`) |
+| Option      | Type      | Required | Description                                                                 |
+| ----------- | --------- | -------- | --------------------------------------------------------------------------- |
+| `code`      | `string`  | Yes      | The asset code, e.g. `"USDC"`                                               |
+| `issuer`    | `string`  | Yes      | The issuer's Stellar address                                                |
+| `autoFetch` | `boolean` | No       | Fetch automatically on mount / when `code`/`issuer` change (default `true`) |
 
 #### `AssetInfo` shape
 
 ```ts
 interface AssetInfo {
-  code:        string;
-  issuer:      string;
-  supply:      string;
-  homeDomain?: string;
-  numAccounts: number;
+  code: string
+  issuer: string
+  supply: string
+  homeDomain?: string
+  numAccounts: number
   flags: {
-    authRequired:  boolean;
-    authRevocable: boolean;
-    authImmutable: boolean;
-  };
+    authRequired: boolean
+    authRevocable: boolean
+    authImmutable: boolean
+  }
 }
 ```
 
 #### Example
 
 ```tsx
-import { useAsset } from "use-stellar";
+import { useAsset } from "use-stellar"
 
 export function AssetDetails() {
   const { asset, loading, error } = useAsset({
-    code:   "USDC",
+    code: "USDC",
     issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
-  });
+  })
 
-  if (loading) return <p>Loading asset info...</p>;
-  if (error)   return <p>Error: {error.message}</p>;
-  if (!asset)  return null;
+  if (loading) return <p>Loading asset info...</p>
+  if (error) return <p>Error: {error.message}</p>
+  if (!asset) return null
 
   return (
     <div>
@@ -1234,7 +1243,7 @@ export function AssetDetails() {
       <p>Total supply: {asset.supply}</p>
       <p>Trustlines: {asset.numAccounts}</p>
     </div>
-  );
+  )
 }
 ```
 
@@ -1249,46 +1258,46 @@ Simulates a call to a deployed Soroban smart contract and returns its result. Ru
 #### Usage
 
 ```tsx
-import { useSorobanContract } from "use-stellar";
+import { useSorobanContract } from "use-stellar"
 
 function MyComponent() {
   const {
-    data,     // unknown | null — the decoded return value from the contract
-    loading,  // boolean
-    error,    // StellarError | null
-    refetch,  // () => void — re-run the same call
+    data, // unknown | null — the decoded return value from the contract
+    loading, // boolean
+    error, // StellarError | null
+    refetch, // () => void — re-run the same call
   } = useSorobanContract({
     contractId: "CABC123...",
-    method:     "get_price",
-    args:       ["XLM"],
-  });
+    method: "get_price",
+    args: ["XLM"],
+  })
 }
 ```
 
 #### Options
 
-| Property | Type | Required | Description |
-|---|---|---|---|
-| `contractId` | `string` | Yes | The deployed contract address (starts with `C`) |
-| `method` | `string` | Yes | The contract function name to call |
-| `args` | `unknown[]` | No | Arguments to pass to the function — strings, booleans, and integer numbers are converted automatically; pass an `xdr.ScVal` directly for anything more complex |
+| Property     | Type        | Required | Description                                                                                                                                                    |
+| ------------ | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contractId` | `string`    | Yes      | The deployed contract address (starts with `C`)                                                                                                                |
+| `method`     | `string`    | Yes      | The contract function name to call                                                                                                                             |
+| `args`       | `unknown[]` | No       | Arguments to pass to the function — strings, booleans, and integer numbers are converted automatically; pass an `xdr.ScVal` directly for anything more complex |
 
 #### Example
 
 ```tsx
-import { useSorobanContract } from "use-stellar";
+import { useSorobanContract } from "use-stellar"
 
 export function ContractReader({ contractId }: { contractId: string }) {
   const { data, loading, error } = useSorobanContract({
     contractId,
     method: "get_price",
-    args:   ["XLM"],
-  });
+    args: ["XLM"],
+  })
 
-  if (loading) return <p>Reading contract...</p>;
-  if (error)   return <p style={{ color: "red" }}>{error.message}</p>;
+  if (loading) return <p>Reading contract...</p>
+  if (error) return <p style={{ color: "red" }}>{error.message}</p>
 
-  return <pre>{JSON.stringify(data, null, 2)}</pre>;
+  return <pre>{JSON.stringify(data, null, 2)}</pre>
 }
 ```
 
@@ -1576,17 +1585,17 @@ Render `StellarProvider` and call hooks such as `useWallet` and `useSendPayment`
 
 ```tsx
 // app/providers.tsx
-"use client";
-import { StellarProvider } from "use-stellar";
+"use client"
+import { StellarProvider } from "use-stellar"
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <StellarProvider network="testnet">{children}</StellarProvider>;
+  return <StellarProvider network="testnet">{children}</StellarProvider>
 }
 ```
 
 ```tsx
 // app/layout.tsx
-import { Providers } from "./providers";
+import { Providers } from "./providers"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -1595,7 +1604,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>{children}</Providers>
       </body>
     </html>
-  );
+  )
 }
 ```
 
@@ -1633,25 +1642,25 @@ Failures are thrown as the same `StellarError` the hooks report.
 
 ```ts
 import type {
-  StellarNetwork,      // "testnet" | "mainnet"
-  NetworkConfig,       // { network, horizonUrl, sorobanUrl }
-  WalletType,          // "freighter" | "lobstr" | "albedo" | "rabet"
-  WalletState,         // { connected, address, network, wallet, walletName, connecting, error, walletNetwork }
-  Asset,               // "XLM" | { code: string, issuer: string }
-  NativeAsset,         // "XLM"
-  IssuedAsset,         // { code: string, issuer: string }
-  Balance,             // { asset, balance, limit?, liquidityPoolId? }
-  AccountInfo,         // full account shape
-  TransactionResult,   // { hash, status, ledger?, createdAt?, fee?, envelope? }
-  TransactionStatus,   // "pending" | "success" | "failed" | "not_found"
-  SendPaymentOptions,  // { to, asset, amount, memo? }
-  SendPaymentResult,   // { hash, status }
-  NormalizedPayment,   // { id, txHash, type, from, to, amount, asset, direction, createdAt }
-  ClaimableBalance,    // { id, asset, amount, claimants, sponsor? }
+  StellarNetwork, // "testnet" | "mainnet"
+  NetworkConfig, // { network, horizonUrl, sorobanUrl }
+  WalletType, // "freighter" | "lobstr" | "albedo" | "rabet"
+  WalletState, // { connected, address, network, wallet, walletName, connecting, error, walletNetwork }
+  Asset, // "XLM" | { code: string, issuer: string }
+  NativeAsset, // "XLM"
+  IssuedAsset, // { code: string, issuer: string }
+  Balance, // { asset, balance, limit?, liquidityPoolId? }
+  AccountInfo, // full account shape
+  TransactionResult, // { hash, status, ledger?, createdAt?, fee?, envelope? }
+  TransactionStatus, // "pending" | "success" | "failed" | "not_found"
+  SendPaymentOptions, // { to, asset, amount, memo? }
+  SendPaymentResult, // { hash, status }
+  NormalizedPayment, // { id, txHash, type, from, to, amount, asset, direction, createdAt }
+  ClaimableBalance, // { id, asset, amount, claimants, sponsor? }
   ContractCallOptions, // { contractId, method, args? }
-  StellarError,        // Error subclass with `code` and `message`
-  StellarErrorCode,    // union of every STELLAR_ERROR_CODES value
-} from "use-stellar";
+  StellarError, // Error subclass with `code` and `message`
+  StellarErrorCode, // union of every STELLAR_ERROR_CODES value
+} from "use-stellar"
 ```
 
 ### Working with `Asset`
@@ -1659,13 +1668,13 @@ import type {
 The `Asset` type is a discriminated union. When working with it you can check whether it is native or issued:
 
 ```ts
-import type { Asset, NativeAsset, IssuedAsset } from "use-stellar";
+import type { Asset, NativeAsset, IssuedAsset } from "use-stellar"
 
 function getAssetCode(asset: Asset): string {
   if (asset === "XLM") {
-    return "XLM";                    // NativeAsset
+    return "XLM" // NativeAsset
   }
-  return (asset as IssuedAsset).code; // IssuedAsset
+  return (asset as IssuedAsset).code // IssuedAsset
 }
 ```
 
@@ -1694,10 +1703,10 @@ Pass the `network` prop to `StellarProvider`:
 By default, `StellarProvider` uses the public SDF endpoints. For production apps that need private infrastructure, rate-limit avoidance, or a custom RPC node, pass a `networkConfig` override:
 
 ```tsx
-import { StellarProvider } from "use-stellar";
+import { StellarProvider } from "use-stellar"
 
 // Custom mainnet node
-<StellarProvider
+;<StellarProvider
   network="mainnet"
   networkConfig={{
     horizonUrl: "https://horizon.my-node.com",
@@ -1734,9 +1743,9 @@ Custom endpoints also work with `"testnet"`, which is useful for private test ne
 All hooks read the effective network config from `StellarProvider` automatically — including any custom URLs. You can also access it directly:
 
 ```tsx
-import { useNetwork } from "use-stellar";
+import { useNetwork } from "use-stellar"
 
-const { network, networkConfig, isTestnet, isMainnet } = useNetwork();
+const { network, networkConfig, isTestnet, isMainnet } = useNetwork()
 
 // networkConfig.horizonUrl   — effective Horizon REST API endpoint
 // networkConfig.sorobanUrl   — effective Soroban RPC endpoint
@@ -1747,10 +1756,10 @@ const { network, networkConfig, isTestnet, isMainnet } = useNetwork();
 
 ### Default endpoints
 
-| Network | Horizon URL | Soroban RPC URL |
-|---|---|---|
+| Network | Horizon URL                           | Soroban RPC URL                       |
+| ------- | ------------------------------------- | ------------------------------------- |
 | testnet | `https://horizon-testnet.stellar.org` | `https://soroban-testnet.stellar.org` |
-| mainnet | `https://horizon.stellar.org` | none (set `networkConfig.sorobanUrl`) |
+| mainnet | `https://horizon.stellar.org`         | none (set `networkConfig.sorobanUrl`) |
 
 ---
 
@@ -1762,15 +1771,15 @@ Every hook exposes `error` as a typed `StellarError | null`, never a raw string.
 - **`message`** — a human-readable string you can render directly.
 
 ```tsx
-const { data, loading, error, refetch } = useBalance();
+const { data, loading, error, refetch } = useBalance()
 
-if (loading) return <p>Loading...</p>;
+if (loading) return <p>Loading...</p>
 if (error) {
   return (
     <p>
       {error.message} — <button onClick={refetch}>Retry</button>
     </p>
-  );
+  )
 }
 ```
 
@@ -1784,72 +1793,72 @@ if (error?.code === "NO_TRUSTLINE") {
 
 ### Error codes
 
-| Code | Meaning |
-|---|---|
-| `WALLET_NOT_INSTALLED` | The selected wallet extension isn't installed or detected |
-| `WALLET_NOT_CONNECTED` | An action required a connected wallet but none was connected |
-| `WALLET_REQUEST_REJECTED` | The user rejected the request in their wallet |
-| `WRONG_NETWORK` | The wallet is connected to a different network than expected |
-| `ACCOUNT_NOT_FOUND` | The requested account or resource doesn't exist on the ledger (404) |
-| `INSUFFICIENT_BALANCE` | The source account lacks the funds to complete the operation |
-| `NO_TRUSTLINE` | The destination doesn't hold a trustline for the asset |
-| `TRANSACTION_FAILED` | The transaction was submitted but failed on the network |
-| `RATE_LIMITED` | Horizon rate-limited the request (429) |
-| `VALIDATION_ERROR` | Caller-supplied input was invalid, or the environment was unsupported (e.g. calling a browser-only hook during SSR) |
-| `NETWORK_ERROR` | A transport-level failure — offline, DNS, timeout, CORS |
-| `WALLET_UNSUPPORTED` | No adapter is registered for the wallet type, or the wallet is not supported yet |
-| `SIGNING_FAILED` | The wallet could not sign the transaction |
-| `DESTINATION_NOT_FOUND` | The destination account does not exist; create and fund it first (see `useCreateAccount`) |
-| `MEMO_REQUIRED` | The destination account requires a memo |
-| `INVALID_MEMO` | The memo's type, length or format is invalid |
-| `TRUSTLINE_LIMIT_EXCEEDED` | The recipient has reached their trust limit for the asset |
-| `LOW_RESERVE` | Not enough XLM reserve to add another offer or trustline |
-| `SEQUENCE_MISMATCH` | The transaction's sequence number was out of date; rebuild and retry |
-| `FEE_TOO_LOW` | The fee was too low for current network load; retry with a higher fee |
-| `TX_TIMEOUT` | Horizon timed out before confirming inclusion. The transaction **may still have succeeded** — poll its hash with `useTransaction` rather than resubmitting |
-| `ASSET_NOT_FOUND` | The requested asset does not exist on the ledger |
-| `ALREADY_FUNDED` | Friendbot was asked to fund an account that already exists |
-| `SIMULATION_FAILED` | A Soroban transaction could not be simulated |
-| `RESTORE_PREAMBLE_REQUIRED` | Contract state is archived; submit a RestoreFootprint transaction first |
-| `LEDGER_OUT_OF_RETENTION` | The requested start ledger is older than the RPC server retains |
-| `SEP10_VALIDATION_FAILED` | An anchor's SEP-10 challenge was malformed or failed validation |
-| `UNKNOWN` | Anything that couldn't be confidently classified |
+| Code                        | Meaning                                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WALLET_NOT_INSTALLED`      | The selected wallet extension isn't installed or detected                                                                                                  |
+| `WALLET_NOT_CONNECTED`      | An action required a connected wallet but none was connected                                                                                               |
+| `WALLET_REQUEST_REJECTED`   | The user rejected the request in their wallet                                                                                                              |
+| `WRONG_NETWORK`             | The wallet is connected to a different network than expected                                                                                               |
+| `ACCOUNT_NOT_FOUND`         | The requested account or resource doesn't exist on the ledger (404)                                                                                        |
+| `INSUFFICIENT_BALANCE`      | The source account lacks the funds to complete the operation                                                                                               |
+| `NO_TRUSTLINE`              | The destination doesn't hold a trustline for the asset                                                                                                     |
+| `TRANSACTION_FAILED`        | The transaction was submitted but failed on the network                                                                                                    |
+| `RATE_LIMITED`              | Horizon rate-limited the request (429)                                                                                                                     |
+| `VALIDATION_ERROR`          | Caller-supplied input was invalid, or the environment was unsupported (e.g. calling a browser-only hook during SSR)                                        |
+| `NETWORK_ERROR`             | A transport-level failure — offline, DNS, timeout, CORS                                                                                                    |
+| `WALLET_UNSUPPORTED`        | No adapter is registered for the wallet type, or the wallet is not supported yet                                                                           |
+| `SIGNING_FAILED`            | The wallet could not sign the transaction                                                                                                                  |
+| `DESTINATION_NOT_FOUND`     | The destination account does not exist; create and fund it first (see `useCreateAccount`)                                                                  |
+| `MEMO_REQUIRED`             | The destination account requires a memo                                                                                                                    |
+| `INVALID_MEMO`              | The memo's type, length or format is invalid                                                                                                               |
+| `TRUSTLINE_LIMIT_EXCEEDED`  | The recipient has reached their trust limit for the asset                                                                                                  |
+| `LOW_RESERVE`               | Not enough XLM reserve to add another offer or trustline                                                                                                   |
+| `SEQUENCE_MISMATCH`         | The transaction's sequence number was out of date; rebuild and retry                                                                                       |
+| `FEE_TOO_LOW`               | The fee was too low for current network load; retry with a higher fee                                                                                      |
+| `TX_TIMEOUT`                | Horizon timed out before confirming inclusion. The transaction **may still have succeeded** — poll its hash with `useTransaction` rather than resubmitting |
+| `ASSET_NOT_FOUND`           | The requested asset does not exist on the ledger                                                                                                           |
+| `ALREADY_FUNDED`            | Friendbot was asked to fund an account that already exists                                                                                                 |
+| `SIMULATION_FAILED`         | A Soroban transaction could not be simulated                                                                                                               |
+| `RESTORE_PREAMBLE_REQUIRED` | Contract state is archived; submit a RestoreFootprint transaction first                                                                                    |
+| `LEDGER_OUT_OF_RETENTION`   | The requested start ledger is older than the RPC server retains                                                                                            |
+| `SEP10_VALIDATION_FAILED`   | An anchor's SEP-10 challenge was malformed or failed validation                                                                                            |
+| `UNKNOWN`                   | Anything that couldn't be confidently classified                                                                                                           |
 
 ### Advanced: normalizing errors yourself
 
 The helpers used internally are also exported, for advanced use (e.g. wrapping your own Horizon calls):
 
 ```ts
-import { toStellarError, createStellarError, isStellarError } from "use-stellar";
+import { toStellarError, createStellarError, isStellarError } from "use-stellar"
 
-const stellarError = toStellarError(unknownThrownValue); // → StellarError
-throw createStellarError("WALLET_NOT_CONNECTED");         // build one directly
-isStellarError(err);                                      // type guard
+const stellarError = toStellarError(unknownThrownValue) // → StellarError
+throw createStellarError("WALLET_NOT_CONNECTED") // build one directly
+isStellarError(err) // type guard
 ```
 
 ### Common issues
 
-| Error / Issue | Probable cause | Solution |
-| :--- | :--- | :--- |
-| `Freighter wallet not found. Install...` | The Freighter browser extension is missing or disabled. | Install it from [freighter.app](https://www.freighter.app) and ensure it's active. |
-| `Wrong network. Switch Freighter to...` / `isNetworkMismatch` is `true` | Freighter is set to a different network than `StellarProvider`. | Open Freighter → **Preferences** → **Active Network**, and select the network configured in `StellarProvider`. |
-| `Failed to fetch balance` / `ACCOUNT_NOT_FOUND` | The address hasn't been funded yet and doesn't exist on the ledger. | Use the [Stellar Lab Friendbot](https://laboratory.stellar.org/#friendbot) to fund a testnet address first. |
-| `Transaction failed` during `send()` | Insufficient balance, invalid destination, missing trustline, or network timeout. | Ensure the sender has enough XLM to cover the amount plus the base fee, confirm the destination is valid on the active network, and check the console for the transaction's error XDR. |
+| Error / Issue                                                           | Probable cause                                                                    | Solution                                                                                                                                                                               |
+| :---------------------------------------------------------------------- | :-------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Freighter wallet not found. Install...`                                | The Freighter browser extension is missing or disabled.                           | Install it from [freighter.app](https://www.freighter.app) and ensure it's active.                                                                                                     |
+| `Wrong network. Switch Freighter to...` / `isNetworkMismatch` is `true` | Freighter is set to a different network than `StellarProvider`.                   | Open Freighter → **Preferences** → **Active Network**, and select the network configured in `StellarProvider`.                                                                         |
+| `Failed to fetch balance` / `ACCOUNT_NOT_FOUND`                         | The address hasn't been funded yet and doesn't exist on the ledger.               | Use the [Stellar Lab Friendbot](https://laboratory.stellar.org/#friendbot) to fund a testnet address first.                                                                            |
+| `Transaction failed` during `send()`                                    | Insufficient balance, invalid destination, missing trustline, or network timeout. | Ensure the sender has enough XLM to cover the amount plus the base fee, confirm the destination is valid on the active network, and check the console for the transaction's error XDR. |
 
 ---
 
 ## Supported wallets
 
-| Wallet | Status | Notes |
-|---|---|---|
-| [Freighter](https://freighter.app) | ✅ Supported | The default: `connect()`. Needs `@stellar/freighter-api` and the browser extension. |
-| [Albedo](https://albedo.link) | ✅ Supported | `connect("albedo")`. Needs `@albedo-link/intent`. Web-based, no extension. |
-| WalletConnect | ✅ Supported (opt-in) | Register the adapter first — see below. Needs `@walletconnect/sign-client`. |
-| [xBull](https://xbull.app) | ✅ Supported | `connect("xbull")`. Needs `@creit.tech/xbull-wallet-connect`. Extension or web app. |
-| [Rabet](https://rabet.io) | ✅ Supported | `connect("rabet")`. Needs the Rabet browser extension, nothing to install in your app. |
-| [HOT Wallet](https://hot-labs.org) | ✅ Supported | `connect("hot")`. Needs `@hot-wallet/sdk`. |
-| [Trezor](https://trezor.io) | ✅ Supported | `connect("trezor")`. Needs `@trezor/connect` and a one-time `configureTrezorAdapter` call — see below. |
-| [LOBSTR](https://lobstr.co) | ✅ Supported (opt-in) | `connect("lobstr")` through WalletConnect. Needs a WalletConnect project ID and `@walletconnect/sign-client` — see [LOBSTR](#lobstr). |
+| Wallet                             | Status                | Notes                                                                                                                                 |
+| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [Freighter](https://freighter.app) | ✅ Supported          | The default: `connect()`. Needs `@stellar/freighter-api` and the browser extension.                                                   |
+| [Albedo](https://albedo.link)      | ✅ Supported          | `connect("albedo")`. Needs `@albedo-link/intent`. Web-based, no extension.                                                            |
+| WalletConnect                      | ✅ Supported (opt-in) | Register the adapter first — see below. Needs `@walletconnect/sign-client`.                                                           |
+| [xBull](https://xbull.app)         | ✅ Supported          | `connect("xbull")`. Needs `@creit.tech/xbull-wallet-connect`. Extension or web app.                                                   |
+| [Rabet](https://rabet.io)          | ✅ Supported          | `connect("rabet")`. Needs the Rabet browser extension, nothing to install in your app.                                                |
+| [HOT Wallet](https://hot-labs.org) | ✅ Supported          | `connect("hot")`. Needs `@hot-wallet/sdk`.                                                                                            |
+| [Trezor](https://trezor.io)        | ✅ Supported          | `connect("trezor")`. Needs `@trezor/connect` 9 or 10 and a one-time `configureTrezorAdapter` call — see below.                        |
+| [LOBSTR](https://lobstr.co)        | ✅ Supported (opt-in) | `connect("lobstr")` through WalletConnect. Needs a WalletConnect project ID and `@walletconnect/sign-client` — see [LOBSTR](#lobstr). |
 
 ### Trezor
 
@@ -1858,7 +1867,11 @@ Trezor Connect identifies the app that uses it, so configure it once before conn
 ```ts
 import { configureTrezorAdapter } from "use-stellar"
 
-configureTrezorAdapter({ email: "dev@myapp.example", appUrl: "https://myapp.example" })
+configureTrezorAdapter({
+  email: "dev@myapp.example",
+  appUrl: "https://myapp.example",
+  appName: "My App", // shown in Trezor Suite; defaults to appUrl's host name
+})
 
 // later, from useWallet():
 await connect("trezor")

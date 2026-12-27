@@ -34,7 +34,11 @@ function CreateAccount() {
 
   return (
     <div>
-      <input value={destination} onChange={e => setDestination(e.target.value)} placeholder="G..." />
+      <input
+        value={destination}
+        onChange={e => setDestination(e.target.value)}
+        placeholder="G..."
+      />
       <button onClick={handleCreate} disabled={loading}>
         {loading ? "Creating..." : "Create account with 2 XLM"}
       </button>
@@ -67,41 +71,42 @@ If `startingBalance` is below the minimum, the hook throws `VALIDATION_ERROR` be
 
 This hook takes no parameters. `createAccount` takes one options object:
 
-| Option            | Type     | Required | Default        | Description                                                                         |
-| ----------------- | -------- | -------- | -------------- | ----------------------------------------------------------------------------------- |
-| `destination`     | `string` | Yes      | —              | The new account's address. Must be a `G...` public key that does not exist yet.     |
-| `startingBalance` | `string` | Yes      | —              | XLM to send, as a decimal string such as `"2"`. At least two base reserves.         |
-| `fee`             | `string` | No       | Network fee    | Fee in stroops. Wins over `feeMultiplier`.                                          |
-| `feeMultiplier`   | `number` | No       | `1`            | Multiplies the network's last base fee. Ignored when `fee` is set.                  |
+| Option            | Type     | Required | Default     | Description                                                                     |
+| ----------------- | -------- | -------- | ----------- | ------------------------------------------------------------------------------- |
+| `destination`     | `string` | Yes      | —           | The new account's address. Must be a `G...` public key that does not exist yet. |
+| `startingBalance` | `string` | Yes      | —           | XLM to send, as a decimal string such as `"2"`. At least two base reserves.     |
+| `fee`             | `string` | No       | Network fee | Fee in stroops. Wins over `feeMultiplier`.                                      |
+| `feeMultiplier`   | `number` | No       | `1`         | Multiplies the network's last base fee. Ignored when `fee` is set.              |
 
 `startingBalance` is a string so that no precision is lost. See [why amounts are strings](./use-send-payment.md#why-amount-must-be-a-string).
 
 ## Return values
 
-| Property        | Type                                                        | Description                                                                                       |
-| --------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `createAccount` | `(options: CreateAccountOptions) => Promise<TransactionResult>` | Validates, signs and submits. Resolves with the result and rejects with a `StellarError`.     |
-| `loading`       | `boolean`                                                   | `true` from the call until it settles.                                                            |
-| `error`         | `StellarError \| null`                                      | The last failure, cleared on the next call and by `reset()`.                                      |
-| `result`        | `TransactionResult \| null`                                 | The last result. On `TX_TIMEOUT` it is `{ hash, status: "pending" }`.                             |
-| `phase`         | `SubmissionPhase`                                           | Which step is running. See [Submission phase](#submission-phase).                                 |
-| `reset`         | `() => void`                                                | Clears `loading`, `error`, `result` and `phase`.                                                  |
+| Property        | Type                                                            | Description                                                                               |
+| --------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `createAccount` | `(options: CreateAccountOptions) => Promise<TransactionResult>` | Validates, signs and submits. Resolves with the result and rejects with a `StellarError`. |
+| `loading`       | `boolean`                                                       | `true` from the call until it settles.                                                    |
+| `error`         | `StellarError \| null`                                          | The last failure, cleared on the next call and by `reset()`.                              |
+| `result`        | `TransactionResult \| null`                                     | The last result. On `TX_TIMEOUT` it is `{ hash, status: "pending" }`.                     |
+| `phase`         | `SubmissionPhase`                                               | Which step is running. See [Submission phase](#submission-phase).                         |
+| `reset`         | `() => void`                                                    | Clears `loading`, `error`, `result` and `phase`.                                          |
 
 ## Submission phase
 
 `useCreateAccount` reports which step a submission is on through `phase`, the same field `useSendPayment` returns:
 
-| `phase`        | Meaning                                                                         |
-| :------------- | :------------------------------------------------------------------------------ |
-| `"idle"`       | Nothing in flight. Also the value after success, failure, and `reset()`.        |
+| `phase`        | Meaning                                                                                   |
+| :------------- | :---------------------------------------------------------------------------------------- |
+| `"idle"`       | Nothing in flight. Also the value after success, failure, and `reset()`.                  |
 | `"building"`   | Checking the destination, reading the base reserve and fee, and building the transaction. |
-| `"signing"`    | Waiting for the wallet. Show "Check your wallet" here.                          |
-| `"submitting"` | Sending the signed transaction.                                                 |
-| `"confirming"` | Horizon has answered with the ledger result; the hook settles straight after.   |
+| `"signing"`    | Waiting for the wallet. Show "Check your wallet" here.                                    |
+| `"submitting"` | Sending the signed transaction.                                                           |
+| `"confirming"` | Horizon has answered with the ledger result; the hook settles straight after.             |
 
 ```tsx
 const { createAccount, phase } = useCreateAccount()
-const label = phase === "signing" ? "Check your wallet…" : phase === "idle" ? "Create account" : "Working…"
+const label =
+  phase === "signing" ? "Check your wallet…" : phase === "idle" ? "Create account" : "Working…"
 ```
 
 A rejected signature returns `phase` to `"idle"`. Only the latest call moves `phase`: a call abandoned by `reset()` or replaced by a newer call is ignored. The Vue composable exposes the same `phase` as a `Ref<SubmissionPhase>`.
@@ -118,7 +123,10 @@ function FundFriend({ friend }: { friend: string }) {
 
   return (
     <div>
-      <button onClick={() => createAccount({ destination: friend, startingBalance: "5" })} disabled={loading}>
+      <button
+        onClick={() => createAccount({ destination: friend, startingBalance: "5" })}
+        disabled={loading}
+      >
         Give your friend a testnet account with 5 XLM
       </button>
       {result && <p>Status: {result.status}</p>}
@@ -160,7 +168,11 @@ function PaymentForm() {
 
   return (
     <div>
-      <input value={destination} onChange={e => setDestination(e.target.value)} placeholder="G..." />
+      <input
+        value={destination}
+        onChange={e => setDestination(e.target.value)}
+        placeholder="G..."
+      />
       <input value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount in XLM" />
       {needsCreation && <p>This account does not exist yet. Sending will create it.</p>}
       <button onClick={handlePay} disabled={sending || creating}>
@@ -232,24 +244,24 @@ interface UseCreateAccountReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                          | Fix                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `WALLET_NOT_CONNECTED`    | `createAccount` ran before a wallet was connected.                             | Call `connect()` from `useWallet` first.                                             |
-| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.                   | Switch the wallet to testnet.                                                        |
-| `NETWORK_ERROR`           | The browser is offline, or Horizon could not be reached.                       | Check the connection and try again. Nothing was signed.                              |
-| `VALIDATION_ERROR`        | `destination` is not a `G...` public key (a `C...` contract cannot be created). | Pass an account address.                                                             |
-| `VALIDATION_ERROR`        | The destination account already exists.                                       | Send it a payment with `useSendPayment` instead.                                     |
-| `VALIDATION_ERROR`        | `startingBalance` is below two base reserves.                                  | Raise it. The message names the current minimum.                                     |
-| `WALLET_UNSUPPORTED`      | The connected wallet has no registered adapter.                                | Reconnect with a supported wallet.                                                   |
-| `WALLET_REQUEST_REJECTED` | The user declined the signature in the wallet.                                 | Nothing was sent. Let the user try again.                                            |
-| `SIGNING_FAILED`          | The wallet could not sign.                                                     | Reconnect the wallet and try again.                                                  |
-| `INSUFFICIENT_BALANCE`    | Your account cannot cover the starting balance, the fee and its own reserve.   | Fund your account, for example with Friendbot on testnet.                            |
-| `ALREADY_EXISTS`          | Someone created the account between the check and the submission.             | Send it a payment instead.                                                           |
-| `FEE_TOO_LOW`             | The network was busy and the fee was not enough.                               | Retry with a higher `fee` or `feeMultiplier`.                                        |
-| `SEQUENCE_MISMATCH`       | Another transaction from your account landed first.                            | Call `createAccount` again; it reloads the account.                                  |
-| `TX_TIMEOUT`              | Horizon timed out (504) before confirming. The transaction may still succeed.  | Look up `error.hash` before retrying. `result.status` is `"pending"`.                |
-| `TX_EXPIRED`              | The transaction's time bound passed before it reached a ledger.                | It can never succeed. It is safe to call `createAccount` again.                      |
-| `RATE_LIMITED`            | Horizon rate-limited the request.                                              | Wait and try again.                                                                  |
+| Error code                | Cause                                                                           | Fix                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `WALLET_NOT_CONNECTED`    | `createAccount` ran before a wallet was connected.                              | Call `connect()` from `useWallet` first.                              |
+| `WRONG_NETWORK`           | The wallet is on a different network than `StellarProvider`.                    | Switch the wallet to testnet.                                         |
+| `NETWORK_ERROR`           | The browser is offline, or Horizon could not be reached.                        | Check the connection and try again. Nothing was signed.               |
+| `VALIDATION_ERROR`        | `destination` is not a `G...` public key (a `C...` contract cannot be created). | Pass an account address.                                              |
+| `VALIDATION_ERROR`        | The destination account already exists.                                         | Send it a payment with `useSendPayment` instead.                      |
+| `VALIDATION_ERROR`        | `startingBalance` is below two base reserves.                                   | Raise it. The message names the current minimum.                      |
+| `WALLET_UNSUPPORTED`      | The connected wallet has no registered adapter.                                 | Reconnect with a supported wallet.                                    |
+| `WALLET_REQUEST_REJECTED` | The user declined the signature in the wallet.                                  | Nothing was sent. Let the user try again.                             |
+| `SIGNING_FAILED`          | The wallet could not sign.                                                      | Reconnect the wallet and try again.                                   |
+| `INSUFFICIENT_BALANCE`    | Your account cannot cover the starting balance, the fee and its own reserve.    | Fund your account, for example with Friendbot on testnet.             |
+| `ALREADY_EXISTS`          | Someone created the account between the check and the submission.               | Send it a payment instead.                                            |
+| `FEE_TOO_LOW`             | The network was busy and the fee was not enough.                                | Retry with a higher `fee` or `feeMultiplier`.                         |
+| `SEQUENCE_MISMATCH`       | Another transaction from your account landed first.                             | Call `createAccount` again; it reloads the account.                   |
+| `TX_TIMEOUT`              | Horizon timed out (504) before confirming. The transaction may still succeed.   | Look up `error.hash` before retrying. `result.status` is `"pending"`. |
+| `TX_EXPIRED`              | The transaction's time bound passed before it reached a ledger.                 | It can never succeed. It is safe to call `createAccount` again.       |
+| `RATE_LIMITED`            | Horizon rate-limited the request.                                               | Wait and try again.                                                   |
 
 ## Notes
 

@@ -45,7 +45,7 @@ jest.mock("@stellar/stellar-sdk", () => {
       public readonly value: unknown
     ) {}
 
-    toXDR() {
+    toXdr() {
       return `${this.type}:${String(this.value)}`
     }
 

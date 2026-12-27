@@ -39,33 +39,33 @@ function DepositPreview() {
 
 ## Parameters
 
-| Parameter            | Type                              | Required | Default        | Description                                                                 |
-| -------------------- | --------------------------------- | -------- | -------------- | --------------------------------------------------------------------------- |
-| `homeDomain`         | `string \| null`                  | Yes      | —              | The anchor's domain. Its `stellar.toml` must set `ANCHOR_QUOTE_SERVER`.     |
-| `sellAsset`          | `string`                          | Yes      | —              | What the user gives, e.g. `"iso4217:USD"` or `"stellar:CODE:ISSUER"`.       |
-| `buyAsset`           | `string`                          | Yes      | —              | What the user receives, in the same format.                                 |
-| `sellAmount`         | `string`                          | One of   | —              | The amount the user gives. Pass this or `buyAmount`, not both.              |
-| `buyAmount`          | `string`                          | One of   | —              | The amount the user wants to receive.                                       |
-| `type`               | `"indicative" \| "firm"`          | No       | `"indicative"` | `"indicative"` is an estimate. `"firm"` is a binding quote.                 |
-| `token`              | `string \| null`                  | Firm     | —              | The SEP-10 token from `useSep10Auth`. Required for a firm quote.            |
-| `context`            | `"sep6" \| "sep24" \| "sep31"`    | No       | `"sep6"`       | The flow that will use the quote.                                           |
-| `sellDeliveryMethod` | `string`                          | No       | —              | How the user sends off-chain funds, from the anchor's `/info`.              |
-| `buyDeliveryMethod`  | `string`                          | No       | —              | How the user receives off-chain funds.                                      |
-| `countryCode`        | `string`                          | No       | —              | ISO 3166 country code, when the anchor prices by country.                   |
-| `expireAfter`        | `Date`                            | No       | —              | Firm quotes only. The earliest expiry you ask the anchor for.               |
-| `enabled`            | `boolean`                         | No       | `true`         | Set `false` to send nothing.                                                |
-| `staleTime`          | `number`                          | No       | Provider value | Indicative prices only. How long, in ms, a price is reused.                 |
+| Parameter            | Type                           | Required | Default        | Description                                                             |
+| -------------------- | ------------------------------ | -------- | -------------- | ----------------------------------------------------------------------- |
+| `homeDomain`         | `string \| null`               | Yes      | —              | The anchor's domain. Its `stellar.toml` must set `ANCHOR_QUOTE_SERVER`. |
+| `sellAsset`          | `string`                       | Yes      | —              | What the user gives, e.g. `"iso4217:USD"` or `"stellar:CODE:ISSUER"`.   |
+| `buyAsset`           | `string`                       | Yes      | —              | What the user receives, in the same format.                             |
+| `sellAmount`         | `string`                       | One of   | —              | The amount the user gives. Pass this or `buyAmount`, not both.          |
+| `buyAmount`          | `string`                       | One of   | —              | The amount the user wants to receive.                                   |
+| `type`               | `"indicative" \| "firm"`       | No       | `"indicative"` | `"indicative"` is an estimate. `"firm"` is a binding quote.             |
+| `token`              | `string \| null`               | Firm     | —              | The SEP-10 token from `useSep10Auth`. Required for a firm quote.        |
+| `context`            | `"sep6" \| "sep24" \| "sep31"` | No       | `"sep6"`       | The flow that will use the quote.                                       |
+| `sellDeliveryMethod` | `string`                       | No       | —              | How the user sends off-chain funds, from the anchor's `/info`.          |
+| `buyDeliveryMethod`  | `string`                       | No       | —              | How the user receives off-chain funds.                                  |
+| `countryCode`        | `string`                       | No       | —              | ISO 3166 country code, when the anchor prices by country.               |
+| `expireAfter`        | `Date`                         | No       | —              | Firm quotes only. The earliest expiry you ask the anchor for.           |
+| `enabled`            | `boolean`                      | No       | `true`         | Set `false` to send nothing.                                            |
+| `staleTime`          | `number`                       | No       | Provider value | Indicative prices only. How long, in ms, a price is reused.             |
 
 ## Return values
 
-| Property    | Type                   | Description                                                                          |
-| ----------- | ---------------------- | ------------------------------------------------------------------------------------ |
-| `quote`     | `Sep38Quote \| null`   | The price. Amounts are strings. `null` while loading or on error.                    |
-| `expiresAt` | `Date \| null`         | When a firm quote stops being honoured. `null` for an indicative price.              |
-| `expired`   | `boolean`              | `true` once `expiresAt` has passed.                                                  |
-| `loading`   | `boolean`              | `true` while the anchor's `stellar.toml` or the price is loading.                   |
-| `error`     | `StellarError \| null` | The error, or `null`.                                                                |
-| `refetch`   | `() => void`           | Asks for a new price or a new firm quote.                                            |
+| Property    | Type                   | Description                                                             |
+| ----------- | ---------------------- | ----------------------------------------------------------------------- |
+| `quote`     | `Sep38Quote \| null`   | The price. Amounts are strings. `null` while loading or on error.       |
+| `expiresAt` | `Date \| null`         | When a firm quote stops being honoured. `null` for an indicative price. |
+| `expired`   | `boolean`              | `true` once `expiresAt` has passed.                                     |
+| `loading`   | `boolean`              | `true` while the anchor's `stellar.toml` or the price is loading.       |
+| `error`     | `StellarError \| null` | The error, or `null`.                                                   |
+| `refetch`   | `() => void`           | Asks for a new price or a new firm quote.                               |
 
 ## Examples
 
@@ -185,13 +185,13 @@ interface UseSep38QuoteReturn {
 
 ## Common errors
 
-| Error message                                           | Cause                                                          | Fix                                                           |
-| ------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| `"This anchor does not support SEP-38 quotes…"`         | The anchor's `stellar.toml` has no `ANCHOR_QUOTE_SERVER`.      | Use an anchor that supports SEP-38.                           |
-| `"A firm quote needs a SEP-10 token…"`                  | `type: "firm"` without `token`.                                | Authenticate with `useSep10Auth` and pass its `token`.        |
-| `"Pass exactly one of sellAmount and buyAmount."`       | Both amounts, or neither, were passed.                         | Pass one amount.                                              |
-| `"The quote server responded 400: …"`                   | The anchor refused the request, e.g. an unsupported pair.     | Check the assets against the anchor's `GET /info`.            |
-| `"The quote server responded 403"`                      | The SEP-10 token expired or belongs to another anchor.         | Call `authenticate()` again.                                  |
+| Error message                                     | Cause                                                     | Fix                                                    |
+| ------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| `"This anchor does not support SEP-38 quotes…"`   | The anchor's `stellar.toml` has no `ANCHOR_QUOTE_SERVER`. | Use an anchor that supports SEP-38.                    |
+| `"A firm quote needs a SEP-10 token…"`            | `type: "firm"` without `token`.                           | Authenticate with `useSep10Auth` and pass its `token`. |
+| `"Pass exactly one of sellAmount and buyAmount."` | Both amounts, or neither, were passed.                    | Pass one amount.                                       |
+| `"The quote server responded 400: …"`             | The anchor refused the request, e.g. an unsupported pair. | Check the assets against the anchor's `GET /info`.     |
+| `"The quote server responded 403"`                | The SEP-10 token expired or belongs to another anchor.    | Call `authenticate()` again.                           |
 
 ## Notes
 

@@ -20,8 +20,8 @@ import { useAnchor } from "use-stellar"
 import { useAnchor } from "use-stellar"
 
 function Example() {
-  const { anchor, loading, error } = useAnchor({ 
-    homeDomain: "testanchor.stellar.org" 
+  const { anchor, loading, error } = useAnchor({
+    homeDomain: "testanchor.stellar.org",
   })
 
   if (loading) return <p>Loading anchor info...</p>
@@ -39,46 +39,46 @@ function Example() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `homeDomain` | `string \| null` | No | `undefined` | The anchor's home domain (e.g., "testanchor.stellar.org"). |
-| `autoFetch` | `boolean` | No | `true` | Whether to automatically fetch the stellar.toml on mount. Set to `false` to fetch manually via `refetch()`. |
+| Parameter    | Type             | Required | Default     | Description                                                                                                 |
+| :----------- | :--------------- | :------- | :---------- | :---------------------------------------------------------------------------------------------------------- |
+| `homeDomain` | `string \| null` | No       | `undefined` | The anchor's home domain (e.g., "testanchor.stellar.org").                                                  |
+| `autoFetch`  | `boolean`        | No       | `true`      | Whether to automatically fetch the stellar.toml on mount. Set to `false` to fetch manually via `refetch()`. |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `anchor` | `AnchorInfo \| null` | The structured anchor information, or `null` if not yet loaded or if an error occurred. |
-| `loading` | `boolean` | `true` while a fetch is actively in progress. |
-| `error` | `StellarError \| null` | A typed `StellarError` object if the request failed, otherwise `null`. |
-| `refetch` | `() => void` | A function you can call to manually re-fetch the anchor's stellar.toml. |
+| Property  | Type                   | Description                                                                             |
+| :-------- | :--------------------- | :-------------------------------------------------------------------------------------- |
+| `anchor`  | `AnchorInfo \| null`   | The structured anchor information, or `null` if not yet loaded or if an error occurred. |
+| `loading` | `boolean`              | `true` while a fetch is actively in progress.                                           |
+| `error`   | `StellarError \| null` | A typed `StellarError` object if the request failed, otherwise `null`.                  |
+| `refetch` | `() => void`           | A function you can call to manually re-fetch the anchor's stellar.toml.                 |
 
 ### AnchorInfo
 
 The `AnchorInfo` object contains the following fields:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `homeDomain` | `string` | The anchor's home domain (normalized to lowercase). |
-| `signingKey` | `string \| null` | The SEP-10 challenge signer public key. Required before any SEP-10 authentication flow. |
-| `webAuthEndpoint` | `string \| null` | The SEP-10 authentication endpoint URL. |
-| `transferServer` | `string \| null` | The SEP-6 deposit/withdraw server URL. |
-| `transferServerSep24` | `string \| null` | The SEP-24 interactive deposit/withdraw server URL. |
-| `kycServer` | `string \| null` | The KYC server URL. |
-| `currencies` | `AnchorCurrency[]` | Array of currencies supported by the anchor. |
-| `raw` | `Record<string, unknown>` | The raw parsed stellar.toml document, for accessing fields not explicitly modeled. |
+| Property              | Type                      | Description                                                                             |
+| :-------------------- | :------------------------ | :-------------------------------------------------------------------------------------- |
+| `homeDomain`          | `string`                  | The anchor's home domain (normalized to lowercase).                                     |
+| `signingKey`          | `string \| null`          | The SEP-10 challenge signer public key. Required before any SEP-10 authentication flow. |
+| `webAuthEndpoint`     | `string \| null`          | The SEP-10 authentication endpoint URL.                                                 |
+| `transferServer`      | `string \| null`          | The SEP-6 deposit/withdraw server URL.                                                  |
+| `transferServerSep24` | `string \| null`          | The SEP-24 interactive deposit/withdraw server URL.                                     |
+| `kycServer`           | `string \| null`          | The KYC server URL.                                                                     |
+| `currencies`          | `AnchorCurrency[]`        | Array of currencies supported by the anchor.                                            |
+| `raw`                 | `Record<string, unknown>` | The raw parsed stellar.toml document, for accessing fields not explicitly modeled.      |
 
 ### AnchorCurrency
 
 Each currency in the `currencies` array has the following structure:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `code` | `string` | The asset code (e.g., "USD", "BTC"). |
-| `issuer` | `string \| null` | The Stellar public key of the asset issuer. |
-| `name` | `string \| undefined` | Optional human-readable name. |
-| `desc` | `string \| undefined` | Optional description. |
-| `image` | `string \| undefined` | Optional image URL. |
+| Property          | Type                   | Description                                        |
+| :---------------- | :--------------------- | :------------------------------------------------- |
+| `code`            | `string`               | The asset code (e.g., "USD", "BTC").               |
+| `issuer`          | `string \| null`       | The Stellar public key of the asset issuer.        |
+| `name`            | `string \| undefined`  | Optional human-readable name.                      |
+| `desc`            | `string \| undefined`  | Optional description.                              |
+| `image`           | `string \| undefined`  | Optional image URL.                                |
 | `isAssetAnchored` | `boolean \| undefined` | Optional flag indicating if the asset is anchored. |
 
 ## Security: HTTPS enforcement
@@ -88,6 +88,7 @@ Each currency in the `currencies` array has the following structure:
 Fetching an anchor's signing key over plaintext HTTP allows a network attacker to choose the key you will later validate a SEP-10 challenge against, defeating the entire authentication flow.
 
 The hook automatically enforces HTTPS on mainnet and allows HTTP only when:
+
 - The network is `testnet`, `futurenet`, or `custom`
 - The domain is `localhost` or a private IP range
 
@@ -197,7 +198,7 @@ export function ManualAnchorLookup() {
       <input
         type="text"
         value={domain}
-        onChange={(e) => setDomain(e.target.value)}
+        onChange={e => setDomain(e.target.value)}
         placeholder="Enter anchor domain"
       />
       <button onClick={handleSearch} disabled={loading}>
@@ -234,8 +235,7 @@ export function CustomFieldsComponent() {
   // Access unmapped fields from the raw document. Its values are `unknown`,
   // since a stellar.toml can contain anything: check them before use.
   const documentation = anchor.raw.DOCUMENTATION as
-    | { ORG_NAME?: string; ORG_URL?: string }
-    | undefined
+    { ORG_NAME?: string; ORG_URL?: string } | undefined
   const orgName = documentation?.ORG_NAME
   const orgUrl = documentation?.ORG_URL
 
@@ -275,9 +275,7 @@ export function SEP10CheckComponent() {
           <p>Signing Key: {anchor.signingKey?.slice(0, 8)}...</p>
         </div>
       ) : (
-        <p style={{ color: "orange" }}>
-          ✗ SEP-10 authentication is not available for this anchor
-        </p>
+        <p style={{ color: "orange" }}>✗ SEP-10 authentication is not available for this anchor</p>
       )}
     </div>
   )
@@ -322,12 +320,12 @@ interface AnchorCurrency {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `"HTTP is not allowed for anchors on mainnet..."` | Attempted to fetch from an HTTP domain on mainnet. | Use HTTPS for mainnet anchors. HTTP is only allowed for local/testnet networks. |
-| `"Invalid signing key in stellar.toml..."` | The SIGNING_KEY field contains an invalid Stellar public key. | Contact the anchor to fix their stellar.toml. The signing key must be a valid G-address. |
-| `"stellar.toml not found"` | The domain does not have a stellar.toml file at `/.well-known/stellar.toml`. | Verify the domain is correct and the anchor has published their stellar.toml. |
-| `"stellar.toml fetch timed out..."` | The request took longer than 10 seconds. | Check your network connection or try again later. The anchor server may be slow or unreachable. |
+| Error message                                     | Cause                                                                        | Fix                                                                                             |
+| :------------------------------------------------ | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `"HTTP is not allowed for anchors on mainnet..."` | Attempted to fetch from an HTTP domain on mainnet.                           | Use HTTPS for mainnet anchors. HTTP is only allowed for local/testnet networks.                 |
+| `"Invalid signing key in stellar.toml..."`        | The SIGNING_KEY field contains an invalid Stellar public key.                | Contact the anchor to fix their stellar.toml. The signing key must be a valid G-address.        |
+| `"stellar.toml not found"`                        | The domain does not have a stellar.toml file at `/.well-known/stellar.toml`. | Verify the domain is correct and the anchor has published their stellar.toml.                   |
+| `"stellar.toml fetch timed out..."`               | The request took longer than 10 seconds.                                     | Check your network connection or try again later. The anchor server may be slow or unreachable. |
 
 ## Bounds and limits
 
@@ -366,4 +364,3 @@ This hook implements [SEP-1: stellar.toml](https://github.com/stellar/stellar-pr
 
 - [`useAsset`](./use-asset.md) — Returns a `homeDomain` field that can be passed to `useAnchor` to learn more about the asset's issuer.
 - Future: `useSEP10Auth` — Will use the `signingKey` and `webAuthEndpoint` from this hook to authenticate with an anchor.
-

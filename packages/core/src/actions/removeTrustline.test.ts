@@ -65,7 +65,7 @@ test("an empty trustline is removed with a zero limit and the account is refresh
     hash: "removed",
     status: "success",
   })
-  const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET)
+  const tx = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET)
   expect(tx.operations[0]).toMatchObject({ type: "changeTrust", limit: "0.0000000" })
   expect(sign).toHaveBeenCalledWith(
     expect.any(String),

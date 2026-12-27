@@ -23,15 +23,15 @@ const token = await auth.authenticate()
 
 ## Options
 
-| Option             | Type                                                                 | Reactive | Default                  | Description                                                                          |
-| ------------------ | -------------------------------------------------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `homeDomain`       | `MaybeRefOrGetter<string>`                                           | Yes      | —                        | The anchor's home domain, such as `"testanchor.stellar.org"`.                        |
-| `account`          | `MaybeRefOrGetter<string \| null \| undefined>`                       | Yes      | Connected wallet address | The account to sign in. The wallet must be able to sign for it.                      |
-| `memo`             | `MaybeRefOrGetter<string \| undefined>`                               | Yes      | —                        | A memo that identifies a sub-account of a shared account, per SEP-10.                |
-| `clientDomain`     | `MaybeRefOrGetter<string \| undefined>`                               | Yes      | —                        | Your app's domain, for client attribution. Needs `signClientDomain`.                 |
-| `signClientDomain` | `(xdr: string, networkPassphrase: string) => Promise<string>`        | No       | —                        | Adds your client domain's signature. Call your own server from it. A plain function, not a ref. |
-| `persist`          | `MaybeRefOrGetter<boolean>`                                          | Yes      | `false`                  | Save the token so it survives a reload. See [Where the token is stored](#where-the-token-is-stored). |
-| `storage`          | `MaybeRefOrGetter<"local" \| "session" \| SessionStorageAdapter>`     | Yes      | `"local"`                | Where to save the token when `persist` is on.                                        |
+| Option             | Type                                                              | Reactive | Default                  | Description                                                                                          |
+| ------------------ | ----------------------------------------------------------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `homeDomain`       | `MaybeRefOrGetter<string>`                                        | Yes      | —                        | The anchor's home domain, such as `"testanchor.stellar.org"`.                                        |
+| `account`          | `MaybeRefOrGetter<string \| null \| undefined>`                   | Yes      | Connected wallet address | The account to sign in. The wallet must be able to sign for it.                                      |
+| `memo`             | `MaybeRefOrGetter<string \| undefined>`                           | Yes      | —                        | A memo that identifies a sub-account of a shared account, per SEP-10.                                |
+| `clientDomain`     | `MaybeRefOrGetter<string \| undefined>`                           | Yes      | —                        | Your app's domain, for client attribution. Needs `signClientDomain`.                                 |
+| `signClientDomain` | `(xdr: string, networkPassphrase: string) => Promise<string>`     | No       | —                        | Adds your client domain's signature. Call your own server from it. A plain function, not a ref.      |
+| `persist`          | `MaybeRefOrGetter<boolean>`                                       | Yes      | `false`                  | Save the token so it survives a reload. See [Where the token is stored](#where-the-token-is-stored). |
+| `storage`          | `MaybeRefOrGetter<"local" \| "session" \| SessionStorageAdapter>` | Yes      | `"local"`                | Where to save the token when `persist` is on.                                                        |
 
 Reactive options accept a plain value, a `ref`, or a getter. `authenticate()` reads their current values each time it runs.
 
@@ -41,16 +41,16 @@ For the client domain server route, and why the client domain's secret key must 
 
 Every return value except the three functions is a read-only `ComputedRef`.
 
-| Property        | Type                                 | Description                                                                       |
-| --------------- | ------------------------------------ | --------------------------------------------------------------------------------- |
-| `token`         | `ComputedRef<string \| null>`         | The JWT for the current home domain, account and network, or `null`.              |
-| `expiresAt`     | `ComputedRef<Date \| null>`           | The token's `exp` claim.                                                          |
-| `authenticated` | `ComputedRef<boolean>`               | `true` while there is a token that has not expired.                               |
-| `loading`       | `ComputedRef<boolean>`               | `true` while `authenticate()` runs, and while a saved token is read from storage. |
-| `error`         | `ComputedRef<StellarError \| null>`   | The latest `authenticate()` failure, cleared by the next call and by `logout()`.  |
-| `authenticate`  | `() => Promise<string>`              | Runs the sign-in. Resolves with the token; rejects with a `StellarError`.         |
-| `logout`        | `() => void`                         | Forgets the token and removes the current account's saved copy.                   |
-| `reset`         | `() => void`                         | The same as `logout`.                                                             |
+| Property        | Type                                | Description                                                                       |
+| --------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| `token`         | `ComputedRef<string \| null>`       | The JWT for the current home domain, account and network, or `null`.              |
+| `expiresAt`     | `ComputedRef<Date \| null>`         | The token's `exp` claim.                                                          |
+| `authenticated` | `ComputedRef<boolean>`              | `true` while there is a token that has not expired.                               |
+| `loading`       | `ComputedRef<boolean>`              | `true` while `authenticate()` runs, and while a saved token is read from storage. |
+| `error`         | `ComputedRef<StellarError \| null>` | The latest `authenticate()` failure, cleared by the next call and by `logout()`.  |
+| `authenticate`  | `() => Promise<string>`             | Runs the sign-in. Resolves with the token; rejects with a `StellarError`.         |
+| `logout`        | `() => void`                        | Forgets the token and removes the current account's saved copy.                   |
+| `reset`         | `() => void`                        | The same as `logout`.                                                             |
 
 ## Where the token is stored
 
@@ -104,17 +104,17 @@ async function signIn() {
 
 `authenticate()` rejects, and `error` is set, with one of these codes:
 
-| Code                      | Cause                                                                                           |
-| ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                         |
-| `WRONG_NETWORK`           | The wallet is on a different network than the runtime.                                          |
-| `VALIDATION_ERROR`        | `clientDomain` without `signClientDomain`; an empty home domain; a `stellar.toml` with no `WEB_AUTH_ENDPOINT`, no `SIGNING_KEY` or an invalid one; or an `http://` home domain on mainnet. |
+| Code                      | Cause                                                                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                                                                                                                                                          |
+| `WRONG_NETWORK`           | The wallet is on a different network than the runtime.                                                                                                                                           |
+| `VALIDATION_ERROR`        | `clientDomain` without `signClientDomain`; an empty home domain; a `stellar.toml` with no `WEB_AUTH_ENDPOINT`, no `SIGNING_KEY` or an invalid one; or an `http://` home domain on mainnet.       |
 | `SEP10_VALIDATION_FAILED` | The challenge is missing, malformed, not signed by the anchor, for another account, or expired while the wallet was open; the anchor refused the signed challenge; or `signClientDomain` failed. |
-| `WALLET_REQUEST_REJECTED` | The user declined to sign.                                                                      |
-| `SIGNING_FAILED`          | The wallet could not sign.                                                                      |
-| `NETWORK_ERROR`           | The anchor could not be reached, or `stellar.toml` took more than 10 seconds.                   |
-| `ACCOUNT_NOT_FOUND`       | The anchor's `stellar.toml` returned 404.                                                       |
-| `UNKNOWN`                 | The anchor answered without a token.                                                            |
+| `WALLET_REQUEST_REJECTED` | The user declined to sign.                                                                                                                                                                       |
+| `SIGNING_FAILED`          | The wallet could not sign.                                                                                                                                                                       |
+| `NETWORK_ERROR`           | The anchor could not be reached, or `stellar.toml` took more than 10 seconds.                                                                                                                    |
+| `ACCOUNT_NOT_FOUND`       | The anchor's `stellar.toml` returned 404.                                                                                                                                                        |
+| `UNKNOWN`                 | The anchor answered without a token.                                                                                                                                                             |
 
 When the browser is offline, `authenticate()` rejects with `NETWORK_ERROR` before any request. In that case `error` is not set, so catch the rejection.
 

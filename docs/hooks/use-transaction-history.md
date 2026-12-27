@@ -46,39 +46,39 @@ function TransactionList() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | Connected wallet address | The Stellar address to fetch transactions for. Defaults to the connected wallet address. |
-| `limit` | `number` | No | `10` | Number of transaction records to fetch per page. |
-| `order` | `"asc" \| "desc"` | No | `"desc"` | Sort order. `"desc"` returns the most recent transactions first. |
-| `cursor` | `string` | No | `undefined` | A Horizon paging token. When provided, the first page starts from this cursor position. |
+| Parameter | Type              | Required | Default                  | Description                                                                              |
+| :-------- | :---------------- | :------- | :----------------------- | :--------------------------------------------------------------------------------------- |
+| `address` | `string \| null`  | No       | Connected wallet address | The Stellar address to fetch transactions for. Defaults to the connected wallet address. |
+| `limit`   | `number`          | No       | `10`                     | Number of transaction records to fetch per page.                                         |
+| `order`   | `"asc" \| "desc"` | No       | `"desc"`                 | Sort order. `"desc"` returns the most recent transactions first.                         |
+| `cursor`  | `string`          | No       | `undefined`              | A Horizon paging token. When provided, the first page starts from this cursor position.  |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
+| Property       | Type                      | Description                                                                                                               |
+| :------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------ |
 | `transactions` | `NormalizedTransaction[]` | The current page of normalized transaction records. Empty array while loading, on error, or when no address is available. |
-| `loading` | `boolean` | `true` while any fetch (initial, next page, previous page) is in flight. |
-| `error` | `StellarError \| null` | Set when a request fails. `null` on success. |
-| `refetch` | `() => void` | Re-runs the initial query from scratch and resets pagination to the first page. |
-| `fetchNext` | `() => Promise<void>` | Fetches the next page. Does nothing if there is no next page. |
-| `fetchPrev` | `() => Promise<void>` | Fetches the previous page. Does nothing if there is no previous page. |
-| `hasNext` | `boolean` | `true` if there is likely a next page. See [Pagination behaviour](#pagination-behaviour). |
-| `hasPrev` | `boolean` | `true` if there is a previous page to go back to. |
+| `loading`      | `boolean`                 | `true` while any fetch (initial, next page, previous page) is in flight.                                                  |
+| `error`        | `StellarError \| null`    | Set when a request fails. `null` on success.                                                                              |
+| `refetch`      | `() => void`              | Re-runs the initial query from scratch and resets pagination to the first page.                                           |
+| `fetchNext`    | `() => Promise<void>`     | Fetches the next page. Does nothing if there is no next page.                                                             |
+| `fetchPrev`    | `() => Promise<void>`     | Fetches the previous page. Does nothing if there is no previous page.                                                     |
+| `hasNext`      | `boolean`                 | `true` if there is likely a next page. See [Pagination behaviour](#pagination-behaviour).                                 |
+| `hasPrev`      | `boolean`                 | `true` if there is a previous page to go back to.                                                                         |
 
 ### `NormalizedTransaction` shape
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `hash` | `string` | The transaction hash. |
-| `ledger` | `number` | The ledger sequence number the transaction was included in. |
-| `createdAt` | `string` | ISO 8601 timestamp from Horizon. |
-| `sourceAccount` | `string` | The Stellar address of the transaction's source account. |
-| `fee` | `string` | The fee charged for this transaction, in stroops, as a string. |
-| `operationCount` | `number` | The number of operations included in the transaction. |
-| `successful` | `boolean` | `true` if the transaction was successfully applied to the ledger. |
-| `memo` | `string \| undefined` | The transaction memo, if present. |
-| `memoType` | `string \| undefined` | The memo type (e.g. `"text"`, `"id"`, `"hash"`), if a memo is present. |
+| Field            | Type                  | Description                                                            |
+| :--------------- | :-------------------- | :--------------------------------------------------------------------- |
+| `hash`           | `string`              | The transaction hash.                                                  |
+| `ledger`         | `number`              | The ledger sequence number the transaction was included in.            |
+| `createdAt`      | `string`              | ISO 8601 timestamp from Horizon.                                       |
+| `sourceAccount`  | `string`              | The Stellar address of the transaction's source account.               |
+| `fee`            | `string`              | The fee charged for this transaction, in stroops, as a string.         |
+| `operationCount` | `number`              | The number of operations included in the transaction.                  |
+| `successful`     | `boolean`             | `true` if the transaction was successfully applied to the ledger.      |
+| `memo`           | `string \| undefined` | The transaction memo, if present.                                      |
+| `memoType`       | `string \| undefined` | The memo type (e.g. `"text"`, `"id"`, `"hash"`), if a memo is present. |
 
 ## Examples
 
@@ -88,16 +88,8 @@ function TransactionList() {
 import { useTransactionHistory } from "use-stellar"
 
 function MyTransactions() {
-  const {
-    transactions,
-    loading,
-    error,
-    hasNext,
-    hasPrev,
-    fetchNext,
-    fetchPrev,
-    refetch,
-  } = useTransactionHistory({ limit: 10 })
+  const { transactions, loading, error, hasNext, hasPrev, fetchNext, fetchPrev, refetch } =
+    useTransactionHistory({ limit: 10 })
 
   if (loading) return <p>Loading…</p>
 
@@ -119,7 +111,10 @@ function MyTransactions() {
           <li key={tx.hash}>
             <div>
               <code>{tx.hash.slice(0, 16)}…</code>
-              <span> — {tx.operationCount} operation{tx.operationCount !== 1 ? "s" : ""}</span>
+              <span>
+                {" "}
+                — {tx.operationCount} operation{tx.operationCount !== 1 ? "s" : ""}
+              </span>
               <span> — Fee: {tx.fee} stroops</span>
               <span> — {tx.successful ? "Successful" : "Failed"}</span>
             </div>
@@ -159,8 +154,7 @@ function AddressTransactions() {
     <ul>
       {transactions.map(tx => (
         <li key={tx.hash}>
-          <code>{tx.hash.slice(0, 12)}…</code>{" "}
-          {tx.successful ? "✓ Success" : "✗ Failed"}
+          <code>{tx.hash.slice(0, 12)}…</code> {tx.successful ? "✓ Success" : "✗ Failed"}
         </li>
       ))}
     </ul>
@@ -270,11 +264,11 @@ interface UseTransactionHistoryReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
+| Error code          | Cause                                                                 | Fix                                                                                       |
+| :------------------ | :-------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
 | `ACCOUNT_NOT_FOUND` | The address has no transactions on this network (account not funded). | Fund the account. On testnet, use [Friendbot](https://laboratory.stellar.org/#friendbot). |
-| `NETWORK_ERROR` | Horizon was unreachable — offline, DNS failure, or timeout. | Check the network connection and call `refetch()`. |
-| `RATE_LIMITED` | Horizon returned a 429. | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop. |
+| `NETWORK_ERROR`     | Horizon was unreachable — offline, DNS failure, or timeout.           | Check the network connection and call `refetch()`.                                        |
+| `RATE_LIMITED`      | Horizon returned a 429.                                               | Wait before calling `refetch()`. Do not call `fetchNext` in a tight loop.                 |
 
 ## Notes
 

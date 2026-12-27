@@ -302,11 +302,11 @@ target network rejects.
 
 The passphrases for the networks this library knows:
 
-| Network | Passphrase |
-| :--- | :--- |
-| `testnet` | `Test SDF Network ; September 2015` |
-| `mainnet` | `Public Global Stellar Network ; September 2015` |
-| `futurenet` | `Test SDF Future Network ; October 2022` |
+| Network     | Passphrase                                       |
+| :---------- | :----------------------------------------------- |
+| `testnet`   | `Test SDF Network ; September 2015`              |
+| `mainnet`   | `Public Global Stellar Network ; September 2015` |
+| `futurenet` | `Test SDF Future Network ; October 2022`         |
 
 Read the resolved passphrase anywhere with `useNetwork`, or from the provider's
 `networkConfig`:
@@ -348,3 +348,30 @@ Use these tools to inspect accounts, balances, and transactions:
 - [Connecting Wallets](./wallets.md) — setting up Freighter on testnet.
 - [`useNetwork`](../hooks/use-network.md) — reading the active network in a
   component.
+
+## Ledger timing
+
+Ledgers close about every five seconds, but that is an observation, not a
+rule. Since Protocol 30 (CAP-88) each ledger records its close time in
+milliseconds, so ledgers can close less than a second apart. Time bounds,
+claimable balance predicates and Soroban timestamps stay in whole seconds.
+
+`use-stellar` never assumes a ledger lasts a second or more. Where a duration
+must become a ledger count, such as the default expiry of a token approval,
+it is an estimate at `ESTIMATED_LEDGER_CLOSE_MS` (5,000 ms). Pass an exact
+ledger when it matters, or estimate from the rate you observe:
+
+```ts
+import { estimateLedgers, ledgerCloseTimeMs } from "use-stellar/core"
+import { xdr } from "@stellar/stellar-sdk"
+
+// Ledgers for one hour, at an observed 2.5 seconds per ledger.
+const ledgers = estimateLedgers(60 * 60 * 1000, { ledgerCloseMs: 2_500 })
+
+// A ledger's exact close time, from the header XDR RPC getLedgers returns.
+function closedAt(headerXdr: string): Date {
+  return new Date(Number(ledgerCloseTimeMs(xdr.LedgerHeader.fromXdr(headerXdr, "base64"))))
+}
+
+console.log(ledgers, closedAt)
+```

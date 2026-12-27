@@ -281,7 +281,7 @@ npm install @walletconnect/sign-client @walletconnect/react-native-compat
   network="testnet"
   walletConnect={{
     projectId: "YOUR_PROJECT_ID",
-    metadata: { /* ... */ },
+    metadata: {/* ... */},
   }}
 >
   <MyApp />
@@ -397,7 +397,7 @@ Or use in-memory storage instead:
 ```tsx
 import { createInMemoryStorage } from "@use-stellar/react-native"
 
-<StellarProvider storage={createInMemoryStorage()}>
+;<StellarProvider storage={createInMemoryStorage()}>
   <MyApp />
 </StellarProvider>
 ```

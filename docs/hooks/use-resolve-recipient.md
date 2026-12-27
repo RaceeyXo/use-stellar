@@ -35,7 +35,11 @@ function RecipientField() {
 
   return (
     <div>
-      <input value={to} onChange={e => setTo(e.target.value)} placeholder="G..., M... or name*domain" />
+      <input
+        value={to}
+        onChange={e => setTo(e.target.value)}
+        placeholder="G..., M... or name*domain"
+      />
       {loading && <p>Checking...</p>}
       {error && <p>{error.message}</p>}
       {recipient && <p>Sending to {recipient.destination}</p>}
@@ -46,30 +50,30 @@ function RecipientField() {
 
 ## Parameters
 
-| Parameter    | Type             | Required | Default | Description                                                         |
-| ------------ | ---------------- | -------- | ------- | ------------------------------------------------------------------- |
-| `input`      | `string \| null` | No       | —       | What the user typed. Leading and trailing spaces are ignored.       |
-| `debounceMs` | `number`         | No       | `300`   | How long to wait after the last change before resolving.            |
+| Parameter    | Type             | Required | Default | Description                                                   |
+| ------------ | ---------------- | -------- | ------- | ------------------------------------------------------------- |
+| `input`      | `string \| null` | No       | —       | What the user typed. Leading and trailing spaces are ignored. |
+| `debounceMs` | `number`         | No       | `300`   | How long to wait after the last change before resolving.      |
 
 ## Return values
 
-| Property    | Type                        | Description                                                                                   |
-| ----------- | --------------------------- | --------------------------------------------------------------------------------------------- |
-| `recipient` | `ResolvedRecipient \| null` | The resolved recipient. `null` while waiting, loading, or on error.                           |
+| Property    | Type                        | Description                                                                                    |
+| ----------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `recipient` | `ResolvedRecipient \| null` | The resolved recipient. `null` while waiting, loading, or on error.                            |
 | `kind`      | `RecipientKind \| null`     | `"account"`, `"muxed"`, `"federated"`, `"contract"` or `"invalid"`, known as soon as you type. |
-| `loading`   | `boolean`                   | `true` from the first keystroke until the answer for the latest input arrives.               |
-| `error`     | `StellarError \| null`      | Why the input could not be resolved.                                                          |
+| `loading`   | `boolean`                   | `true` from the first keystroke until the answer for the latest input arrives.                 |
+| `error`     | `StellarError \| null`      | Why the input could not be resolved.                                                           |
 
 `ResolvedRecipient` has:
 
-| Property      | Type                                          | Description                                                       |
-| ------------- | --------------------------------------------- | ----------------------------------------------------------------- |
-| `input`       | `string`                                      | The text that was resolved.                                       |
-| `kind`        | `"account" \| "muxed" \| "federated"`         | What it was.                                                      |
-| `destination` | `string`                                      | Pass this as `to`. A `G...` or `M...` address.                    |
-| `accountId`   | `string`                                      | The `G...` account behind it.                                     |
-| `memo`        | `MemoInput \| undefined`                      | The memo a federation server asked for. Pass it as `memo`.        |
-| `exists`      | `boolean`                                     | Whether the account exists on the current network.                |
+| Property      | Type                                  | Description                                                |
+| ------------- | ------------------------------------- | ---------------------------------------------------------- |
+| `input`       | `string`                              | The text that was resolved.                                |
+| `kind`        | `"account" \| "muxed" \| "federated"` | What it was.                                               |
+| `destination` | `string`                              | Pass this as `to`. A `G...` or `M...` address.             |
+| `accountId`   | `string`                              | The `G...` account behind it.                              |
+| `memo`        | `MemoInput \| undefined`              | The memo a federation server asked for. Pass it as `memo`. |
+| `exists`      | `boolean`                             | Whether the account exists on the current network.         |
 
 ## Examples
 
@@ -162,13 +166,13 @@ interface UseResolveRecipientReturn {
 
 ## Common errors
 
-| Error code         | Cause                                                              | Fix                                                                    |
-| ------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `VALIDATION_ERROR` | The input is a contract address.                                   | Call the contract with `useSorobanWrite`. A payment cannot reach it.   |
-| `VALIDATION_ERROR` | The input is not a valid address, or its checksum is wrong.        | Ask the user to check what they pasted.                                |
-| `VALIDATION_ERROR` | The federation server returned something that is not an account.  | The federated name is misconfigured. Ask for a `G...` address instead. |
-| `INVALID_MEMO`     | The federation server returned a memo type `send()` cannot use.    | Contact the receiving service.                                         |
-| `ACCOUNT_NOT_FOUND` | The federation server has no record for the name.                 | Check the spelling of the name.                                        |
+| Error code          | Cause                                                            | Fix                                                                    |
+| ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `VALIDATION_ERROR`  | The input is a contract address.                                 | Call the contract with `useSorobanWrite`. A payment cannot reach it.   |
+| `VALIDATION_ERROR`  | The input is not a valid address, or its checksum is wrong.      | Ask the user to check what they pasted.                                |
+| `VALIDATION_ERROR`  | The federation server returned something that is not an account. | The federated name is misconfigured. Ask for a `G...` address instead. |
+| `INVALID_MEMO`      | The federation server returned a memo type `send()` cannot use.  | Contact the receiving service.                                         |
+| `ACCOUNT_NOT_FOUND` | The federation server has no record for the name.                | Check the spelling of the name.                                        |
 
 ## Notes
 

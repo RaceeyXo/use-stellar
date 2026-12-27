@@ -28,8 +28,17 @@ export interface SimulateContractCallOptions extends ContractCallOptions {
   sourceAccount?: string
 }
 
+/**
+ * True for an `xdr.ScVal` from this package's SDK. SDK 17's ScVal is an
+ * abstract base with one subclass per arm, so `instanceof` narrows to the base
+ * type rather than the `ScVal` union; this guard restores the union.
+ */
+export function isScVal(value: unknown): value is xdr.ScVal {
+  return value instanceof xdr.ScVal
+}
+
 function toScVal(arg: unknown, index: number): xdr.ScVal {
-  if (arg instanceof xdr.ScVal) return arg
+  if (isScVal(arg)) return arg
   if (typeof arg === "boolean") return xdr.ScVal.scvBool(arg)
   if (typeof arg === "string") {
     throw new Error(
@@ -66,7 +75,7 @@ function toScVal(arg: unknown, index: number): xdr.ScVal {
 
 /** Renders an argument as it will appear in a query key — see {@link argsKey}. */
 function describeArg(arg: unknown): string {
-  if (arg instanceof xdr.ScVal) return arg.toXDR("base64")
+  if (isScVal(arg)) return arg.toXdr("base64")
   if (typeof arg === "bigint") return `${arg}n`
   try {
     return JSON.stringify(arg) ?? String(arg)
@@ -149,6 +158,13 @@ export async function simulateContractCall<T = unknown>(
       `Invalid contract ID "${contractId}". Must be a C-prefixed 56-character Stellar address.`
     )
   }
+  // A Soroban transaction's source must be a plain G account: the network,
+  // and @stellar/stellar-sdk 17's builder, refuse a muxed M source (#739).
+  if (!StrKey.isValidEd25519PublicKey(source)) {
+    throw new Error(
+      `Invalid sourceAccount "${source}". A contract call needs a G-prefixed account; muxed (M) accounts cannot be the source of a Soroban transaction.`
+    )
+  }
 
   let scArgs: xdr.ScVal[]
   try {
@@ -188,6 +204,6 @@ export async function simulateContractCall<T = unknown>(
   try {
     return (spec ? spec.funcResToNative(method, returnVal) : scValToNative(returnVal)) as T
   } catch {
-    return { raw: returnVal.toXDR("base64") } as T
+    return { raw: returnVal.toXdr("base64") } as T
   }
 }

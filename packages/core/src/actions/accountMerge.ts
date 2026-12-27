@@ -20,6 +20,7 @@ import type {
   SubmissionPhase,
   WalletState,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 export interface AccountMergeRuntime {
   network: StellarNetwork
@@ -205,16 +206,16 @@ export async function accountMerge(
       .addOperation(Operation.accountMerge({ destination }))
       .setTimeout(transactionTimeout ?? DEFAULT_TRANSACTION_TIMEOUT)
       .build()
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: source,
       network,
       networkPassphrase,
     })
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(signed)

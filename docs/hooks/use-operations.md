@@ -43,44 +43,44 @@ export function Activity() {
 
 ## Parameters
 
-| Parameter         | Type                | Required | Default                  | Description                                                                 |
-| ----------------- | ------------------- | -------- | ------------------------ | --------------------------------------------------------------------------- |
-| `address`         | `string \| null`    | No       | Connected wallet address | The account whose operations you want.                                      |
-| `transactionHash` | `string \| null`    | No       | —                        | List the operations of this transaction instead. It wins over `address`.    |
-| `limit`           | `number`            | No       | `10`                     | Operations per page.                                                        |
-| `order`           | `"asc" \| "desc"`   | No       | `"desc"`                 | `"desc"` shows the newest first.                                            |
-| `cursor`          | `string`            | No       | —                        | Start after this paging token.                                              |
-| `maxRetries`      | `number`            | No       | `3`                      | Automatic retries on rate limits, server errors and network errors.         |
+| Parameter         | Type              | Required | Default                  | Description                                                              |
+| ----------------- | ----------------- | -------- | ------------------------ | ------------------------------------------------------------------------ |
+| `address`         | `string \| null`  | No       | Connected wallet address | The account whose operations you want.                                   |
+| `transactionHash` | `string \| null`  | No       | —                        | List the operations of this transaction instead. It wins over `address`. |
+| `limit`           | `number`          | No       | `10`                     | Operations per page.                                                     |
+| `order`           | `"asc" \| "desc"` | No       | `"desc"`                 | `"desc"` shows the newest first.                                         |
+| `cursor`          | `string`          | No       | —                        | Start after this paging token.                                           |
+| `maxRetries`      | `number`          | No       | `3`                      | Automatic retries on rate limits, server errors and network errors.      |
 
 With no `address`, no `transactionHash` and no connected wallet, the hook does not fetch.
 
 ## Return values
 
-| Property     | Type                    | Description                                                                 |
-| ------------ | ----------------------- | --------------------------------------------------------------------------- |
-| `operations` | `NormalizedOperation[]` | The current page. Empty while loading for the first time.                   |
-| `loading`    | `boolean`               | `true` while a page is loading.                                             |
-| `error`      | `StellarError \| null`  | The error if the last request failed, otherwise `null`.                     |
-| `isStale`    | `boolean`               | `true` when `error` is set but `operations` still holds an earlier page.    |
-| `refetch`    | `() => void`            | Loads the first page again.                                                 |
-| `fetchNext`  | `() => Promise<void>`   | Loads the next page.                                                        |
-| `fetchPrev`  | `() => Promise<void>`   | Loads the previous page.                                                    |
-| `hasNext`    | `boolean`               | `true` when there is a next page.                                           |
-| `hasPrev`    | `boolean`               | `true` when there is a previous page.                                       |
+| Property     | Type                    | Description                                                              |
+| ------------ | ----------------------- | ------------------------------------------------------------------------ |
+| `operations` | `NormalizedOperation[]` | The current page. Empty while loading for the first time.                |
+| `loading`    | `boolean`               | `true` while a page is loading.                                          |
+| `error`      | `StellarError \| null`  | The error if the last request failed, otherwise `null`.                  |
+| `isStale`    | `boolean`               | `true` when `error` is set but `operations` still holds an earlier page. |
+| `refetch`    | `() => void`            | Loads the first page again.                                              |
+| `fetchNext`  | `() => Promise<void>`   | Loads the next page.                                                     |
+| `fetchPrev`  | `() => Promise<void>`   | Loads the previous page.                                                 |
+| `hasNext`    | `boolean`               | `true` when there is a next page.                                        |
+| `hasPrev`    | `boolean`               | `true` when there is a previous page.                                    |
 
 Each operation has `id`, `pagingToken`, `txHash`, `sourceAccount`, `createdAt`, `successful` and `raw`, the record exactly as Horizon returned it. The `type` field tells you which other fields it has:
 
-| `type`                                                                  | Extra fields                                                                          |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `"payment"`                                                             | `from`, `to`, `amount`, `asset`                                                       |
-| `"create_account"`                                                      | `funder`, `account`, `startingBalance`                                                |
-| `"account_merge"`                                                       | `into`                                                                                |
-| `"path_payment_strict_receive"`, `"path_payment_strict_send"`           | `from`, `to`, `amount`, `asset`, `sourceAmount`, `sourceAsset`                        |
-| `"change_trust"`                                                        | `trustor`, `asset`, `liquidityPoolId`, `limit`, `removed`                             |
-| `"manage_sell_offer"`, `"manage_buy_offer"`, `"create_passive_sell_offer"` | `offerId`, `amount`, `price`, `selling`, `buying`                                  |
-| `"set_options"`                                                         | `homeDomain`, `masterKeyWeight`, `thresholds`, `signer`, `setFlags`, `clearFlags`     |
-| `"invoke_host_function"`                                                | `function`, `contractId`, `parameters`, `balanceChanges`                              |
-| `"unknown"`                                                             | `rawType`, the Horizon type. Read the other fields from `raw`.                        |
+| `type`                                                                     | Extra fields                                                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `"payment"`                                                                | `from`, `to`, `amount`, `asset`                                                   |
+| `"create_account"`                                                         | `funder`, `account`, `startingBalance`                                            |
+| `"account_merge"`                                                          | `into`                                                                            |
+| `"path_payment_strict_receive"`, `"path_payment_strict_send"`              | `from`, `to`, `amount`, `asset`, `sourceAmount`, `sourceAsset`                    |
+| `"change_trust"`                                                           | `trustor`, `asset`, `liquidityPoolId`, `limit`, `removed`                         |
+| `"manage_sell_offer"`, `"manage_buy_offer"`, `"create_passive_sell_offer"` | `offerId`, `amount`, `price`, `selling`, `buying`                                 |
+| `"set_options"`                                                            | `homeDomain`, `masterKeyWeight`, `thresholds`, `signer`, `setFlags`, `clearFlags` |
+| `"invoke_host_function"`                                                   | `function`, `contractId`, `parameters`, `balanceChanges`                          |
+| `"unknown"`                                                                | `rawType`, the Horizon type. Read the other fields from `raw`.                    |
 
 ## Examples
 
@@ -224,11 +224,11 @@ interface UseOperationsReturn {
 
 ## Common errors
 
-| Error code        | Cause                                                        | Fix                                                        |
-| ----------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
-| `NOT_FOUND`       | The account or the transaction does not exist on this network. | Check the address or hash, and that you are on testnet.  |
-| `RATE_LIMITED`    | Too many requests to Horizon.                                | The hook retries. Lower your refresh rate if it persists.  |
-| `NETWORK_ERROR`   | The device is offline or Horizon cannot be reached.          | Call `refetch()` once the connection is back.              |
+| Error code      | Cause                                                          | Fix                                                       |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| `NOT_FOUND`     | The account or the transaction does not exist on this network. | Check the address or hash, and that you are on testnet.   |
+| `RATE_LIMITED`  | Too many requests to Horizon.                                  | The hook retries. Lower your refresh rate if it persists. |
+| `NETWORK_ERROR` | The device is offline or Horizon cannot be reached.            | Call `refetch()` once the connection is back.             |
 
 ## Notes
 

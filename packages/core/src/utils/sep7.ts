@@ -11,6 +11,7 @@
  */
 import { Keypair, StrKey, StellarToml, xdr } from "@stellar/stellar-sdk"
 import { createStellarError } from "../errors"
+import { base64ToBytes, bytesToBase64, bytesToHex, hexToBytes, utf8Bytes } from "./bytes"
 
 export const SEP7_SCHEME = "web+stellar:"
 /** SEP-7 caps `msg` at 300 characters. */
@@ -178,7 +179,7 @@ function validatePayment(options: PaymentUriOptions): void {
 
 function validateTransaction(options: TransactionUriOptions): void {
   try {
-    xdr.TransactionEnvelope.fromXDR(options.xdr, "base64")
+    xdr.TransactionEnvelope.fromXdr(options.xdr, "base64")
   } catch {
     invalid("xdr is not a base64 transaction envelope")
   }
@@ -341,7 +342,7 @@ export function signStellarUri(uri: string, signer: Keypair): string {
   const parsed = parseStellarUri(uri)
   if (!parsed.originDomain) invalid("only a link with origin_domain can be signed")
   if (parsed.signature !== undefined) invalid("the link is already signed")
-  const signature = bytesToBase64(signer.sign(signaturePayload(uri) as Buffer))
+  const signature = bytesToBase64(signer.sign(signaturePayload(uri)))
   return `${uri}&signature=${encodeURIComponent(signature)}`
 }
 
@@ -357,7 +358,7 @@ export function verifyStellarUriSignature(uri: string, signingKey: string): bool
     const signature = base64ToBytes(parsed.signature)
     if (!signature || signature.length !== 64) return false
     const payload = signaturePayload(uri.replace(SIGNATURE_PARAM, ""))
-    return Keypair.fromPublicKey(signingKey).verify(payload as Buffer, signature as Buffer)
+    return Keypair.fromPublicKey(signingKey).verify(payload, signature)
   } catch {
     return false
   }
@@ -404,7 +405,7 @@ export async function verifyStellarUriOrigin(
   }
 }
 
-// ── Encoding helpers (no Buffer, so they work in every runtime) ─────────────
+// ── Encoding helpers ────────────────────────────────────────────────────────
 
 function memoToUri(memo: Sep7Memo): string {
   if (memo.type === "hash" || memo.type === "return") return bytesToBase64(hexToBytes(memo.value))
@@ -427,65 +428,4 @@ function memoFromUri(value: string, type: string): Sep7Memo {
     default:
       invalid("memo_type must be MEMO_TEXT, MEMO_ID, MEMO_HASH or MEMO_RETURN")
   }
-}
-
-function utf8Bytes(text: string): Uint8Array {
-  const bytes: number[] = []
-  for (const char of text) {
-    const code = char.codePointAt(0) as number
-    if (code < 0x80) bytes.push(code)
-    else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63))
-    else if (code < 0x10000) {
-      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63))
-    } else {
-      bytes.push(
-        0xf0 | (code >> 18),
-        0x80 | ((code >> 12) & 63),
-        0x80 | ((code >> 6) & 63),
-        0x80 | (code & 63)
-      )
-    }
-  }
-  return Uint8Array.from(bytes)
-}
-
-const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let out = ""
-  for (let i = 0; i < bytes.length; i += 3) {
-    const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0)
-    out += BASE64[(n >> 18) & 63] + BASE64[(n >> 12) & 63]
-    out += i + 1 < bytes.length ? BASE64[(n >> 6) & 63] : "="
-    out += i + 2 < bytes.length ? BASE64[n & 63] : "="
-  }
-  return out
-}
-
-/** Strict base64 (with padding); `null` for anything else. */
-function base64ToBytes(text: string): Uint8Array | null {
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text)) return null
-  const clean = text.replace(/=+$/, "")
-  const bytes: number[] = []
-  let buffer = 0
-  let bits = 0
-  for (const char of clean) {
-    buffer = (buffer << 6) | BASE64.indexOf(char)
-    bits += 6
-    if (bits >= 8) {
-      bits -= 8
-      bytes.push((buffer >> bits) & 0xff)
-    }
-  }
-  return Uint8Array.from(bytes)
-}
-
-function hexToBytes(hex: string): Uint8Array {
-  const bytes = new Uint8Array(hex.length / 2)
-  for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16)
-  return bytes
-}
-
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("")
 }

@@ -6,11 +6,11 @@ Resolve a Stellar federation address in `name*domain` form to an account ID and 
 
 Each option accepts a value, a Vue ref, or a getter.
 
-| Option       | Type of value                 | Default                               | Description                                                                                                        |
-| ------------ | ----------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `address`    | `string \| null \| undefined` | None (idle)                           | The `name*domain` address to resolve. Leading and trailing whitespace is trimmed. Omitted, `null` or empty keeps the lookup idle. |
-| `staleTime`  | `number \| undefined`         | Shared query default                  | Milliseconds before cached data is stale.                                                                          |
-| `maxRetries` | `number \| undefined`         | `3`                                   | Additional attempts for retriable failures. Set to `0` to disable retries.                                         |
+| Option       | Type of value                 | Default              | Description                                                                                                                       |
+| ------------ | ----------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `address`    | `string \| null \| undefined` | None (idle)          | The `name*domain` address to resolve. Leading and trailing whitespace is trimmed. Omitted, `null` or empty keeps the lookup idle. |
+| `staleTime`  | `number \| undefined`         | Shared query default | Milliseconds before cached data is stale.                                                                                         |
+| `maxRetries` | `number \| undefined`         | `3`                  | Additional attempts for retriable failures. Set to `0` to disable retries.                                                        |
 
 Unlike the account composables, this one does not fall back to the wallet address: that is an account ID, which federation cannot resolve. A malformed address returns `VALIDATION_ERROR` without contacting any server.
 

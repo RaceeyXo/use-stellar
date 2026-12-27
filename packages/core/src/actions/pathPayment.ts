@@ -15,8 +15,10 @@ import {
   canSignTransactions,
   isIssuedAsset,
   isNativeAsset,
+  assertCanSendAsset,
 } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
+import { isValidMuxedContractAddress } from "../utils/muxedContract"
 import { buildMemo } from "../utils/memo"
 import { getWalletAdapter } from "../wallets"
 import { assertWalletNetwork } from "../runtime/network"
@@ -117,6 +119,15 @@ function assertValidOptions(options: PathPaymentOptions): void {
       createStellarError("VALIDATION_ERROR", "usePathPayment: `destination` is required.")
     )
   }
+  if (isValidMuxedContractAddress(options.destination)) {
+    throw markPreflight(
+      createStellarError(
+        "VALIDATION_ERROR",
+        "usePathPayment: a path payment cannot reach a muxed contract (W...) address. " +
+          "Send it with useSendPayment or useTokenTransfer, which make a Stellar Asset Contract transfer."
+      )
+    )
+  }
 
   if (options.mode === "strictSend") {
     if (!options.sendAmount) {
@@ -212,6 +223,7 @@ export async function pathPayment(
     const { networkPassphrase } = networkConfig
     const fee = await resolveFee(asFeeSource(server), options)
     const sendAsset = toStellarAsset(options.sendAsset, "sendAsset")
+    assertCanSendAsset(sourceAccount, isIssuedAsset(options.sendAsset) ? options.sendAsset : "XLM")
     const destAsset = toStellarAsset(options.destAsset, "destAsset")
     const path = (options.path ?? []).map((asset, index) => toStellarAsset(asset, `path[${index}]`))
 
@@ -244,14 +256,14 @@ export async function pathPayment(
 
     onPhase?.("signing")
     const adapter = getWalletAdapter(wallet.wallet)
-    const signedXdr = await adapter.signTransaction(transaction.toXDR(), {
+    const signedXdr = await adapter.signTransaction(transaction.toXdr(), {
       address: wallet.address,
       network,
       networkPassphrase,
     })
 
     onPhase?.("submitting")
-    const signed = TransactionBuilder.fromXDR(signedXdr, networkPassphrase)
+    const signed = TransactionBuilder.fromXdr(signedXdr, networkPassphrase)
     const response = await server.submitTransaction(signed)
 
     onPhase?.("confirming")

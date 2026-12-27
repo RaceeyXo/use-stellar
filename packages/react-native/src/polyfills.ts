@@ -27,7 +27,8 @@ if (typeof global.crypto === "undefined" || typeof global.crypto.getRandomValues
 }
 
 // ── Buffer ────────────────────────────────────────────────────────────
-// Required by Stellar SDK for XDR encoding and transaction building
+// Required by WalletConnect's crypto and encoding. @stellar/stellar-sdk 17
+// works on Uint8Array and no longer reads Buffer (#739).
 
 if (typeof global.Buffer === "undefined") {
   // Only install if missing — never overwrite existing implementation

@@ -1,6 +1,7 @@
 import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk"
 import { createStellarError, isStellarError } from "../errors"
 import { isValidContractId, simulateContractCall } from "./soroban"
+import { isValidMuxedContractAddress } from "../utils/muxedContract"
 import type { NetworkConfig, TokenMetadata } from "../types"
 
 type TokenNetwork = Pick<NetworkConfig, "sorobanUrl" | "networkPassphrase">
@@ -29,8 +30,21 @@ const MAX_TOKEN_DECIMALS = 255
 const I128_MIN = -(2n ** 127n)
 const I128_MAX = 2n ** 127n - 1n
 
-/** A `G...` account or `C...` contract address as the `Address` argument SEP-41 methods take. */
-export function tokenAddressScVal(address: string): xdr.ScVal {
+/**
+ * A `G...` account or `C...` contract address as the `Address` argument SEP-41
+ * methods take. With `allowMuxedContract`, a `W...` muxed contract address is
+ * accepted too: the network takes one only as a transfer destination (#740).
+ */
+export function tokenAddressScVal(
+  address: string,
+  { allowMuxedContract = false }: { allowMuxedContract?: boolean } = {}
+): xdr.ScVal {
+  if (isValidMuxedContractAddress(address) && !allowMuxedContract) {
+    throw createStellarError(
+      "VALIDATION_ERROR",
+      `"${address}" is a muxed contract (W...) address, which can only receive a transfer. Pass its C... contract instead.`
+    )
+  }
   try {
     return new Address(address).toScVal()
   } catch {

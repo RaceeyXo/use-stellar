@@ -11,13 +11,17 @@
  * (Flow sources, TurboModules) out of the test process. Core hooks are loaded
  * from `packages/core/src`, so the RN build reuses them rather than a copy.
  */
+const esmDeps = require("../../scripts/jest-esm-deps.cjs")
+
 module.exports = {
   displayName: "react-native",
   testEnvironment: "node",
   roots: ["<rootDir>/src"],
   testMatch: ["**/*.test.ts", "**/*.test.tsx"],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
+  transformIgnorePatterns: esmDeps.transformIgnorePatterns,
   transform: {
+    ...esmDeps.transform,
     "^.+\\.tsx?$": [
       "ts-jest",
       {

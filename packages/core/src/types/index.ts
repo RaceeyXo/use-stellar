@@ -49,11 +49,37 @@ export interface SorobanInvokeOptions {
    */
   signAuthEntry?: AuthEntrySigner
   /**
+   * Signers for addresses whose authorization is not an Ed25519 signature:
+   * a contract account that checks an ML-DSA (post-quantum, CAP-87),
+   * passkey or HSM signature in its `__check_auth`. Each entry the simulation
+   * says needs `address`'s approval is passed to that signer, which returns
+   * the signature as the contract expects it. Tried before `signAuthEntry`
+   * and the wallet.
+   */
+  authSigners?: AuthSigner[]
+  /**
    * How many ledgers a signed authorization entry stays valid, counted from
    * the simulation's latest ledger. Default
    * {@link DEFAULT_AUTH_ENTRY_EXPIRY_LEDGERS} (60, about five minutes).
    */
   authEntryExpiryLedgers?: number
+}
+
+/**
+ * Signs Soroban authorization entries for one address with any signature
+ * scheme (#741). `sign` receives the entry's 32-byte signing payload (the
+ * SHA-256 of its `HashIdPreimage`) and the entry, and returns either the
+ * signature bytes, written as `scvBytes`, or a complete `xdr.ScVal` written
+ * into the credentials exactly as given. The contract at `address` verifies
+ * it, for example with the ML-DSA host functions Protocol 30 adds.
+ */
+export interface AuthSigner {
+  /** The account or contract (`G...` or `C...`) this signer approves for. */
+  address: string
+  sign: (
+    payload: Uint8Array,
+    entry: xdr.SorobanAuthorizationEntry
+  ) => Promise<Uint8Array | xdr.ScVal> | Uint8Array | xdr.ScVal
 }
 
 /** What {@link AuthEntrySigner} receives for one authorization entry. */
@@ -409,6 +435,19 @@ export type Balance =
       }
       balance: string
       limit: string
+      /**
+       * The issuer has authorized this trustline to send and receive. `false`
+       * for a trustline that is frozen or not yet approved (regulated assets).
+       * Undefined when Horizon did not say.
+       */
+      authorized?: boolean
+      /**
+       * The trustline may keep its existing offers but not send or receive:
+       * the issuer has partly revoked it.
+       */
+      authorizedToMaintainLiabilities?: boolean
+      /** The issuer can claw this balance back (CAP-35). */
+      clawbackEnabled?: boolean
     }
   | {
       asset: "liquidity_pool_shares"
@@ -1269,6 +1308,14 @@ export interface ContractEvent {
   raw: { topics: string[]; value: string }
   /** `true` when this event's topics or value could not be decoded. */
   decodeFailed?: boolean
+  /**
+   * For a Stellar Asset Contract `transfer` or `mint` whose data carries a
+   * numeric `to_muxed_id` (CAP-67, CAP-84): the muxed address the payment was
+   * sent to. The `to` topic stays the underlying account or contract, so this
+   * is a `W...` address for a contract recipient and an `M...` address for an
+   * account. Absent for every other event.
+   */
+  muxedTo?: { address: string; id: string }
 }
 
 /**

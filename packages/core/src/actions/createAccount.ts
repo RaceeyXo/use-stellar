@@ -13,6 +13,7 @@ import type {
   WalletState,
   SubmissionPhase,
 } from "../types"
+import { bytesToHex } from "../utils/bytes"
 
 export interface CreateAccountRuntime {
   network: StellarNetwork
@@ -122,15 +123,15 @@ export async function createAccount(
       throw createStellarError("WALLET_UNSUPPORTED", `Wallet adapter not found: ${wallet.wallet}`)
     }
 
-    txHash = tx.hash().toString("hex")
+    txHash = bytesToHex(tx.hash())
 
     onPhase?.("signing")
-    const signedXdr = await adapter.signTransaction(tx.toXDR(), {
+    const signedXdr = await adapter.signTransaction(tx.toXdr(), {
       address: wallet.address,
       network: networkConfig.network,
       networkPassphrase: networkConfig.networkPassphrase,
     })
-    const signedTx = TransactionBuilder.fromXDR(signedXdr, networkConfig.networkPassphrase)
+    const signedTx = TransactionBuilder.fromXdr(signedXdr, networkConfig.networkPassphrase)
 
     onPhase?.("submitting")
     const res = await server.submitTransaction(signedTx)

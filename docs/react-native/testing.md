@@ -40,11 +40,13 @@ import "@testing-library/react-native/extend-expect"
 import { installReactNativeMocks, resetAllMocks } from "@use-stellar/react-native/test-utils"
 
 // NetInfo and AsyncStorage: replace the native modules with the mocks.
-jest.mock("@react-native-community/netinfo", () =>
-  jest.requireActual("@use-stellar/react-native/test-utils").mockNetInfo
+jest.mock(
+  "@react-native-community/netinfo",
+  () => jest.requireActual("@use-stellar/react-native/test-utils").mockNetInfo
 )
-jest.mock("@react-native-async-storage/async-storage", () =>
-  jest.requireActual("@use-stellar/react-native/test-utils").mockAsyncStorage
+jest.mock(
+  "@react-native-async-storage/async-storage",
+  () => jest.requireActual("@use-stellar/react-native/test-utils").mockAsyncStorage
 )
 
 // AppState and Linking: swap them on react-native itself.
@@ -351,11 +353,7 @@ it("restores session across app restart", async () => {
 
   // Simulate app restart
   rerender(
-    <StellarProvider
-      network="testnet"
-      autoConnect
-      storage={storage}
-    >
+    <StellarProvider network="testnet" autoConnect storage={storage}>
       <MyComponent />
     </StellarProvider>
   )

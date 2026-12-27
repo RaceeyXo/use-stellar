@@ -104,7 +104,7 @@ describe("parseTokenAmount", () => {
 describe("SEP-41 arguments", () => {
   it("encodes an amount as an i128", () => {
     const value = tokenAmountScVal(-(2n ** 127n))
-    expect(value.switch()).toBe(xdr.ScValType.scvI128())
+    expect(value.type).toBe("scvI128")
     expect(scValToNative(value)).toBe(-(2n ** 127n))
   })
 

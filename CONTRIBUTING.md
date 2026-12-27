@@ -32,7 +32,7 @@ git checkout -b your-feature-branch
 
 ### Requirements
 
-- Node.js 20+
+- Node.js 22.12+ (the floor of `@stellar/stellar-sdk` 17)
 - pnpm (We use pnpm workspaces)
 
 No Rust, no Stellar CLI, no wallet required to run tests or work on most hooks.

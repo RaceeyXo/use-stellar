@@ -48,17 +48,17 @@ export function WalletPicker() {
 
 ## Parameters
 
-| Parameter | Type     | Required | Default | Description                                                         |
-| --------- | -------- | -------- | ------- | ------------------------------------------------------------------- |
+| Parameter | Type     | Required | Default | Description                                                             |
+| --------- | -------- | -------- | ------- | ----------------------------------------------------------------------- |
 | `timeout` | `number` | No       | `3000`  | Milliseconds each wallet has to answer before it counts as unavailable. |
 
 ## Return values
 
-| Property   | Type                | Description                                                                  |
-| ---------- | ------------------- | ---------------------------------------------------------------------------- |
+| Property   | Type                | Description                                                                      |
+| ---------- | ------------------- | -------------------------------------------------------------------------------- |
 | `wallets`  | `AvailableWallet[]` | Each wallet for this platform: `type`, `name` and `status`. Empty on the server. |
-| `checking` | `boolean`           | `true` while any wallet is still being checked.                              |
-| `refresh`  | `() => void`        | Checks every wallet again.                                                   |
+| `checking` | `boolean`           | `true` while any wallet is still being checked.                                  |
+| `refresh`  | `() => void`        | Checks every wallet again.                                                       |
 
 `status` is `"checking"`, `"available"` or `"unavailable"`.
 
@@ -157,11 +157,11 @@ interface AvailableWallet {
 
 This hook never throws and never sets an error. A wallet that fails is shown as `"unavailable"`:
 
-| What you see                         | Cause                                                       | Fix                                                        |
-| ------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------- |
-| Freighter is `"unavailable"`         | `@stellar/freighter-api` is not installed, or the extension is not. | Install both, then focus the window or call `refresh()`. |
-| A wallet stays `"checking"` for a few seconds | It has not answered yet.                           | It becomes `"unavailable"` after `timeout`.                |
-| A wallet you registered is missing   | Its `metadata.platforms` does not include this platform, or `metadata.supported` is `false`. | Check the adapter's metadata. |
+| What you see                                  | Cause                                                                                        | Fix                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Freighter is `"unavailable"`                  | `@stellar/freighter-api` is not installed, or the extension is not.                          | Install both, then focus the window or call `refresh()`. |
+| A wallet stays `"checking"` for a few seconds | It has not answered yet.                                                                     | It becomes `"unavailable"` after `timeout`.              |
+| A wallet you registered is missing            | Its `metadata.platforms` does not include this platform, or `metadata.supported` is `false`. | Check the adapter's metadata.                            |
 
 ## Notes
 

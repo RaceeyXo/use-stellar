@@ -22,9 +22,9 @@ A **path** is one candidate route: the chain of intermediate assets the conversi
 
 There are two questions you can ask, and they are not the same:
 
-| Mode | You pin | You are asking |
-| :--- | :--- | :--- |
-| `strictSend` | `sourceAmount` | "I will send exactly 100 USDC. What can the recipient get?" |
+| Mode            | You pin             | You are asking                                                  |
+| :-------------- | :------------------ | :-------------------------------------------------------------- |
+| `strictSend`    | `sourceAmount`      | "I will send exactly 100 USDC. What can the recipient get?"     |
 | `strictReceive` | `destinationAmount` | "The recipient must get exactly 90 EURC. What will it cost me?" |
 
 ## Basic usage
@@ -59,39 +59,39 @@ function SwapQuote() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `mode` | `"strictSend" \| "strictReceive"` | Yes | — | Which side of the conversion is pinned. |
-| `sourceAsset` | `Asset` | Yes | — | The asset leaving the sender. |
-| `sourceAmount` | `string` | In `strictSend` | — | Exactly what leaves the sender. |
-| `destinationAsset` | `Asset` | Yes | — | The asset arriving at the destination. |
-| `destinationAmount` | `string` | In `strictReceive` | — | Exactly what must arrive. |
-| `destinationAddress` | `string` | No | — | `strictSend` only. Restricts results to assets this account can actually receive. |
-| `sourceAddress` | `string` | No | — | `strictReceive` only. Restricts results to assets this account actually holds. |
-| `enabled` | `boolean` | No | `true` | When `false`, no request is issued. |
-| `watch` | `boolean` | No | `false` | Re-fetch on an interval. |
-| `interval` | `number` | No | `10000` | Polling interval in ms when `watch` is `true`. |
+| Parameter            | Type                              | Required           | Default | Description                                                                       |
+| :------------------- | :-------------------------------- | :----------------- | :------ | :-------------------------------------------------------------------------------- |
+| `mode`               | `"strictSend" \| "strictReceive"` | Yes                | —       | Which side of the conversion is pinned.                                           |
+| `sourceAsset`        | `Asset`                           | Yes                | —       | The asset leaving the sender.                                                     |
+| `sourceAmount`       | `string`                          | In `strictSend`    | —       | Exactly what leaves the sender.                                                   |
+| `destinationAsset`   | `Asset`                           | Yes                | —       | The asset arriving at the destination.                                            |
+| `destinationAmount`  | `string`                          | In `strictReceive` | —       | Exactly what must arrive.                                                         |
+| `destinationAddress` | `string`                          | No                 | —       | `strictSend` only. Restricts results to assets this account can actually receive. |
+| `sourceAddress`      | `string`                          | No                 | —       | `strictReceive` only. Restricts results to assets this account actually holds.    |
+| `enabled`            | `boolean`                         | No                 | `true`  | When `false`, no request is issued.                                               |
+| `watch`              | `boolean`                         | No                 | `false` | Re-fetch on an interval.                                                          |
+| `interval`           | `number`                          | No                 | `10000` | Polling interval in ms when `watch` is `true`.                                    |
 
 The mode decides which amount is required. Omitting it is a TypeScript error, and a `VALIDATION_ERROR` at runtime for JavaScript callers.
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `paths` | `PaymentPath[]` | Candidate routes, best rate first. Empty means no route exists. |
-| `loading` | `boolean` | `true` while the request is in flight. |
-| `error` | `StellarError \| null` | The failure, or `null`. |
-| `lastUpdated` | `Date \| null` | When the current quote was fetched. |
-| `refetch` | `() => Promise<void>` | Re-runs the query. |
+| Property      | Type                   | Description                                                     |
+| :------------ | :--------------------- | :-------------------------------------------------------------- |
+| `paths`       | `PaymentPath[]`        | Candidate routes, best rate first. Empty means no route exists. |
+| `loading`     | `boolean`              | `true` while the request is in flight.                          |
+| `error`       | `StellarError \| null` | The failure, or `null`.                                         |
+| `lastUpdated` | `Date \| null`         | When the current quote was fetched.                             |
+| `refetch`     | `() => Promise<void>`  | Re-runs the query.                                              |
 
 Each `PaymentPath`:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `path` | `Asset[]` | Intermediate hops. Empty means a direct market. |
-| `sourceAmount` | `string` | What leaves the sender on this route. |
-| `destinationAmount` | `string` | What arrives on this route. |
-| `rate` | `string` | `destinationAmount / sourceAmount`, as a precise decimal string. |
+| Property            | Type      | Description                                                      |
+| :------------------ | :-------- | :--------------------------------------------------------------- |
+| `path`              | `Asset[]` | Intermediate hops. Empty means a direct market.                  |
+| `sourceAmount`      | `string`  | What leaves the sender on this route.                            |
+| `destinationAmount` | `string`  | What arrives on this route.                                      |
+| `rate`              | `string`  | `destinationAmount / sourceAmount`, as a precise decimal string. |
 
 ## Ordering
 
@@ -267,12 +267,12 @@ interface UsePaymentPathsReturn {
 
 ## Common errors
 
-| Error message | Cause | Fix |
-| :--- | :--- | :--- |
-| `'usePaymentPaths: "strictSend" mode requires `sourceAmount`.'` | `strictSend` with no amount to send. | Pass `sourceAmount`. |
-| `'usePaymentPaths: "strictReceive" mode requires `destinationAmount`.'` | `strictReceive` with no amount to receive. | Pass `destinationAmount`. |
-| `"Unsupported asset ..."` | An asset was neither `"XLM"` nor `{ code, issuer }`. | Correct the asset shape. |
-| `"Account not found"` | The address passed to `destinationAddress` or `sourceAddress` is not funded. | Fund it on testnet with Friendbot, or omit the option. |
+| Error message                                                           | Cause                                                                        | Fix                                                    |
+| :---------------------------------------------------------------------- | :--------------------------------------------------------------------------- | :----------------------------------------------------- |
+| `'usePaymentPaths: "strictSend" mode requires `sourceAmount`.'`         | `strictSend` with no amount to send.                                         | Pass `sourceAmount`.                                   |
+| `'usePaymentPaths: "strictReceive" mode requires `destinationAmount`.'` | `strictReceive` with no amount to receive.                                   | Pass `destinationAmount`.                              |
+| `"Unsupported asset ..."`                                               | An asset was neither `"XLM"` nor `{ code, issuer }`.                         | Correct the asset shape.                               |
+| `"Account not found"`                                                   | The address passed to `destinationAddress` or `sourceAddress` is not funded. | Fund it on testnet with Friendbot, or omit the option. |
 
 ## Notes
 

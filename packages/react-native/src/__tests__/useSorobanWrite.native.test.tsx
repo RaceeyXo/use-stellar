@@ -66,14 +66,14 @@ async function mountConnected() {
 }
 
 /** Reads the first contract-call argument out of a built transaction. */
-function firstArgOf(tx: { toXDR(): string }, passphrase = Networks.TESTNET): bigint {
-  const built = TransactionBuilder.fromXDR(tx.toXDR(), passphrase)
+function firstArgOf(tx: { toXdr(): string }, passphrase = Networks.TESTNET): bigint {
+  const built = TransactionBuilder.fromXdr(tx.toXdr(), passphrase)
   const [operation] = (
     built as unknown as {
-      operations: Array<{ func: { invokeContract(): { args(): ScVal[] } } }>
+      operations: Array<{ func: { invokeContract: { args: ScVal[] } } }>
     }
   ).operations
-  const args = operation.func.invokeContract().args()
+  const { args } = operation.func.invokeContract
   return scValToNative(args[0]) as bigint
 }
 
@@ -379,7 +379,7 @@ describe("useSorobanWrite on React Native", () => {
       server.sendTransaction.mockResolvedValue({
         status: "ERROR",
         hash: TX_HASH,
-        errorResult: { result: () => ({ switch: () => ({ name: "txBadSeq" }) }) },
+        errorResult: { result: { type: "txBadSeq" } },
       })
 
       const { error, hook } = await invokeExpectingError()
@@ -463,7 +463,7 @@ describe("useSorobanWrite on React Native", () => {
 
       // Sign: the XDR the wallet was asked to sign carries it too.
       const toSign = signTransaction.mock.calls[0][0] as string
-      expect(firstArgOf({ toXDR: () => toSign })).toBe(BIG_I128)
+      expect(firstArgOf({ toXdr: () => toSign })).toBe(BIG_I128)
 
       // Submit: and so does the transaction that was sent.
       const sent = server.sendTransaction.mock.calls[0][0]

@@ -54,10 +54,10 @@ jest.mock("@stellar/stellar-sdk", () => {
     },
     xdr: {
       ScVal: {
-        fromXDR: (raw: string) =>
+        fromXdr: (raw: string) =>
           raw.startsWith("UNDECODABLE")
-            ? { fail: true, toXDR: () => raw }
-            : { decoded: raw.replace(/^ok:/, ""), toXDR: () => raw },
+            ? { fail: true, toXdr: () => raw }
+            : { decoded: raw.replace(/^ok:/, ""), toXdr: () => raw },
       },
     },
   }

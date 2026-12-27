@@ -80,9 +80,9 @@ describe("useManagerOffer", () => {
     mockSignTransaction.mockResolvedValue("mock-signed-xdr")
     mockSubmitTransaction.mockResolvedValue({ hash: "tx_hash", successful: true, ledger: 100 })
 
-    jest.spyOn(TransactionBuilder, "fromXDR").mockReturnValue({
-      toXDR: () => "mock-signed-xdr",
-    } as unknown as ReturnType<typeof TransactionBuilder.fromXDR>)
+    jest.spyOn(TransactionBuilder, "fromXdr").mockReturnValue({
+      toXdr: () => "mock-signed-xdr",
+    } as unknown as ReturnType<typeof TransactionBuilder.fromXdr>)
 
     manageBuyOfferSpy = jest.spyOn(Operation, "manageBuyOffer")
     manageSellOfferSpy = jest.spyOn(Operation, "manageSellOffer")

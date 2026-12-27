@@ -94,7 +94,7 @@ describe("actions/sorobanRestore", () => {
       status: "success",
       ledger: 7,
     })
-    const tx = TransactionBuilder.fromXDR(
+    const tx = TransactionBuilder.fromXdr(
       signTransaction.mock.calls[0][0],
       Networks.TESTNET
     ) as Transaction

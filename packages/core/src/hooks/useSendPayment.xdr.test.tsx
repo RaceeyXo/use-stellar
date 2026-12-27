@@ -10,7 +10,7 @@
  * What is covered:
  *  - A full XLM payment transaction is built, signed (mocked signer that
  *    round-trips XDR), and submitted. Result hash matches the mocked response.
- *  - The produced XDR parses cleanly through TransactionBuilder.fromXDR,
+ *  - The produced XDR parses cleanly through TransactionBuilder.fromXdr,
  *    proving real SDK encoding is exercised, not a fake.
  *  - A text memo is embedded when the memo option is provided.
  *  - An issued-asset payment sets the correct asset code and issuer.
@@ -136,8 +136,8 @@ function setupMocks() {
 
   const signTransaction = jest.fn().mockImplementation((xdrStr: string) => {
     // Round-trip through real TransactionBuilder — proves encoding is genuine.
-    const tx = TransactionBuilder.fromXDR(xdrStr, TESTNET_PASSPHRASE)
-    return Promise.resolve(tx.toXDR())
+    const tx = TransactionBuilder.fromXdr(xdrStr, TESTNET_PASSPHRASE)
+    return Promise.resolve(tx.toXdr())
   })
 
   mockGetWalletAdapter.mockReturnValue({
@@ -210,7 +210,7 @@ describe("useSendPayment — transaction building (real SDK)", () => {
     for (const key of keys(OTHER)) expect(mockQueryStore.isFresh(key)).toBe(true)
   })
 
-  it("produces XDR that round-trips through TransactionBuilder.fromXDR", async () => {
+  it("produces XDR that round-trips through TransactionBuilder.fromXdr", async () => {
     const { signTransaction } = setupMocks()
 
     const { result } = renderHook(() => useSendPayment(), { wrapper })
@@ -224,7 +224,7 @@ describe("useSendPayment — transaction building (real SDK)", () => {
 
     const [unsignedXdr] = signTransaction.mock.calls[0] as [string]
     // Real SDK must parse the XDR without throwing.
-    expect(() => TransactionBuilder.fromXDR(unsignedXdr, TESTNET_PASSPHRASE)).not.toThrow()
+    expect(() => TransactionBuilder.fromXdr(unsignedXdr, TESTNET_PASSPHRASE)).not.toThrow()
   })
 
   it("includes a text memo in the transaction when memo option is provided", async () => {
@@ -244,11 +244,11 @@ describe("useSendPayment — transaction building (real SDK)", () => {
     expect(result.current.error).toBeNull()
 
     const [unsignedXdr] = signTransaction.mock.calls[0] as [string]
-    const parsed = TransactionBuilder.fromXDR(unsignedXdr, TESTNET_PASSPHRASE)
-    // fromXDR returns Transaction | FeeBumpTransaction; only Transaction has memo.
+    const parsed = TransactionBuilder.fromXdr(unsignedXdr, TESTNET_PASSPHRASE)
+    // fromXdr returns Transaction | FeeBumpTransaction; only Transaction has memo.
     if (!("memo" in parsed)) throw new Error("Expected Transaction, not FeeBumpTransaction")
     expect(
-      Buffer.isBuffer(parsed.memo.value)
+      parsed.memo.value instanceof Uint8Array
         ? Buffer.from(parsed.memo.value).toString()
         : parsed.memo.value
     ).toBe("invoice-42")
@@ -270,7 +270,7 @@ describe("useSendPayment — transaction building (real SDK)", () => {
     expect(result.current.error).toBeNull()
 
     const [unsignedXdr] = signTransaction.mock.calls[0] as [string]
-    const parsed = TransactionBuilder.fromXDR(unsignedXdr, TESTNET_PASSPHRASE)
+    const parsed = TransactionBuilder.fromXdr(unsignedXdr, TESTNET_PASSPHRASE)
     if (!("operations" in parsed)) throw new Error("Expected Transaction")
 
     const op = parsed.operations[0] as { asset?: { code: string; issuer: string } }

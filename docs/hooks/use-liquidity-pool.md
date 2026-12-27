@@ -151,14 +151,15 @@ function TrustPoolShares() {
       .addOperation(Operation.changeTrust({ asset: poolAsset }))
       .setTimeout(30)
       .build()
-    const signed = await getWalletAdapter(wallet).signTransaction(tx.toXDR(), {
+    const signed = await getWalletAdapter(wallet).signTransaction(tx.toXdr(), {
       address,
       network: "testnet",
       networkPassphrase: Networks.TESTNET,
     })
-    await server.submitTransaction(TransactionBuilder.fromXDR(signed, Networks.TESTNET))
+    await server.submitTransaction(TransactionBuilder.fromXdr(signed, Networks.TESTNET))
     const poolId = getLiquidityPoolId("constant_product", poolAsset.getLiquidityPoolParameters())
-    console.log("Now trusting pool", poolId.toString("hex"))
+    const hex = Array.from(poolId, byte => byte.toString(16).padStart(2, "0")).join("")
+    console.log("Now trusting pool", hex)
   }
 
   return <button onClick={trust}>Trust the XLM/USDC pool</button>
@@ -374,18 +375,18 @@ interface UseLiquidityPoolActionsReturn {
 
 ## Common errors
 
-| Error code             | Cause                                                                                                                     | Fix                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `NOT_FOUND`            | No pool has this ID on this network.                                                                                      | Check the ID, and that the provider is on testnet.                                                   |
-| `RATE_LIMITED`         | Horizon answered with a 429.                                                                                              | The hook retries up to `maxRetries` times. Wait and call `refetch()` after that.                     |
-| `WALLET_NOT_CONNECTED` | `deposit` or `withdraw` ran before a wallet was connected.                                                                | Call `connect()` from `useWallet` first.                                                             |
-| `WRONG_NETWORK`        | The wallet is on a different network from the provider.                                                                   | Switch the wallet to testnet.                                                                        |
-| `VALIDATION_ERROR`     | `deposit` or `withdraw` ran during server rendering.                                                                      | Call them from a client-side event handler, inside a `"use client"` component.                       |
-| `NETWORK_ERROR`        | You are offline, or Horizon could not be reached. Nothing was signed.                                                     | Reconnect and try again.                                                                             |
+| Error code             | Cause                                                                                                                                                                 | Fix                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`            | No pool has this ID on this network.                                                                                                                                  | Check the ID, and that the provider is on testnet.                                                   |
+| `RATE_LIMITED`         | Horizon answered with a 429.                                                                                                                                          | The hook retries up to `maxRetries` times. Wait and call `refetch()` after that.                     |
+| `WALLET_NOT_CONNECTED` | `deposit` or `withdraw` ran before a wallet was connected.                                                                                                            | Call `connect()` from `useWallet` first.                                                             |
+| `WRONG_NETWORK`        | The wallet is on a different network from the provider.                                                                                                               | Switch the wallet to testnet.                                                                        |
+| `VALIDATION_ERROR`     | `deposit` or `withdraw` ran during server rendering.                                                                                                                  | Call them from a client-side event handler, inside a `"use client"` component.                       |
+| `NETWORK_ERROR`        | You are offline, or Horizon could not be reached. Nothing was signed.                                                                                                 | Reconnect and try again.                                                                             |
 | `NO_TRUSTLINE`         | A deposit was refused before signing because the account has no trustline to the pool shares, or one of the pool's assets; the network's `op_no_trust` maps here too. | Add the trustlines first. See [Add a pool share trustline first](#add-a-pool-share-trustline-first). |
-| `INSUFFICIENT_BALANCE` | The account holds less than the deposit needs, or fewer shares than `amount`.                                             | Lower the amounts.                                                                                   |
-| `TRANSACTION_FAILED`   | The pool price left your `minPrice`–`maxPrice` band, or a withdrawal fell below a minimum. `result.status` is `"failed"`. | Read the pool again, then widen the band or lower the minimums.                                      |
-| `TX_TIMEOUT`           | Horizon timed out before it confirmed the transaction. `result.status` is `"pending"`.                                    | Look up `result.hash` with `useTransaction` before you try again.                                    |
+| `INSUFFICIENT_BALANCE` | The account holds less than the deposit needs, or fewer shares than `amount`.                                                                                         | Lower the amounts.                                                                                   |
+| `TRANSACTION_FAILED`   | The pool price left your `minPrice`–`maxPrice` band, or a withdrawal fell below a minimum. `result.status` is `"failed"`.                                             | Read the pool again, then widen the band or lower the minimums.                                      |
+| `TX_TIMEOUT`           | Horizon timed out before it confirmed the transaction. `result.status` is `"pending"`.                                                                                | Look up `result.hash` with `useTransaction` before you try again.                                    |
 
 ## Notes
 

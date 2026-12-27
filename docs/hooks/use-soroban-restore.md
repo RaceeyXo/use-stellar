@@ -28,8 +28,7 @@ function Increment({ contractId }: { contractId: string }) {
   const { invoke, loading, error, result } = useSorobanWrite<number>()
   const { restore, loading: restoring, error: restoreError } = useSorobanRestore()
 
-  const increment = () =>
-    invoke({ contractId, method: "increment", args: [xdr.ScVal.scvU32(1)] })
+  const increment = () => invoke({ contractId, method: "increment", args: [xdr.ScVal.scvU32(1)] })
 
   async function restoreAndRetry() {
     if (!error) return
@@ -71,22 +70,22 @@ The hook never restores by itself. A restore is a separate transaction with its 
 
 This hook takes no parameters. `restore(error, options?)` takes:
 
-| Parameter         | Type           | Required | Default | Description                                                                              |
-| ----------------- | -------------- | -------- | ------- | ---------------------------------------------------------------------------------------- |
+| Parameter         | Type           | Required | Default | Description                                                                                  |
+| ----------------- | -------------- | -------- | ------- | -------------------------------------------------------------------------------------------- |
 | `error`           | `StellarError` | Yes      | —       | The `RESTORE_PREAMBLE_REQUIRED` error from `invoke()`. Its `raw` field says what to restore. |
-| `options.fee`     | `string`       | No       | `"100"` | Inclusion fee in stroops. The resource fee from the simulation is added on top.          |
-| `options.timeout` | `number`       | No       | `30000` | How long, in milliseconds, to poll for the result before `TX_TIMEOUT`.                   |
+| `options.fee`     | `string`       | No       | `"100"` | Inclusion fee in stroops. The resource fee from the simulation is added on top.              |
+| `options.timeout` | `number`       | No       | `30000` | How long, in milliseconds, to poll for the result before `TX_TIMEOUT`.                       |
 
 ## Return values
 
-| Property  | Type                                                                              | Description                                                      |
-| --------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Property  | Type                                                                                   | Description                                                  |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `restore` | `(error: StellarError, options?: SorobanRestoreOptions) => Promise<TransactionResult>` | Restores the data. Rejects with a `StellarError` on failure. |
-| `loading` | `boolean`                                                                         | `true` from the call until it settles.                           |
-| `phase`   | `SubmissionPhase`                                                                 | Which step the restore is on.                                    |
-| `error`   | `StellarError \| null`                                                            | The last failure, otherwise `null`.                              |
-| `result`  | `TransactionResult \| null`                                                       | The last result. `status: "pending"` after `TX_TIMEOUT`.         |
-| `reset`   | `() => void`                                                                      | Clears `loading`, `error`, `result` and `phase`.                 |
+| `loading` | `boolean`                                                                              | `true` from the call until it settles.                       |
+| `phase`   | `SubmissionPhase`                                                                      | Which step the restore is on.                                |
+| `error`   | `StellarError \| null`                                                                 | The last failure, otherwise `null`.                          |
+| `result`  | `TransactionResult \| null`                                                            | The last result. `status: "pending"` after `TX_TIMEOUT`.     |
+| `reset`   | `() => void`                                                                           | Clears `loading`, `error`, `result` and `phase`.             |
 
 ## Examples
 
@@ -157,16 +156,16 @@ interface UseSorobanRestoreReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                          | Fix                                                                  |
-| ------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `VALIDATION_ERROR`        | The error is not `RESTORE_PREAMBLE_REQUIRED`, or has no `raw`. | Pass the error from `invoke()` itself, not a copy of its message.    |
-| `VALIDATION_ERROR`        | `fee` is not a positive whole number of stroops.               | Pass a string such as `"10000"`.                                     |
-| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                        | Call `connect()` from `useWallet` first.                             |
-| `WRONG_NETWORK`           | The wallet is on a different network than the provider.        | Switch the wallet to testnet.                                        |
-| `NETWORK_ERROR`           | The device is offline, or the network could not be reached.    | Reconnect and try again.                                             |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                               | Nothing was sent. Let the user try again.                            |
-| `TRANSACTION_FAILED`      | The restore was rejected, or failed in the ledger.             | Call `invoke()` again to get a fresh error, then restore from that.  |
-| `TX_TIMEOUT`              | Polling stopped. The restore may still land.                   | Check `error.hash` before you restore again.                         |
+| Error code                | Cause                                                          | Fix                                                                 |
+| ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `VALIDATION_ERROR`        | The error is not `RESTORE_PREAMBLE_REQUIRED`, or has no `raw`. | Pass the error from `invoke()` itself, not a copy of its message.   |
+| `VALIDATION_ERROR`        | `fee` is not a positive whole number of stroops.               | Pass a string such as `"10000"`.                                    |
+| `WALLET_NOT_CONNECTED`    | No wallet is connected.                                        | Call `connect()` from `useWallet` first.                            |
+| `WRONG_NETWORK`           | The wallet is on a different network than the provider.        | Switch the wallet to testnet.                                       |
+| `NETWORK_ERROR`           | The device is offline, or the network could not be reached.    | Reconnect and try again.                                            |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                               | Nothing was sent. Let the user try again.                           |
+| `TRANSACTION_FAILED`      | The restore was rejected, or failed in the ledger.             | Call `invoke()` again to get a fresh error, then restore from that. |
+| `TX_TIMEOUT`              | Polling stopped. The restore may still land.                   | Check `error.hash` before you restore again.                        |
 
 ## Notes
 

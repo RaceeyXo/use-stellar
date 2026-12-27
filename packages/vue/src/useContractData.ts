@@ -2,6 +2,7 @@ import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue"
 import {
   contractDataKey,
   getContractData,
+  scValToBase64,
   toStellarError,
   type ContractDataEntry,
   type StellarError,
@@ -42,7 +43,7 @@ export function useContractData<T = unknown>(
   const storageKey = computed(() => {
     const k = key.value
     if (!enabled.value || !k) return ""
-    return typeof k.toXDR === "function" ? k.toXDR("base64") : String(k)
+    return scValToBase64(k) ?? String(k)
   })
 
   const query = useQuery<ContractDataEntry<T> | null>({

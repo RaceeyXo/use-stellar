@@ -69,7 +69,7 @@ describe("useSorobanWrite", () => {
     })
 
     const mockAssembledTx = {
-      toXDR: () => "mock-xdr",
+      toXdr: () => "mock-xdr",
     }
     mockAssembleTransaction.mockReturnValue({
       build: () => mockAssembledTx,
@@ -77,9 +77,9 @@ describe("useSorobanWrite", () => {
 
     mockSignTransaction.mockResolvedValue("mock-signed-xdr")
 
-    jest.spyOn(TransactionBuilder, "fromXDR").mockReturnValue({
-      toXDR: () => "mock-signed-xdr",
-    } as unknown as ReturnType<typeof TransactionBuilder.fromXDR>)
+    jest.spyOn(TransactionBuilder, "fromXdr").mockReturnValue({
+      toXdr: () => "mock-signed-xdr",
+    } as unknown as ReturnType<typeof TransactionBuilder.fromXdr>)
   })
 
   afterAll(() => {
@@ -96,7 +96,7 @@ describe("useSorobanWrite", () => {
       events: [],
       results: [
         {
-          xdr: xdr.ScVal.scvI32(42).toXDR("base64"),
+          xdr: xdr.ScVal.scvI32(42).toXdr("base64"),
         },
       ],
     })

@@ -87,7 +87,7 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks())
 
 const signedOp = () =>
-  TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET).operations[0]
+  TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET).operations[0]
 
 test("merges a clean account and reports it closed", async () => {
   const result = await accountMerge(runtime, { destination })
@@ -237,14 +237,14 @@ test("a 504 gives TX_TIMEOUT with the transaction hash", async () => {
   submit.mockRejectedValueOnce({ response: { status: 504 } })
   const error = await accountMerge(runtime, { destination }).catch(e => e)
   expect(error).toMatchObject({ code: "TX_TIMEOUT" })
-  const signed = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET)
-  expect(error.hash).toBe(signed.hash().toString("hex"))
+  const signed = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET)
+  expect(error.hash).toBe(Buffer.from(signed.hash()).toString("hex"))
 })
 
 test("honours the fee and the transaction timeout", async () => {
   runtime.transactionTimeout = 90
   await accountMerge(runtime, { destination, fee: "4321" })
-  const tx = TransactionBuilder.fromXDR(sign.mock.calls[0][0], Networks.TESTNET) as Transaction
+  const tx = TransactionBuilder.fromXdr(sign.mock.calls[0][0], Networks.TESTNET) as Transaction
   expect(String(tx.fee)).toBe("4321")
   expect(Number(tx.timeBounds!.maxTime) - Math.floor(Date.now() / 1000)).toBeGreaterThan(80)
 })

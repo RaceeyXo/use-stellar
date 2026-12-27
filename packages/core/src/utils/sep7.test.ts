@@ -22,7 +22,7 @@ function txXdr(): string {
     .addOperation(Operation.bumpSequence({ bumpTo: "5" }))
     .setTimeout(30)
     .build()
-    .toXDR()
+    .toXdr()
 }
 
 function expectInvalid(fn: () => unknown): void {
@@ -210,7 +210,7 @@ describe("origin signatures", () => {
   // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock,
   // whose Keypair.random() is not a real keypair. A fixed seed keeps it stable.
   const sdk = jest.requireActual(
-    "../../node_modules/@stellar/stellar-sdk/lib/index.js"
+    "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
   ) as typeof import("@stellar/stellar-sdk")
   const signer = sdk.Keypair.fromRawEd25519Seed(Buffer.alloc(32, 7))
   const unsigned = createPaymentUri({
@@ -234,7 +234,7 @@ describe("origin signatures", () => {
       Buffer.from([4]),
       Buffer.from(`stellar.sep.7 - URI Scheme${unsigned}`, "utf8"),
     ])
-    const expected = signer.sign(payload).toString("base64")
+    const expected = Buffer.from(signer.sign(payload)).toString("base64")
     expect(new URLSearchParams(signed.split("?")[1]).get("signature")).toBe(expected)
   })
 

@@ -8,9 +8,11 @@ import { useSignMessage } from "./useSignMessage"
 // The real SDK, by file path: "@stellar/stellar-sdk" maps to the hand mock,
 // which has no `hash` for SEP-53.
 jest.mock("@stellar/stellar-sdk", () =>
-  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js")
+  jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js")
 )
-const { Keypair } = jest.requireActual("../../node_modules/@stellar/stellar-sdk/lib/index.js") as {
+const { Keypair } = jest.requireActual(
+  "../../node_modules/@stellar/stellar-sdk/lib/cjs/index.js"
+) as {
   Keypair: typeof SdkKeypair
 }
 
@@ -48,7 +50,7 @@ beforeEach(() => {
   adapter = {
     metadata: { name: "Freighter" },
     signMessage: jest.fn(async (message: string) =>
-      signer.sign(Buffer.from(messageHash(message))).toString("base64")
+      Buffer.from(signer.sign(Buffer.from(messageHash(message)))).toString("base64")
     ),
   }
 })

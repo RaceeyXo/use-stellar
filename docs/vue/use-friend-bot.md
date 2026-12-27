@@ -30,8 +30,8 @@ await fund("GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5")
 
 `useFriendBot` takes no options. `fund` takes one argument:
 
-| Argument  | Type     | Required | Default                  | Description                                     |
-| --------- | -------- | -------- | ------------------------ | ----------------------------------------------- |
+| Argument  | Type     | Required | Default                  | Description                                                                  |
+| --------- | -------- | -------- | ------------------------ | ---------------------------------------------------------------------------- |
 | `address` | `string` | No       | Connected wallet address | The `G...` account to fund. A plain string, read once when `fund` is called. |
 
 To fund a reactive address, read it when you call: `fund(address.value)`.
@@ -40,13 +40,13 @@ The Friendbot URL comes from the runtime's network config. Testnet and futurenet
 
 ## Return Value
 
-| Property  | Type                               | Description                                                                |
-| --------- | ---------------------------------- | -------------------------------------------------------------------------- |
+| Property  | Type                                  | Description                                                                          |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
 | `fund`    | `(address?: string) => Promise<void>` | Calls Friendbot. Resolves when the account is funded; rejects with a `StellarError`. |
-| `loading` | `Ref<boolean>`                     | `true` while the latest `fund` call is in flight.                          |
-| `error`   | `ShallowRef<StellarError \| null>`  | The latest call's failure, or `null`.                                      |
-| `funded`  | `Ref<boolean>`                     | `true` after the latest call succeeded.                                    |
-| `reset`   | `() => void`                       | Clears `loading`, `error` and `funded`, and ignores any call still in flight. |
+| `loading` | `Ref<boolean>`                        | `true` while the latest `fund` call is in flight.                                    |
+| `error`   | `ShallowRef<StellarError \| null>`    | The latest call's failure, or `null`.                                                |
+| `funded`  | `Ref<boolean>`                        | `true` after the latest call succeeded.                                              |
+| `reset`   | `() => void`                          | Clears `loading`, `error` and `funded`, and ignores any call still in flight.        |
 
 These are plain writable refs, not computed refs. Treat them as read-only; change them through `fund` and `reset`.
 
@@ -89,12 +89,12 @@ async function handleFund() {
 
 `fund` rejects, and `error` is set, with one of these codes:
 
-| Code                   | Cause                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------- |
+| Code                   | Cause                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
 | `VALIDATION_ERROR`     | The network is mainnet, the address is not a valid `G...` public key, or no Friendbot URL is configured. |
-| `WALLET_NOT_CONNECTED` | No address was passed and no wallet is connected.                                  |
-| `ALREADY_FUNDED`       | The account already exists. On testnet, Friendbot funds each account only once.    |
-| `NETWORK_ERROR`        | Friendbot failed or could not be reached. `error.message` includes its status and reason. |
+| `WALLET_NOT_CONNECTED` | No address was passed and no wallet is connected.                                                        |
+| `ALREADY_FUNDED`       | The account already exists. On testnet, Friendbot funds each account only once.                          |
+| `NETWORK_ERROR`        | Friendbot failed or could not be reached. `error.message` includes its status and reason.                |
 
 When the browser is offline, `fund` rejects with `NETWORK_ERROR` before any request. In that case `error` is not set, so catch the rejection.
 

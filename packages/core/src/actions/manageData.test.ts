@@ -46,7 +46,7 @@ function runtime(wallet: Partial<ManageDataRuntime["wallet"]> = {}) {
 
 /** The manageData operation inside the XDR the wallet was asked to sign. */
 function signedOperation() {
-  const tx = TransactionBuilder.fromXDR(signTransaction.mock.calls[0][0], Networks.TESTNET)
+  const tx = TransactionBuilder.fromXdr(signTransaction.mock.calls[0][0], Networks.TESTNET)
   return (tx as unknown as { operations: { type: string; name: string; value?: Buffer }[] })
     .operations[0]
 }
@@ -75,7 +75,7 @@ describe("actions/manageData", () => {
     const op = signedOperation()
     expect(op.type).toBe("manageData")
     expect(op.name).toBe("profile")
-    expect(op.value?.toString("utf8")).toBe("https://example.com")
+    expect(Buffer.from(op.value ?? []).toString("utf8")).toBe("https://example.com")
     expect(rt.queryStore.invalidate).toHaveBeenCalledWith(
       accountKey(HORIZON, "testnet", TESTNET_ADDRESS_A)
     )
@@ -83,7 +83,7 @@ describe("actions/manageData", () => {
 
   it("updates an existing entry with the same operation", async () => {
     await manageData(runtime(), { name: "profile", value: "v2" })
-    expect(signedOperation().value?.toString("utf8")).toBe("v2")
+    expect(Buffer.from(signedOperation().value ?? []).toString("utf8")).toBe("v2")
   })
 
   it("removes an entry when value is null", async () => {
@@ -150,14 +150,14 @@ describe("actions/manageData", () => {
     const error = await manageData(runtime(), { name: "k", value: "v" }).catch(e => e)
     expect(error.code).toBe("TX_TIMEOUT")
     expect(error.hash).toMatch(/^[0-9a-f]{64}$/)
-    const signed = TransactionBuilder.fromXDR(signTransaction.mock.calls[0][0], Networks.TESTNET)
-    expect(error.hash).toBe(signed.hash().toString("hex"))
+    const signed = TransactionBuilder.fromXdr(signTransaction.mock.calls[0][0], Networks.TESTNET)
+    expect(error.hash).toBe(Buffer.from(signed.hash()).toString("hex"))
   })
 
   it("uses the provider's transactionTimeout for the time bound", async () => {
     const before = Math.floor(Date.now() / 1000)
     await manageData({ ...runtime(), transactionTimeout: 120 }, { name: "k", value: "v" })
-    const tx = TransactionBuilder.fromXDR(
+    const tx = TransactionBuilder.fromXdr(
       signTransaction.mock.calls[0][0],
       Networks.TESTNET
     ) as Transaction

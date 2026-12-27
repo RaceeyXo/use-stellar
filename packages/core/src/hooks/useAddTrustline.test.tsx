@@ -43,10 +43,10 @@ jest.mock("../utils", () => ({
 // so a Horizon 504 can still be reported against a known hash. A builder mock
 // without it fails the hook before it ever reaches submission.
 const mockTx = {
-  toXDR: () => "xdr",
+  toXdr: () => "xdr",
   hash: () => Buffer.alloc(32, 1),
 }
-const mockSignedTx = { toXDR: () => "signed_xdr" }
+const mockSignedTx = { toXdr: () => "signed_xdr" }
 
 // `moduleNameMapper` in jest.config.js redirects "@stellar/stellar-sdk" to the
 // manual mock in src/__mocks__, and that redirect applies to
@@ -56,7 +56,7 @@ const mockSignedTx = { toXDR: () => "signed_xdr" }
 //
 // Plain functions rather than jest.fn(), so the factory keeps its behaviour no
 // matter how mocks are cleared between tests.
-// Note `fromXDR` is a *static* on TransactionBuilder, not an instance method.
+// Note `fromXdr` is a *static* on TransactionBuilder, not an instance method.
 jest.mock("@stellar/stellar-sdk", () => {
   const TransactionBuilder = Object.assign(
     function TransactionBuilder() {
@@ -67,7 +67,7 @@ jest.mock("@stellar/stellar-sdk", () => {
       }
       return builder
     },
-    { fromXDR: () => mockSignedTx }
+    { fromXdr: () => mockSignedTx }
   )
 
   return {

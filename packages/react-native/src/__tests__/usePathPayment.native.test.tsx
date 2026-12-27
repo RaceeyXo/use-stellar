@@ -94,7 +94,7 @@ describe("usePathPayment on React Native", () => {
       expect(wc.signedXdrs).toHaveLength(1)
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
 
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       expect(tx.operations[0]).toMatchObject({
         type: "pathPaymentStrictSend",
         sendAmount: "100.0000000",
@@ -120,7 +120,7 @@ describe("usePathPayment on React Native", () => {
       })
 
       expect(rendered.result.current.swap.result?.status).toBe("success")
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       expect(tx.operations[0]).toMatchObject({
         type: "pathPaymentStrictReceive",
         sendMax: "110.0000000",
@@ -138,7 +138,7 @@ describe("usePathPayment on React Native", () => {
       })
 
       expect(NATIVE_TRANSACTION_TIMEOUT).toBe(300)
-      const tx = TransactionBuilder.fromXDR(wc.signedXdrs[0], Networks.TESTNET)
+      const tx = TransactionBuilder.fromXdr(wc.signedXdrs[0], Networks.TESTNET)
       const { minTime, maxTime } = tx.timeBounds!
       expect(minTime).toBe("0")
       const now = Math.floor(Date.now() / 1000)

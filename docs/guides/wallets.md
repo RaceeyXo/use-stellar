@@ -6,14 +6,15 @@
 
 The following wallet adapters are registered and available in `use-stellar`. Each adapter is built from metadata that matches what the wallet reports at runtime, ensuring the documentation and demo always stay in sync with what is actually supported.
 
-| Wallet | Type | Platform | Networks | Peer Dependency | Auto-connect | Change Events |
-| --- | --- | --- | --- | --- | --- | --- |
-| Freighter | `"freighter"` | web | any (via extension) | `@stellar/freighter-api` | ✓ | ✓ |
-| Albedo | `"albedo"` | web | testnet, mainnet | `@albedo-link/intent` | ✗ | ✗ |
-| Trezor | `"trezor"` | web | testnet, mainnet, futurenet | `@trezor/connect` | ✗ | ✗ |
-| WalletConnect | `"walletconnect"` | web, native | any (via chain ID) | `@walletconnect/sign-client` | ✓ | ✓ |
+| Wallet        | Type              | Platform    | Networks                    | Peer Dependency              | Auto-connect | Change Events |
+| ------------- | ----------------- | ----------- | --------------------------- | ---------------------------- | ------------ | ------------- |
+| Freighter     | `"freighter"`     | web         | any (via extension)         | `@stellar/freighter-api`     | ✓            | ✓             |
+| Albedo        | `"albedo"`        | web         | testnet, mainnet            | `@albedo-link/intent`        | ✗            | ✗             |
+| Trezor        | `"trezor"`        | web         | testnet, mainnet, futurenet | `@trezor/connect`            | ✗            | ✗             |
+| WalletConnect | `"walletconnect"` | web, native | any (via chain ID)          | `@walletconnect/sign-client` | ✓            | ✓             |
 
 **Unavailable** means the wallet's `isAvailable()` returned `false`. In practice:
+
 - **Freighter:** Extension not installed, `@stellar/freighter-api` not installed, not unlocked, or no session yet. `isAvailable()` returns `false` in each case; it does not throw.
 - **Albedo:** Never unavailable in a browser (web-popup based, no extension required). Unavailable on native/ReactNative.
 - **Trezor:** Available on the web once configured with `configureTrezorAdapter()` and `@trezor/connect` loads. Unavailable on native/ReactNative.
@@ -198,16 +199,17 @@ Until it is installed, creating a WalletConnect adapter throws `wallet_unavailab
 
 WalletConnect requires configuration via `createWalletConnectAdapter()`. All options are **required**:
 
-| Option | Type | Description | Example |
-| --- | --- | --- | --- |
-| `projectId` | `string` | Your WalletConnect Cloud project ID. | `"YOUR_WALLETCONNECT_PROJECT_ID"` |
-| `metadata.name` | `string` | Your app's name, shown to the user. | `"My Stellar App"` |
-| `metadata.description` | `string` | Short description of your app. | `"Sign transactions with any wallet"` |
-| `metadata.url` | `string` | Your app's public URL. | `"http://localhost:3000"` (testnet), `"https://myapp.example.com"` (prod) |
-| `metadata.icons` | `string[]` | Array of icon URLs (at least one). | `["http://localhost:3000/logo.png"]` |
-| `onDisplayUri` | `(uri: string) => void` | *Optional.* Callback when QR code is ready. | `(uri) => showQRModal(uri)` |
+| Option                 | Type                    | Description                                 | Example                                                                   |
+| ---------------------- | ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+| `projectId`            | `string`                | Your WalletConnect Cloud project ID.        | `"YOUR_WALLETCONNECT_PROJECT_ID"`                                         |
+| `metadata.name`        | `string`                | Your app's name, shown to the user.         | `"My Stellar App"`                                                        |
+| `metadata.description` | `string`                | Short description of your app.              | `"Sign transactions with any wallet"`                                     |
+| `metadata.url`         | `string`                | Your app's public URL.                      | `"http://localhost:3000"` (testnet), `"https://myapp.example.com"` (prod) |
+| `metadata.icons`       | `string[]`              | Array of icon URLs (at least one).          | `["http://localhost:3000/logo.png"]`                                      |
+| `onDisplayUri`         | `(uri: string) => void` | _Optional._ Callback when QR code is ready. | `(uri) => showQRModal(uri)`                                               |
 
 **Getting a Project ID:**
+
 1. Sign up for free at [cloud.walletconnect.com](https://cloud.walletconnect.com).
 2. Create a new project.
 3. Copy your Project ID from the dashboard.
@@ -229,7 +231,7 @@ export function App({ children }: { children: ReactNode }) {
       url: "http://localhost:3000", // For testnet during development
       icons: ["http://localhost:3000/logo.png"],
     },
-    onDisplayUri: (uri) => {
+    onDisplayUri: uri => {
       // Called when a QR code is ready. Display it to the user.
       // In a web app, you might show a modal with a QR code library like `qrcode.react`.
       console.log("Scan this QR code:", uri)
@@ -239,11 +241,7 @@ export function App({ children }: { children: ReactNode }) {
   // Register the adapter so connect("walletconnect") can find it.
   registerWalletAdapter(walletConnectAdapter)
 
-  return (
-    <StellarProvider network="testnet">
-      {children}
-    </StellarProvider>
-  )
+  return <StellarProvider network="testnet">{children}</StellarProvider>
 }
 ```
 
@@ -321,15 +319,30 @@ npm install @trezor/connect
 
 Until it is installed and configured, connecting to Trezor throws `wallet_unavailable`.
 
+Trezor Connect 9 and 10 both work. Connect 10 routes approvals through Trezor
+Suite and signs any operation the firmware supports, Soroban calls included, on
+the public network and testnet. With Connect 9, or with Connect 10 on another
+network, the adapter sends the transaction in Trezor's parsed form, which covers
+payments, path payments, offers, trustlines, `setOptions`, `manageData`,
+`accountMerge`, `bumpSequence` and claiming claimable balances. Anything else is
+refused with `wallet_sign_failed` before the device is asked.
+
+Connect 10 is ESM-only and needs your page to allow its Suite Web channel: a
+Content-Security-Policy that lets `https://suite.trezor.io` be framed, and a
+`Cross-Origin-Opener-Policy` other than `same-origin` (for example
+`same-origin-allow-popups`).
+
 ### Configuration
 
 Call `configureTrezorAdapter()` once before connecting to provide Trezor Connect's manifest details and choose which Stellar account index to derive:
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `email` | `string` | Required | Contact email shown in the Trezor Connect manifest. |
-| `appUrl` | `string` | Required | Application URL shown in the Trezor Connect manifest. |
-| `accountIndex` | `number` | `0` | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` to `2147483647` (the largest hardened BIP32 index); anything else is rejected. |
+| Option         | Type     | Default               | Description                                                                                                                                                               |
+| -------------- | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email`        | `string` | Required              | Contact email shown in the Trezor Connect manifest.                                                                                                                       |
+| `appUrl`       | `string` | Required              | Application URL shown in the Trezor Connect manifest.                                                                                                                     |
+| `appName`      | `string` | Host name of `appUrl` | Application name shown in Trezor Suite's permission prompt. Connect 10 requires one; an empty string is rejected.                                                         |
+| `appIcon`      | `string` | None                  | URL of a square icon for Trezor Suite's permission prompt (shown in a 64 px circle).                                                                                      |
+| `accountIndex` | `number` | `0`                   | Stellar BIP32 account index (`m/44'/148'/{accountIndex}'`). Accepts whole numbers from `0` to `2147483647` (the largest hardened BIP32 index); anything else is rejected. |
 
 ```tsx
 import type { ReactNode } from "react"
@@ -339,6 +352,7 @@ import { configureTrezorAdapter, StellarProvider, useWallet } from "use-stellar"
 configureTrezorAdapter({
   email: "dev@myapp.example",
   appUrl: "http://localhost:3000",
+  appName: "My Stellar App",
   accountIndex: 3,
 })
 

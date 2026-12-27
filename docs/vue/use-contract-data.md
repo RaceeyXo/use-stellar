@@ -41,22 +41,22 @@ const { data, loading, error } = useContractData({
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `contractId` | `MaybeRefOrGetter<string \| undefined>` | Yes | — | The Soroban contract ID to read from. |
-| `key` | `MaybeRefOrGetter<xdr.ScVal \| undefined>` | Yes | — | The storage key to read (`xdr.ScVal`). |
-| `durability` | `MaybeRefOrGetter<"temporary" \| "persistent" \| undefined>` | No | `"persistent"` | Storage durability to read. |
-| `staleTime` | `MaybeRefOrGetter<number \| undefined>` | No | provider default | Time in ms before cached data is considered stale. |
-| `maxRetries` | `MaybeRefOrGetter<number \| undefined>` | No | `3` | Automatic retries on retriable failures. Set `0` to disable. |
+| Parameter    | Type                                                         | Required | Default          | Description                                                  |
+| ------------ | ------------------------------------------------------------ | -------- | ---------------- | ------------------------------------------------------------ |
+| `contractId` | `MaybeRefOrGetter<string \| undefined>`                      | Yes      | —                | The Soroban contract ID to read from.                        |
+| `key`        | `MaybeRefOrGetter<xdr.ScVal \| undefined>`                   | Yes      | —                | The storage key to read (`xdr.ScVal`).                       |
+| `durability` | `MaybeRefOrGetter<"temporary" \| "persistent" \| undefined>` | No       | `"persistent"`   | Storage durability to read.                                  |
+| `staleTime`  | `MaybeRefOrGetter<number \| undefined>`                      | No       | provider default | Time in ms before cached data is considered stale.           |
+| `maxRetries` | `MaybeRefOrGetter<number \| undefined>`                      | No       | `3`              | Automatic retries on retriable failures. Set `0` to disable. |
 
 ## Return values
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `data` | `ComputedRef<ContractDataEntry<T> \| null>` | The storage entry, or `null` when missing/loading. |
-| `loading` | `ComputedRef<boolean>` | `true` while the request is in flight. |
-| `error` | `ComputedRef<StellarError \| null>` | Error from the last request, or `null`. |
-| `refetch` | `() => Promise<void>` | Manually refetch the entry. |
+| Property  | Type                                        | Description                                        |
+| --------- | ------------------------------------------- | -------------------------------------------------- |
+| `data`    | `ComputedRef<ContractDataEntry<T> \| null>` | The storage entry, or `null` when missing/loading. |
+| `loading` | `ComputedRef<boolean>`                      | `true` while the request is in flight.             |
+| `error`   | `ComputedRef<StellarError \| null>`         | Error from the last request, or `null`.            |
+| `refetch` | `() => Promise<void>`                       | Manually refetch the entry.                        |
 
 ## Examples
 
@@ -123,10 +123,10 @@ const { data, error, loading } = useContractData({
 
 ## Common errors
 
-| Code | When it happens | What to do |
-| --- | --- | --- |
+| Code               | When it happens                | What to do                                    |
+| ------------------ | ------------------------------ | --------------------------------------------- |
 | `VALIDATION_ERROR` | Contract ID or key is invalid. | Pass a valid contract ID and `xdr.ScVal` key. |
-| `RPC_ERROR` | Soroban RPC request failed. | Check network/Soroban RPC config and retry. |
+| `RPC_ERROR`        | Soroban RPC request failed.    | Check network/Soroban RPC config and retry.   |
 
 ## Related
 

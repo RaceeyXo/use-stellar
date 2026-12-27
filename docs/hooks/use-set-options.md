@@ -40,26 +40,26 @@ function SetHomeDomain() {
 
 `useSetOptions` takes no parameters. Call the `setOptions` function it returns with a `SetOptionsOptions` object. Pass any mix of the fields below.
 
-| Field           | Type                                                  | Required | Default | Description                                                                                         |
-| --------------- | ----------------------------------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `signers`       | `{ key: string; weight: number }[]`                   | No       | —       | Signers to add, update or remove. `key` is a `G...` public key, a `T...` pre-authorized transaction or an `X...` hash. A `weight` of `0` removes the signer. |
-| `masterWeight`  | `number`                                              | No       | —       | The weight of the account's own key, 0–255. `0` disables it.                                       |
-| `thresholds`    | `{ low?: number; medium?: number; high?: number }`    | No       | —       | The weight each kind of operation needs, 0–255.                                                     |
-| `homeDomain`    | `string`                                              | No       | —       | Up to 32 bytes. An empty string clears it.                                                          |
-| `allowLockout`  | `boolean`                                             | No       | `false` | Submits a change that locks the account. Read [Lockout](#lockout) first.                            |
-| `fee`           | `string`                                              | No       | —       | Exact fee per operation, in stroops.                                                                |
-| `feeMultiplier` | `number`                                              | No       | `10`    | Multiplier applied to the network's base fee.                                                       |
+| Field           | Type                                               | Required | Default | Description                                                                                                                                                  |
+| --------------- | -------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `signers`       | `{ key: string; weight: number }[]`                | No       | —       | Signers to add, update or remove. `key` is a `G...` public key, a `T...` pre-authorized transaction or an `X...` hash. A `weight` of `0` removes the signer. |
+| `masterWeight`  | `number`                                           | No       | —       | The weight of the account's own key, 0–255. `0` disables it.                                                                                                 |
+| `thresholds`    | `{ low?: number; medium?: number; high?: number }` | No       | —       | The weight each kind of operation needs, 0–255.                                                                                                              |
+| `homeDomain`    | `string`                                           | No       | —       | Up to 32 bytes. An empty string clears it.                                                                                                                   |
+| `allowLockout`  | `boolean`                                          | No       | `false` | Submits a change that locks the account. Read [Lockout](#lockout) first.                                                                                     |
+| `fee`           | `string`                                           | No       | —       | Exact fee per operation, in stroops.                                                                                                                         |
+| `feeMultiplier` | `number`                                           | No       | `10`    | Multiplier applied to the network's base fee.                                                                                                                |
 
 ## Return values
 
-| Property     | Type                                                              | Description                                                                              |
-| ------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Property     | Type                                                                 | Description                                                                                |
+| ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `setOptions` | `(options: SetOptionsOptions) => Promise<TransactionResult \| null>` | Builds, signs and submits the change. Resolves `null` on failure, which also sets `error`. |
-| `loading`    | `boolean`                                                         | `true` from building until Horizon answers.                                              |
-| `phase`      | `SubmissionPhase`                                                 | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`.                  |
-| `error`      | `StellarError \| null`                                            | The error from the latest call, or `null`.                                               |
-| `result`     | `TransactionResult \| null`                                       | The latest result. On a 504 it holds the hash with `status: "pending"`.                  |
-| `reset`      | `() => void`                                                      | Clears `error`, `result` and `phase`.                                                    |
+| `loading`    | `boolean`                                                            | `true` from building until Horizon answers.                                                |
+| `phase`      | `SubmissionPhase`                                                    | `"building"`, `"signing"`, `"submitting"`, `"confirming"`, or `"idle"`.                    |
+| `error`      | `StellarError \| null`                                               | The error from the latest call, or `null`.                                                 |
+| `result`     | `TransactionResult \| null`                                          | The latest result. On a 504 it holds the hash with `status: "pending"`.                    |
+| `reset`      | `() => void`                                                         | Clears `error`, `result` and `phase`.                                                      |
 
 ## Weights and thresholds
 
@@ -75,17 +75,17 @@ A new account has a master weight of 1 and all thresholds at 0, so the master ke
 
 Say you want a 2-of-3 account: no payment without two of three keys.
 
-| Key            | Weight |
-| -------------- | ------ |
-| Master key     | 1      |
-| Cosigner A     | 1      |
-| Cosigner B     | 1      |
+| Key        | Weight |
+| ---------- | ------ |
+| Master key | 1      |
+| Cosigner A | 1      |
+| Cosigner B | 1      |
 
-| Threshold | Value | Meaning                                       |
-| --------- | ----- | --------------------------------------------- |
-| low       | 1     | Any one key can bump the sequence number.     |
-| medium    | 2     | Two keys must sign a payment.                 |
-| high      | 2     | Two keys must sign a change of signers.       |
+| Threshold | Value | Meaning                                   |
+| --------- | ----- | ----------------------------------------- |
+| low       | 1     | Any one key can bump the sequence number. |
+| medium    | 2     | Two keys must sign a payment.             |
+| high      | 2     | Two keys must sign a change of signers.   |
 
 Total weight is 3, which reaches the high threshold of 2, so the account can still change its signers.
 
@@ -144,7 +144,10 @@ function RemoveSigner({ signer }: { signer: string }) {
   const { setOptions, loading } = useSetOptions()
 
   return (
-    <button onClick={() => setOptions({ signers: [{ key: signer, weight: 0 }] })} disabled={loading}>
+    <button
+      onClick={() => setOptions({ signers: [{ key: signer, weight: 0 }] })}
+      disabled={loading}
+    >
       Remove signer
     </button>
   )
@@ -211,15 +214,15 @@ interface UseSetOptionsReturn {
 
 ## Common errors
 
-| Error code                | Cause                                                                                                    | Fix                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Error code                | Cause                                                                                                                                                                 | Fix                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `VALIDATION_ERROR`        | The change would lock the account, a weight is outside 0–255, the home domain is over 32 bytes, a signer is repeated or is the account itself, or nothing was passed. | Read `error.message`. Change the master key with `masterWeight`, not `signers`. |
-| `WALLET_NOT_CONNECTED`    | `setOptions()` ran before a wallet was connected.                                                        | Call `connect()` from `useWallet` first.                                              |
-| `WRONG_NETWORK`           | The wallet is on another network than `StellarProvider`.                                                 | Ask the user to switch the wallet to testnet.                                         |
-| `NETWORK_ERROR`           | The device is offline, or Horizon cannot be reached.                                                     | Check the connection and try again.                                                   |
-| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                                                         | Treat it as a cancellation.                                                           |
-| `SIGNING_FAILED`          | The signatures did not reach the threshold the change needs (`tx_bad_auth`).                             | On a multisig account, collect the other signatures before submitting.                |
-| `TX_TIMEOUT`              | Horizon answered 504. The change may still land.                                                         | Poll `result.hash` with `useTransaction` before trying again.                         |
+| `WALLET_NOT_CONNECTED`    | `setOptions()` ran before a wallet was connected.                                                                                                                     | Call `connect()` from `useWallet` first.                                        |
+| `WRONG_NETWORK`           | The wallet is on another network than `StellarProvider`.                                                                                                              | Ask the user to switch the wallet to testnet.                                   |
+| `NETWORK_ERROR`           | The device is offline, or Horizon cannot be reached.                                                                                                                  | Check the connection and try again.                                             |
+| `WALLET_REQUEST_REJECTED` | The user declined in the wallet.                                                                                                                                      | Treat it as a cancellation.                                                     |
+| `SIGNING_FAILED`          | The signatures did not reach the threshold the change needs (`tx_bad_auth`).                                                                                          | On a multisig account, collect the other signatures before submitting.          |
+| `TX_TIMEOUT`              | Horizon answered 504. The change may still land.                                                                                                                      | Poll `result.hash` with `useTransaction` before trying again.                   |
 
 ## Notes
 

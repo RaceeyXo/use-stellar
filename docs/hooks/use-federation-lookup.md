@@ -37,7 +37,11 @@ function FederationResolver() {
   return (
     <div>
       <p>Account: {record.accountId}</p>
-      {record.memo && <p>Memo ({record.memoType}): {record.memo}</p>}
+      {record.memo && (
+        <p>
+          Memo ({record.memoType}): {record.memo}
+        </p>
+      )}
     </div>
   )
 }
@@ -45,27 +49,27 @@ function FederationResolver() {
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address` | `string \| null` | No | `null` | The federation address to resolve, in `name*domain` format. Leading and trailing whitespace is trimmed automatically. When `null`, `undefined`, or an empty string, the hook stays idle. |
+| Parameter | Type             | Required | Default | Description                                                                                                                                                                              |
+| :-------- | :--------------- | :------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `address` | `string \| null` | No       | `null`  | The federation address to resolve, in `name*domain` format. Leading and trailing whitespace is trimmed automatically. When `null`, `undefined`, or an empty string, the hook stays idle. |
 
 ## Return values
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `record` | `FederationRecord \| null` | The resolved federation record, or `null` while loading, idle, or on error. |
-| `loading` | `boolean` | `true` while the federation server is being contacted. |
-| `error` | `StellarError \| null` | Set when the address fails format validation or the federation lookup fails. `null` otherwise. |
-| `refetch` | `() => Promise<void>` | Re-runs the lookup with the current address. |
+| Property  | Type                       | Description                                                                                    |
+| :-------- | :------------------------- | :--------------------------------------------------------------------------------------------- |
+| `record`  | `FederationRecord \| null` | The resolved federation record, or `null` while loading, idle, or on error.                    |
+| `loading` | `boolean`                  | `true` while the federation server is being contacted.                                         |
+| `error`   | `StellarError \| null`     | Set when the address fails format validation or the federation lookup fails. `null` otherwise. |
+| `refetch` | `() => Promise<void>`      | Re-runs the lookup with the current address.                                                   |
 
 ### `FederationRecord` shape
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `stellarAddress` | `string` | The original federation address that was resolved. |
-| `accountId` | `string` | The Stellar account ID (`G...`) the address maps to. |
-| `memoType` | `string \| undefined` | The type of memo required by the destination, if any (e.g. `"text"`, `"id"`). |
-| `memo` | `string \| undefined` | The memo value that must accompany payments to this account, if required. |
+| Field            | Type                  | Description                                                                   |
+| :--------------- | :-------------------- | :---------------------------------------------------------------------------- |
+| `stellarAddress` | `string`              | The original federation address that was resolved.                            |
+| `accountId`      | `string`              | The Stellar account ID (`G...`) the address maps to.                          |
+| `memoType`       | `string \| undefined` | The type of memo required by the destination, if any (e.g. `"text"`, `"id"`). |
+| `memo`           | `string \| undefined` | The memo value that must accompany payments to this account, if required.     |
 
 ## Examples
 
@@ -136,9 +140,13 @@ function FederationInput() {
 
       {record && (
         <div>
-          <p>Account ID: <code>{record.accountId}</code></p>
+          <p>
+            Account ID: <code>{record.accountId}</code>
+          </p>
           {record.memo && (
-            <p>Memo required: <strong>{record.memo}</strong> ({record.memoType})</p>
+            <p>
+              Memo required: <strong>{record.memo}</strong> ({record.memoType})
+            </p>
           )}
         </div>
       )}
@@ -157,7 +165,11 @@ import { useFederationLookup, useSendPayment } from "use-stellar"
 
 function PayToFederationAddress() {
   const [fedAddress, setFedAddress] = useState("")
-  const { record, loading: resolving, error: resolveError } = useFederationLookup({
+  const {
+    record,
+    loading: resolving,
+    error: resolveError,
+  } = useFederationLookup({
     address: fedAddress || null,
   })
   const { send, loading: sending, error: sendError, result } = useSendPayment()
@@ -183,7 +195,9 @@ function PayToFederationAddress() {
       {resolveError && <p style={{ color: "red" }}>Could not resolve: {resolveError.message}</p>}
       {record && (
         <div>
-          <p>Resolved to: <code>{record.accountId}</code></p>
+          <p>
+            Resolved to: <code>{record.accountId}</code>
+          </p>
           <button onClick={handleSend} disabled={sending}>
             {sending ? "Sending…" : "Send 10 XLM"}
           </button>
@@ -247,11 +261,11 @@ interface UseFederationLookupReturn {
 
 ## Common errors
 
-| Error code | Cause | Fix |
-| :--- | :--- | :--- |
+| Error code         | Cause                                                                                                                               | Fix                                                                                |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
 | `VALIDATION_ERROR` | The `address` string does not match the `name*domain` pattern (the `*` separator is missing, or there are multiple `*` characters). | Validate user input before passing it to the hook. Require a single `*` character. |
-| `NETWORK_ERROR` | The federation server for the domain could not be reached. | Check the user's network connection. Not all domains host a federation server. |
-| `UNKNOWN` | The federation server returned an unexpected response or the address was not found in its records. | Verify the address is registered with the domain's federation server. |
+| `NETWORK_ERROR`    | The federation server for the domain could not be reached.                                                                          | Check the user's network connection. Not all domains host a federation server.     |
+| `UNKNOWN`          | The federation server returned an unexpected response or the address was not found in its records.                                  | Verify the address is registered with the domain's federation server.              |
 
 ## Notes
 

@@ -3,6 +3,7 @@ import { assertWalletNetwork } from "../runtime/network"
 import { fetchAnchorInfo } from "../queries/anchor"
 import { createStellarError, toStellarError } from "../errors"
 import { getWalletAdapter } from "../wallets"
+import { bytesEqual, bytesToHex } from "../utils/bytes"
 import type { AnchorInfo, NetworkConfig, StellarNetwork, WalletState } from "../types"
 
 export interface Sep10AuthRuntime {
@@ -58,15 +59,15 @@ function checkClientDomainSignature(
     throw new Error("signClientDomain did not return a valid transaction")
   }
   const hash = originalTx.hash()
-  if (!signedTx.hash().equals(hash)) {
+  if (!bytesEqual(signedTx.hash(), hash)) {
     throw new Error("signClientDomain returned a different transaction")
   }
-  const kept = new Set(signedTx.signatures.map(sig => sig.signature().toString("base64")))
-  if (originalTx.signatures.some(sig => !kept.has(sig.signature().toString("base64")))) {
+  const kept = new Set(signedTx.signatures.map(sig => bytesToHex(sig.signature.toBytes())))
+  if (originalTx.signatures.some(sig => !kept.has(bytesToHex(sig.signature.toBytes())))) {
     throw new Error("signClientDomain removed a signature")
   }
   const key = Keypair.fromPublicKey(clientDomainKey)
-  if (!signedTx.signatures.some(sig => key.verify(hash, sig.signature()))) {
+  if (!signedTx.signatures.some(sig => key.verify(hash, sig.signature.toBytes()))) {
     throw new Error("signClientDomain did not add a signature from the client domain's key")
   }
 }

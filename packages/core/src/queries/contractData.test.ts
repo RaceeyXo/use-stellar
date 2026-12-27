@@ -23,14 +23,22 @@ function entryFor(value: xdr.ScVal, liveUntilLedgerSeq?: number) {
     key: {} as xdr.LedgerKey,
     lastModifiedLedgerSeq: 900,
     liveUntilLedgerSeq,
-    val: { contractData: () => ({ val: () => value }) },
+    val: { type: "contractData", contractData: { val: value } },
   }
 }
 
 /** The single LedgerKey passed to the last getLedgerEntries call. */
 function sentKey(): xdr.LedgerKeyContractData {
   const [key] = mockGetLedgerEntries.mock.calls.at(-1) as [xdr.LedgerKey]
-  return key.contractData()
+  if (key.type !== "contractData") throw new Error(`expected a contractData key, got ${key.type}`)
+  return key.contractData
+}
+
+/** The symbol the sent key was built from. */
+function sentSymbol(): string {
+  const { key } = sentKey()
+  if (key.type !== "scvSymbol") throw new Error(`expected a symbol key, got ${key.type}`)
+  return key.sym.toString()
 }
 
 beforeEach(() => {
@@ -53,8 +61,8 @@ describe("getContractData", () => {
     })
 
     expect(result).toEqual({ value: 42, liveUntilLedger: 5000, lastModifiedLedger: 900 })
-    expect(sentKey().durability().name).toBe("persistent")
-    expect(sentKey().key().sym().toString()).toBe("COUNTER")
+    expect(sentKey().durability.name).toBe("persistent")
+    expect(sentSymbol()).toBe("COUNTER")
   })
 
   it("reads a temporary entry", async () => {
@@ -71,7 +79,7 @@ describe("getContractData", () => {
 
     expect(result?.value).toBe(true)
     expect(result?.liveUntilLedger).toBe(1200)
-    expect(sentKey().durability().name).toBe("temporary")
+    expect(sentKey().durability.name).toBe("temporary")
   })
 
   it("returns null, not an error, when the entry does not exist", async () => {
@@ -123,7 +131,7 @@ describe("getContractData", () => {
     mockGetLedgerEntries.mockResolvedValue({ latestLedger: 1000, entries: [] })
     // A second SDK copy has its own ScVal class: same XDR, fails instanceof.
     const real = xdr.ScVal.scvSymbol("COUNTER")
-    const foreign = { toXDR: (format: "base64") => real.toXDR(format) }
+    const foreign = { toXdr: (format: "base64") => real.toXdr(format) }
     expect(foreign instanceof xdr.ScVal).toBe(false)
 
     await expect(
@@ -132,7 +140,7 @@ describe("getContractData", () => {
         key: foreign as unknown as xdr.ScVal,
       })
     ).resolves.toBeNull()
-    expect(sentKey().key().sym().toString()).toBe("COUNTER")
+    expect(sentSymbol()).toBe("COUNTER")
   })
 
   it("rejects an unknown durability with VALIDATION_ERROR", async () => {

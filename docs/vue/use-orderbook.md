@@ -27,14 +27,14 @@ const { bids, asks, data, loading, error } = useOrderBook({ selling: "XLM", buyi
 
 ## Options
 
-| Option     | Type                                     | Reactive | Default | Description                                                                  |
-| ---------- | ---------------------------------------- | -------- | ------- | ---------------------------------------------------------------------------- |
-| `selling`  | `MaybeRefOrGetter<Asset>`                | Yes      | —       | The base asset: `"XLM"` or `{ code, issuer }`.                               |
-| `buying`   | `MaybeRefOrGetter<Asset>`                | Yes      | —       | The counter asset: `"XLM"` or `{ code, issuer }`.                            |
-| `limit`    | `MaybeRefOrGetter<number \| undefined>`   | Yes      | `20`    | Price levels per side.                                                       |
-| `watch`    | `MaybeRefOrGetter<boolean \| undefined>`  | Yes      | `false` | Re-fetch on an interval.                                                     |
-| `interval` | `MaybeRefOrGetter<number \| undefined>`   | Yes      | `5000`  | Polling interval in milliseconds when `watch` is on. A value that is not a positive number falls back to 5 seconds. |
-| `enabled`  | `MaybeRefOrGetter<boolean \| undefined>`  | Yes      | `true`  | Set `false` to skip the request and stop polling.                            |
+| Option     | Type                                     | Reactive | Default | Description                                                                                                         |
+| ---------- | ---------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| `selling`  | `MaybeRefOrGetter<Asset>`                | Yes      | —       | The base asset: `"XLM"` or `{ code, issuer }`.                                                                      |
+| `buying`   | `MaybeRefOrGetter<Asset>`                | Yes      | —       | The counter asset: `"XLM"` or `{ code, issuer }`.                                                                   |
+| `limit`    | `MaybeRefOrGetter<number \| undefined>`  | Yes      | `20`    | Price levels per side.                                                                                              |
+| `watch`    | `MaybeRefOrGetter<boolean \| undefined>` | Yes      | `false` | Re-fetch on an interval.                                                                                            |
+| `interval` | `MaybeRefOrGetter<number \| undefined>`  | Yes      | `5000`  | Polling interval in milliseconds when `watch` is on. A value that is not a positive number falls back to 5 seconds. |
+| `enabled`  | `MaybeRefOrGetter<boolean \| undefined>` | Yes      | `true`  | Set `false` to skip the request and stop polling.                                                                   |
 
 Every option accepts a plain value, a `ref`, or a getter. Changing `selling`, `buying` or `limit` loads the new book. Changing `watch`, `interval` or `enabled` restarts polling.
 
@@ -51,14 +51,14 @@ See the [React `useOrderbook`](../hooks/use-orderbook.md#polling-with-watch) pag
 
 Every return value except `refetch` is a read-only `ComputedRef`.
 
-| Property  | Type                                   | Description                                                        |
-| --------- | -------------------------------------- | ------------------------------------------------------------------ |
-| `data`    | `ComputedRef<OrderBookResult \| null>`  | The whole book. `null` while loading, when disabled, or on error.  |
-| `bids`    | `ComputedRef<OrderbookEntry[]>`        | Buy offers, best price first. Empty until data arrives.            |
-| `asks`    | `ComputedRef<OrderbookEntry[]>`        | Sell offers, best price first. Empty until data arrives.           |
-| `loading` | `ComputedRef<boolean>`                 | `true` while the book is loading.                                  |
-| `error`   | `ComputedRef<StellarError \| null>`     | The failure, or `null`.                                            |
-| `refetch` | `() => Promise<void>`                  | Fetches the book again, ignoring the cache's stale time.           |
+| Property  | Type                                   | Description                                                       |
+| --------- | -------------------------------------- | ----------------------------------------------------------------- |
+| `data`    | `ComputedRef<OrderBookResult \| null>` | The whole book. `null` while loading, when disabled, or on error. |
+| `bids`    | `ComputedRef<OrderbookEntry[]>`        | Buy offers, best price first. Empty until data arrives.           |
+| `asks`    | `ComputedRef<OrderbookEntry[]>`        | Sell offers, best price first. Empty until data arrives.          |
+| `loading` | `ComputedRef<boolean>`                 | `true` while the book is loading.                                 |
+| `error`   | `ComputedRef<StellarError \| null>`    | The failure, or `null`.                                           |
+| `refetch` | `() => Promise<void>`                  | Fetches the book again, ignoring the cache's stale time.          |
 
 ```ts
 interface OrderBookResult {
@@ -110,15 +110,23 @@ const { bids, asks, data, error } = useOrderBook({
 
     <div style="display: flex; gap: 2rem">
       <table>
-        <tr><th>Bid</th><th>Amount</th></tr>
+        <tr>
+          <th>Bid</th>
+          <th>Amount</th>
+        </tr>
         <tr v-for="bid in bids" :key="bid.price">
-          <td>{{ bid.price }}</td><td>{{ bid.amount }}</td>
+          <td>{{ bid.price }}</td>
+          <td>{{ bid.amount }}</td>
         </tr>
       </table>
       <table>
-        <tr><th>Ask</th><th>Amount</th></tr>
+        <tr>
+          <th>Ask</th>
+          <th>Amount</th>
+        </tr>
         <tr v-for="ask in asks" :key="ask.price">
-          <td>{{ ask.price }}</td><td>{{ ask.amount }}</td>
+          <td>{{ ask.price }}</td>
+          <td>{{ ask.amount }}</td>
         </tr>
       </table>
     </div>
@@ -130,12 +138,12 @@ const { bids, asks, data, error } = useOrderBook({
 
 `error` is a `StellarError` with one of these codes:
 
-| Code               | Cause                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------- |
+| Code               | Cause                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ |
 | `VALIDATION_ERROR` | An asset is neither `"XLM"` nor `{ code, issuer }`, for example `"liquidity_pool_shares"`. |
-| `RATE_LIMITED`     | Horizon rate-limited the request. Polling waits for the `Retry-After` window.          |
-| `NETWORK_ERROR`    | Horizon could not be reached.                                                         |
-| `UNKNOWN`          | Horizon rejected the request, for example an invalid issuer. `error.message` says why. |
+| `RATE_LIMITED`     | Horizon rate-limited the request. Polling waits for the `Retry-After` window.              |
+| `NETWORK_ERROR`    | Horizon could not be reached.                                                              |
+| `UNKNOWN`          | Horizon rejected the request, for example an invalid issuer. `error.message` says why.     |
 
 A market with no offers is not an error: `bids` and `asks` are empty.
 
