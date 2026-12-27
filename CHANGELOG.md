@@ -67,6 +67,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Svelte balance and account reads.** `@use-stellar/svelte` exports
+  `useBalance`, `useAccount` and `useAccountExists`. Options are a value or
+  a getter, so they follow `$state`, and the address defaults to the
+  connected wallet. All three share one request and cache entry per
+  address, and errors are `StellarError`s with the React codes. An unfunded
+  address is `exists: false`, not an error. (#465)
 - **`useWallet` for Vue.** `@use-stellar/vue` exports `useWallet`, which
   connects, disconnects and lists the installed wallets, and writes through
   the runtime so every composable follows the connection. It runs the same
