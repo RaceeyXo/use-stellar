@@ -41,10 +41,7 @@ module.exports = {
   // out the module-scope doubles defined once per file — after the first test
   // in a file they would return `undefined`. `restoreMocks` only affects
   // `jest.spyOn`; a test that needs it calls `jest.restoreAllMocks()` itself,
-  // locally, where a reader can see it.
+  // locally, where a reader can see it. src/__tests__/mock-persistence.test.ts
+  // fails if `resetMocks` comes back.
   clearMocks: true,
-  // Keep clearMocks to reset call history between tests but preserve
-  // implemented mock functions. Removing `resetMocks`/`restoreMocks`
-  // prevents jest.resetAllMocks() from stripping module-scope mock
-  // implementations which this repo's manual mocks rely on.
 }
