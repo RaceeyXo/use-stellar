@@ -93,7 +93,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "size-limit": "^14.3.0",
-    "ts-jest": "^29.0.0",
+    "ts-jest": "^29.4.16",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "use-stellar": "workspace:*",
