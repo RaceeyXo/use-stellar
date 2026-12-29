@@ -91,12 +91,22 @@ describe("useAccount in React Native context (sample)", () => {
       )
     }
 
-    const { getByTestId } = renderWithStellar(<AccountComponent />)
+    // Hold the request in flight so the loading state is observable: RNTL 14's
+    // async render settles already-resolved promises before it returns.
+    const record = await mockServer.loadAccount(TESTNET_ADDRESS_A)
+    let release!: () => void
+    mockServer.loadAccount.mockReturnValueOnce(
+      new Promise(resolve => {
+        release = () => resolve(record)
+      })
+    )
+
+    const { getByTestId } = await renderWithStellar(<AccountComponent />)
 
     // Initially loading
     expect(getByTestId("loading")).toBeDefined()
 
-    await act(async () => {})
+    await act(async () => release())
 
     // Account data displayed
     expect(getByTestId("address")).toHaveTextContent(TESTNET_ADDRESS_A)
@@ -117,7 +127,7 @@ describe("useAccount in React Native context (sample)", () => {
       )
     }
 
-    const { getByTestId } = renderWithStellar(<AccountComponent />)
+    const { getByTestId } = await renderWithStellar(<AccountComponent />)
 
     await act(async () => {})
 
@@ -125,7 +135,7 @@ describe("useAccount in React Native context (sample)", () => {
     expect(getByTestId("error")).toHaveTextContent("Network error")
   })
 
-  it("respects app backgrounding (lifecycle integration)", () => {
+  it("respects app backgrounding (lifecycle integration)", async () => {
     function LifecycleAwareComponent() {
       const [isActive, setIsActive] = useState(true)
 
@@ -143,18 +153,18 @@ describe("useAccount in React Native context (sample)", () => {
       )
     }
 
-    const { getByTestId } = renderWithStellar(<LifecycleAwareComponent />)
+    const { getByTestId } = await renderWithStellar(<LifecycleAwareComponent />)
 
     expect(getByTestId("status")).toHaveTextContent("active")
 
-    act(() => setAppState("background"))
+    await act(async () => setAppState("background"))
     expect(getByTestId("status")).toHaveTextContent("backgrounded")
 
-    act(() => setAppState("active"))
+    await act(async () => setAppState("active"))
     expect(getByTestId("status")).toHaveTextContent("active")
   })
 
-  it("pauses fetching when offline", () => {
+  it("pauses fetching when offline", async () => {
     function OfflineAwareComponent() {
       const [isOnline, setIsOnline] = useState(true)
 
@@ -173,14 +183,14 @@ describe("useAccount in React Native context (sample)", () => {
       )
     }
 
-    const { getByTestId } = renderWithStellar(<OfflineAwareComponent />)
+    const { getByTestId } = await renderWithStellar(<OfflineAwareComponent />)
 
     expect(getByTestId("connectivity")).toHaveTextContent("online")
 
-    act(() => setOnline(false))
+    await act(async () => setOnline(false))
     expect(getByTestId("connectivity")).toHaveTextContent("offline")
 
-    act(() => setOnline(true))
+    await act(async () => setOnline(true))
     expect(getByTestId("connectivity")).toHaveTextContent("online")
   })
 

@@ -3,7 +3,7 @@
  *
  * Tests run in plain Node — no jsdom, so there is no `window` or `document`,
  * matching a React Native JS runtime — and render through
- * @testing-library/react-native (react-test-renderer), never react-dom.
+ * @testing-library/react-native (test-renderer on RNTL 14), never react-dom.
  *
  * `react-native` itself is replaced by a lightweight mock
  * (`src/__mocks__/react-native.ts`): host components as plain strings plus
@@ -31,6 +31,11 @@ module.exports = {
     ],
   },
   moduleNameMapper: {
+    // Core's sources live in packages/core, whose own `react` is the version
+    // core locks for its tests. One React per render: every import of
+    // `react` here, core's included, gets this package's copy.
+    "^react$": "<rootDir>/node_modules/react",
+    "^react/(.*)$": "<rootDir>/node_modules/react/$1",
     "^@use-stellar/core$": "<rootDir>/../core/src/index.react-native.ts",
     "^use-stellar$": "<rootDir>/../core/src/index.react-native.ts",
     "^@stellar/stellar-sdk$": "<rootDir>/../core/src/__mocks__/@stellar/stellar-sdk.ts",

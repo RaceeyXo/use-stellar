@@ -62,16 +62,16 @@ describe("Connectivity acceptance: fetching pauses and resumes with connectivity
       )
     }
 
-    const { getByTestId } = renderWithStellar(<ConnectivityAwareComponent />)
+    const { getByTestId } = await renderWithStellar(<ConnectivityAwareComponent />)
     await act(async () => {})
 
     expect(getByTestId("connectivity-status")).toHaveTextContent("Online")
     expect(getByTestId("fetch-count")).toHaveTextContent("Fetches: 1")
 
     // Go offline: fetch attempts are skipped, the last result stays visible
-    act(() => setOnline(false))
+    await act(async () => setOnline(false))
     expect(getByTestId("connectivity-status")).toHaveTextContent("Offline")
-    await act(() => requestFetch())
+    await act(async () => requestFetch())
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(1)
     expect(getByTestId("fetch-count")).toHaveTextContent("Fetches: 1")
 

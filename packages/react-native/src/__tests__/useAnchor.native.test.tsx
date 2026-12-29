@@ -109,9 +109,12 @@ describe("useAnchor on React Native", () => {
     expect("document" in globalThis).toBe(false)
     resolve.mockResolvedValue(tomlFor("testanchor.stellar.org"))
 
-    const { result } = renderHook(() => useAnchor({ homeDomain: "TestAnchor.Stellar.org " }), {
-      wrapper,
-    })
+    const { result } = await renderHook(
+      () => useAnchor({ homeDomain: "TestAnchor.Stellar.org " }),
+      {
+        wrapper,
+      }
+    )
     await flush()
 
     expect(resolve).toHaveBeenCalledWith("testanchor.stellar.org", {
@@ -133,7 +136,7 @@ describe("useAnchor on React Native", () => {
   it("returns the same shape as the web build", async () => {
     resolve.mockResolvedValue(tomlFor("testanchor.stellar.org"))
 
-    const { result } = renderHook(() => useAnchor({ homeDomain: "testanchor.stellar.org" }), {
+    const { result } = await renderHook(() => useAnchor({ homeDomain: "testanchor.stellar.org" }), {
       wrapper,
     })
     await flush()
@@ -147,7 +150,7 @@ describe("useAnchor on React Native", () => {
     const second = deferred<ReturnType<typeof tomlFor>>()
     resolve.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ homeDomain }: { homeDomain: string }) => useAnchor({ homeDomain }),
       { wrapper, initialProps: { homeDomain: "first.example.org" } }
     )
@@ -158,7 +161,7 @@ describe("useAnchor on React Native", () => {
     expect(firstLookup.length).toBeGreaterThan(0)
     expect(firstLookup.every(c => !c.signal.aborted)).toBe(true)
 
-    rerender({ homeDomain: "second.example.org" })
+    await rerender({ homeDomain: "second.example.org" })
     await flush()
 
     // The first lookup is aborted; the second is live.
@@ -185,14 +188,17 @@ describe("useAnchor on React Native", () => {
     resolve.mockReturnValueOnce(pending.promise)
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
 
-    const { unmount } = renderHook(() => useAnchor({ homeDomain: "testanchor.stellar.org" }), {
-      wrapper,
-    })
+    const { unmount } = await renderHook(
+      () => useAnchor({ homeDomain: "testanchor.stellar.org" }),
+      {
+        wrapper,
+      }
+    )
     await flush()
     expect(controllers.length).toBeGreaterThan(0)
     expect(controllers.every(c => !c.signal.aborted)).toBe(true)
 
-    unmount()
+    await unmount()
     expect(controllers.every(c => c.signal.aborted)).toBe(true)
 
     // Resolving after unmount must not update state (no act/unmounted warnings).
@@ -205,13 +211,13 @@ describe("useAnchor on React Native", () => {
   it("times out a request that never answers", async () => {
     resolve.mockReturnValueOnce(new Promise(() => {}))
 
-    const { result } = renderHook(() => useAnchor({ homeDomain: "slow.example.org" }), {
+    const { result } = await renderHook(() => useAnchor({ homeDomain: "slow.example.org" }), {
       wrapper,
     })
     await flush()
     expect(result.current.loading).toBe(true)
 
-    act(() => jest.advanceTimersByTime(10_000))
+    await act(async () => jest.advanceTimersByTime(10_000))
     await flush()
 
     expect(result.current.loading).toBe(false)

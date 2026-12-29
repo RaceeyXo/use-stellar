@@ -26,7 +26,7 @@ describe("useAsset on React Native", () => {
       }),
     })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useAsset({ code: "USDC", issuer: USDC_ISSUER })
     )
 
@@ -41,6 +41,6 @@ describe("useAsset on React Native", () => {
         supply: "1000000.0000000",
       })
     )
-    unmount()
+    await unmount()
   })
 })

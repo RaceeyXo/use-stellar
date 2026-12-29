@@ -107,7 +107,11 @@ const modulePaths = {
   "react-dom/*": [relative(root, pkg("demo/node_modules/@types/react-dom")) + "/*"],
   next: [relative(root, pkg("demo/node_modules/next"))],
   vue: [relative(root, pkg("vue/node_modules/vue"))],
-  "react-native": [relative(root, pkg("react-native/node_modules/react-native"))],
+  // React Native 0.80+ publishes its types through the `exports` "types"
+  // condition, which a `paths` entry for the package directory skips.
+  "react-native": [
+    relative(root, pkg("react-native/node_modules/react-native/types_generated/index.d.ts")),
+  ],
   "@react-native-async-storage/async-storage": [
     relative(root, pkg("react-native/node_modules/@react-native-async-storage/async-storage")),
   ],

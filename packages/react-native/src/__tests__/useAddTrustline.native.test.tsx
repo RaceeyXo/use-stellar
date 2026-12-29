@@ -35,15 +35,15 @@ describe("useAddTrustline on React Native", () => {
     wc = registerMockWalletConnectAdapter()
   })
 
-  function renderConnected() {
-    return renderHookWithStellar(() => ({
+  async function renderConnected() {
+    return await renderHookWithStellar(() => ({
       wallet: useWallet(),
       trustline: useAddTrustline(),
       balance: useBalance({ address: TESTNET_ADDRESS_A, asset: "XLM", watch: true }),
     }))
   }
 
-  async function connect(rendered: ReturnType<typeof renderConnected>) {
+  async function connect(rendered: Awaited<ReturnType<typeof renderConnected>>) {
     await act(async () => {
       await rendered.result.current.wallet.connect("walletconnect")
     })
@@ -56,7 +56,7 @@ describe("useAddTrustline on React Native", () => {
   describe("initial load", () => {
     it("starts idle on a connected native wallet, with no DOM globals and no network", async () => {
       assertNoDomGlobals()
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       const { trustline } = rendered.result.current
@@ -68,11 +68,11 @@ describe("useAddTrustline on React Native", () => {
       expect(isWalletConnectConnected()).toBe(true)
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("signs a changeTrust through the WalletConnect mock and submits once", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       let outcome:
@@ -96,11 +96,11 @@ describe("useAddTrustline on React Native", () => {
         type: "changeTrust",
         limit: "500.0000000",
       })
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("uses NATIVE_TRANSACTION_TIMEOUT for the transaction time bounds", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -114,13 +114,13 @@ describe("useAddTrustline on React Native", () => {
       const now = Math.floor(Date.now() / 1000)
       expect(Number(maxTime) - now).toBeGreaterThanOrEqual(NATIVE_TRANSACTION_TIMEOUT - 2)
       expect(Number(maxTime) - now).toBeLessThanOrEqual(NATIVE_TRANSACTION_TIMEOUT)
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("foreground", () => {
     it("refetches the stale balance on foreground return without resubmitting", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const loadsBeforeAdd = mockHorizonServer.loadAccount.mock.calls.length
 
@@ -132,22 +132,22 @@ describe("useAddTrustline on React Native", () => {
       await waitFor(() => {
         expect(mockHorizonServer.loadAccount.mock.calls.length).toBe(loadsBeforeAdd + 2)
       })
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
 
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
       expect(wc.signedXdrs).toHaveLength(1)
       expect(rendered.result.current.trustline.result?.status).toBe("success")
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("survives the app going to the background while the wallet app is signing", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const hold = wc.holdNextSignature()
 
@@ -162,7 +162,7 @@ describe("useAddTrustline on React Native", () => {
       })
 
       // The user switches to the wallet app: this app goes to the background.
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(rendered.result.current.trustline.loading).toBe(true)
@@ -179,11 +179,11 @@ describe("useAddTrustline on React Native", () => {
       expect(rendered.result.current.trustline.error).toBeNull()
       expect(rendered.result.current.trustline.result?.status).toBe("success")
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("reports a rejection made in the wallet app after a background round trip", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const hold = wc.holdNextSignature()
 
@@ -194,7 +194,7 @@ describe("useAddTrustline on React Native", () => {
       })
       await waitFor(() => expect(wc.signedXdrs).toHaveLength(1))
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       await act(async () => {
@@ -207,15 +207,15 @@ describe("useAddTrustline on React Native", () => {
       expect(rendered.result.current.trustline.error?.code).toBe("WALLET_REQUEST_REJECTED")
       expect(rendered.result.current.trustline.result).toBeNull()
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("offline", () => {
     it("fails fast while offline without loading, signing or submitting", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       const loadsBefore = mockHorizonServer.loadAccount.mock.calls.length
@@ -227,20 +227,20 @@ describe("useAddTrustline on React Native", () => {
       expect(mockHorizonServer.loadAccount).toHaveBeenCalledTimes(loadsBefore)
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("adds the trustline once the device is back online", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       await expect(rendered.result.current.trustline.addTrustline(TRUSTLINE)).rejects.toMatchObject(
         { code: "NETWORK_ERROR" }
       )
 
-      act(() => {
+      await act(async () => {
         setOnline(true)
       })
       await act(async () => {
@@ -249,13 +249,13 @@ describe("useAddTrustline on React Native", () => {
 
       expect(rendered.result.current.trustline.result?.status).toBe("success")
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("error codes", () => {
     it("throws WALLET_NOT_CONNECTED before any network work when no wallet is connected", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await waitFor(() => expect(rendered.result.current.balance.loading).toBe(false))
       const loadsBefore = mockHorizonServer.loadAccount.mock.calls.length
 
@@ -265,11 +265,11 @@ describe("useAddTrustline on React Native", () => {
 
       expect(mockHorizonServer.loadAccount).toHaveBeenCalledTimes(loadsBefore)
       expect(wc.signedXdrs).toHaveLength(0)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("rejects XLM with VALIDATION_ERROR before signing", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await expect(
@@ -280,7 +280,7 @@ describe("useAddTrustline on React Native", () => {
 
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("maps an unsuccessful submission to its error code and records the failed result", async () => {
@@ -289,7 +289,7 @@ describe("useAddTrustline on React Native", () => {
         successful: false,
         extras: { result_codes: { transaction: "tx_failed", operations: ["op_low_reserve"] } },
       })
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -304,14 +304,14 @@ describe("useAddTrustline on React Native", () => {
         status: "failed",
       })
       expect(rendered.result.current.trustline.loading).toBe(false)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("keeps the pre-computed hash as a pending result on a Horizon 504", async () => {
       mockHorizonServer.submitTransaction.mockRejectedValue({
         response: { status: 504, data: {} },
       })
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       let thrown: unknown
@@ -326,12 +326,12 @@ describe("useAddTrustline on React Native", () => {
       expect(thrown).toMatchObject({ code: "TX_TIMEOUT", hash })
       expect(rendered.result.current.trustline.error?.code).toBe("TX_TIMEOUT")
       expect(rendered.result.current.trustline.result).toEqual({ hash, status: "pending" })
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("maps a transport failure during submission to NETWORK_ERROR and reset() clears it", async () => {
       mockHorizonServer.submitTransaction.mockRejectedValue(new Error("Network Error"))
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -341,12 +341,12 @@ describe("useAddTrustline on React Native", () => {
       })
       expect(rendered.result.current.trustline.error?.code).toBe("NETWORK_ERROR")
 
-      act(() => {
+      await act(async () => {
         rendered.result.current.trustline.reset()
       })
       expect(rendered.result.current.trustline.error).toBeNull()
       expect(rendered.result.current.trustline.result).toBeNull()
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 })

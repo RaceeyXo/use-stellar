@@ -13,7 +13,7 @@ describe("useAccount on React Native", () => {
     assertNoDomGlobals()
     mockHorizonServer.loadAccount.mockResolvedValue(mockAccountData)
 
-    const { result, unmount } = renderHookWithStellar(
+    const { result, unmount } = await renderHookWithStellar(
       () => useAccount({ address: TESTNET_ADDRESS_A }),
       {
         network: "custom",
@@ -34,6 +34,6 @@ describe("useAccount on React Native", () => {
       "http://127.0.0.1:8000",
       expect.objectContaining({ allowHttp: true })
     )
-    unmount()
+    await unmount()
   })
 })

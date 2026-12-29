@@ -24,7 +24,7 @@ The test harness provides:
 import { renderWithStellar, setAppState, setOnline } from "../test-utils"
 
 it("pauses polling when backgrounded", async () => {
-  const { getByText } = renderWithStellar(<MyComponent />)
+  const { getByText } = await renderWithStellar(<MyComponent />)
 
   // Simulate app backgrounding
   setAppState("background")
@@ -102,7 +102,7 @@ interface RenderWithStellarOptions {
 
 ```tsx
 it("loads account", async () => {
-  const { getByText } = renderWithStellar(<MyComponent />, {
+  const { getByText } = await renderWithStellar(<MyComponent />, {
     network: StellarNetwork.TESTNET,
   })
 
@@ -125,8 +125,8 @@ Simulates app lifecycle transitions.
 #### Example
 
 ```tsx
-it("pauses polling when backgrounded", () => {
-  renderWithStellar(<Component />)
+it("pauses polling when backgrounded", async () => {
+  await renderWithStellar(<Component />)
 
   setAppState("background")
   // Polling should pause
@@ -147,8 +147,8 @@ Simulates network connectivity changes.
 #### Example
 
 ```tsx
-it("handles offline mode", () => {
-  renderWithStellar(<Component />)
+it("handles offline mode", async () => {
+  await renderWithStellar(<Component />)
 
   setOnline(false)
   // Fetching should pause
@@ -191,7 +191,7 @@ Simulates deep link/URL opening.
 
 ```tsx
 it("opens wallet deep link", async () => {
-  const { getByText } = renderWithStellar(<Component />)
+  const { getByText } = await renderWithStellar(<Component />)
   getByText(/sign transaction/i)
 
   const urls = getOpenedUrls()
@@ -342,7 +342,7 @@ describe("account polling", () => {
       return <Text testID="status">{account ?? "loading"}</Text>
     }
 
-    const { getByTestId } = renderWithStellar(<Component />)
+    const { getByTestId } = await renderWithStellar(<Component />)
 
     // Initial poll
     const initialCalls = mockServer.loadAccount.mock.calls.length
@@ -363,8 +363,8 @@ describe("account polling", () => {
     expect(mockServer.loadAccount.mock.calls.length).toBeGreaterThan(initialCalls)
   })
 
-  it("pauses fetching when offline", () => {
-    const { getByTestId } = renderWithStellar(<Component />)
+  it("pauses fetching when offline", async () => {
+    const { getByTestId } = await renderWithStellar(<Component />)
 
     setOnline(false)
     jest.advanceTimersByTime(5000)

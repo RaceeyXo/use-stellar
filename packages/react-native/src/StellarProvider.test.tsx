@@ -15,7 +15,7 @@ import { Linking } from "react-native"
 
 describe("StellarProvider (React Native)", () => {
   describe("props", () => {
-    it("accepts all core provider props", () => {
+    it("accepts all core provider props", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider
           network="testnet"
@@ -26,22 +26,22 @@ describe("StellarProvider (React Native)", () => {
         </StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.network).toBe("testnet")
     })
 
-    it("accepts network prop", () => {
+    it("accepts network prop", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider network="mainnet">{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.network).toBe("mainnet")
     })
 
-    it("accepts networkConfig prop", () => {
+    it("accepts networkConfig prop", async () => {
       const networkConfig = {
         horizonUrl: "https://horizon.example.com",
         sorobanUrl: "https://rpc.example.com",
@@ -54,36 +54,36 @@ describe("StellarProvider (React Native)", () => {
         </StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.networkConfig.horizonUrl).toBe(networkConfig.horizonUrl)
       expect(result.current.networkConfig.sorobanUrl).toBe(networkConfig.sorobanUrl)
       expect(result.current.networkConfig.networkPassphrase).toBe(networkConfig.networkPassphrase)
     })
 
-    it("accepts queryConfig prop", () => {
+    it("accepts queryConfig prop", async () => {
       const queryConfig = { staleTime: 60000, gcTime: 600000 }
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider queryConfig={queryConfig}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current).toBeTruthy()
     })
 
-    it("accepts autoConnect boolean prop", () => {
+    it("accepts autoConnect boolean prop", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider autoConnect={true}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.autoConnect.enabled).toBe(true)
     })
 
-    it("accepts autoConnect object prop", () => {
+    it("accepts autoConnect object prop", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider
           autoConnect={{
@@ -96,7 +96,7 @@ describe("StellarProvider (React Native)", () => {
         </StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.autoConnect.enabled).toBe(true)
       expect(result.current.autoConnect.persistAddress).toBe(true)
@@ -105,7 +105,7 @@ describe("StellarProvider (React Native)", () => {
       expect(typeof result.current.autoConnect.storage).toBe("object")
     })
 
-    it("persists the autoConnect session through the storage prop", () => {
+    it("persists the autoConnect session through the storage prop", async () => {
       const storage = createInMemoryStorage()
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider autoConnect storage={storage}>
@@ -113,72 +113,72 @@ describe("StellarProvider (React Native)", () => {
         </StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.autoConnect.storage).toBe(storage)
     })
 
-    it("declares the native platform and a native transaction time bound", () => {
+    it("declares the native platform and a native transaction time bound", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.platform.kind).toBe("native")
       expect(result.current.platform.hasDom).toBe(false)
       expect(result.current.transactionTimeout).toBe(300)
     })
 
-    it("lets transactionTimeout be overridden", () => {
+    it("lets transactionTimeout be overridden", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider transactionTimeout={60}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.transactionTimeout).toBe(60)
     })
   })
 
   describe("native platform overrides", () => {
-    it("accepts storage override", () => {
+    it("accepts storage override", async () => {
       const mockStorage = createInMemoryStorage()
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider storage={mockStorage}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current).toBeTruthy()
     })
 
-    it("accepts focusManager override", () => {
+    it("accepts focusManager override", async () => {
       const mockFocusManager = createAlwaysFocusedManager()
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider focusManager={mockFocusManager}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current).toBeTruthy()
     })
 
-    it("accepts onlineManager override", () => {
+    it("accepts onlineManager override", async () => {
       const mockOnlineManager = createAlwaysOnlineManager()
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider onlineManager={mockOnlineManager}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current).toBeTruthy()
     })
 
-    it("accepts all native overrides together", () => {
+    it("accepts all native overrides together", async () => {
       const mockStorage = createInMemoryStorage()
       const mockFocusManager = createAlwaysFocusedManager()
       const mockOnlineManager = createAlwaysOnlineManager()
@@ -194,7 +194,7 @@ describe("StellarProvider (React Native)", () => {
         </StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current).toBeTruthy()
     })
@@ -217,34 +217,34 @@ describe("StellarProvider (React Native)", () => {
       expect(true).toBe(true)
     })
 
-    it("suppresses warnings when warnOnFallback is false", () => {
+    it("suppresses warnings when warnOnFallback is false", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider warnOnFallback={false}>{children}</StellarProvider>
       )
 
-      renderHook(() => useStellarContext(), { wrapper })
+      await renderHook(() => useStellarContext(), { wrapper })
 
       expect(consoleWarnSpy).not.toHaveBeenCalled()
     })
   })
 
   describe("context value", () => {
-    it("provides network from context", () => {
+    it("provides network from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider network="mainnet">{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.network).toBe("mainnet")
     })
 
-    it("provides networkConfig from context", () => {
+    it("provides networkConfig from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider network="testnet">{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.networkConfig.network).toBe("testnet")
       expect(result.current.networkConfig.horizonUrl).toBeDefined()
@@ -252,57 +252,57 @@ describe("StellarProvider (React Native)", () => {
       expect(result.current.networkConfig.networkPassphrase).toBeDefined()
     })
 
-    it("provides wallet state from context", () => {
+    it("provides wallet state from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.wallet).toBeDefined()
       expect(result.current.wallet.connected).toBe(false)
       expect(result.current.wallet.address).toBeNull()
     })
 
-    it("provides setWallet function from context", () => {
+    it("provides setWallet function from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(typeof result.current.setWallet).toBe("function")
     })
 
-    it("provides autoConnect options from context", () => {
+    it("provides autoConnect options from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider autoConnect={{ enabled: true }}>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.autoConnect.enabled).toBe(true)
     })
 
-    it("provides queryStore from context", () => {
+    it("provides queryStore from context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => useStellarContext(), { wrapper })
+      const { result } = await renderHook(() => useStellarContext(), { wrapper })
 
       expect(result.current.queryStore).toBeDefined()
     })
   })
 
   describe("multiple hooks", () => {
-    it("allows multiple consumers of the context", () => {
+    it("allows multiple consumers of the context", async () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <StellarProvider network="testnet">{children}</StellarProvider>
       )
 
       // Both consumers live under one provider, so they share its store.
-      const { result } = renderHook(
+      const { result } = await renderHook(
         () => ({ first: useStellarContext(), second: useStellarContext() }),
         { wrapper }
       )
@@ -314,7 +314,7 @@ describe("StellarProvider (React Native)", () => {
   })
 
   describe("children rendering", () => {
-    it("renders children", () => {
+    it("renders children", async () => {
       const TestComponent = () => {
         useStellarContext()
         return <div>Test</div>
@@ -324,19 +324,21 @@ describe("StellarProvider (React Native)", () => {
         <StellarProvider>{children}</StellarProvider>
       )
 
-      const { result } = renderHook(() => <TestComponent />, { wrapper })
+      const { result } = await renderHook(() => <TestComponent />, { wrapper })
       expect(result.current).toBeDefined()
     })
   })
 
   describe("error handling", () => {
-    it("throws when context is used outside provider", () => {
+    it("throws when context is used outside provider", async () => {
       // Suppress the error log during this test
       const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation()
 
-      expect(() => {
-        renderHook(() => useStellarContext())
-      }).toThrow("No StellarProvider found")
+      // An async wrapper turns RNTL 12/13's synchronous throw and RNTL 14's
+      // rejected promise into the same rejection.
+      await expect(async () => {
+        await renderHook(() => useStellarContext())
+      }).rejects.toThrow("No StellarProvider found")
 
       consoleErrorSpy.mockRestore()
     })
@@ -352,24 +354,24 @@ describe("StellarProvider (React Native)", () => {
       cleanups = []
     })
 
-    it("registers exactly one Linking listener on mount and removes it on unmount", () => {
+    it("registers exactly one Linking listener on mount and removes it on unmount", async () => {
       expect(getLinkingListenerCount()).toBe(0)
 
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider>
           <></>
         </StellarProvider>
       )
       expect(getLinkingListenerCount()).toBe(1)
 
-      unmount()
+      await unmount()
       expect(getLinkingListenerCount()).toBe(0)
     })
 
-    it("registers no listener with deepLinks={false}", () => {
+    it("registers no listener with deepLinks={false}", async () => {
       const addListener = jest.spyOn(Linking, "addEventListener")
 
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider deepLinks={false}>
           <></>
         </StellarProvider>
@@ -377,11 +379,11 @@ describe("StellarProvider (React Native)", () => {
 
       expect(getLinkingListenerCount()).toBe(0)
       expect(addListener).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("resolves a pending sign request from a returning link", async () => {
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider>
           <></>
         </StellarProvider>
@@ -391,14 +393,14 @@ describe("StellarProvider (React Native)", () => {
       emitUrl(unmatchedLink("req-provider"))
 
       await expect(pending).resolves.toBe(SIGNED_XDR)
-      unmount()
+      await unmount()
     })
 
     it("handles the link a cold start was launched with", async () => {
       const onUnmatchedResult = jest.fn()
       setInitialUrl(unmatchedLink("cold-start"))
 
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider deepLinks={{ onUnmatchedResult }}>
           <></>
         </StellarProvider>
@@ -407,12 +409,12 @@ describe("StellarProvider (React Native)", () => {
 
       expect(onUnmatchedResult).toHaveBeenCalledTimes(1)
       expect(onUnmatchedResult.mock.calls[0][0]).toMatchObject({ requestId: "cold-start" })
-      unmount()
+      await unmount()
     })
 
-    it("passes onUnmatchedResult through deepLinks options", () => {
+    it("passes onUnmatchedResult through deepLinks options", async () => {
       const onUnmatchedResult = jest.fn()
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider deepLinks={{ onUnmatchedResult }}>
           <></>
         </StellarProvider>
@@ -427,20 +429,20 @@ describe("StellarProvider (React Native)", () => {
           signedXdr: SIGNED_XDR,
         })
       )
-      unmount()
+      await unmount()
     })
 
-    it("keeps one listener and uses the latest callback when options are passed inline", () => {
+    it("keeps one listener and uses the latest callback when options are passed inline", async () => {
       const addListener = jest.spyOn(Linking, "addEventListener")
       const first = jest.fn()
       const second = jest.fn()
 
-      const { rerender, unmount } = render(
+      const { rerender, unmount } = await render(
         <StellarProvider deepLinks={{ onUnmatchedResult: first }}>
           <></>
         </StellarProvider>
       )
-      rerender(
+      await rerender(
         <StellarProvider deepLinks={{ onUnmatchedResult: second }}>
           <></>
         </StellarProvider>
@@ -452,35 +454,35 @@ describe("StellarProvider (React Native)", () => {
       emitUrl(unmatchedLink("latest"))
       expect(first).not.toHaveBeenCalled()
       expect(second).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
-    it("starts and stops the listener when deepLinks is toggled", () => {
-      const { rerender, unmount } = render(
+    it("starts and stops the listener when deepLinks is toggled", async () => {
+      const { rerender, unmount } = await render(
         <StellarProvider deepLinks={false}>
           <></>
         </StellarProvider>
       )
       expect(getLinkingListenerCount()).toBe(0)
 
-      rerender(
+      await rerender(
         <StellarProvider deepLinks>
           <></>
         </StellarProvider>
       )
       expect(getLinkingListenerCount()).toBe(1)
 
-      rerender(
+      await rerender(
         <StellarProvider deepLinks={false}>
           <></>
         </StellarProvider>
       )
       expect(getLinkingListenerCount()).toBe(0)
-      unmount()
+      await unmount()
     })
 
-    it("leaves one listener behind React.StrictMode's double-invoked effects", () => {
-      const { unmount } = render(
+    it("leaves one listener behind React.StrictMode's double-invoked effects", async () => {
+      const { unmount } = await render(
         <React.StrictMode>
           <StellarProvider>
             <></>
@@ -489,11 +491,11 @@ describe("StellarProvider (React Native)", () => {
       )
       expect(getLinkingListenerCount()).toBe(1)
 
-      unmount()
+      await unmount()
       expect(getLinkingListenerCount()).toBe(0)
     })
 
-    it("does not double-handle a link when the app also initialises the handler", () => {
+    it("does not double-handle a link when the app also initialises the handler", async () => {
       const onUnmatchedResult = jest.fn()
       const addListener = jest.spyOn(Linking, "addEventListener")
 
@@ -503,7 +505,7 @@ describe("StellarProvider (React Native)", () => {
         React.useEffect(() => initDeepLinkHandler({ onUnmatchedResult }), [])
         return null
       }
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider>
           <ManualInit />
         </StellarProvider>
@@ -515,13 +517,13 @@ describe("StellarProvider (React Native)", () => {
       emitUrl(unmatchedLink("once"))
       expect(onUnmatchedResult).toHaveBeenCalledTimes(1)
 
-      unmount()
+      await unmount()
       expect(getLinkingListenerCount()).toBe(0)
     })
 
-    it("does not double-handle when the app initialises the handler after the provider", () => {
+    it("does not double-handle when the app initialises the handler after the provider", async () => {
       const onUnmatchedResult = jest.fn()
-      const { unmount } = render(
+      const { unmount } = await render(
         <StellarProvider deepLinks={{ onUnmatchedResult }}>
           <></>
         </StellarProvider>
@@ -533,7 +535,7 @@ describe("StellarProvider (React Native)", () => {
       emitUrl(unmatchedLink("twice"))
       expect(onUnmatchedResult).toHaveBeenCalledTimes(1)
 
-      unmount()
+      await unmount()
       expect(getLinkingListenerCount()).toBe(0)
     })
   })

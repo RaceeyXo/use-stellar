@@ -460,7 +460,7 @@ Or accept the in-memory fallback (always online):
 
 **Cause**: Test dependencies aren't installed.
 
-**Solution**: Install `@testing-library/react-native` and `react-test-renderer` as dev dependencies (see [Testing](./testing.md#installation)), and make sure your `jest.config.js` includes:
+**Solution**: Install `@testing-library/react-native` and the renderer for your React version (`test-renderer` on React 19, `react-test-renderer` on React 18) as dev dependencies (see [Testing](./testing.md#installation)), and make sure your `jest.config.js` includes:
 
 ```js
 preset: "react-native"

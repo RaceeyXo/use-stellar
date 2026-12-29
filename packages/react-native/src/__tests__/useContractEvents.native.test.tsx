@@ -33,7 +33,7 @@ describe("useContractEvents on React Native", () => {
 
   it("returns the web hook shape for mocked events", async () => {
     assertNoDomGlobals()
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useContractEvents({ contractIds: [CONTRACT_ID], interval: 60_000 })
     )
 
@@ -43,11 +43,11 @@ describe("useContractEvents on React Native", () => {
     })
 
     expect(result.current.events[0]?.id).toBe("event-1")
-    unmount()
+    await unmount()
   })
 
   it("keeps the last events when the app is backgrounded", async () => {
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useContractEvents({ contractIds: [CONTRACT_ID], interval: 60_000 })
     )
 
@@ -60,6 +60,6 @@ describe("useContractEvents on React Native", () => {
     expect(getAppState()).toBe("background")
     expect(result.current.events[0]?.id).toBe("event-1")
     expect(getEvents).toHaveBeenCalledTimes(pollsBeforeBackground)
-    unmount()
+    await unmount()
   })
 })

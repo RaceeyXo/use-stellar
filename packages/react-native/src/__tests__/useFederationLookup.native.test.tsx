@@ -27,7 +27,7 @@ describe("useFederationLookup on React Native", () => {
       memo: "hello",
     })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useFederationLookup({ address: "alice*example.com" })
     )
 
@@ -36,6 +36,6 @@ describe("useFederationLookup on React Native", () => {
     })
 
     expect(result.current.record?.accountId).toBe(TESTNET_ADDRESS_A)
-    unmount()
+    await unmount()
   })
 })

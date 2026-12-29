@@ -16,11 +16,21 @@ The test utilities include:
 
 ## Installation
 
-The helpers render through React Native Testing Library. Install it, and the test renderer for your React version, as dev dependencies:
+The helpers render through React Native Testing Library (RNTL). Install the RNTL line that matches your React version, with its renderer, as dev dependencies:
+
+| Your app                         | Install                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| React 19, React Native 0.78+     | `@testing-library/react-native@14` and `test-renderer` (1.x matching your React 19 minor, e.g. 1.3 for React 19.3) |
+| React 18, React Native 0.71–0.77 | `@testing-library/react-native@13` (or 12) and `react-test-renderer` matching your React version                   |
 
 ```bash
-npm install --save-dev @testing-library/react-native react-test-renderer
+# React 19
+npm install --save-dev @testing-library/react-native test-renderer@1.3
+# React 18
+npm install --save-dev @testing-library/react-native@13 react-test-renderer@18
 ```
+
+The helpers return whatever your RNTL version returns. On RNTL 14, `render`, `renderHook`, `fireEvent` and `act` are async, so `renderWithStellar` and `renderHookWithStellar` return Promises there. Write `await renderWithStellar(...)` in every test: it works on all supported versions and is required on RNTL 14. The examples below are written that way.
 
 ## Jest Setup
 
@@ -36,7 +46,6 @@ module.exports = {
 
 ```ts
 // jest.setup.ts
-import "@testing-library/react-native/extend-expect"
 import { installReactNativeMocks, resetAllMocks } from "@use-stellar/react-native/test-utils"
 
 // NetInfo and AsyncStorage: replace the native modules with the mocks.
@@ -59,6 +68,8 @@ beforeEach(() => {
 })
 ```
 
+On RNTL 12 or 13, also add `import "@testing-library/react-native/extend-expect"` at the top of this file to load the Jest matchers (`toBeOnTheScreen`, ...). RNTL 14 registers them itself and no longer has that entry.
+
 `installReactNativeMocks()` is used instead of `jest.mock("react-native", ...)`: a factory for `react-native` that loads these helpers would load `react-native` again from inside its own mock.
 
 ## Basic Setup
@@ -68,8 +79,8 @@ import { renderWithStellar, setAppState, setOnline } from "@use-stellar/react-na
 import { render, screen } from "@testing-library/react-native"
 
 describe("MyComponent", () => {
-  it("displays balance on load", () => {
-    const { getByText } = renderWithStellar(<MyComponent />)
+  it("displays balance on load", async () => {
+    const { getByText } = await renderWithStellar(<MyComponent />)
 
     expect(getByText(/loading/i)).toBeOnTheScreen()
   })
@@ -83,6 +94,8 @@ Wraps your component with a mocked `StellarProvider` and test configuration.
 ```typescript
 renderWithStellar(ui: ReactElement, options?: RenderWithStellarOptions)
 ```
+
+Returns what RNTL's `render` returns for your version: the render result on RNTL 12 and 13, a Promise of it on RNTL 14. Always `await` it.
 
 Options:
 
@@ -98,14 +111,14 @@ Example:
 ```tsx
 import { renderWithStellar } from "@use-stellar/react-native/test-utils"
 
-it("works on mainnet", () => {
-  renderWithStellar(<MyComponent />, {
+it("works on mainnet", async () => {
+  await renderWithStellar(<MyComponent />, {
     network: "mainnet",
   })
 })
 
-it("with custom provider props", () => {
-  renderWithStellar(<MyComponent />, {
+it("with custom provider props", async () => {
+  await renderWithStellar(<MyComponent />, {
     providerProps: {
       autoConnect: true,
       warnOnFallback: false,
@@ -113,6 +126,24 @@ it("with custom provider props", () => {
   })
 })
 ```
+
+## renderHookWithStellar
+
+Renders a hook inside the same `StellarProvider`, for testing your own hooks without a component.
+
+```tsx
+import { renderHookWithStellar } from "@use-stellar/react-native/test-utils"
+
+it("starts on testnet", async () => {
+  const { result, unmount } = await renderHookWithStellar(() => useNetwork(), {
+    network: "testnet",
+  })
+  expect(result.current.network).toBe("testnet")
+  await unmount()
+})
+```
+
+Options are `network` and `networkConfig`. It is built on RNTL's `renderHook`, so it returns `{ result, rerender, unmount }` on RNTL 12 and 13 and a Promise of it on RNTL 14.
 
 ## App State Control
 
@@ -130,7 +161,7 @@ Example:
 import { renderWithStellar, setAppState } from "@use-stellar/react-native/test-utils"
 
 it("pauses polling when backgrounded", async () => {
-  renderWithStellar(<PollingComponent />)
+  await renderWithStellar(<PollingComponent />)
 
   // App goes to background
   setAppState("background")
@@ -165,7 +196,7 @@ import { screen } from "@testing-library/react-native"
 import { renderWithStellar, setOnline } from "@use-stellar/react-native/test-utils"
 
 it("handles offline gracefully", async () => {
-  renderWithStellar(<OfflineAwareComponent />)
+  await renderWithStellar(<OfflineAwareComponent />)
 
   setOnline(false)
   jest.advanceTimersByTime(1000)
@@ -195,7 +226,7 @@ Example:
 import { renderWithStellar, getAsyncStorageValue } from "@use-stellar/react-native/test-utils"
 
 it("persists wallet session", async () => {
-  renderWithStellar(<WalletComponent />, {
+  await renderWithStellar(<WalletComponent />, {
     providerProps: { autoConnect: true },
   })
 
@@ -225,11 +256,11 @@ import { fireEvent, screen } from "@testing-library/react-native"
 import { renderWithStellar, openUrl, getOpenedUrls } from "@use-stellar/react-native/test-utils"
 
 it("handles deep links from signing", async () => {
-  renderWithStellar(<SigningComponent />)
+  await renderWithStellar(<SigningComponent />)
 
   // Trigger signing
   const button = screen.getByText(/sign/i)
-  fireEvent.press(button)
+  await fireEvent.press(button)
 
   // Verify the wallet was opened
   const urls = getOpenedUrls()
@@ -252,7 +283,7 @@ The setup above turns on fake timers (`jest.useFakeTimers()`). Advance time expl
 import { renderWithStellar } from "@use-stellar/react-native/test-utils"
 
 it("retries after 5 seconds", async () => {
-  renderWithStellar(<RetryComponent />)
+  await renderWithStellar(<RetryComponent />)
 
   jest.advanceTimersByTime(5000)
 
@@ -273,7 +304,7 @@ describe("MyComponent", () => {
   })
 
   it("loads account on mount", async () => {
-    renderWithStellar(<MyComponent />)
+    await renderWithStellar(<MyComponent />)
 
     expect(screen.getByText(/loading/i)).toBeOnTheScreen()
 
@@ -283,7 +314,7 @@ describe("MyComponent", () => {
   })
 
   it("pauses loading when offline", async () => {
-    renderWithStellar(<MyComponent />)
+    await renderWithStellar(<MyComponent />)
 
     setOnline(false)
     jest.advanceTimersByTime(1000)
@@ -292,8 +323,8 @@ describe("MyComponent", () => {
     expect(screen.getByText(/offline/i)).toBeOnTheScreen()
   })
 
-  it("pauses polling when backgrounded", () => {
-    renderWithStellar(<MyComponent />)
+  it("pauses polling when backgrounded", async () => {
+    await renderWithStellar(<MyComponent />)
 
     setAppState("background")
     jest.advanceTimersByTime(5000)
@@ -302,8 +333,8 @@ describe("MyComponent", () => {
     expect(screen.queryByText(/refreshing/i)).not.toBeOnTheScreen()
   })
 
-  it("resumes polling when brought to foreground", () => {
-    renderWithStellar(<MyComponent />)
+  it("resumes polling when brought to foreground", async () => {
+    await renderWithStellar(<MyComponent />)
 
     setAppState("background")
     jest.advanceTimersByTime(2000)
@@ -316,10 +347,10 @@ describe("MyComponent", () => {
   })
 
   it("signs transaction with WalletConnect", async () => {
-    renderWithStellar(<SigningComponent />)
+    await renderWithStellar(<SigningComponent />)
 
     const signButton = screen.getByText(/sign/i)
-    fireEvent.press(signButton)
+    await fireEvent.press(signButton)
 
     await waitFor(() => {
       expect(screen.getByText(/success/i)).toBeOnTheScreen()
@@ -338,7 +369,7 @@ import { createInMemoryStorage, StellarProvider } from "@use-stellar/react-nativ
 it("restores session across app restart", async () => {
   const storage = createInMemoryStorage()
 
-  const { rerender } = renderWithStellar(<MyComponent />, {
+  const { rerender } = await renderWithStellar(<MyComponent />, {
     providerProps: {
       autoConnect: true,
       storage,
@@ -346,13 +377,13 @@ it("restores session across app restart", async () => {
   })
 
   // Connect wallet
-  fireEvent.press(screen.getByText(/connect/i))
+  await fireEvent.press(screen.getByText(/connect/i))
   await waitFor(() => {
     expect(screen.getByText(/connected/i)).toBeOnTheScreen()
   })
 
   // Simulate app restart
-  rerender(
+  await rerender(
     <StellarProvider network="testnet" autoConnect storage={storage}>
       <MyComponent />
     </StellarProvider>

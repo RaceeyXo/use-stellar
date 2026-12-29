@@ -54,7 +54,7 @@ function successfulTransaction(returnValue?: ScVal) {
 
 /** Mounts the hook under the native provider with a connected wallet. */
 async function mountConnected() {
-  const mounted = renderHookWithStellar(() => ({
+  const mounted = await renderHookWithStellar(() => ({
     write: useSorobanWrite<unknown>(),
     wallet: useWallet(),
   }))
@@ -123,9 +123,9 @@ describe("useSorobanWrite on React Native", () => {
   })
 
   describe("initial load", () => {
-    it("starts idle and makes no network or wallet call on mount", () => {
+    it("starts idle and makes no network or wallet call on mount", async () => {
       assertNoDomGlobals()
-      const { result, unmount } = renderHookWithStellar(() => useSorobanWrite())
+      const { result, unmount } = await renderHookWithStellar(() => useSorobanWrite())
 
       expect(result.current.loading).toBe(false)
       expect(result.current.error).toBeNull()
@@ -135,7 +135,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(server.simulateTransaction).not.toHaveBeenCalled()
       expect(mockHorizonServer.loadAccount).not.toHaveBeenCalled()
       expect(signTransaction).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("runs simulate, sign, send and poll for a connected wallet", async () => {
@@ -159,7 +159,7 @@ describe("useSorobanWrite on React Native", () => {
       })
       expect(server.sendTransaction).toHaveBeenCalledTimes(1)
       expect(server.getTransaction).toHaveBeenCalledWith(TX_HASH)
-      unmount()
+      await unmount()
     })
 
     it("clears loading, error and result with reset()", async () => {
@@ -169,12 +169,12 @@ describe("useSorobanWrite on React Native", () => {
       })
       expect(result.current.write.result).not.toBeNull()
 
-      act(() => result.current.write.reset())
+      await act(async () => result.current.write.reset())
 
       expect(result.current.write.result).toBeNull()
       expect(result.current.write.error).toBeNull()
       expect(result.current.write.loading).toBe(false)
-      unmount()
+      await unmount()
     })
   })
 
@@ -187,8 +187,8 @@ describe("useSorobanWrite on React Native", () => {
       const sends = server.sendTransaction.mock.calls.length
       const signs = signTransaction.mock.calls.length
 
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
       await act(async () => {
         await jest.advanceTimersByTimeAsync(10_000)
       })
@@ -198,13 +198,13 @@ describe("useSorobanWrite on React Native", () => {
       expect(signTransaction).toHaveBeenCalledTimes(signs)
       expect(server.simulateTransaction).toHaveBeenCalledTimes(1)
       expect(result.current.write.result?.hash).toBe(TX_HASH)
-      unmount()
+      await unmount()
     })
 
     it("can invoke again once the app is back in the foreground", async () => {
       const { result, unmount } = await mountConnected()
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
 
       await act(async () => {
         await result.current.write.invoke({ contractId: CONTRACT_ID, method: "bump" })
@@ -212,7 +212,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(result.current.write.result?.hash).toBe(TX_HASH)
       expect(server.sendTransaction).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
   })
 
@@ -228,7 +228,7 @@ describe("useSorobanWrite on React Native", () => {
 
     it("fails fast with NETWORK_ERROR and signs and submits nothing", async () => {
       const { result, unmount } = await mountConnected()
-      act(() => setOnline(false))
+      await act(async () => setOnline(false))
 
       let error: StellarError | undefined
       await act(async () => {
@@ -244,12 +244,12 @@ describe("useSorobanWrite on React Native", () => {
       expect(server.simulateTransaction).not.toHaveBeenCalled()
       expect(signTransaction).not.toHaveBeenCalled()
       expect(server.sendTransaction).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("does not queue the write: reconnecting alone sends nothing", async () => {
       const { result, unmount } = await mountConnected()
-      act(() => setOnline(false))
+      await act(async () => setOnline(false))
       let error: StellarError | undefined
       await act(async () => {
         error = await errorOf(
@@ -258,24 +258,24 @@ describe("useSorobanWrite on React Native", () => {
       })
       expect(error?.code).toBe("NETWORK_ERROR")
 
-      act(() => setOnline(true))
+      await act(async () => setOnline(true))
       await act(async () => {
         await jest.advanceTimersByTimeAsync(10_000)
       })
 
       expect(server.sendTransaction).not.toHaveBeenCalled()
       expect(signTransaction).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("succeeds on a retry after reconnecting", async () => {
       const { result, unmount } = await mountConnected()
-      act(() => setOnline(false))
+      await act(async () => setOnline(false))
       await act(async () => {
         await errorOf(result.current.write.invoke({ contractId: CONTRACT_ID, method: "bump" }))
       })
 
-      act(() => setOnline(true))
+      await act(async () => setOnline(true))
       await act(async () => {
         await result.current.write.invoke({ contractId: CONTRACT_ID, method: "bump" })
       })
@@ -283,7 +283,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(result.current.write.error).toBeNull()
       expect(result.current.write.result?.hash).toBe(TX_HASH)
       expect(server.sendTransaction).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
   })
 
@@ -291,7 +291,7 @@ describe("useSorobanWrite on React Native", () => {
   // keep the NetInfo signal attached.
   it("fails fast offline even when only the write hook is mounted", async () => {
     const { result, unmount } = await mountConnected()
-    act(() => setOnline(false))
+    await act(async () => setOnline(false))
 
     let error: StellarError | undefined
     await act(async () => {
@@ -302,7 +302,7 @@ describe("useSorobanWrite on React Native", () => {
 
     expect(error?.code).toBe("NETWORK_ERROR")
     expect(server.sendTransaction).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 
   describe("error codes", () => {
@@ -323,7 +323,7 @@ describe("useSorobanWrite on React Native", () => {
     }
 
     it("reports WALLET_NOT_CONNECTED before any network call", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useSorobanWrite())
+      const { result, unmount } = await renderHookWithStellar(() => useSorobanWrite())
 
       let error: StellarError | undefined
       await act(async () => {
@@ -333,7 +333,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(error?.code).toBe("WALLET_NOT_CONNECTED")
       expect(result.current.error?.code).toBe("WALLET_NOT_CONNECTED")
       expect(mockHorizonServer.loadAccount).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("reports WRONG_NETWORK when the wallet is on another network", async () => {
@@ -344,7 +344,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(error.code).toBe("WRONG_NETWORK")
       expect(server.simulateTransaction).not.toHaveBeenCalled()
       expect(signTransaction).not.toHaveBeenCalled()
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("reports SIMULATION_FAILED and signs nothing", async () => {
@@ -356,7 +356,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(error.message).toContain("contract trapped")
       expect(signTransaction).not.toHaveBeenCalled()
       expect(server.sendTransaction).not.toHaveBeenCalled()
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("reports RESTORE_PREAMBLE_REQUIRED for archived state", async () => {
@@ -372,7 +372,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(error.code).toBe("RESTORE_PREAMBLE_REQUIRED")
       expect(signTransaction).not.toHaveBeenCalled()
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("reports TRANSACTION_FAILED when submission is rejected", async () => {
@@ -387,7 +387,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(error.code).toBe("TRANSACTION_FAILED")
       expect(error.message).toContain("txBadSeq")
       expect(error.hash).toBe(TX_HASH)
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("reports TRANSACTION_FAILED when the transaction fails on-chain", async () => {
@@ -397,7 +397,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(error.code).toBe("TRANSACTION_FAILED")
       expect(error.hash).toBe(TX_HASH)
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("reports TX_TIMEOUT with the hash while the transaction is still unknown", async () => {
@@ -407,7 +407,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(error.code).toBe("TX_TIMEOUT")
       expect(error.hash).toBe(TX_HASH)
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("surfaces a wallet rejection and leaves the transaction unsent", async () => {
@@ -418,7 +418,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(error.code).toBe("WALLET_REQUEST_REJECTED")
       expect(server.sendTransaction).not.toHaveBeenCalled()
       expect(hook.result.current.write.loading).toBe(false)
-      hook.unmount()
+      await hook.unmount()
     })
 
     it("clears a previous error when the next invoke succeeds", async () => {
@@ -432,7 +432,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(hook.result.current.write.error).toBeNull()
       expect(hook.result.current.write.result?.hash).toBe(TX_HASH)
-      hook.unmount()
+      await hook.unmount()
     })
   })
 
@@ -473,7 +473,7 @@ describe("useSorobanWrite on React Native", () => {
       expect(typeof outcome?.result).toBe("bigint")
       expect(outcome?.result).toBe(BIG_I128)
       expect(result.current.write.result?.result).toBe(BIG_I128)
-      unmount()
+      await unmount()
     })
 
     it("does not round a value one past 2^53 to a neighbouring Number", async () => {
@@ -493,7 +493,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(firstArgOf(server.sendTransaction.mock.calls[0][0])).toBe(JUST_ABOVE_2_53)
       expect(result.current.write.result?.result).toBe(JUST_ABOVE_2_53)
-      unmount()
+      await unmount()
     })
 
     it("keeps a negative i128 below -2^53 intact", async () => {
@@ -513,7 +513,7 @@ describe("useSorobanWrite on React Native", () => {
 
       expect(firstArgOf(server.sendTransaction.mock.calls[0][0])).toBe(negative)
       expect(result.current.write.result?.result).toBe(negative)
-      unmount()
+      await unmount()
     })
   })
 })

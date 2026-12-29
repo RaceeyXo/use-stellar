@@ -265,6 +265,7 @@ request can be merged only when:
   - Code quality
   - Unit tests (React 18, Node 22.12), (React 18, Node 24), (React 19, Node 22.12) and (React 19, Node 24)
   - Adapter tests (@use-stellar/react-native), (@use-stellar/vue) and (@use-stellar/svelte)
+  - Adapter tests (@use-stellar/react-native, React 18)
   - Build SDK
   - Build demo app
   - Expo example (iOS and Android bundles)

@@ -39,7 +39,7 @@ describe("useOrderbook on React Native", () => {
   describe("initial load", () => {
     it("loads the book and derives an exact spread and mid price without any DOM global", async () => {
       assertNoDomGlobals()
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
 
@@ -57,11 +57,11 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.error).toBeNull()
       expect(limit).toHaveBeenCalledWith(20)
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("makes no request when disabled", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC, enabled: false })
       )
 
@@ -72,11 +72,11 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.loading).toBe(false)
       expect(result.current.bids).toEqual([])
       expect(mockHorizonServer.orderbook).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("polls on the interval while watching", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC, watch: true, interval: 5000 })
       )
       await waitFor(() => expect(result.current.bids).toHaveLength(1))
@@ -90,25 +90,25 @@ describe("useOrderbook on React Native", () => {
 
       await waitFor(() => expect(result.current.midPrice).toBe("0.65"))
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
   })
 
   describe("foreground", () => {
     it("keeps its book across a background/foreground round trip without extra requests", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
       await waitFor(() => expect(result.current.bids).toHaveLength(1))
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
-      act(() => {
+      await act(async () => {
         jest.advanceTimersByTime(60_000)
       })
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -118,20 +118,20 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.spread).toBe("0.25")
       expect(result.current.error).toBeNull()
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("shows the moved book when refetched after returning to the foreground", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
       await waitFor(() => expect(result.current.bids).toHaveLength(1))
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       call.mockResolvedValue(MOVED_BOOK)
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -141,13 +141,13 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.spread).toBe("0.3")
       expect(result.current.midPrice).toBe("0.65")
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
   })
 
   describe("offline", () => {
     it("keeps the last book without requesting while offline, and refetches once back online", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
       await waitFor(() => expect(result.current.bids).toHaveLength(1))
@@ -155,7 +155,7 @@ describe("useOrderbook on React Native", () => {
 
       // Offline, no request starts and the cached book stays visible without
       // an error (see the core query observer's offline contract).
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       await act(async () => {
@@ -168,7 +168,7 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.loading).toBe(false)
 
       call.mockResolvedValue(MOVED_BOOK)
-      act(() => {
+      await act(async () => {
         setOnline(true)
       })
       await act(async () => {
@@ -177,14 +177,14 @@ describe("useOrderbook on React Native", () => {
 
       expect(result.current.error).toBeNull()
       expect(result.current.midPrice).toBe("0.65")
-      unmount()
+      await unmount()
     })
   })
 
   describe("error codes", () => {
     it("maps an unknown market (404) to ACCOUNT_NOT_FOUND", async () => {
       call.mockRejectedValue({ response: { status: 404, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
 
@@ -193,12 +193,12 @@ describe("useOrderbook on React Native", () => {
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.bids).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("maps a rate limit (429) to RATE_LIMITED once retries are exhausted", async () => {
       call.mockRejectedValue({ response: { status: 429, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
 
@@ -207,17 +207,17 @@ describe("useOrderbook on React Native", () => {
         await jest.advanceTimersByTimeAsync(120_000)
       })
       await waitFor(() => expect(result.current.error?.code).toBe("RATE_LIMITED"))
-      unmount()
+      await unmount()
     })
 
     it("maps a gateway failure (503) to NETWORK_ERROR", async () => {
       call.mockRejectedValue({ response: { status: 503, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: USDC })
       )
 
       await waitFor(() => expect(result.current.error?.code).toBe("NETWORK_ERROR"))
-      unmount()
+      await unmount()
     })
 
     it("rejects an unsupported asset with VALIDATION_ERROR before any request", async () => {
@@ -225,13 +225,13 @@ describe("useOrderbook on React Native", () => {
       // an unsupported asset by reference, so an inline object would refetch
       // on every render.
       const unsupported = { liquidityPoolId: "abc" } as unknown as typeof USDC
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOrderbook({ selling: "XLM", buying: unsupported })
       )
 
       await waitFor(() => expect(result.current.error?.code).toBe("VALIDATION_ERROR"))
       expect(mockHorizonServer.orderbook).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
   })
 })

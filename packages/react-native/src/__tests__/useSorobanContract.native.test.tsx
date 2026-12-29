@@ -21,7 +21,7 @@ describe("useSorobanContract on React Native", () => {
       result: { retval: xdr.ScVal.scvU32(7) },
     })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useSorobanContract({
         contractId: CONTRACT_ID,
         method: "balance",
@@ -36,7 +36,7 @@ describe("useSorobanContract on React Native", () => {
     expect(typeof result.current.refetch).toBe("function")
     expect("data" in result.current).toBe(true)
     expect("error" in result.current).toBe(true)
-    unmount()
+    await unmount()
   })
 
   it("serializes BigInt arguments to a stable cache key", async () => {
@@ -44,7 +44,7 @@ describe("useSorobanContract on React Native", () => {
       result: { retval: xdr.ScVal.scvU32(7) },
     })
 
-    const { result, unmount } = renderHookWithStellar(() => ({
+    const { result, unmount } = await renderHookWithStellar(() => ({
       first: useSorobanContract<number>({
         contractId: CONTRACT_ID,
         method: "balance",
@@ -65,6 +65,6 @@ describe("useSorobanContract on React Native", () => {
     expect(result.current.first.error?.message).toContain("bigint")
     expect(result.current.second.error?.message).toBe(result.current.first.error?.message)
     expect(simulate).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 })

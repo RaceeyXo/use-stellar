@@ -27,7 +27,7 @@ describe("write hooks that used to gate on isBrowser(), on React Native", () => 
   })
 
   async function connected<T>(hook: () => T) {
-    const rendered = renderHookWithStellar(() => ({ wallet: useWallet(), hook: hook() }))
+    const rendered = await renderHookWithStellar(() => ({ wallet: useWallet(), hook: hook() }))
     await act(async () => {
       await rendered.result.current.wallet.connect("walletconnect")
     })
@@ -49,7 +49,7 @@ describe("write hooks that used to gate on isBrowser(), on React Native", () => 
     expect(rendered.result.current.hook.result).toMatchObject({ hash: mockSubmitResponse.hash })
     expect(wc.signedXdrs).toHaveLength(1)
     expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-    rendered.unmount()
+    await rendered.unmount()
   })
 
   it("useCreateAccount signs and submits", async () => {
@@ -79,7 +79,7 @@ describe("write hooks that used to gate on isBrowser(), on React Native", () => 
     expect(rendered.result.current.hook.error).toBeNull()
     expect(wc.signedXdrs).toHaveLength(1)
     expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-    rendered.unmount()
+    await rendered.unmount()
   })
 
   it("useAccountMerge signs and submits", async () => {
@@ -99,6 +99,6 @@ describe("write hooks that used to gate on isBrowser(), on React Native", () => 
     expect(rendered.result.current.hook.error).toBeNull()
     expect(wc.signedXdrs).toHaveLength(1)
     expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-    rendered.unmount()
+    await rendered.unmount()
   })
 })

@@ -12,7 +12,7 @@ describe("useTransaction on React Native", () => {
       }),
     })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useTransaction({ hash: mockTransactionRecord.hash, watch: true })
     )
 
@@ -21,7 +21,7 @@ describe("useTransaction on React Native", () => {
       expect(result.current.transaction?.status).toBe("success")
     })
 
-    unmount()
+    await unmount()
   })
 
   it("keeps the last status across AppState background and NetInfo offline", async () => {
@@ -30,7 +30,7 @@ describe("useTransaction on React Native", () => {
       transaction: () => ({ call }),
     })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useTransaction({ hash: mockTransactionRecord.hash, watch: true })
     )
 
@@ -58,6 +58,6 @@ describe("useTransaction on React Native", () => {
     expect(call).toHaveBeenCalledTimes(fetchesBeforeOffline)
     expect(result.current.error).toBeNull()
     expect(result.current.transaction?.status).toBe("success")
-    unmount()
+    await unmount()
   })
 })

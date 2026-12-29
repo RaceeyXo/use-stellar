@@ -13,7 +13,7 @@ describe("useBalance on React Native", () => {
     assertNoDomGlobals()
     mockHorizonServer.loadAccount.mockResolvedValue(mockAccountData)
 
-    const { result, unmount } = renderHookWithStellar(() => ({
+    const { result, unmount } = await renderHookWithStellar(() => ({
       balance: useBalance({ address: TESTNET_ADDRESS_A, asset: "XLM" }),
       account: useAccount({ address: TESTNET_ADDRESS_A }),
     }))
@@ -26,6 +26,6 @@ describe("useBalance on React Native", () => {
     expect(result.current.balance.balance).toBe("100.0000000")
     expect(result.current.account.account?.address).toBe(TESTNET_ADDRESS_A)
     expect(mockHorizonServer.loadAccount).toHaveBeenCalledTimes(1)
-    unmount()
+    await unmount()
   })
 })

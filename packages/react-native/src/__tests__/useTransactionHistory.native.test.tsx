@@ -81,7 +81,7 @@ describe("useTransactionHistory on React Native", () => {
         pageOf([makeTransaction("1", { fee_charged: "250", ledger: "99" }), makeTransaction("2")])
       )
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
 
@@ -101,7 +101,7 @@ describe("useTransactionHistory on React Native", () => {
         memo: "hello",
         memoType: "text",
       })
-      unmount()
+      await unmount()
     })
 
     it("over-fetches by one record to detect another page", async () => {
@@ -109,7 +109,7 @@ describe("useTransactionHistory on React Native", () => {
         pageOf([makeTransaction("1"), makeTransaction("2"), makeTransaction("3")])
       )
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
       )
 
@@ -120,11 +120,11 @@ describe("useTransactionHistory on React Native", () => {
       expect(ids(result.current.transactions)).toEqual(["1", "2"])
       expect(result.current.hasNext).toBe(true)
       expect(result.current.hasPrev).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("does not fetch without an address", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useTransactionHistory())
+      const { result, unmount } = await renderHookWithStellar(() => useTransactionHistory())
 
       await act(async () => {
         await Promise.resolve()
@@ -133,7 +133,7 @@ describe("useTransactionHistory on React Native", () => {
       expect(call).not.toHaveBeenCalled()
       expect(result.current.transactions).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
   })
 
@@ -141,20 +141,20 @@ describe("useTransactionHistory on React Native", () => {
     it("keeps its data across a background/foreground cycle", async () => {
       call.mockResolvedValue(pageOf([makeTransaction("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
 
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
       await act(async () => {
         await Promise.resolve()
       })
 
       expect(ids(result.current.transactions)).toEqual(["1"])
       expect(result.current.error).toBeNull()
-      unmount()
+      await unmount()
     })
 
     // useTransactionHistory does not subscribe to the focus manager, so foregrounding
@@ -165,20 +165,20 @@ describe("useTransactionHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([makeTransaction("1")]))
         .mockResolvedValueOnce(pageOf([makeTransaction("2"), makeTransaction("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
       expect(call).toHaveBeenCalledTimes(1)
 
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
       expect(call).toHaveBeenCalledTimes(1)
 
-      act(() => result.current.refetch())
+      await act(async () => result.current.refetch())
       await waitFor(() => expect(ids(result.current.transactions)).toEqual(["2", "1"]))
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
   })
 
@@ -189,7 +189,7 @@ describe("useTransactionHistory on React Native", () => {
       // A second, stable subscriber keeps the NetInfo listener attached while
       // the first one switches queries.
       let selectAddress: (address: string) => void = () => {}
-      const { result, unmount } = renderHookWithStellar(() => {
+      const { result, unmount } = await renderHookWithStellar(() => {
         const [current, setCurrent] = useState(ADDRESS)
         selectAddress = setCurrent
         useTransactionHistory({ address: ADDRESS })
@@ -199,9 +199,9 @@ describe("useTransactionHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(1)
 
       // A query nobody has loaded yet, asked for while the device is offline.
-      act(() => setOnline(false))
+      await act(async () => setOnline(false))
       call.mockResolvedValue(pageOf([makeTransaction("9", { source_account: OTHER })]))
-      act(() => selectAddress(OTHER))
+      await act(async () => selectAddress(OTHER))
       await act(async () => {
         await Promise.resolve()
       })
@@ -209,22 +209,22 @@ describe("useTransactionHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(1)
       expect(result.current.transactions).toEqual([])
 
-      act(() => setOnline(true))
+      await act(async () => setOnline(true))
       await waitFor(() => expect(ids(result.current.transactions)).toEqual(["9"]))
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
 
     it("keeps showing loaded data while offline without raising an error", async () => {
       call.mockResolvedValue(pageOf([makeTransaction("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
 
-      act(() => setOnline(false))
-      act(() => result.current.refetch())
+      await act(async () => setOnline(false))
+      await act(async () => result.current.refetch())
       await act(async () => {
         await Promise.resolve()
       })
@@ -232,7 +232,7 @@ describe("useTransactionHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(1)
       expect(ids(result.current.transactions)).toEqual(["1"])
       expect(result.current.error).toBeNull()
-      unmount()
+      await unmount()
     })
   })
 
@@ -240,7 +240,7 @@ describe("useTransactionHistory on React Native", () => {
     it("maps a 404 to ACCOUNT_NOT_FOUND", async () => {
       call.mockRejectedValue({ response: { status: 404 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
 
@@ -248,26 +248,26 @@ describe("useTransactionHistory on React Native", () => {
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.transactions).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("maps a plain network failure to NETWORK_ERROR", async () => {
       call.mockRejectedValue(new Error("Network Error"))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
 
       await waitFor(() => expect(result.current.error).not.toBeNull())
       expect(result.current.error?.code).toBe("NETWORK_ERROR")
-      unmount()
+      await unmount()
     })
 
     it("maps a 429 to RATE_LIMITED once retries are exhausted", async () => {
       // The hook has no maxRetries option, so it backs off three times first.
       call.mockRejectedValue({ response: { status: 429 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS })
       )
 
@@ -277,7 +277,7 @@ describe("useTransactionHistory on React Native", () => {
       await waitFor(() => expect(result.current.error).not.toBeNull())
       expect(result.current.error?.code).toBe("RATE_LIMITED")
       expect(call).toHaveBeenCalledTimes(4)
-      unmount()
+      await unmount()
     })
 
     it("surfaces a failed page navigation as an error", async () => {
@@ -287,7 +287,7 @@ describe("useTransactionHistory on React Native", () => {
         )
         .mockRejectedValue({ response: { status: 404 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
@@ -298,7 +298,7 @@ describe("useTransactionHistory on React Native", () => {
 
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
   })
 
@@ -311,7 +311,7 @@ describe("useTransactionHistory on React Native", () => {
         )
         .mockResolvedValue(page2)
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
@@ -325,13 +325,13 @@ describe("useTransactionHistory on React Native", () => {
       expect(ids(result.current.transactions)).toEqual(["4", "5"])
       expect(result.current.hasNext).toBe(false)
       expect(result.current.hasPrev).toBe(true)
-      unmount()
+      await unmount()
     })
 
     it("does nothing when there is no next page", async () => {
       call.mockResolvedValue(pageOf([makeTransaction("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
@@ -342,7 +342,7 @@ describe("useTransactionHistory on React Native", () => {
 
       expect(ids(result.current.transactions)).toEqual(["1"])
       expect(result.current.hasNext).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("shows each record once when fetchNext is called twice in quick succession", async () => {
@@ -353,7 +353,7 @@ describe("useTransactionHistory on React Native", () => {
         )
         .mockReturnValue(gate.promise)
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useTransactionHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(result.current.loading).toBe(false))
@@ -361,7 +361,7 @@ describe("useTransactionHistory on React Native", () => {
       // onEndReached can fire twice before the first request settles.
       const fetchNext = result.current.fetchNext
       let both: Promise<unknown[]> = Promise.resolve([])
-      act(() => {
+      await act(async () => {
         both = Promise.all([fetchNext(), fetchNext()])
       })
       await act(async () => {
@@ -372,7 +372,7 @@ describe("useTransactionHistory on React Native", () => {
       const shown = ids(result.current.transactions)
       expect(new Set(shown).size).toBe(shown.length)
       expect(shown).toEqual(["4", "5"])
-      unmount()
+      await unmount()
     })
 
     // KNOWN BUG, deliberately not patched in this test-only change: fetchNext
@@ -390,14 +390,14 @@ describe("useTransactionHistory on React Native", () => {
           )
           .mockReturnValue(gate.promise)
 
-        const { result, unmount } = renderHookWithStellar(() =>
+        const { result, unmount } = await renderHookWithStellar(() =>
           useTransactionHistory({ address: ADDRESS, limit: 2 })
         )
         await waitFor(() => expect(result.current.loading).toBe(false))
 
         const fetchNext = result.current.fetchNext
         let both: Promise<unknown[]> = Promise.resolve([])
-        act(() => {
+        await act(async () => {
           both = Promise.all([fetchNext(), fetchNext()])
         })
         await act(async () => {
@@ -408,7 +408,7 @@ describe("useTransactionHistory on React Native", () => {
         // Expects the fixed behaviour: initial load + one page request = 2 calls. Under the
         // known bug both fetchNext calls query Horizon (3 calls), so this throws and it.failing passes.
         expect(call).toHaveBeenCalledTimes(2)
-        unmount()
+        await unmount()
       }
     )
   })

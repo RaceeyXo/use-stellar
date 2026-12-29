@@ -213,17 +213,18 @@ import { StellarProvider, createInMemoryStorage } from "@use-stellar/react-nativ
 import { render } from "@testing-library/react-native"
 
 describe("wallet persistence", () => {
-  it("restores the session", () => {
+  it("restores the session", async () => {
     const storage = createInMemoryStorage()
 
-    const { rerender } = render(
+    // RNTL 14's render and rerender are async; awaiting them also works on 12 and 13.
+    const { rerender } = await render(
       <StellarProvider network="testnet" storage={storage} autoConnect>
         <MyApp />
       </StellarProvider>
     )
 
     // Simulate app restart by re-rendering with the same storage
-    rerender(
+    await rerender(
       <StellarProvider network="testnet" storage={storage} autoConnect>
         <MyApp />
       </StellarProvider>

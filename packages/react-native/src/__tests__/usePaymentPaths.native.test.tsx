@@ -76,8 +76,8 @@ function wrapper({ children }: { children: React.ReactNode }) {
   )
 }
 
-function renderPaths(options: UsePaymentPathsOptions) {
-  return renderHook(() => usePaymentPaths(options), { wrapper })
+async function renderPaths(options: UsePaymentPathsOptions) {
+  return await renderHook(() => usePaymentPaths(options), { wrapper })
 }
 
 /** Settles pending promises under fake timers. */
@@ -97,7 +97,7 @@ describe("usePaymentPaths on React Native", () => {
     expect("window" in globalThis).toBe(false)
     expect("document" in globalThis).toBe(false)
 
-    const { result } = renderPaths({
+    const { result } = await renderPaths({
       mode: "strictSend",
       sourceAsset: "XLM",
       sourceAmount: "10",
@@ -110,7 +110,7 @@ describe("usePaymentPaths on React Native", () => {
   })
 
   it("strictSend returns the same data as on web", async () => {
-    const { result } = renderPaths({
+    const { result } = await renderPaths({
       mode: "strictSend",
       sourceAsset: "XLM",
       sourceAmount: "10",
@@ -135,7 +135,7 @@ describe("usePaymentPaths on React Native", () => {
   })
 
   it("strictReceive returns the same data as on web", async () => {
-    const { result } = renderPaths({
+    const { result } = await renderPaths({
       mode: "strictReceive",
       sourceAsset: "XLM",
       destinationAsset: USDC,
@@ -157,7 +157,7 @@ describe("usePaymentPaths on React Native", () => {
   })
 
   it("returns the same shape as the web build", async () => {
-    const { result } = renderPaths({
+    const { result } = await renderPaths({
       mode: "strictSend",
       sourceAsset: "XLM",
       sourceAmount: "10",
@@ -176,7 +176,7 @@ describe("usePaymentPaths on React Native", () => {
   })
 
   it("pauses quote polling in the background and refreshes once on return", async () => {
-    renderPaths({
+    await renderPaths({
       mode: "strictSend",
       sourceAsset: "XLM",
       sourceAmount: "10",
@@ -188,28 +188,28 @@ describe("usePaymentPaths on React Native", () => {
     expect(call).toHaveBeenCalledTimes(1)
 
     // Foreground: polls on the interval.
-    act(() => jest.advanceTimersByTime(5_000))
+    await act(async () => jest.advanceTimersByTime(5_000))
     await flush()
     expect(call).toHaveBeenCalledTimes(2)
 
     // Background: no quote requests, however long the app stays there.
-    act(() => setAppState("background"))
-    act(() => jest.advanceTimersByTime(60_000))
+    await act(async () => setAppState("background"))
+    await act(async () => jest.advanceTimersByTime(60_000))
     await flush()
     expect(call).toHaveBeenCalledTimes(2)
 
     // Foreground again: one catch-up request, then polling resumes.
-    act(() => setAppState("active"))
+    await act(async () => setAppState("active"))
     await flush()
     expect(call).toHaveBeenCalledTimes(3)
 
-    act(() => jest.advanceTimersByTime(5_000))
+    await act(async () => jest.advanceTimersByTime(5_000))
     await flush()
     expect(call).toHaveBeenCalledTimes(4)
   })
 
   it("stops polling once unmounted", async () => {
-    const { unmount } = renderPaths({
+    const { unmount } = await renderPaths({
       mode: "strictSend",
       sourceAsset: "XLM",
       sourceAmount: "10",
@@ -218,11 +218,11 @@ describe("usePaymentPaths on React Native", () => {
       interval: 5_000,
     })
     await flush()
-    unmount()
+    await unmount()
 
-    act(() => jest.advanceTimersByTime(30_000))
-    act(() => setAppState("background"))
-    act(() => setAppState("active"))
+    await act(async () => jest.advanceTimersByTime(30_000))
+    await act(async () => setAppState("background"))
+    await act(async () => setAppState("active"))
     await flush()
     expect(call).toHaveBeenCalledTimes(1)
   })
