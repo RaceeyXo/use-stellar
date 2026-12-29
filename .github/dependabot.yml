@@ -38,6 +38,11 @@ updates:
           - minor
           - patch
         exclude-patterns:
+          # Metro moves with React Native in the react group. A lone
+          # metro-config or metro-runtime bump splits the family and breaks
+          # the React Native bundle test.
+          - "metro"
+          - "metro-*"
           - "@stellar/*"
           - "@creit.tech/*"
           - "@walletconnect/*"
