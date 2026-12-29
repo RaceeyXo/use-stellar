@@ -70,6 +70,27 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@size-limit/*"
         update-types: ["version-update:semver-major"]
+      # The React Native adapter tests on React 18 + React Native 0.73 until
+      # #766 moves it to React 19, React Native 0.8x and RNTL 14. Until then
+      # the react group bump fails CI every week. Remove these entries as
+      # part of #766. Core keeps React 18 as its locked test version on
+      # purpose and runs React 19 in a separate CI job (#658).
+      - dependency-name: "react-native"
+        versions: [">=0.74.0"]
+      - dependency-name: "metro"
+        versions: [">=0.81.0"]
+      - dependency-name: "metro-*"
+        versions: [">=0.81.0"]
+      - dependency-name: "@testing-library/react-native"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-test-renderer"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
     # @stellar/* and wallet packages match no group, so each update gets its
     # own pull request and a real review.
 
