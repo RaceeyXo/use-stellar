@@ -1,4 +1,5 @@
 import rehypeShikiFromHighlighter from "@shikijs/rehype/core"
+import { Info, Warning, Lightbulb } from "@phosphor-icons/react/dist/ssr"
 import type { Element, ElementContent } from "hast"
 import Link from "next/link"
 import { MarkdownAsync, type Components } from "react-markdown"
@@ -30,7 +31,31 @@ export async function Markdown({ source, file }: Props) {
       )
     },
     // The page renders the title as the only h1.
-    h1: ({ children, id }) => <h2 id={id}>{children}</h2>,
+    h1: ({ children, id }) => (
+      <Heading level={2} id={id}>
+        {children}
+      </Heading>
+    ),
+    h2: ({ children, id }) => (
+      <Heading level={2} id={id}>
+        {children}
+      </Heading>
+    ),
+    h3: ({ children, id }) => (
+      <Heading level={3} id={id}>
+        {children}
+      </Heading>
+    ),
+    blockquote: ({ node, children }) => {
+      const kind = node ? calloutKind(textOf(node)) : "note"
+      const Icon = CALLOUTS[kind].icon
+      return (
+        <aside className={`callout callout-${kind} not-prose`}>
+          <Icon size={18} weight="duotone" className="callout-icon" aria-hidden />
+          <div className="callout-body">{children}</div>
+        </aside>
+      )
+    },
     pre: ({ node, children, ...props }) => {
       const lang = node ? languageOf(node) : undefined
       return (
@@ -80,4 +105,46 @@ function textOf(node: ElementContent | Element): string {
   if (node.type === "text") return node.value
   if (node.type === "element") return node.children.map(textOf).join("")
   return ""
+}
+
+/** h2/h3 with a hover link to itself, so any section can be shared. */
+function Heading({
+  level,
+  id,
+  children,
+}: {
+  level: 2 | 3
+  id?: string
+  children: React.ReactNode
+}) {
+  const Tag = level === 2 ? "h2" : "h3"
+  return (
+    <Tag id={id} className="group/h relative">
+      {children}
+      {id && (
+        <a
+          href={`#${id}`}
+          aria-label="Link to this section"
+          className="heading-anchor ml-2 font-normal no-underline! opacity-0 transition group-hover/h:opacity-100 focus:opacity-100"
+        >
+          #
+        </a>
+      )}
+    </Tag>
+  )
+}
+
+const CALLOUTS = {
+  note: { icon: Info },
+  tip: { icon: Lightbulb },
+  warning: { icon: Warning },
+} as const
+
+/** "> **Warning:** …" reads as a warning; "> **Tip:**" as a tip; the rest as notes. */
+function calloutKind(text: string): keyof typeof CALLOUTS {
+  const start = text.trim().slice(0, 40).toLowerCase()
+  if (/^\[!(warning|caution|important)\]|^(warning|caution|danger|important)\b/.test(start))
+    return "warning"
+  if (/^\[!tip\]|^tip\b/.test(start)) return "tip"
+  return "note"
 }

@@ -1,6 +1,7 @@
 import { List } from "@phosphor-icons/react/dist/ssr"
 import { DocsSidebar } from "@/components/docs/docs-sidebar"
 import { DocsTabs } from "@/components/docs/docs-tabs"
+import { SearchDialog } from "@/components/docs/search"
 import { SiteHeader } from "@/components/site-header"
 import { getNav } from "@/lib/docs"
 
@@ -22,7 +23,7 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
         {/* Below lg the same sidebar folds into a menu above the page. */}
         <details className="group border-b border-line lg:hidden">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            <List size={16} /> Menu
+            <List size={16} /> Pages in this section
           </summary>
           <DocsSidebar nav={nav} />
         </details>
@@ -31,6 +32,7 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
           {children}
         </div>
       </div>
+      <SearchDialog />
     </>
   )
 }

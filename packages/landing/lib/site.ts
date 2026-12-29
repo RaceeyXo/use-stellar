@@ -35,7 +35,9 @@ export const site = {
 
 export const routes = {
   home: "/",
-  docs: "/docs/getting-started/introduction",
+  docs: "/docs",
+  introduction: "/docs/getting-started/introduction",
+  ai: "/docs/getting-started/ai",
   quickstart: "/docs/getting-started/quickstart",
   guides: "/docs/guides/wallets",
   hooks: "/docs/hooks/use-wallet",

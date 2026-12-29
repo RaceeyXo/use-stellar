@@ -152,6 +152,66 @@
   }
 }
 
+/* Blockquotes in docs render as callouts: note (accent), tip (green), warning (amber). */
+.callout {
+  @apply my-6 flex gap-3 rounded-xl border px-4 py-3.5 text-[15px] leading-relaxed;
+  border-color: var(--callout-line);
+  background: var(--callout-wash);
+  color: var(--color-ink-soft);
+
+  & .callout-icon {
+    @apply mt-[3px] shrink-0;
+    color: var(--callout-ink);
+  }
+
+  & .callout-body {
+    @apply min-w-0 flex-1;
+  }
+
+  & .callout-body > * + * {
+    @apply mt-2;
+  }
+
+  & strong {
+    @apply font-semibold text-ink;
+  }
+
+  & a {
+    @apply underline decoration-current/30 underline-offset-4 hover:decoration-current;
+    color: var(--callout-ink);
+  }
+
+  & code {
+    @apply rounded bg-white/70 px-1 py-0.5 font-mono text-[0.85em] text-ink ring-1 ring-line;
+  }
+}
+
+.callout-note {
+  --callout-line: color-mix(in oklab, var(--color-accent) 22%, white);
+  --callout-wash: var(--color-accent-wash);
+  --callout-ink: var(--color-accent-strong);
+}
+
+.callout-tip {
+  --callout-line: #c6ead3;
+  --callout-wash: #effaf3;
+  --callout-ink: #157347;
+}
+
+.callout-warning {
+  --callout-line: #f3dfae;
+  --callout-wash: #fff8e8;
+  --callout-ink: #9a5b00;
+}
+
+.heading-anchor {
+  color: var(--color-muted);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
 .docs-table {
   & th {
     @apply border-b border-line bg-wash px-4 py-2.5 font-medium text-ink;
@@ -167,6 +227,11 @@
 
   & code {
     @apply font-mono text-[0.9em] text-ink;
+  }
+
+  /* A name in the first column (a prop, a tool, an error code) stays on one line. */
+  & td:first-child code {
+    @apply wrap-normal whitespace-nowrap;
   }
 }
 
