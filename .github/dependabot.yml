@@ -38,9 +38,17 @@ updates:
           - minor
           - patch
         exclude-patterns:
-          # Metro moves with React Native in the react group. A lone
-          # metro-config or metro-runtime bump splits the family and breaks
-          # the React Native bundle test.
+          # The react group's packages move only in the react group.
+          # react-native 0.7x -> 0.8x counts as a minor bump, so without
+          # these it lands here and drags Metro with it, which breaks the
+          # React Native bundle test.
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+          - "react-native"
+          - "react-test-renderer"
+          - "@testing-library/react-native"
           - "metro"
           - "metro-*"
           - "@stellar/*"
