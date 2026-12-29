@@ -53,36 +53,36 @@ describe("AppState acceptance: polling pauses when backgrounded", () => {
     return <Text testID="app-state">{isActive ? "active" : "backgrounded"}</Text>
   }
 
-  it("pauses polling when app backgrounded", () => {
-    const { getByTestId } = renderWithStellar(<PollingComponent />)
+  it("pauses polling when app backgrounded", async () => {
+    const { getByTestId } = await renderWithStellar(<PollingComponent />)
 
     // Initial poll should occur on render
     expect(getByTestId("app-state")).toHaveTextContent("active")
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(1)
 
-    act(() => jest.advanceTimersByTime(POLL_INTERVAL))
+    await act(async () => jest.advanceTimersByTime(POLL_INTERVAL))
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(2)
 
     // Background the app: no polls while backgrounded
-    act(() => setAppState("background"))
+    await act(async () => setAppState("background"))
     expect(getByTestId("app-state")).toHaveTextContent("backgrounded")
-    act(() => jest.advanceTimersByTime(POLL_INTERVAL * 5))
+    await act(async () => jest.advanceTimersByTime(POLL_INTERVAL * 5))
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(2)
 
     // Restore to foreground: polling resumes
-    act(() => setAppState("active"))
+    await act(async () => setAppState("active"))
     expect(getByTestId("app-state")).toHaveTextContent("active")
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(3)
-    act(() => jest.advanceTimersByTime(POLL_INTERVAL))
+    await act(async () => jest.advanceTimersByTime(POLL_INTERVAL))
     expect(mockServer.loadAccount).toHaveBeenCalledTimes(4)
   })
 
-  it("cleans up listeners on unmount", () => {
-    const { unmount } = renderWithStellar(<PollingComponent />)
+  it("cleans up listeners on unmount", async () => {
+    const { unmount } = await renderWithStellar(<PollingComponent />)
     const whileMounted = getAppStateListenerCount()
     expect(whileMounted).toBeGreaterThan(0)
 
-    unmount()
+    await unmount()
 
     // Every AppState listener is removed: the component's own, and the
     // provider's.

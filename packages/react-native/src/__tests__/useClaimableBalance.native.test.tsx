@@ -25,7 +25,7 @@ describe("useClaimableBalance on React Native", () => {
     }
     mockHorizonServer.claimableBalances.mockReturnValue({ claimant: () => request })
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useClaimableBalance({ address: TESTNET_ADDRESS_A })
     )
 
@@ -38,6 +38,6 @@ describe("useClaimableBalance on React Native", () => {
     expect(result.current.hasNext).toBe(false)
     // One extra record is requested to tell whether another page exists.
     expect(request.limit).toHaveBeenCalledWith(11)
-    unmount()
+    await unmount()
   })
 })

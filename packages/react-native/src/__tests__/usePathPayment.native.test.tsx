@@ -43,15 +43,15 @@ describe("usePathPayment on React Native", () => {
     wc = registerMockWalletConnectAdapter()
   })
 
-  function renderConnected() {
-    return renderHookWithStellar(() => ({
+  async function renderConnected() {
+    return await renderHookWithStellar(() => ({
       wallet: useWallet(),
       swap: usePathPayment(),
       balance: useBalance({ address: TESTNET_ADDRESS_A, asset: "XLM", watch: true }),
     }))
   }
 
-  async function connect(rendered: ReturnType<typeof renderConnected>) {
+  async function connect(rendered: Awaited<ReturnType<typeof renderConnected>>) {
     await act(async () => {
       await rendered.result.current.wallet.connect("walletconnect")
     })
@@ -64,7 +64,7 @@ describe("usePathPayment on React Native", () => {
   describe("initial load", () => {
     it("starts idle on a connected native wallet, with no DOM globals and no network", async () => {
       assertNoDomGlobals()
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       const { swap } = rendered.result.current
@@ -76,11 +76,11 @@ describe("usePathPayment on React Native", () => {
       expect(isWalletConnectConnected()).toBe(true)
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("signs a strictSend path payment through the WalletConnect mock and submits once", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       let outcome: Awaited<ReturnType<typeof rendered.result.current.swap.pathPayment>> | undefined
@@ -100,11 +100,11 @@ describe("usePathPayment on React Native", () => {
         sendAmount: "100.0000000",
         destMin: "24.7500000",
       })
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("signs a strictReceive path payment through the WalletConnect mock", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -126,11 +126,11 @@ describe("usePathPayment on React Native", () => {
         sendMax: "110.0000000",
         destAmount: "25.0000000",
       })
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("uses NATIVE_TRANSACTION_TIMEOUT for the transaction time bounds", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -144,13 +144,13 @@ describe("usePathPayment on React Native", () => {
       const now = Math.floor(Date.now() / 1000)
       expect(Number(maxTime) - now).toBeGreaterThanOrEqual(NATIVE_TRANSACTION_TIMEOUT - 2)
       expect(Number(maxTime) - now).toBeLessThanOrEqual(NATIVE_TRANSACTION_TIMEOUT)
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("foreground", () => {
     it("refetches the stale balance on foreground return without resubmitting", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const loadsBeforeSwap = mockHorizonServer.loadAccount.mock.calls.length
 
@@ -162,21 +162,21 @@ describe("usePathPayment on React Native", () => {
       await waitFor(() => {
         expect(mockHorizonServer.loadAccount.mock.calls.length).toBe(loadsBeforeSwap + 2)
       })
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
       expect(wc.signedXdrs).toHaveLength(1)
       expect(rendered.result.current.swap.result?.status).toBe("success")
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("survives the app going to the background while the wallet app is signing", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const hold = wc.holdNextSignature()
 
@@ -191,7 +191,7 @@ describe("usePathPayment on React Native", () => {
       })
 
       // The user switches to the wallet app: this app goes to the background.
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(rendered.result.current.swap.loading).toBe(true)
@@ -208,11 +208,11 @@ describe("usePathPayment on React Native", () => {
       expect(rendered.result.current.swap.error).toBeNull()
       expect(rendered.result.current.swap.result?.status).toBe("success")
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("reports a rejection made in the wallet app after a background round trip", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
       const hold = wc.holdNextSignature()
 
@@ -223,7 +223,7 @@ describe("usePathPayment on React Native", () => {
       })
       await waitFor(() => expect(wc.signedXdrs).toHaveLength(1))
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       await act(async () => {
@@ -236,15 +236,15 @@ describe("usePathPayment on React Native", () => {
       expect(rendered.result.current.swap.error?.code).toBe("WALLET_REQUEST_REJECTED")
       expect(rendered.result.current.swap.result).toBeNull()
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("offline", () => {
     it("fails fast while offline without loading, signing or submitting", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       const loadsBefore = mockHorizonServer.loadAccount.mock.calls.length
@@ -256,20 +256,20 @@ describe("usePathPayment on React Native", () => {
       expect(mockHorizonServer.loadAccount).toHaveBeenCalledTimes(loadsBefore)
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("swaps once the device is back online", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       await expect(rendered.result.current.swap.pathPayment(STRICT_SEND)).rejects.toMatchObject({
         code: "NETWORK_ERROR",
       })
 
-      act(() => {
+      await act(async () => {
         setOnline(true)
       })
       await act(async () => {
@@ -278,13 +278,13 @@ describe("usePathPayment on React Native", () => {
 
       expect(rendered.result.current.swap.result?.status).toBe("success")
       expect(mockHorizonServer.submitTransaction).toHaveBeenCalledTimes(1)
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 
   describe("error codes", () => {
     it("throws WALLET_NOT_CONNECTED before any network work when no wallet is connected", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await waitFor(() => expect(rendered.result.current.balance.loading).toBe(false))
       const loadsBefore = mockHorizonServer.loadAccount.mock.calls.length
 
@@ -294,11 +294,11 @@ describe("usePathPayment on React Native", () => {
 
       expect(mockHorizonServer.loadAccount).toHaveBeenCalledTimes(loadsBefore)
       expect(wc.signedXdrs).toHaveLength(0)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("requires the slippage bound and fails with VALIDATION_ERROR before signing", async () => {
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await expect(
@@ -310,7 +310,7 @@ describe("usePathPayment on React Native", () => {
 
       expect(wc.signedXdrs).toHaveLength(0)
       expect(mockHorizonServer.submitTransaction).not.toHaveBeenCalled()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("turns a slippage rejection into a re-quote message with TRANSACTION_FAILED", async () => {
@@ -320,7 +320,7 @@ describe("usePathPayment on React Native", () => {
           data: { extras: { result_codes: { operations: ["op_under_dest_min"] } } },
         },
       })
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -333,7 +333,7 @@ describe("usePathPayment on React Native", () => {
       expect(rendered.result.current.swap.error?.message).toContain("destMin")
       expect(rendered.result.current.swap.result).toBeNull()
       expect(rendered.result.current.swap.loading).toBe(false)
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("records an unsuccessful Horizon result as failed", async () => {
@@ -341,7 +341,7 @@ describe("usePathPayment on React Native", () => {
         ...mockSubmitResponse,
         successful: false,
       })
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -350,14 +350,14 @@ describe("usePathPayment on React Native", () => {
 
       expect(rendered.result.current.swap.result?.status).toBe("failed")
       expect(rendered.result.current.swap.error).toBeNull()
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("maps a Horizon 504 to TX_TIMEOUT", async () => {
       mockHorizonServer.submitTransaction.mockRejectedValue({
         response: { status: 504, data: {} },
       })
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -367,12 +367,12 @@ describe("usePathPayment on React Native", () => {
       })
 
       expect(rendered.result.current.swap.error?.code).toBe("TX_TIMEOUT")
-      rendered.unmount()
+      await rendered.unmount()
     })
 
     it("maps a transport failure during submission to NETWORK_ERROR and reset() clears it", async () => {
       mockHorizonServer.submitTransaction.mockRejectedValue(new Error("Network Error"))
-      const rendered = renderConnected()
+      const rendered = await renderConnected()
       await connect(rendered)
 
       await act(async () => {
@@ -382,12 +382,12 @@ describe("usePathPayment on React Native", () => {
       })
       expect(rendered.result.current.swap.error?.code).toBe("NETWORK_ERROR")
 
-      act(() => {
+      await act(async () => {
         rendered.result.current.swap.reset()
       })
       expect(rendered.result.current.swap.error).toBeNull()
       expect(rendered.result.current.swap.result).toBeNull()
-      rendered.unmount()
+      await rendered.unmount()
     })
   })
 })

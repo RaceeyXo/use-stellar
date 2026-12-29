@@ -50,7 +50,7 @@ describe("useOffers on React Native", () => {
   describe("initial load", () => {
     it("normalizes the account's open offers without any DOM global", async () => {
       assertNoDomGlobals()
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
 
@@ -73,11 +73,11 @@ describe("useOffers on React Native", () => {
       expect(result.current.hasPrev).toBe(false)
       expect(builder.forAccount).toHaveBeenCalledWith(TESTNET_ADDRESS_A)
       expect(mockHorizonServer.offers).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("makes no request without an address or connected wallet", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useOffers())
+      const { result, unmount } = await renderHookWithStellar(() => useOffers())
 
       await act(async () => {
         await Promise.resolve()
@@ -86,7 +86,7 @@ describe("useOffers on React Native", () => {
       expect(result.current.offers).toEqual([])
       expect(result.current.loading).toBe(false)
       expect(mockHorizonServer.offers).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
 
     it("pages forward with fetchNext", async () => {
@@ -94,7 +94,7 @@ describe("useOffers on React Native", () => {
       builder.call
         .mockResolvedValueOnce({ records: [offerRecord(100), offerRecord(150)], next, prev })
         .mockResolvedValueOnce({ records: [offerRecord(150, "5")], next, prev })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit })
       )
 
@@ -109,26 +109,26 @@ describe("useOffers on React Native", () => {
       expect(result.current.hasPrev).toBe(true)
       expect(builder.cursor).toHaveBeenCalledWith("100")
       expect(next).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
   })
 
   describe("foreground", () => {
     it("keeps its offers across a background/foreground round trip without extra requests", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
       await waitFor(() => expect(result.current.offers).toHaveLength(1))
       const requests = builder.call.mock.calls.length
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
-      act(() => {
+      await act(async () => {
         jest.advanceTimersByTime(60_000)
       })
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -138,16 +138,16 @@ describe("useOffers on React Native", () => {
       expect(result.current.offers.map(offer => offer.id)).toEqual(["100"])
       expect(result.current.error).toBeNull()
       expect(builder.call).toHaveBeenCalledTimes(requests)
-      unmount()
+      await unmount()
     })
 
     it("refetches fresh offers when asked after returning to the foreground", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
       await waitFor(() => expect(result.current.offers).toHaveLength(1))
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       builder.call.mockResolvedValue({
@@ -155,7 +155,7 @@ describe("useOffers on React Native", () => {
         next,
         prev,
       })
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -164,19 +164,19 @@ describe("useOffers on React Native", () => {
 
       await waitFor(() => expect(result.current.offers).toHaveLength(2))
       expect(result.current.offers.map(offer => offer.id)).toEqual(["100", "102"])
-      unmount()
+      await unmount()
     })
   })
 
   describe("offline", () => {
     it("starts no request while offline, keeps the last offers, and refetches on reconnect", async () => {
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
       await waitFor(() => expect(result.current.offers).toHaveLength(1))
       const requests = builder.call.mock.calls.length
 
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       await act(async () => {
@@ -188,7 +188,7 @@ describe("useOffers on React Native", () => {
       expect(result.current.offers).toHaveLength(1)
 
       // Past the 30s stale time, so reconnecting has something to refresh.
-      act(() => {
+      await act(async () => {
         jest.advanceTimersByTime(31_000)
       })
       builder.call.mockResolvedValue({ records: [offerRecord(100), offerRecord(103)], next, prev })
@@ -199,14 +199,14 @@ describe("useOffers on React Native", () => {
 
       await waitFor(() => expect(result.current.offers).toHaveLength(2))
       expect(builder.call).toHaveBeenCalledTimes(requests + 1)
-      unmount()
+      await unmount()
     })
   })
 
   describe("error codes", () => {
     it("maps a missing account (404) to ACCOUNT_NOT_FOUND with no offers", async () => {
       builder.call.mockRejectedValue({ response: { status: 404, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
 
@@ -215,34 +215,34 @@ describe("useOffers on React Native", () => {
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.offers).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("maps a transport failure to NETWORK_ERROR", async () => {
       builder.call.mockRejectedValue(new Error("Network Error"))
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
 
       await waitFor(() => expect(result.current.error?.code).toBe("NETWORK_ERROR"))
-      unmount()
+      await unmount()
     })
 
     it("maps a gateway failure (503) to NETWORK_ERROR", async () => {
       builder.call.mockRejectedValue({ response: { status: 503, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
 
       await waitFor(() => expect(result.current.error?.code).toBe("NETWORK_ERROR"))
-      unmount()
+      await unmount()
     })
 
     it("surfaces a failed page request as an error and clears the page", async () => {
       builder.call
         .mockResolvedValueOnce({ records: [offerRecord(100), offerRecord(101)], next, prev })
         .mockRejectedValueOnce({ response: { status: 404, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A, limit: 1 })
       )
 
@@ -254,12 +254,12 @@ describe("useOffers on React Native", () => {
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.offers).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("recovers on refetch after an error", async () => {
       builder.call.mockRejectedValueOnce(new Error("Network Error"))
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useOffers({ address: TESTNET_ADDRESS_A })
       )
       await waitFor(() => expect(result.current.error?.code).toBe("NETWORK_ERROR"))
@@ -270,7 +270,7 @@ describe("useOffers on React Native", () => {
 
       await waitFor(() => expect(result.current.offers).toHaveLength(1))
       expect(result.current.error).toBeNull()
-      unmount()
+      await unmount()
     })
   })
 })

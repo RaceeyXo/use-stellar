@@ -79,7 +79,7 @@ describe("usePaymentHistory on React Native", () => {
       assertNoDomGlobals()
       call.mockResolvedValue(pageOf([incoming("1"), outgoing("2")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
 
@@ -88,18 +88,18 @@ describe("usePaymentHistory on React Native", () => {
       expect(result.current.error).toBeNull()
       expect(result.current.hasNext).toBe(false)
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("filters by direction", async () => {
       call.mockResolvedValue(pageOf([incoming("1"), outgoing("2"), incoming("3")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, direction: "incoming" })
       )
 
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "3"]))
-      unmount()
+      await unmount()
     })
 
     it("filters by issued asset", async () => {
@@ -115,16 +115,16 @@ describe("usePaymentHistory on React Native", () => {
         ])
       )
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, asset: { code: "USDC", issuer } })
       )
 
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["2"]))
-      unmount()
+      await unmount()
     })
 
     it("does not fetch without an address", async () => {
-      const { result, unmount } = renderHookWithStellar(() => usePaymentHistory())
+      const { result, unmount } = await renderHookWithStellar(() => usePaymentHistory())
 
       await act(async () => {
         await Promise.resolve()
@@ -132,7 +132,7 @@ describe("usePaymentHistory on React Native", () => {
 
       expect(call).not.toHaveBeenCalled()
       expect(result.current.payments).toEqual([])
-      unmount()
+      await unmount()
     })
   })
 
@@ -142,14 +142,14 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([outgoing("1"), outgoing("2"), outgoing("3")]))
         .mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2, direction: "incoming" })
       )
 
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["4", "5"]))
       expect(call).toHaveBeenCalledTimes(2)
       expect(result.current.accumulationBoundHit).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("stops at maxAccumulationPages and reports it", async () => {
@@ -163,7 +163,7 @@ describe("usePaymentHistory on React Native", () => {
         })
       )
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({
           address: ADDRESS,
           limit: 2,
@@ -175,7 +175,7 @@ describe("usePaymentHistory on React Native", () => {
       await waitFor(() => expect(result.current.accumulationBoundHit).toBe(true))
       expect(result.current.payments).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
   })
 
@@ -183,13 +183,13 @@ describe("usePaymentHistory on React Native", () => {
     it("keeps its data across a background/foreground cycle", async () => {
       call.mockResolvedValue(pageOf([incoming("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1"]))
 
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
       await act(async () => {
         await Promise.resolve()
       })
@@ -197,7 +197,7 @@ describe("usePaymentHistory on React Native", () => {
       expect(ids(result.current.payments)).toEqual(["1"])
       expect(result.current.error).toBeNull()
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     // usePaymentHistory does not subscribe to the focus manager, so
@@ -208,19 +208,19 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([incoming("1")]))
         .mockResolvedValueOnce(pageOf([incoming("2"), incoming("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1"]))
 
-      act(() => setAppState("background"))
-      act(() => setAppState("active"))
+      await act(async () => setAppState("background"))
+      await act(async () => setAppState("active"))
       expect(call).toHaveBeenCalledTimes(1)
 
-      act(() => result.current.refetch())
+      await act(async () => result.current.refetch())
       await waitFor(() => expect(call).toHaveBeenCalledTimes(2))
       await waitFor(() => expect(ids(result.current.payments)).toContain("2"))
-      unmount()
+      await unmount()
     })
   })
 
@@ -231,7 +231,7 @@ describe("usePaymentHistory on React Native", () => {
       // A second, stable subscriber keeps the NetInfo listener attached while
       // the first one switches queries.
       let selectAddress: (address: string) => void = () => {}
-      const { result, unmount } = renderHookWithStellar(() => {
+      const { result, unmount } = await renderHookWithStellar(() => {
         const [current, setCurrent] = useState(ADDRESS)
         selectAddress = setCurrent
         usePaymentHistory({ address: ADDRESS })
@@ -240,9 +240,9 @@ describe("usePaymentHistory on React Native", () => {
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1"]))
       expect(call).toHaveBeenCalledTimes(1)
 
-      act(() => setOnline(false))
+      await act(async () => setOnline(false))
       call.mockResolvedValue(pageOf([incoming("9")]))
-      act(() => selectAddress(COUNTERPARTY))
+      await act(async () => selectAddress(COUNTERPARTY))
       await act(async () => {
         await Promise.resolve()
       })
@@ -250,22 +250,22 @@ describe("usePaymentHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(1)
       expect(result.current.payments).toEqual([])
 
-      act(() => setOnline(true))
+      await act(async () => setOnline(true))
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["9"]))
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
 
     it("keeps showing loaded data while offline without raising an error", async () => {
       call.mockResolvedValue(pageOf([incoming("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1"]))
 
-      act(() => setOnline(false))
-      act(() => result.current.refetch())
+      await act(async () => setOnline(false))
+      await act(async () => result.current.refetch())
       await act(async () => {
         await Promise.resolve()
       })
@@ -273,7 +273,7 @@ describe("usePaymentHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(1)
       expect(ids(result.current.payments)).toEqual(["1"])
       expect(result.current.error).toBeNull()
-      unmount()
+      await unmount()
     })
   })
 
@@ -281,7 +281,7 @@ describe("usePaymentHistory on React Native", () => {
     it("maps a 404 to ACCOUNT_NOT_FOUND", async () => {
       call.mockRejectedValue({ response: { status: 404 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
 
@@ -289,26 +289,26 @@ describe("usePaymentHistory on React Native", () => {
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
       expect(result.current.payments).toEqual([])
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("maps a plain network failure to NETWORK_ERROR", async () => {
       call.mockRejectedValue(new Error("Network Error"))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
 
       await waitFor(() => expect(result.current.error).not.toBeNull())
       expect(result.current.error?.code).toBe("NETWORK_ERROR")
-      unmount()
+      await unmount()
     })
 
     it("maps a 429 to RATE_LIMITED once retries are exhausted", async () => {
       // The hook has no maxRetries option, so it backs off three times first.
       call.mockRejectedValue({ response: { status: 429 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS })
       )
 
@@ -318,7 +318,7 @@ describe("usePaymentHistory on React Native", () => {
       await waitFor(() => expect(result.current.error).not.toBeNull())
       expect(result.current.error?.code).toBe("RATE_LIMITED")
       expect(call).toHaveBeenCalledTimes(4)
-      unmount()
+      await unmount()
     })
 
     it("surfaces a failed page navigation as an error", async () => {
@@ -326,7 +326,7 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
         .mockRejectedValue({ response: { status: 404 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "2"]))
@@ -336,7 +336,7 @@ describe("usePaymentHistory on React Native", () => {
       })
 
       expect(result.current.error?.code).toBe("ACCOUNT_NOT_FOUND")
-      unmount()
+      await unmount()
     })
 
     // KNOWN BUG, deliberately not patched in this test-only change: fetchNext
@@ -349,7 +349,7 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
         .mockRejectedValue({ response: { status: 404 } })
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "2"]))
@@ -359,7 +359,7 @@ describe("usePaymentHistory on React Native", () => {
       })
 
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
   })
 
@@ -369,7 +369,7 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
         .mockResolvedValue(pageOf([incoming("4"), incoming("5")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "2"]))
@@ -384,13 +384,13 @@ describe("usePaymentHistory on React Native", () => {
       expect(call).toHaveBeenCalledTimes(2)
       expect(result.current.hasNext).toBe(false)
       expect(result.current.hasPrev).toBe(true)
-      unmount()
+      await unmount()
     })
 
     it("does nothing when there is no next page", async () => {
       call.mockResolvedValue(pageOf([incoming("1")]))
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1"]))
@@ -401,7 +401,7 @@ describe("usePaymentHistory on React Native", () => {
 
       expect(ids(result.current.payments)).toEqual(["1"])
       expect(result.current.hasNext).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("shows each record once when fetchNext is called twice in quick succession", async () => {
@@ -410,7 +410,7 @@ describe("usePaymentHistory on React Native", () => {
         .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
         .mockReturnValue(gate.promise)
 
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         usePaymentHistory({ address: ADDRESS, limit: 2 })
       )
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "2"]))
@@ -418,7 +418,7 @@ describe("usePaymentHistory on React Native", () => {
       // onEndReached can fire twice before the first request settles.
       const fetchNext = result.current.fetchNext
       let both: Promise<unknown[]> = Promise.resolve([])
-      act(() => {
+      await act(async () => {
         both = Promise.all([fetchNext(), fetchNext()])
       })
       await act(async () => {
@@ -429,7 +429,7 @@ describe("usePaymentHistory on React Native", () => {
       await waitFor(() => expect(ids(result.current.payments)).toEqual(["4", "5"]))
       const shown = ids(result.current.payments)
       expect(new Set(shown).size).toBe(shown.length)
-      unmount()
+      await unmount()
     })
 
     // KNOWN BUG, deliberately not patched in this test-only change: the
@@ -446,14 +446,14 @@ describe("usePaymentHistory on React Native", () => {
           .mockResolvedValueOnce(pageOf([incoming("1"), incoming("2"), incoming("3")]))
           .mockReturnValue(gate.promise)
 
-        const { result, unmount } = renderHookWithStellar(() =>
+        const { result, unmount } = await renderHookWithStellar(() =>
           usePaymentHistory({ address: ADDRESS, limit: 2 })
         )
         await waitFor(() => expect(ids(result.current.payments)).toEqual(["1", "2"]))
 
         const fetchNext = result.current.fetchNext
         let both: Promise<unknown[]> = Promise.resolve([])
-        act(() => {
+        await act(async () => {
           both = Promise.all([fetchNext(), fetchNext()])
         })
         await act(async () => {
@@ -462,7 +462,7 @@ describe("usePaymentHistory on React Native", () => {
         })
 
         expect(call).toHaveBeenCalledTimes(2)
-        unmount()
+        await unmount()
       }
     )
   })

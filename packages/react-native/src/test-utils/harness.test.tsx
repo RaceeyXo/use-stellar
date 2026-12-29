@@ -26,15 +26,15 @@ import {
 
 describe("React Native Test Harness", () => {
   describe("renderWithStellar", () => {
-    it("renders a component", () => {
+    it("renders a component", async () => {
       const TestComponent = () => <Text>Test</Text>
-      const { getByText } = renderWithStellar(<TestComponent />)
+      const { getByText } = await renderWithStellar(<TestComponent />)
       expect(getByText("Test")).toBeDefined()
     })
 
-    it("wraps with StellarProvider", () => {
+    it("wraps with StellarProvider", async () => {
       const TestComponent = () => <Text testID="wrapped">Provider rendered</Text>
-      const { getByTestId } = renderWithStellar(<TestComponent />)
+      const { getByTestId } = await renderWithStellar(<TestComponent />)
       expect(getByTestId("wrapped")).toBeDefined()
     })
   })

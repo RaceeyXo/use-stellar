@@ -21,17 +21,17 @@
  * }
  *
  * it("loads account data", async () => {
- *   const { getByText } = renderWithStellar(<TestComponent />)
+ *   // `await` works on every supported RNTL version; RNTL 14 requires it.
+ *   const { getByText } = await renderWithStellar(<TestComponent />)
  *   await waitFor(() => {
- *     expect(getByText(/GDX76CSVS/)).toBeInTheDocument()
+ *     expect(getByText(/GDX76CSVS/)).toBeOnTheScreen()
  *   })
  * })
  */
 
 import React, { ReactElement } from "react"
 import { Text, View } from "react-native"
-import { render, type RenderOptions, type RenderResult } from "@testing-library/react-native"
-import { act, create, type ReactTestRenderer } from "react-test-renderer"
+import { act, render, renderHook, type RenderOptions } from "@testing-library/react-native"
 import type { CustomNetworkConfig, StellarNetwork } from "use-stellar"
 import { StellarProvider, type NativeStellarProviderProps } from "../StellarProvider"
 
@@ -57,20 +57,25 @@ export interface RenderWithStellarOptions extends Omit<RenderOptions, "wrapper">
  * - Applies fake timers for deterministic polling
  * - Cleans up after the test completes
  *
+ * Returns exactly what the installed RNTL's `render` returns: the render
+ * result on RNTL 12 and 13 (React 18), a Promise of it on RNTL 14 (React 19).
+ * `await renderWithStellar(...)` works on all of them.
+ *
  * @param ui - React component to render
  * @param options - Configuration options
  * @returns render result with queries and utilities
  *
  * @example
- * const { getByText, queryByText } = renderWithStellar(<MyComponent />)
- * expect(getByText("Active")).toBeInTheDocument()
+ * const { getByText, queryByText } = await renderWithStellar(<MyComponent />)
+ * expect(getByText("Active")).toBeOnTheScreen()
  */
-// The return type is spelled as the library's public `RenderResult` so the
-// published declarations do not reference its internal build paths.
+// The return type is spelled through RNTL's public `render`, so the published
+// declarations follow whichever RNTL version the app has installed and never
+// reference the library's internal build paths.
 export function renderWithStellar(
   ui: ReactElement,
   options?: RenderWithStellarOptions
-): RenderResult {
+): ReturnType<typeof render> {
   const { network = "testnet", providerProps = {}, ...renderOptions } = options ?? {}
 
   /**
@@ -132,38 +137,35 @@ export function TestContainer({ children }: { children: React.ReactNode }) {
   return <View testID="test-container">{children}</View>
 }
 
+/**
+ * Render a hook inside StellarProvider.
+ *
+ * Built on RNTL's `renderHook`, so it returns what the installed RNTL returns:
+ * `{ result, rerender, unmount }` on RNTL 12 and 13, a Promise of it on RNTL
+ * 14. `await renderHookWithStellar(...)` works on all of them.
+ *
+ * @example
+ * const { result } = await renderHookWithStellar(() => useNetwork())
+ * expect(result.current.network).toBe("testnet")
+ */
 export function renderHookWithStellar<T>(
   callback: () => T,
   options: {
     network?: StellarNetwork
     networkConfig?: CustomNetworkConfig
   } = {}
-) {
-  const result = { current: undefined as T }
-  let root: ReactTestRenderer
+): ReturnType<typeof renderHook<T, unknown>> {
   const { network = "testnet", networkConfig } = options
 
-  function Probe() {
-    result.current = callback()
-    return null
-  }
-
-  act(() => {
-    root = create(
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
       <StellarProvider network={network} networkConfig={networkConfig}>
-        <Probe />
+        {children}
       </StellarProvider>
     )
-  })
-
-  return {
-    result,
-    unmount: () => {
-      act(() => {
-        root.unmount()
-      })
-    },
   }
+
+  return renderHook(callback, { wrapper: Wrapper })
 }
 
 export async function waitFor(assertion: () => void, tries = 50): Promise<void> {

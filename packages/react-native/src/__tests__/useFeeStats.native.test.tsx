@@ -30,9 +30,20 @@ describe("useFeeStats on React Native", () => {
   it("loads fee stats without window, document or react-dom", async () => {
     assertNoDomGlobals()
 
-    const { result, unmount } = renderHookWithStellar(() => useFeeStats())
+    // Hold the request in flight: RNTL 14's async render settles resolved
+    // promises before it returns, so a resolved mock would skip the loading
+    // state entirely.
+    let release!: () => void
+    mockHorizonServer.feeStats.mockReturnValueOnce(
+      new Promise(resolve => {
+        release = () => resolve(feeStatsPayload())
+      })
+    )
+
+    const { result, unmount } = await renderHookWithStellar(() => useFeeStats())
     expect(result.current.loading).toBe(true)
 
+    await act(async () => release())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     expect(result.current.error).toBeNull()
@@ -50,27 +61,27 @@ describe("useFeeStats on React Native", () => {
     expect(result.current.suggested("high")).toBe("500")
     expect(result.current.lastUpdated).toBeInstanceOf(Date)
     expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(1)
-    unmount()
+    await unmount()
   })
 
   it("reports surge pricing when the mode fee exceeds the base fee", async () => {
     mockHorizonServer.feeStats.mockResolvedValue(feeStatsPayload({ mode: "250" }))
 
-    const { result, unmount } = renderHookWithStellar(() => useFeeStats())
+    const { result, unmount } = await renderHookWithStellar(() => useFeeStats())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     expect(result.current.isSurging).toBe(true)
-    unmount()
+    await unmount()
   })
 
   it("refetch() after the app returns to the foreground loads fresh stats", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFeeStats())
+    const { result, unmount } = await renderHookWithStellar(() => useFeeStats())
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.isSurging).toBe(false)
 
-    act(() => setAppState("background"))
+    await act(async () => setAppState("background"))
     mockHorizonServer.feeStats.mockResolvedValue(feeStatsPayload({ mode: "300" }))
-    act(() => setAppState("active"))
+    await act(async () => setAppState("active"))
 
     await act(async () => {
       await result.current.refetch()
@@ -78,7 +89,7 @@ describe("useFeeStats on React Native", () => {
 
     expect(result.current.isSurging).toBe(true)
     expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(2)
-    unmount()
+    await unmount()
   })
 
   // Desired native behaviour, per the issue: no polling while backgrounded and one
@@ -87,49 +98,53 @@ describe("useFeeStats on React Native", () => {
   // background and nothing refetches on foreground. `it.failing` passes while that
   // is true and starts failing, prompting removal of the marker, once it is fixed.
   it.failing("pauses watch polling in the background and refetches once on return", async () => {
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useFeeStats({ watch: true, interval: 5_000 })
     )
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(1)
 
-    act(() => setAppState("background"))
+    await act(async () => setAppState("background"))
     await act(async () => {
       jest.advanceTimersByTime(60_000)
       await Promise.resolve()
     })
     expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(1)
 
-    act(() => setAppState("active"))
+    await act(async () => setAppState("active"))
     await act(async () => {
       await Promise.resolve()
     })
     expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(2)
-    unmount()
+    await unmount()
   })
 
   // Fee stats now go through the shared query cache (#555), which starts no
   // request while NetInfo reports offline.
   it("starts no request while NetInfo reports offline", async () => {
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useFeeStats({ watch: true, interval: 5_000 })
     )
     await waitFor(() => expect(result.current.loading).toBe(false))
+    // Count from here: mounting can also refetch once when the provider moves
+    // focus to the native platform, depending on how fast the first request
+    // settles.
+    const loaded = mockHorizonServer.feeStats.mock.calls.length
 
-    act(() => setOnline(false))
+    await act(async () => setOnline(false))
     await act(async () => {
       jest.advanceTimersByTime(30_000)
       await Promise.resolve()
     })
 
-    expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(1)
-    unmount()
+    expect(mockHorizonServer.feeStats).toHaveBeenCalledTimes(loaded)
+    await unmount()
   })
 
   it("surfaces a network failure as a StellarError and keeps refetch usable", async () => {
     mockHorizonServer.feeStats.mockRejectedValue(new Error("Network Error"))
 
-    const { result, unmount } = renderHookWithStellar(() => useFeeStats())
+    const { result, unmount } = await renderHookWithStellar(() => useFeeStats())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     expect(result.current.error).not.toBeNull()
@@ -144,16 +159,16 @@ describe("useFeeStats on React Native", () => {
 
     expect(result.current.error).toBeNull()
     expect(result.current.baseFee).toBe("100")
-    unmount()
+    await unmount()
   })
 
   it("rejects a malformed payload with VALIDATION_ERROR", async () => {
     mockHorizonServer.feeStats.mockResolvedValue({ last_ledger_base_fee: "abc", fee_charged: {} })
 
-    const { result, unmount } = renderHookWithStellar(() => useFeeStats())
+    const { result, unmount } = await renderHookWithStellar(() => useFeeStats())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     expect(result.current.error?.code).toBe("VALIDATION_ERROR")
-    unmount()
+    await unmount()
   })
 })

@@ -7,6 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **React Native test-utils support RNTL 14.** `renderWithStellar` and
+  `renderHookWithStellar` now return whatever your
+  `@testing-library/react-native` returns: the render result on RNTL 12 and 13,
+  a Promise of it on RNTL 14 (React 19, React Native 0.78+). Write
+  `await renderWithStellar(...)`, which works on all three. `act` is re-exported
+  from RNTL instead of `react-test-renderer`, and `react-test-renderer` is no
+  longer an optional peer dependency: install the renderer your RNTL version
+  needs (`test-renderer` for RNTL 14). The adapter is now tested on React 19,
+  React Native 0.89, Metro 0.88 and RNTL 14, and CI still runs it on React 18,
+  React Native 0.73 and RNTL 12. (#766)
+
 - **Size budgets measure what an app ships.** `use-stellar` adds two
   tree-shaken budgets: `StellarProvider` alone (11.5 kB, limit 12 kB) and a
   typical app importing `StellarProvider`, `useWallet`, `useBalance` and

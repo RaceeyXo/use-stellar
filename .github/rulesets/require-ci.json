@@ -49,6 +49,10 @@
             "integration_id": 15368
           },
           {
+            "context": "Adapter tests (@use-stellar/react-native, React 18)",
+            "integration_id": 15368
+          },
+          {
             "context": "Build SDK",
             "integration_id": 15368
           },

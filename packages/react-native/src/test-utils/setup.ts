@@ -10,7 +10,14 @@
  * 4. Register mock cleanup between tests
  */
 
-import "@testing-library/react-native/extend-expect"
+// RNTL 14 registers its matchers (toBeOnTheScreen, ...) when the main entry
+// loads; RNTL 12 and 13 need the separate extend-expect entry. Load whichever
+// the installed version has, so the suites also run on the React 18 job.
+try {
+  require("@testing-library/react-native/extend-expect")
+} catch {
+  require("@testing-library/react-native")
+}
 import { resetAllMocks } from "./mocks/runtime"
 
 // ── React Native runtime identity ────────────────────────────────────

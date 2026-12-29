@@ -3,7 +3,7 @@
  * ────────────────────────
  * A lightweight stand-in for `react-native` in Jest.
  *
- * Host components are plain strings, which react-test-renderer renders as host
+ * Host components are plain strings, which the test renderer (test-renderer or react-test-renderer) renders as host
  * elements — exactly what @testing-library/react-native needs to detect `Text`,
  * `TextInput`, etc. Native module singletons (AppState, Linking) are the
  * controllable doubles from `test-utils/mocks`.

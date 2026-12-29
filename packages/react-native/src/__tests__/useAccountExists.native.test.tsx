@@ -8,7 +8,7 @@ describe("useAccountExists on React Native", () => {
     assertNoDomGlobals()
     mockHorizonServer.loadAccount.mockResolvedValue(mockAccountData)
 
-    const { result, unmount } = renderHookWithStellar(() =>
+    const { result, unmount } = await renderHookWithStellar(() =>
       useAccountExists({ address: TESTNET_ADDRESS_A })
     )
 
@@ -18,6 +18,6 @@ describe("useAccountExists on React Native", () => {
 
     expect(result.current.exists).toBe(true)
     expect(result.current.reason).toBe("exists")
-    unmount()
+    await unmount()
   })
 })

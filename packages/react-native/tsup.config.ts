@@ -64,7 +64,6 @@ export default defineConfig({
     // test-utils only
     "@use-stellar/react-native",
     "@testing-library/react-native",
-    "react-test-renderer",
   ],
   esbuildPlugins: [testUtilsUseMainEntry],
 })

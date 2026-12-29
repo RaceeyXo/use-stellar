@@ -90,6 +90,35 @@ jobs:
       - name: Test ${{ matrix.package }}
         run: pnpm --filter ${{ matrix.package }} test
 
+  react-native-minimum:
+    name: Adapter tests (@use-stellar/react-native, React 18)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - name: Build core
+        run: pnpm --filter use-stellar build
+      # The lockfile tests the adapter on React 19, React Native 0.8x and
+      # RNTL 14 (#766). Its published peer ranges still start at React 18,
+      # and its test-utils still support RNTL 12, so this job swaps in those
+      # minimum versions and runs the same suites. Only this checkout changes.
+      - name: Use React 18, React Native 0.73 and RNTL 12
+        run: >-
+          pnpm --filter @use-stellar/react-native add -D
+          react@18.3.1 react-native@0.73.11
+          @testing-library/react-native@12.9.0 react-test-renderer@18.3.1
+      - name: Show the versions under test
+        run: >-
+          pnpm --filter @use-stellar/react-native exec node -p
+          "['react', 'react-native', '@testing-library/react-native'].map(n => n + ' ' + require(n + '/package.json').version).join(', ')"
+      - name: Test @use-stellar/react-native
+        run: pnpm --filter @use-stellar/react-native test
+
   build:
     name: Build SDK
     runs-on: ubuntu-latest

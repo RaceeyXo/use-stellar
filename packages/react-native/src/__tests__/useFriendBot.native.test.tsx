@@ -46,7 +46,7 @@ describe("useFriendbot on React Native", () => {
   it("starts idle and funds a testnet address through Friendbot", async () => {
     assertNoDomGlobals()
 
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
     expect(result.current).toMatchObject({ loading: false, error: null, funded: false })
 
     await act(async () => {
@@ -58,11 +58,11 @@ describe("useFriendbot on React Native", () => {
       `https://friendbot.stellar.org?addr=${encodeURIComponent(TESTNET_ADDRESS_A)}`
     )
     expect(result.current).toMatchObject({ loading: false, error: null, funded: true })
-    unmount()
+    await unmount()
   })
 
   it("uses the futurenet Friendbot on futurenet", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot(), {
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot(), {
       network: "futurenet",
     })
 
@@ -73,58 +73,58 @@ describe("useFriendbot on React Native", () => {
     expect(mockFetch.mock.calls[0][0]).toMatch(
       /^https:\/\/friendbot-futurenet\.stellar\.org\?addr=/
     )
-    unmount()
+    await unmount()
   })
 
   it("does not call Friendbot when the app changes AppState", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
-    act(() => setAppState("background"))
-    act(() => setAppState("active"))
+    await act(async () => setAppState("background"))
+    await act(async () => setAppState("active"))
     await act(async () => {
       await Promise.resolve()
     })
 
     expect(mockFetch).not.toHaveBeenCalled()
     expect(result.current.funded).toBe(false)
-    unmount()
+    await unmount()
   })
 
   it("can fund again after the app returns to the foreground", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A)
     })
-    act(() => setAppState("background"))
-    act(() => setAppState("active"))
+    await act(async () => setAppState("background"))
+    await act(async () => setAppState("active"))
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A)
     })
 
     expect(mockFetch).toHaveBeenCalledTimes(2)
     expect(result.current.funded).toBe(true)
-    unmount()
+    await unmount()
   })
 
   // Desired native behaviour: fail fast while NetInfo reports offline rather than
   // start a request. `useFriendbot` does not consult `onlineManager`, so the request
   // is still made. `it.failing` passes while that is true and flags when it changes.
   it.failing("starts no request while NetInfo reports offline", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
-    act(() => setOnline(false))
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
+    await act(async () => setOnline(false))
 
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A).catch(() => undefined)
     })
 
     expect(mockFetch).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 
   it("reports a transport failure as an error and recovers on the next call", async () => {
     mockFetch.mockRejectedValue(new TypeError("Network request failed"))
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A).catch(() => undefined)
@@ -139,7 +139,7 @@ describe("useFriendbot on React Native", () => {
     })
     expect(result.current.error).toBeNull()
     expect(result.current.funded).toBe(true)
-    unmount()
+    await unmount()
   })
 
   it("maps Friendbot 400 to ALREADY_FUNDED", async () => {
@@ -148,7 +148,7 @@ describe("useFriendbot on React Native", () => {
       "Bad Request",
       JSON.stringify({ extras: { result_codes: { operations: ["op_already_exists"] } } })
     )
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await expect(result.current.fund(TESTNET_ADDRESS_A)).rejects.toMatchObject({
@@ -158,12 +158,12 @@ describe("useFriendbot on React Native", () => {
 
     expect(result.current.error?.code).toBe("ALREADY_FUNDED")
     expect(result.current.funded).toBe(false)
-    unmount()
+    await unmount()
   })
 
   it("does not call any other 400 ALREADY_FUNDED", async () => {
     respond(400, "Bad Request", JSON.stringify({ detail: "invalid address parameter" }))
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A).catch(() => undefined)
@@ -171,23 +171,23 @@ describe("useFriendbot on React Native", () => {
 
     expect(result.current.error?.code).not.toBe("ALREADY_FUNDED")
     expect(result.current.error?.message).toMatch(/invalid address parameter/)
-    unmount()
+    await unmount()
   })
 
   it("surfaces other Friendbot failures as an error", async () => {
     respond(503, "Service Unavailable")
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await result.current.fund(TESTNET_ADDRESS_A).catch(() => undefined)
     })
 
     expect(result.current.error?.message).toMatch(/503/)
-    unmount()
+    await unmount()
   })
 
   it("rejects mainnet with VALIDATION_ERROR before any request", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot(), {
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot(), {
       network: "mainnet",
     })
 
@@ -198,11 +198,11 @@ describe("useFriendbot on React Native", () => {
     })
 
     expect(mockFetch).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 
   it("rejects an invalid address with VALIDATION_ERROR before any request", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await expect(result.current.fund("not-an-address")).rejects.toMatchObject({
@@ -211,17 +211,17 @@ describe("useFriendbot on React Native", () => {
     })
 
     expect(mockFetch).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 
   it("rejects with WALLET_NOT_CONNECTED when there is no address and no wallet", async () => {
-    const { result, unmount } = renderHookWithStellar(() => useFriendbot())
+    const { result, unmount } = await renderHookWithStellar(() => useFriendbot())
 
     await act(async () => {
       await expect(result.current.fund()).rejects.toMatchObject({ code: "WALLET_NOT_CONNECTED" })
     })
 
     expect(mockFetch).not.toHaveBeenCalled()
-    unmount()
+    await unmount()
   })
 })

@@ -73,7 +73,7 @@ describe("useLiquidityPool on React Native", () => {
   describe("initial load", () => {
     it("loads the pool and maps only the documented fields without any DOM global", async () => {
       assertNoDomGlobals()
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false)
@@ -84,11 +84,11 @@ describe("useLiquidityPool on React Native", () => {
       expect(result.current.error).toBeNull()
       expect(liquidityPoolId).toHaveBeenCalledWith(POOL_ID)
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("makes no request without a pool id", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(""))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(""))
 
       await act(async () => {
         await Promise.resolve()
@@ -97,23 +97,23 @@ describe("useLiquidityPool on React Native", () => {
       expect(result.current.pool).toBeNull()
       expect(result.current.loading).toBe(false)
       expect(server.liquidityPools).not.toHaveBeenCalled()
-      unmount()
+      await unmount()
     })
   })
 
   describe("foreground", () => {
     it("keeps its pool across a background/foreground round trip without extra requests", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
       await waitFor(() => expect(result.current.pool).not.toBeNull())
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       expect(getAppState()).toBe("background")
-      act(() => {
+      await act(async () => {
         jest.advanceTimersByTime(60_000)
       })
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -123,18 +123,18 @@ describe("useLiquidityPool on React Native", () => {
       expect(result.current.pool).toEqual(POOL)
       expect(result.current.error).toBeNull()
       expect(call).toHaveBeenCalledTimes(1)
-      unmount()
+      await unmount()
     })
 
     it("shows the updated pool when refetched after returning to the foreground", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
       await waitFor(() => expect(result.current.pool).not.toBeNull())
 
-      act(() => {
+      await act(async () => {
         setAppState("background")
       })
       call.mockResolvedValue({ ...POOL, total_shares: "5100.0000000" })
-      act(() => {
+      await act(async () => {
         setAppState("active")
       })
       await act(async () => {
@@ -143,19 +143,19 @@ describe("useLiquidityPool on React Native", () => {
 
       expect(result.current.pool?.total_shares).toBe("5100.0000000")
       expect(call).toHaveBeenCalledTimes(2)
-      unmount()
+      await unmount()
     })
   })
 
   describe("offline", () => {
     it("keeps the last pool without requesting while offline, and refetches once back online", async () => {
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
       await waitFor(() => expect(result.current.pool).not.toBeNull())
       expect(call).toHaveBeenCalledTimes(1)
 
       // Offline, no request starts and the cached pool stays visible without
       // an error (see the core query observer's offline contract).
-      act(() => {
+      await act(async () => {
         setOnline(false)
       })
       await act(async () => {
@@ -168,7 +168,7 @@ describe("useLiquidityPool on React Native", () => {
       expect(result.current.loading).toBe(false)
 
       call.mockResolvedValue({ ...POOL, total_trustlines: "13" })
-      act(() => {
+      await act(async () => {
         setOnline(true)
       })
       await act(async () => {
@@ -177,14 +177,14 @@ describe("useLiquidityPool on React Native", () => {
 
       expect(result.current.error).toBeNull()
       expect(result.current.pool?.total_trustlines).toBe("13")
-      unmount()
+      await unmount()
     })
   })
 
   describe("error codes", () => {
     it("maps an unknown pool (404) to NOT_FOUND, not ACCOUNT_NOT_FOUND", async () => {
       call.mockRejectedValue({ response: { status: 404, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
 
       await waitFor(() => expect(result.current.error).not.toBeNull())
 
@@ -192,25 +192,25 @@ describe("useLiquidityPool on React Native", () => {
       expect(result.current.error?.code).toBe("NOT_FOUND")
       expect(result.current.pool).toBeNull()
       expect(result.current.loading).toBe(false)
-      unmount()
+      await unmount()
     })
 
     it("maps a rate limit (429) to RATE_LIMITED", async () => {
       call.mockRejectedValue({ response: { status: 429, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() =>
+      const { result, unmount } = await renderHookWithStellar(() =>
         useLiquidityPool(POOL_ID, { maxRetries: 0 })
       )
 
       await waitFor(() => expect(result.current.error?.code).toBe("RATE_LIMITED"))
-      unmount()
+      await unmount()
     })
 
     it("maps a gateway failure (503) to NETWORK_ERROR", async () => {
       call.mockRejectedValue({ response: { status: 503, data: {} } })
-      const { result, unmount } = renderHookWithStellar(() => useLiquidityPool(POOL_ID))
+      const { result, unmount } = await renderHookWithStellar(() => useLiquidityPool(POOL_ID))
 
       await waitFor(() => expect(result.current.error?.code).toBe("NETWORK_ERROR"))
-      unmount()
+      await unmount()
     })
   })
 })
