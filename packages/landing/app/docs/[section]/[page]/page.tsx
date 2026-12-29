@@ -1,11 +1,20 @@
-import { ArrowLeft, ArrowRight, PencilSimple } from "@phosphor-icons/react/dist/ssr"
+import { ArrowLeft, ArrowRight, CaretDown, PencilSimple } from "@phosphor-icons/react/dist/ssr"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Markdown } from "@/components/docs/markdown"
+import { PageActions } from "@/components/docs/page-actions"
 import { Toc } from "@/components/docs/toc"
 import { JsonLd } from "@/components/json-ld"
-import { getAllDocs, getDoc, getSiblings, sectionTitle, type Doc } from "@/lib/docs"
+import {
+  getAllDocs,
+  getDoc,
+  getSiblings,
+  markdownUrl,
+  sectionTitle,
+  toLlmMarkdown,
+  type Doc,
+} from "@/lib/docs"
 import { absoluteUrl, routes, site } from "@/lib/site"
 
 // Every docs page is generated at build time; unknown slugs 404.
@@ -24,7 +33,7 @@ export async function generateMetadata({
   return {
     title,
     description: doc.description,
-    alternates: { canonical: doc.href },
+    alternates: { canonical: doc.href, types: { "text/markdown": `${doc.href}.md` } },
     openGraph: {
       type: "article",
       title,
@@ -45,23 +54,49 @@ export default async function DocPage({ params }: PageProps<"/docs/[section]/[pa
   return (
     <div className="xl:grid xl:grid-cols-[1fr_232px]">
       <article className="mx-auto w-full max-w-3xl px-5 py-10 md:px-12 md:py-14">
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
-          <ol className="flex gap-2">
-            <li>
-              <Link href={routes.docs} className="hover:text-ink">
-                Docs
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li className="text-accent">{section}</li>
-          </ol>
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
+            <ol className="flex gap-2">
+              <li>
+                <Link href={routes.docs} className="hover:text-ink">
+                  Docs
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li>
+                <Link href={sectionHref(doc)} className="text-accent hover:text-accent-strong">
+                  {section}
+                </Link>
+              </li>
+            </ol>
+          </nav>
+          <PageActions markdown={toLlmMarkdown(doc)} markdownUrl={markdownUrl(doc)} />
+        </div>
 
         <h1
           className={`mt-4 text-4xl leading-tight font-semibold tracking-[-0.035em] ${/^use[A-Z]/.test(doc.title) ? "font-mono tracking-[-0.03em]" : ""}`}
         >
           {doc.title}
         </h1>
+
+        {doc.headings.length > 2 && (
+          // Below xl the right-hand table of contents is hidden; this folds it into the page.
+          <details className="group mt-6 rounded-xl border border-line xl:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              On this page
+              <CaretDown size={13} className="text-muted transition group-open:rotate-180" />
+            </summary>
+            <ul className="space-y-1 border-t border-line px-4 py-3 text-sm">
+              {doc.headings.map(h => (
+                <li key={h.id} className={h.depth === 3 ? "pl-4" : ""}>
+                  <a href={`#${h.id}`} className="block py-0.5 text-ink-soft hover:text-accent">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         <div className="docs-prose prose mt-8 max-w-none prose-zinc">
           <Markdown source={doc.body} file={doc.file} />
@@ -109,6 +144,10 @@ export default async function DocPage({ params }: PageProps<"/docs/[section]/[pa
       />
     </div>
   )
+}
+
+function sectionHref(doc: Doc) {
+  return getAllDocs().find(d => d.section === doc.section)?.href ?? routes.docs
 }
 
 function Pager({ prev, next }: { prev?: Doc; next?: Doc }) {

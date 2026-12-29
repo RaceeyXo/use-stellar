@@ -8,7 +8,8 @@ const columns = [
   {
     title: "Docs",
     links: [
-      { label: "Introduction", href: routes.docs },
+      { label: "Introduction", href: routes.introduction },
+      { label: "Use with AI", href: routes.ai },
       { label: "Quickstart", href: routes.quickstart },
       { label: "Guides", href: routes.guides },
       { label: "Hooks", href: routes.hooks },
