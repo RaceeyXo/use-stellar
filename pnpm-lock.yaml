@@ -328,8 +328,8 @@ importers:
         specifier: ^17.5.0
         version: 17.5.0
       '@sveltejs/package':
-        specifier: 3.0.3
-        version: 3.0.3(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)
+        specifier: 4.0.1
+        version: 4.0.1(svelte@5.63.0(@typescript-eslint/types@8.76.0))
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.4.0
         version: 7.4.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))(vite@8.4.6(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -3483,16 +3483,12 @@ packages:
     resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==}
     engines: {node: '>= 18.0.0'}
 
-  '@sveltejs/package@3.0.3':
-    resolution: {integrity: sha512-aOEPwEPZfsWau3RvtEQCORKpfwlJNBmIPY34hvhO4ZwqQMSqvP+FQRLvlgHbSdXervl88SapjlFoMim+l8IAXQ==}
-    engines: {node: '>=22'}
+  '@sveltejs/package@4.0.1':
+    resolution: {integrity: sha512-ZrxSQa6pF+UxY2ako5P13REzi0DE3oBQSMMjqVc6EgZwq0FMR1UjeO595Yk+NM+pr+f0mSmdsM9wy3CrlkFuGw==}
+    engines: {node: ^24.22.0 || >=26.9.0}
     hasBin: true
     peerDependencies:
-      svelte: ^3.44.0 || ^4.0.0 || ^5.0.0-next.1
-      typescript: ^6.0.0
-    peerDependenciesMeta:
-      typescript:
-        optional: true
+      svelte: ^5.0.0
 
   '@sveltejs/ts-content-mapper@0.2.2':
     resolution: {integrity: sha512-BgamNV0e1Pn+3sPRjkfsPCT0ny0YAYPcWJedRLt+bF0ZDw4G9vbvh1kVRxX2ILIcoc5yDAU74xlgXDr9/M3fbw==}
@@ -4591,6 +4587,10 @@ packages:
     resolution: {integrity: sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA==}
     engines: {node: '>= 0.4'}
 
+  async-generator-function@1.0.0:
+    resolution: {integrity: sha512-+NAXNqgCrB95ya4Sr66i1CL2hqLVckAk7xwRYWdcm39/ELQ6YNn1aw5r0bdQtqNZgQpEWzc5yc/igXc7aL5SLA==}
+    engines: {node: '>= 0.4'}
+
   async-limiter@1.0.1:
     resolution: {integrity: sha512-csOlWGAcRFJaI6m+F2WKdnMKr4HhdhFVBk0H/QbJFMCr+uO2kwohwXQPxw/9OCxp05r5ghVBFSyioixx3gfkNQ==}
 
@@ -4990,10 +4990,6 @@ packages:
 
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
-    engines: {node: '>= 20.19.0'}
-
-  chokidar@6.0.1:
-    resolution: {integrity: sha512-DdCUGv60+pqzfkIoaZhg1n+tbyRB7BpSoBgcTX0d+rIVjrOqOC0VjBjkqMN207DzuCyzSpKOS4rqNCTS7VMCpA==}
     engines: {node: '>= 20.19.0'}
 
   chrome-launcher@0.15.2:
@@ -6097,6 +6093,10 @@ packages:
 
   get-intrinsic@1.3.0:
     resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
+    engines: {node: '>= 0.4'}
+
+  get-intrinsic@1.3.2:
+    resolution: {integrity: sha512-o5Gl5nl0wVPUgfrwuy7ALBD75jqN3BmAYUmd0+nn5OiRaJByHKuJJBh2VTqny43STuxj3UPsjXnXPzBklwpLYQ==}
     engines: {node: '>= 0.4'}
 
   get-package-type@0.1.0:
@@ -8510,6 +8510,7 @@ packages:
 
   rpc-websockets@9.3.9:
     resolution: {integrity: sha512-2iQDaTB4g5fDB2ihrTFSJSibCEuxaRi1q7qTW7ZO9/M5/TC+ToHA4D9/ffNLEbAoHNNrcdeP05oATNk44SKZXA==}
+    deprecated: This version is deprecated. Please upgrade to rpc-websockets@10.
 
   rrweb-cssom@0.8.0:
     resolution: {integrity: sha512-guoltQEx+9aMf2gDZ0s62EcV8lsXR+0w8915TC3ITdn2YueuNjdAYh/levpU9nFaoChh9RUS5ZdQMrKfVEN9tw==}
@@ -13707,14 +13708,14 @@ snapshots:
 
   '@sveltejs/load-config@0.2.4': {}
 
-  '@sveltejs/package@3.0.3(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)':
+  '@sveltejs/package@4.0.1(svelte@5.63.0(@typescript-eslint/types@8.76.0))':
     dependencies:
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 6.0.1
+      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.2)
+      '@sveltejs/ts-content-mapper': 0.2.2(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@7.1.2)
+      acorn: 8.19.2
       svelte: 5.63.0(@typescript-eslint/types@8.76.0)
-      svelte2tsx: 0.7.68(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)
-    optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
+      zimmerframe: 1.1.5
 
   '@sveltejs/ts-content-mapper@0.2.2(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@7.1.2)':
     dependencies:
@@ -15222,6 +15223,8 @@ snapshots:
 
   async-function@1.0.0: {}
 
+  async-generator-function@1.0.0: {}
+
   async-limiter@1.0.1: {}
 
   asynckit@0.4.0: {}
@@ -15710,10 +15713,6 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chokidar@6.0.1:
-    dependencies:
-      readdirp: 5.1.1
-
   chrome-launcher@0.15.2:
     dependencies:
       '@types/node': 22.20.7
@@ -16030,7 +16029,7 @@ snapshots:
       array-buffer-byte-length: 1.0.2
       call-bind: 1.0.9
       es-get-iterator: 1.1.3
-      get-intrinsic: 1.3.0
+      get-intrinsic: 1.3.2
       is-arguments: 1.2.0
       is-array-buffer: 3.0.5
       is-date-object: 1.1.0
@@ -16279,7 +16278,7 @@ snapshots:
   es-get-iterator@1.1.3:
     dependencies:
       call-bind: 1.0.9
-      get-intrinsic: 1.3.0
+      get-intrinsic: 1.3.2
       has-symbols: 1.1.0
       is-arguments: 1.2.0
       is-map: 2.0.3
@@ -16394,7 +16393,7 @@ snapshots:
       eslint: 10.17.0(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1)(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@10.17.0(jiti@2.7.0))
@@ -16449,7 +16448,7 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1)(eslint@10.17.0(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -16490,7 +16489,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0)):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1)(eslint@10.17.0(jiti@2.7.0)):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.0
@@ -17155,6 +17154,22 @@ snapshots:
       es-errors: 1.3.0
       es-object-atoms: 1.1.2
       function-bind: 1.1.2
+      get-proto: 1.0.1
+      gopd: 1.2.0
+      has-symbols: 1.1.0
+      hasown: 2.0.4
+      math-intrinsics: 1.1.0
+
+  get-intrinsic@1.3.2:
+    dependencies:
+      async-function: 1.0.0
+      async-generator-function: 1.0.0
+      call-bind-apply-helpers: 1.0.2
+      es-define-property: 1.0.1
+      es-errors: 1.3.0
+      es-object-atoms: 1.1.2
+      function-bind: 1.1.2
+      generator-function: 2.0.1
       get-proto: 1.0.1
       gopd: 1.2.0
       has-symbols: 1.1.0
@@ -21288,13 +21303,6 @@ snapshots:
       typescript: 7.1.2
     transitivePeerDependencies:
       - picomatch
-
-  svelte2tsx@0.7.68(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3):
-    dependencies:
-      dedent-js: 1.0.1
-      scule: 1.3.0
-      svelte: 5.63.0(@typescript-eslint/types@8.76.0)
-      typescript: 6.0.3
 
   svelte2tsx@0.7.68(svelte@5.63.0(@typescript-eslint/types@8.76.0))(typescript@7.1.2):
     dependencies:
