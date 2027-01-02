@@ -1,9 +1,9 @@
 # React Native Test Utilities
 
-> **Internal.** This is the harness for this package's own test suite, not a published
-> entry point: tests inside `packages/react-native/src` import it by relative path. In Jest,
-> `@stellar/stellar-sdk` resolves to core's SDK mock through the `moduleNameMapper` in
-> `jest.config.js`.
+> This guide covers the package's own Jest suite. Tests inside `packages/react-native/src`
+> import the helpers by relative path. For an app using the separate
+> `@use-stellar/react-native/test-utils` entry point, see the
+> [React Native testing guide](../../docs/react-native/testing.md).
 
 Standardized testing infrastructure for @use-stellar/react-native.
 
@@ -41,7 +41,7 @@ it("pauses polling when backgrounded", async () => {
 
 ```
 packages/react-native/
-├── jest.config.js                    # Jest configuration (preset: react-native)
+├── jest.config.js                    # Jest configuration (Node environment)
 ├── src/
 │   ├── test-utils/
 │   │   ├── index.ts                  # Public test utilities export
@@ -68,16 +68,21 @@ packages/react-native/
 
 ### Module Mapper (jest.config.js)
 
-Jest's `moduleNameMapper` routes imports to mocks:
+The suite runs in Node, not the React Native preset. These paths are relative to
+`packages/react-native/`, Jest's `<rootDir>` in [jest.config.js](./jest.config.js):
 
-```javascript
-"@stellar/stellar-sdk" → core/__mocks__/@stellar/stellar-sdk.ts
-"use-stellar" → core/src/index.ts
-"react-native" → __mocks__/react-native.ts
-"@react-native-async-storage/async-storage" → test-utils/mocks/AsyncStorage.ts
-"@react-native-community/netinfo" → test-utils/mocks/NetInfo.ts
-"@walletconnect/react-native-compat" → test-utils/mocks/WalletConnect.ts
+```text
+"@stellar/stellar-sdk" → ../core/src/__mocks__/@stellar/stellar-sdk.ts
+"@use-stellar/core" → ../core/src/index.react-native.ts
+"use-stellar" → ../core/src/index.react-native.ts
+"react-native" → src/__mocks__/react-native.ts
+"@react-native-async-storage/async-storage" → src/test-utils/mocks/AsyncStorage.ts
+"@react-native-community/netinfo" → src/test-utils/mocks/NetInfo.ts
 ```
+
+The [WalletConnect mock](./src/test-utils/mocks/WalletConnect.ts) is exposed
+through the test helpers. Jest does not remap `@walletconnect/react-native-compat`
+to it.
 
 ## APIs
 
@@ -416,7 +421,7 @@ When adding new mocks:
 
 ## References
 
-- [Jest React Native preset](https://jestjs.io/docs/preset-react-native)
+- [Jest moduleNameMapper](https://jestjs.io/docs/configuration#modulenamemapper-objectstring-string--arraystring)
 - [React Testing Library for RN](https://callstack.github.io/react-native-testing-library/)
-- [Core SDK mock](../../core/src/__mocks__/@stellar/stellar-sdk.ts)
-- [Core fixtures](../../core/src/__tests__/fixtures/)
+- [Core SDK mock](../core/src/__mocks__/@stellar/stellar-sdk.ts)
+- [Core fixtures](../core/src/__tests__/fixtures/)
