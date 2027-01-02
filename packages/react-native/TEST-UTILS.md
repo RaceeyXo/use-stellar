@@ -1,9 +1,9 @@
 # React Native Test Utilities
 
 > This guide covers the package's own Jest suite. Tests inside `packages/react-native/src`
-> import the helpers by relative path. For an app using the separate
-> `@use-stellar/react-native/test-utils` entry point, see the
-> [React Native testing guide](../../docs/react-native/testing.md).
+> import the helpers by relative path. The same helpers are built and published as
+> `@use-stellar/react-native/test-utils`. For using that entry point in an app's own
+> tests, see the [React Native testing guide](../../docs/react-native/testing.md).
 
 Standardized testing infrastructure for @use-stellar/react-native.
 
@@ -79,6 +79,9 @@ The suite runs in Node, not the React Native preset. These paths are relative to
 "@react-native-async-storage/async-storage" → src/test-utils/mocks/AsyncStorage.ts
 "@react-native-community/netinfo" → src/test-utils/mocks/NetInfo.ts
 ```
+
+`react` and `react/*` are also mapped to `node_modules/react` in this package. Core's
+sources are loaded from `packages/core`, and this keeps one copy of React in every render.
 
 The [WalletConnect mock](./src/test-utils/mocks/WalletConnect.ts) is exposed
 through the test helpers. Jest does not remap `@walletconnect/react-native-compat`
